@@ -26,11 +26,13 @@ export const BOOTH_AT = { x: SWAP_AT.x, z: SWAP_AT.z } as const;
 /** depth of the booth from the back to its front plane */
 const BD = 1.4;
 /** where the curtain is (the world point the first-person walker steps up to) */
-export const BOOTH_FRONT = { x: 0, z: BACK_Z + BD + 0.4 + DZ };
+/** the booth is shown BOOTH_S times larger than it was built (owner 2026-12-29: a bit larger), about its centre */
+export const BOOTH_S = 1.3;
+export const BOOTH_FRONT = { x: 0, z: OLD_AT.z + (BD - 0.7) * BOOTH_S + 0.5 + DZ };
 /** the booth's body for the walkers (three round solids across its width; the curtain's front stays free) */
-export const BOOTH_SOLIDS = [{ x: -1.05, z: BACK_Z + 0.7 + DZ, r: 0.62 }, { x: 0, z: BACK_Z + 0.55 + DZ, r: 0.65 }, { x: 1.05, z: BACK_Z + 0.7 + DZ, r: 0.62 }];
+export const BOOTH_SOLIDS = [{ x: 0, z: SWAP_AT.z, r: 2.45 }];
 /** where the hero steps out (on the deck, in front of the curtain, facing it) */
-export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.35 };
+export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.6 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
 export const ROOM_AT = { x: 0, z: -80 } as const;
 const GOLD = PAL.gold, CREAM = PAL.cream, LAV = '#bda8e0', LAVD = PAL.lavD, PINK = PAL.pink;
@@ -72,7 +74,7 @@ const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attrib
 export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the swap's lift: the booth + deck offset in world y (<= 0; lib/temple/swap.ts) */ setLift: (y: number) => void; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
-  const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.position.set(BOOTH_T.x, 0, BOOTH_T.z); g.add(inner);
+  const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.scale.setScalar(BOOTH_S); inner.position.set(OLD_AT.x + BOOTH_S * (BOOTH_T.x - OLD_AT.x), 0, OLD_AT.z + BOOTH_S * (BOOTH_T.z - OLD_AT.z)); g.add(inner);
   const { x: cx, z: cz } = LOCAL;
   const P: Part[] = [], hulls: Part[] = [];
   const hullOf = (geo: Part) => { const h = geo.index ? geo.toNonIndexed() : geo.clone(); for (const k of Object.keys(h.attributes)) if (k !== 'position' && k !== 'normal') h.deleteAttribute(k); hulls.push(h); };
@@ -137,23 +139,15 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
     try {
       const dome = await loadGateGlb('dome', 'fit');
       if (genDone) return true;
-      // the dome tent stands in a niche of the west wall (concept B): an arched cream frame with a pale lavender back, the dome in front, on the podium
+      // the dome tent
       const SC = 1.12, mat = o.decorate(new THREE.MeshBasicMaterial({ map: dome.map }), 'tdome'); disposables.push(mat, dome.geo, dome.map);
       const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.75, Y0 - 0.1, cz); dm.frustumCulled = false; inner.add(dm);
-      const arch = (w: number, h: number) => { const sh = new THREE.Shape(); const r = w / 2; sh.moveTo(-r, 0); sh.lineTo(-r, h - r); sh.absarc(0, h - r, r, Math.PI, 0, true); sh.lineTo(r, 0); sh.closePath(); return sh; };
-      const NP: Part[] = [];
-      const backG = new THREE.ShapeGeometry(arch(3.3, 5.7), 20); backG.rotateY(Math.PI / 2); NP.push(paint(backG, (p) => (p.y > 3.9 ? '#d9cbef' : '#e3d8f3'), T(-5.585, 0, cz)));
-      const fr = arch(3.9, 6.1); fr.holes.push(new THREE.Path(arch(3.3, 5.7).getPoints(20)));
-      const frG = extrude(fr, 0.1, 0.02); frG.rotateY(Math.PI / 2); NP.push(paint(frG, CREAM, T(-5.6, 0, cz)));
-      const gr = new THREE.TorusGeometry(1.65, 0.035, 5, 24, Math.PI); gr.rotateZ(0); NP.push(paint(gr, GOLD, T(-5.45, 4.05, cz).multiply(R(0, Math.PI / 2, 0))));
-      // the crescent sign on top of the arch (readable from the doorway), a gold crescent with a star in its hollow
-      NP.push(paint(new THREE.ExtrudeGeometry(new THREE.Shape(crescentPoints(0.95, 0.81, 0.45, 14)), { depth: 0.1, bevelEnabled: false }), GOLD, TR(-5.4, 6.1 + 1.05, cz, 0, Math.PI / 2, 0)));
-      NP.push(paint(new THREE.ExtrudeGeometry(starShape(0.34), { depth: 0.07, bevelEnabled: false }), GOLD, TR(-5.4, 6.1 + 1.05, cz - 0.4, 0, Math.PI / 2, 0)));
-      const nGeo = merge(NP), nMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tniche'); disposables.push(nGeo, nMat);
-      const nm = new THREE.Mesh(nGeo, nMat); nm.frustumCulled = false; inner.add(nm);
-      const pd = podium(); const PPod = [...pd.raw, ...pd.lifted.map((x) => (x.applyMatrix4(lift), x))];
-      const pGeo = merge(PPod); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; inner.add(pm);
-      mesh.visible = false; if (hullMesh) hullMesh.visible = false; proc = false; genDone = true; genTris = tri(dome.geo) + tri(nGeo) + tri(pGeo);
+      // (owner 2026-12-29: no wall-like backdrop: the arched niche frame, its flat back and the sign are gone; the dome tent stands alone on a ROUND plinth, so it looks designed from every side)
+      const plG = new THREE.CylinderGeometry(1.9, 2.0, Y0 - 0.06, 48); plG.translate(cx + 0.75, (Y0 - 0.06) / 2, cz);
+      const rimG = new THREE.TorusGeometry(1.9, 0.045, 6, 48); rimG.rotateX(Math.PI / 2); rimG.translate(cx + 0.75, Y0 - 0.06, cz);
+      const pGeo = merge([paint(plG, CREAM, undefined, 1), paint(rimG, GOLD)]); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; inner.add(pm);
+      const nGeo = pGeo;
+      mesh.visible = false; if (hullMesh) hullMesh.visible = false; proc = false; genDone = true; genTris = tri(dome.geo) + tri(nGeo);
       return true;
     } catch { return false; }
   };
@@ -212,7 +206,9 @@ export function buildRoom(o: { reduced?: boolean }): Room {
   const wall = new THREE.CylinderGeometry(RW, RW, HW, 72, 6, true); wall.translate(0, HW / 2, 0);
   const wp = wall.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < wp.count; i++) { const a = Math.atan2(wp.getX(i), wp.getZ(i)); const k = 1 + 0.018 * Math.sin(a * 22) * (1 - wp.getY(i) / HW * 0.5); wp.setXYZ(i, wp.getX(i) * k, wp.getY(i), wp.getZ(i) * k); }
-  const wallP = paintFlat(wall, (p) => stripe(Math.atan2(p.x, p.z) + Math.PI * 2, (Math.PI * 2) / 36, '#cdbbea', '#fbf3e6'), undefined, 0.92);
+  // (owner 2026-12-29: no wall-like backdrop) soft wide pleats, the colour deepens round the sides and toward the floor, so the cloth reads as a ROUND tent
+  const tmpC = new THREE.Color();
+  const wallP = paintFlat(wall, (p) => { const an = Math.atan2(p.x, p.z), sh = 0.8 + 0.2 * Math.cos(an - Math.PI), vy = 0.9 + 0.1 * Math.min(1, p.y / 3); tmpC.set(stripe(an + Math.PI * 2, (Math.PI * 2) / 20, '#d3c3ee', '#f8f0e8')).lerp(new THREE.Color('#e4d9f3'), 0.3).multiplyScalar(sh * vy); return tmpC.clone(); }, undefined, 0.97);
   own(wall);
   const wallM = new THREE.Mesh(own(wallP), own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }))); g.add(wallM);
   // ---- the tent ceiling: an inside-out cone
@@ -263,7 +259,7 @@ export function buildRoom(o: { reduced?: boolean }): Room {
     }
   };
   for (const s of [-1, 1]) {
-    const sx = s * 1.62, sz = -2.05, rot = R(0, -s * 0.28, 0);
+    const sx = s * 1.85, sz = -1.55, rot = R(0, -s * 0.8, 0); // the cabinets stand ON the circle, turned to the middle (no flat wall behind them)
     const place = (px: number, py: number, pz: number) => new THREE.Vector3(px, py, pz).applyMatrix4(T(sx, 0, sz).multiply(rot));
     const sPart = (geo: Part) => { geo.applyMatrix4(T(sx, 0, sz).multiply(rot)); add(geo); };
     sPart(box(0.9, 0.12, 0.5, CREAM, 0, 0, 0)); // base
@@ -338,7 +334,7 @@ export function buildRoom(o: { reduced?: boolean }): Room {
       await Promise.all([
         loadGateGlb('shelf', 'fit').then((sh) => {
           const im = new THREE.InstancedMesh(own(sh.geo), tex(sh, THREE.DoubleSide), 2), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-          [-1, 1].forEach((s, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(s * 1.3, 0, -1.9), q.setFromEuler(e.set(0, -s * 0.42, 0)), new THREE.Vector3(1, 1, 1))));
+          [-1, 1].forEach((s, k) => im.setMatrixAt(k, m4.compose(new THREE.Vector3(s * 1.85, 0, -1.55), q.setFromEuler(e.set(0, -s * 0.8, 0)), new THREE.Vector3(1, 1, 1))));
           im.frustumCulled = false; g.add(im); procMesh.shelf.visible = false; genTris += tri(sh.geo) * 2; got.push('shelf');
         }).catch(() => undefined),
         loadGateGlb('stool', 'fit').then((st) => {
