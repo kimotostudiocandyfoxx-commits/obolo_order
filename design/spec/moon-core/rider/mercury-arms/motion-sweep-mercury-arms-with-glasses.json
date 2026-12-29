@@ -1,0 +1,50 @@
+{
+ "dog": {
+  "minArmsToRider": 0.08390208187572477,
+  "minArmsToGlasses": 0.04989725906495532,
+  "minArmsToBowl": 0.0617394582921775,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 13.988095238095237,
+  "maxFlipped": 94,
+  "hemTris": 672,
+  "samples": 11
+ },
+ "wolf": {
+  "minArmsToRider": 0.09970438629493854,
+  "minArmsToGlasses": 0.04783711574724484,
+  "minArmsToBowl": 0.06162101959681315,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 6.100478468899522,
+  "maxFlipped": 102,
+  "hemTris": 1672,
+  "samples": 11
+ },
+ "koala": {
+  "minArmsToRider": 0.0967391037867472,
+  "minArmsToGlasses": 0.04822701198670912,
+  "minArmsToBowl": 0.06064377330791782,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 8.169014084507042,
+  "maxFlipped": 58,
+  "hemTris": 710,
+  "samples": 11
+ },
+ "deer": {
+  "minArmsToRider": 0.09976227208122158,
+  "minArmsToGlasses": 0.04971798029066032,
+  "minArmsToBowl": 0.05960685138140962,
+  "maxInside": 0,
+  "maxDepth": 0,
+  "maxPct": 0,
+  "maxFlipPct": 7.265774378585086,
+  "maxFlipped": 76,
+  "hemTris": 1046,
+  "samples": 11
+ }
+}

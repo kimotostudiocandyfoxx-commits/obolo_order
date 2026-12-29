@@ -3,6 +3,7 @@ import { buildPlayerStandIn } from './figures';
 import { parseBatiSize } from '@/lib/moon3d/batiGlb';
 import { attachGlasses, glassesFromQuery } from '@/lib/rider/glasses';
 import { tintJelly, jellyTintOff } from '@/lib/rider/jellyTint';
+import { reshapeJelly, armsOff } from '@/lib/rider/jellyArms';
 
 /**
  * The player's character. REAL = the same figure and the same clips the other plazas use: createPlanetMini(..., { embed: true, lite: true }) from
@@ -105,8 +106,9 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
     r.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).side === THREE.BackSide) m.visible = false; });
     root.add(r);
     if (planet === 'mercury' && !jellyTintOff()) tintJelly(root); // softer jelly colour with an aqua cast (owner; ?jelly=old = the old colour)
+    const arms = planet === 'mercury' && !armsOff() ? reshapeJelly(root) : null; // two long arms at the sides of the face instead of the short tentacles (?arms=0 = the old tentacles)
     if (glassesFromQuery()) attachGlasses(root, planet); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
-    return { root, real: true, error: null, tick: (dt) => a.tick?.(dt), dispose: () => { root.removeFromParent(); a.dispose(); } };
+    return { root, real: true, error: null, tick: (dt) => { a.tick?.(dt); arms?.update(dt); }, dispose: () => { root.removeFromParent(); a.dispose(); } };
   } catch (e) {
     console.warn('moon3d: the planet Bati could not be built', e);
     return { root, real: false, error: String((e as Error)?.message ?? e), tick: () => {}, dispose: () => root.removeFromParent() };

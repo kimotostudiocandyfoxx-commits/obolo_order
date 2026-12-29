@@ -80,3 +80,15 @@ export function flipReport(rider: { animal: { root: THREE.Object3D } }): { hemTr
     if (hem[i0] + hem[i1] + hem[i2] >= 2) { hemTris++; if (f) flipped++; } }
   return { hemTris, flipped, pct: hemTris ? (100 * flipped) / hemTris : 0, allFlipped, tris: T };
 }
+
+/** Mercury arms: the smallest distance (mount-root units) from the two arm tubes to the rider's skinned vertices and to the glasses, and how far the arms stay from the bowl. Arms are children of the carrier: world positions are used. */
+export function armsClearance(rider: Rider | null, mount: Mount): { armsToRider: number | null; armsToGlasses: number | null; armsToBowl: number | null; armVerts: number } | null {
+  const arms = mount.root.getObjectByName('batiArms') as THREE.Mesh | null; if (!arms) return null; mount.root.updateMatrixWorld(true);
+  const ap = arms.geometry.attributes.position; const A: THREE.Vector3[] = []; for (let i = 0; i < ap.count; i += 2) A.push(new THREE.Vector3().fromBufferAttribute(ap, i).applyMatrix4(arms.matrixWorld));
+  const minTo = (pts: THREE.Vector3[]) => { let best = 1e9; for (const p of pts) for (const a of A) { const d = p.distanceToSquared(a); if (d < best) best = d; } return Math.sqrt(best); };
+  const sc = mount.root.getWorldScale(new THREE.Vector3()).x || 1; let toRider: number | null = null;
+  if (rider) { let sm: THREE.SkinnedMesh | null = null; rider.animal.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) sm = o as THREE.SkinnedMesh; }); const mesh = sm as unknown as THREE.SkinnedMesh; mesh.skeleton.update(); const P: THREE.Vector3[] = []; const pos = mesh.geometry.attributes.position; for (let i = 0; i < pos.count; i += 4) { const p = new THREE.Vector3().fromBufferAttribute(pos, i); mesh.applyBoneTransform(i, p); P.push(p.applyMatrix4(mesh.matrixWorld)); } toRider = minTo(P) / sc; }
+  const g = mount.root.getObjectByName('batiGlasses'); let toGl: number | null = null; if (g) { const P: THREE.Vector3[] = []; g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { const pa = m.geometry.attributes.position; for (let i = 0; i < pa.count; i += 5) P.push(new THREE.Vector3().fromBufferAttribute(pa, i).applyMatrix4(m.matrixWorld)); } }); toGl = P.length ? minTo(P) / sc : null; }
+  let toBowl: number | null = null; if (mount.bowl) { const bp = mount.bowl.geometry.attributes.position; const P: THREE.Vector3[] = []; for (let i = 0; i < bp.count; i += 4) P.push(new THREE.Vector3().fromBufferAttribute(bp, i).applyMatrix4(mount.bowl.matrixWorld)); toBowl = minTo(P) / sc; }
+  return { armsToRider: toRider, armsToGlasses: toGl, armsToBowl: toBowl, armVerts: A.length };
+}
