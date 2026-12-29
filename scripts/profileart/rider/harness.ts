@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { createMount, createRider, MOUNT_TUNE, type Mount, type Rider, type RideForm } from '@/lib/rider/rider';
 import { RIDE_DEFAULT } from '@/lib/rider/ridePose';
-import { clipReport, flipReport, bowlEscape } from '@/lib/rider/clipCheck';
+import { clipReport, flipReport, bowlEscape, armsClearance } from '@/lib/rider/clipCheck';
 import { createBati, type BatiCompanion } from '@/components/moon3d/avatar';
 import { loadAnimal3d } from '@/lib/animal3d/loadAnimal';
 import { bakeRiderSprite, createBakeEnv, riderSnapKey } from '@/lib/rider/bakeRider';
@@ -68,10 +68,11 @@ const api = {
   stepBare(dt: number, n = 1) { for (let i = 0; i < n; i++) bare?.tick(dt); },
   /** camera on the glasses: yaw / pitch in deg, dist in multiples of the lens radius */
   drawFace(yaw: number, pitch: number, dist: number, fov = 28) { const root = bare?.root ?? mount?.root; const g = root?.getObjectByName('batiGlasses'); if (!root || !g) return false; root.updateMatrixWorld(true); const c = (g.userData.eyeCentre as THREE.Vector3).clone(); g.parent!.localToWorld(c); const er = (g.userData.er as number) * g.getWorldScale(new THREE.Vector3()).x; const d = dist * er; const p = (pitch * Math.PI) / 180, y = (yaw * Math.PI) / 180; camera.fov = fov; camera.aspect = W / H; camera.updateProjectionMatrix(); camera.position.set(c.x + Math.sin(y) * Math.cos(p) * d, c.y + Math.sin(p) * d, c.z + Math.cos(y) * Math.cos(p) * d); camera.lookAt(c); renderer.render(scene, camera); return true; },
+  clearance() { return mount ? armsClearance(rider, mount) : null; },
   escape() { return mount?.bowl ? bowlEscape(mount) : null; },
   flips() { return rider ? flipReport(rider) : null; },
   /** fly for `sec` seconds (30 fps steps) and sample the clip + hem-flip reports every `every` seconds: the worst of each */
-  sweep(sec: number, every = 0.4, k = 1) { const out = { maxInside: 0, maxDepth: 0, maxPct: 0, maxFlipPct: 0, maxFlipped: 0, hemTris: 0, samples: 0 }; if (!rider || !mount) return out; let t = 0, nx = 0; while (t < sec) { flightAt(t, mount.root, k); rider.update(1 / 30); t += 1 / 30; if (t >= nx) { nx += every; const c = clipReport(rider, mount); const f = flipReport(rider); out.maxInside = Math.max(out.maxInside, c.inside); out.maxPct = Math.max(out.maxPct, c.insidePct); out.maxDepth = Math.max(out.maxDepth, c.maxDepth); out.maxFlipPct = Math.max(out.maxFlipPct, f.pct); out.maxFlipped = Math.max(out.maxFlipped, f.flipped); out.hemTris = f.hemTris; out.samples++; } } return out; },
+  sweep(sec: number, every = 0.4, k = 1) { const out: Record<string, number> = { minArmsToRider: 9, minArmsToGlasses: 9, minArmsToBowl: 9, maxInside: 0, maxDepth: 0, maxPct: 0, maxFlipPct: 0, maxFlipped: 0, hemTris: 0, samples: 0 }; if (!rider || !mount) return out; let t = 0, nx = 0; while (t < sec) { flightAt(t, mount.root, k); rider.update(1 / 30); t += 1 / 30; if (t >= nx) { nx += every; const c = clipReport(rider, mount); const f = flipReport(rider); out.maxInside = Math.max(out.maxInside, c.inside); out.maxPct = Math.max(out.maxPct, c.insidePct); out.maxDepth = Math.max(out.maxDepth, c.maxDepth); out.maxFlipPct = Math.max(out.maxFlipPct, f.pct); out.maxFlipped = Math.max(out.maxFlipped, f.flipped); out.hemTris = f.hemTris; out.samples++; const cl = armsClearance(rider, mount); if (cl) { if (cl.armsToRider !== null) out.minArmsToRider = Math.min(out.minArmsToRider, cl.armsToRider); if (cl.armsToGlasses !== null) out.minArmsToGlasses = Math.min(out.minArmsToGlasses, cl.armsToGlasses); if (cl.armsToBowl !== null) out.minArmsToBowl = Math.min(out.minArmsToBowl, cl.armsToBowl); } } } return out; },
   frameInfo() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
 };
 (window as unknown as { __r: typeof api }).__r = api;

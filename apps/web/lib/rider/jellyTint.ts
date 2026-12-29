@@ -13,7 +13,7 @@ const isTinted = (m: THREE.Material) => !!(m.userData as { jellyTint?: boolean }
 export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuery()): number {
   const box = new THREE.Box3().setFromObject(root); const y0 = box.min.y, y1 = box.max.y; let n = 0; const done = new Set<THREE.Material>();
   root.traverse((o) => {
-    const mesh = o as THREE.Mesh; if (!mesh.isMesh || mesh.name === 'riderBowl' || mesh.name === 'batiGlasses') return;
+    const mesh = o as THREE.Mesh; if (!mesh.isMesh || mesh.name === 'riderBowl' || mesh.name === 'batiGlasses' || mesh.name === 'batiArms' || mesh.name === 'batiCap') return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     mats.forEach((m, i) => {
       if (m.side === THREE.BackSide || done.has(m) || isTinted(m)) return; const mm = m as THREE.MeshStandardMaterial; if (!mm.map && !(mm.color && mm.vertexColors)) return;
