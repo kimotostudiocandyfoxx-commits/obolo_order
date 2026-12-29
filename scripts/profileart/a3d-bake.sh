@@ -28,8 +28,9 @@ declare -A CLASP=([cat]="1")
 declare -A TAIL=([cat]="1" [dog]="1")
 # geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
 declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="" [fox]="")
-# fox only, LAST (after the sole): seven more procedural tails next to the Tripo tail = EIGHT (a3d-tails8.mjs, PROFILE-3D.md section 7k); rig/build.mjs binds them to the shared tail bones
-declare -A TAILS8=([fox]="1")
+# fox only, LAST (after the sole): seven more procedural tails = EIGHT (a3d-tails8.mjs, PROFILE-3D.md section 7k). OFF by default: the owner rejected 8 tails, ONE tail is final. Enable only for reference: A3D_TAILS8=1 ./a3d-bake.sh (rig/build.mjs binds them to the shared tail bones)
+declare -A TAILS8=()
+[ "${A3D_TAILS8:-0}" = 1 ] && TAILS8=([fox]="1")
 # after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
 mkdir -p $W/out $W/base
 for a in $A; do

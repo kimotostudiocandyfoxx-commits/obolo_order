@@ -68,7 +68,7 @@ export type AvatarModel = {
   /** the skinned / plain mesh of this instance */
   mesh: THREE.Mesh;
   material: ReturnType<typeof createAnimalMaterial>;
-  /** switch the member colour, the look and the robe pattern (classic | whitish | ombre; absent / unknown = classic) without rebuilding (the look textures are fetched on first use); resolves when the look is ready. */
+  /** switch the member colour, the look and the robe pattern (classic | whitish | ombre | deep | midnight; absent / unknown = classic) without rebuilding (the look textures are fetched on first use); resolves when the look is ready. */
   setStyle(colour: MemberColorId, look?: LookId | null, robe?: string | null): Promise<void>;
   /** the last style handed to setStyle */
   style: AvatarStyle;

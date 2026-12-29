@@ -23,13 +23,8 @@ const mat = createAnimalMaterial({ map: orig.map!, maskA: await loadTex(`${base}
 const looksMeta = await (await fetch(`${base}/${animal}.looks.json`)).json().catch(() => null);
 const looksTex: Record<string, { ovA: THREE.Texture | null; ovB: THREE.Texture | null }> = {};
 if (looksMeta) for (const l of ['soft', 'normal', 'bold']) looksTex[l] = { ovA: await loadOpt(`${base}/${animal}.look-${l}.A.png`), ovB: looksMeta.looks[l].tint ? await loadOpt(`${base}/${animal}.look-${l}.B.png`) : null };
-// REJECTED candidates, kept only so the contact sheet can show them next to the chosen patterns (not in the app)
-const rejected = (t: any[], id: string) => { const o = t.slice(), r = t[1], tr = t[2], b = t[3]; const cl = (x: number, a: number, c: number) => Math.min(c, Math.max(a, x));
-  if (id === 'deep') { o[1] = { L: cl(r.L - 0.26, 0.42, 0.62), C: Math.min(0.17, r.C * 1.25), h: r.h }; o[2] = { L: 0.965, C: 0.022, h: 85 }; o[3] = { L: cl(r.L - 0.2, 0.46, 0.68), C: Math.min(0.17, r.C * 1.2), h: r.h }; }
-  if (id === 'midnight') { o[1] = { L: 0.30, C: 0.05, h: r.h }; o[2] = { L: 0.86, C: Math.min(0.15, tr.C * 1.4), h: tr.h }; o[3] = { L: 0.8, C: Math.min(0.15, b.C * 1.2), h: b.h }; }
-  return o; };
 const applyColourLook = (colour: string, look: string | null, robe = 'classic') => {
-  const isRej = robe === 'deep' || robe === 'midnight'; const tints = isRej ? rejected(tintsOf(animal as any, colour as any), robe) : tintsOf(animal as any, colour as any, robe as any); (mat as any).setRobeHem(robeHem(tintsOf(animal as any, colour as any), robe as any));
+  const tints = tintsOf(animal as any, colour as any, robe as any); (mat as any).setRobeHem(robeHem(tintsOf(animal as any, colour as any), robe as any));
   if (!look || !looksTex[look]) { mat.setTints(tints); mat.setLook(null); return; }
   const rt = recolourTintsFor(animal as any, look as any, tints).slice(); if (looksMeta?.blushFur && rt[7] && tints[7] && (rt[7]!.L !== tints[7]!.L || rt[7]!.C !== tints[7]!.C || rt[7]!.h !== tints[7]!.h)) rt[7] = looksMeta.blushFur;
   mat.setTints(rt);
