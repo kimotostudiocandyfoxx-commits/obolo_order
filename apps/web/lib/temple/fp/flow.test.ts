@@ -47,9 +47,9 @@ describe('start flow', () => {
     expect(s).toMatchObject({ step: 'exit', dressed: true, avatar: { animal: 'dog', colour: 'ruri', look: 'bold' } });
   });
   it('robe pattern: absent = classic (a saved avatar stays byte-identical), picked in the robe tab, saved with 「きる」, a bad id is ignored on load', () => {
-    expect(DEFAULT_AVATAR).not.toHaveProperty('robe'); expect(ROBE_IDS).toEqual(['classic', 'whitish', 'ombre']); expect(DEFAULT_ROBE).toBe('classic');
+    expect(DEFAULT_AVATAR).not.toHaveProperty('robe'); expect(ROBE_IDS).toEqual(['classic', 'whitish', 'ombre', 'deep', 'midnight']); expect(DEFAULT_ROBE).toBe('classic');
     expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal' })).toBe(true); expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'ombre' })).toBe(true);
-    expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'deep' })).toBe(false);
+    expect(isAvatar({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'nope' })).toBe(false);
     let s = go(initialState(), { t: 'goto', step: 'hall' }, { t: 'at-curtain' }); s = reduce(s, { t: 'draft', avatar: { ...s.draft!, robe: 'whitish' } });
     s = reduce(s, { t: 'dressed' }); expect(s.avatar).toEqual({ animal: 'cat', colour: 'sakura', look: 'normal', robe: 'whitish' });
     const st = store(); save(st, s); expect(load(st).avatar?.robe).toBe('whitish');
