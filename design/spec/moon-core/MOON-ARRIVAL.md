@@ -8,7 +8,7 @@ Owner request: after the rocket launches from the Earth Temple (TEMPLE.md Stage 
 |---|---|
 | pure timeline + state machine + hand-off flag (tested) | `apps/web/lib/moon3d/arrival.ts`, `arrival.test.ts` (19 tests) |
 | the play (descent, touchdown, then the existing entrance machine's openingOut -> goOut -> closingOut), camera | `apps/web/components/moon3d/rocketPlay.ts` (`arrive()`, `camera()`), `lib/moon3d/rocket.ts` (`enterCam` got an optional wide view, `ARRIVAL_DOOR_VIEW`) |
-| the animal that walks out (the ONE avatar loader, skeleton walk clips) | `apps/web/components/moon3d/arrivalFigure.ts` (uses `lib/avatar/load.ts loadAvatarModel`, `lib/temple/walkRig.ts WalkDriver`: imported, not edited) |
+| the animal that walks out = the plaza hero (the ONE avatar loader, skeleton walk clips) | `apps/web/components/moon3d/animalHero.ts` (`lib/avatar/load.ts loadAvatarModel`, `lib/temple/walkRig.ts WalkDriver`: imported, not edited); `arrivalFigure.ts` deleted |
 | world glue (option `arrival`, the animal placed on the hero's pose, `world.arrival()` read-out, QA manual time `__moonManual` / `world.step(dt)`) | `apps/web/components/moon3d/moonWorld.ts`, `Moon3DLab.tsx`, `Moon3DPlaza.tsx` (the veil waits for the rocket model, 6 s at most) |
 | temple -> Moon hand-off | `apps/web/components/temple/TempleHall.tsx` `goPlanet` (two lines: `arrivalArm(sessionStorage, 'earth')` when the picked planet is the Moon) |
 | QA page | `/lab/moonarrive?animal=&colour=&look=&robe=` (default dog / sakura; `arrival=0` = off) |
@@ -44,8 +44,8 @@ All input is ignored while it plays (`rocket.busy()`), the arrival cannot be can
 ## 5. Budgets (390x844, software GL, `world.stats()` peak over the whole arrival with the animal showing)
 24 draws / 39k triangles (limits 45 / 80k). The animal is ONE skinned draw (~12k triangles) only while it shows; nothing is drawn while it is hidden. No new textures (the avatar's own), no new files in `public`.
 
-## 6. What the hand-off is NOT yet (needs the Moon hero lane)
-The plaza's controlled hero is still the Moon figure (the Moon body with the member's head, CONSISTENCY-PLAN §9: the Moon hero lane is separate). So the sequence shows the animal and, at the hand-off, a cloud puff covers the swap to the Moon figure. When the Moon hero lane makes the plaza hero the unified animal (`loadAvatarModel` under `player`), delete the swap: `arrivalFigure.ts` is only the stand-in and `give` simply keeps showing the same figure. What is needed there: the plaza's `player` group has to take an `AvatarModel` (its rig driven by `WalkDriver` from `P.speed` / `P.yaw` exactly as `moonWorld` already does for the arrival figure), the hero's drawn height (`world.heroHeight()` is 1.2 scene units; the arrival figure uses `ARRIVAL_FIG_H = 1.15`) and the Moon's run speed gait scale.
+## 6. The hand-off has no swap any more (Moon hero lane, done)
+The plaza's controlled hero is now the unified animal itself (`loadAvatarModel`, CONSISTENCY-PLAN §9.1): the animal that walks out of the door is the hero, so `arrivalFigure.ts` and the cloud puff that covered the swap are deleted and `give` only returns the controls. The hero is hidden during the descent / landing (the entrance machine's own hide), walks out under the door's lift / shrink profile, and its rig is driven by `WalkDriver` from the ground it covers (figure height 1.15 scene units = `world.heroHeight()` 1.2 within the model's proportions). With no spec / a failed load the kit body walks out as before. `world.arrival().fig` is now the hero read-out (`shown`, `kind`, `clip`, `tris`, pose); `ok` = the hero is the animal.
 
 ## 7. QA
 `/lab/moonarrive?animal=wolf&colour=mint&look=soft` in manual time:

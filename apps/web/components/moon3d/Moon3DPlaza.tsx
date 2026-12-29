@@ -21,7 +21,7 @@ if (typeof window !== 'undefined') {
   if (summonOn(q.get('summon'))) void loadShellGlb();
 }
 
-type Booted = { __moon3d?: { world?: { arrival?: () => { on: boolean }; rocket?: unknown } } };
+type Booted = { __moon3d?: { world?: { arrival?: () => { on: boolean }; rocket?: unknown; heroInfo?: () => { kind: string; tris: number } } } };
 
 export function Moon3DPlaza(props: Moon3DLabProps = {}) {
   const [mounted, setMounted] = useState(false);
@@ -33,8 +33,10 @@ export function Moon3DPlaza(props: Moon3DLabProps = {}) {
     const t0 = performance.now();
     // the Moon ARRIVAL (lib/moon3d/arrival.ts) starts when the rocket model is in: the veil waits for it (6 s at most), so the first thing seen is the rocket in the sky, not the empty plaza
     const arrivalWaits = () => { const w = (window as unknown as Booted).__moon3d?.world; return !!w?.arrival?.().on && !w.rocket && performance.now() - t0 < 6000; };
+    // the unified 3D animal hero (CONSISTENCY-PLAN §9, Moon hero lane) is still loading (its kind stays 'animal' with 0 triangles until the model is in; a failed load turns it into the kit body): the veil waits for it too (6 s at most), so it never pops in
+    const heroWaits = () => { const h = (window as unknown as Booted).__moon3d?.world?.heroInfo?.(); return !!h && h.kind === 'animal' && h.tris === 0 && performance.now() - t0 < 6000; };
     const tick = () => {
-      if ((window as unknown as Booted).__moon3d && !arrivalWaits() && ++n >= 3) { setVeil('fading'); t = window.setTimeout(() => setVeil('off'), 700); return; }
+      if ((window as unknown as Booted).__moon3d && !arrivalWaits() && !heroWaits() && ++n >= 3) { setVeil('fading'); t = window.setTimeout(() => setVeil('off'), 700); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
