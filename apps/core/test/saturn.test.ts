@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { and, eq, getTableColumns, getTableName } from 'drizzle-orm';
-import { DEFAULT_VOICE_GENRE, SATURN_GENRES, SATURN_GENRE_WORDS, type OrbDto } from '@obolo/core-types';
+import { VOICE_DEFAULT_TEXT, DEFAULT_VOICE_GENRE, SATURN_GENRES, SATURN_GENRE_WORDS, type OrbDto } from '@obolo/core-types';
 import { blocks, friendships, media, users, works, workVersions } from '../src/db/schema';
 import { collects, saturnSeen, saturnTables } from '../src/db/schema-collect';
 import { reports } from '../src/db/schema-chat';
@@ -53,7 +53,7 @@ const makeVoice = async (x: MoneyWorld, u: string, body: Record<string, unknown>
 };
 
 /** a voice written straight into the tables (fast feed fixtures): posted `ageH` hours before the clock */
-async function seedVoice(owner: string, name: string, o: { ageH?: number; genre?: string; sec?: number; check?: string; takenBack?: boolean; kind?: string } = {}) {
+async function seedVoice(owner: string, name: string, o: { ageH?: number; genre?: string; sec?: number; check?: string; takenBack?: boolean; kind?: string; text?: string } = {}) {
   const id = idOf(`sv:${name}`);
   const mid = idOf(`sv-m:${name}`);
   await w.db.insert(media).values({ id: mid, ownerId: owner, kind: 'audio', mime: 'audio/mp4', bytes: 5000, sha256: sha(`sv:${name}`), storageKey: `m/${owner.slice(0, 2)}/${owner}/${mid}.m4a`, state: 'ready', meta: { seconds: o.sec ?? 20 }, test: true });
@@ -61,7 +61,7 @@ async function seedVoice(owner: string, name: string, o: { ageH?: number; genre?
     id, ownerId: owner, kind: o.kind ?? 'voice', title: name, genre: o.genre ?? 'murmur', checkState: o.check ?? 'ok', test: true,
     postedAt: new Date(w.clock().getTime() - (o.ageH ?? 1) * HOUR), takenBackAt: o.takenBack ? w.clock() : null,
   });
-  await w.db.insert(workVersions).values({ workId: id, version: 1, mediaRefs: [{ role: 'audio', mediaId: mid }], payload: { sec: o.sec ?? 20 }, test: true });
+  await w.db.insert(workVersions).values({ workId: id, version: 1, mediaRefs: [{ role: 'audio', mediaId: mid }], payload: { sec: o.sec ?? 20, ...(o.text ? { text: o.text } : {}) }, test: true });
   return id;
 }
 const feed = async (as: string, q = '') => (await w.req('GET', `/v1/planets/saturn/orbs${q}`, as)).json() as { rows: { rowId: string; orbs: OrbDto[] }[]; cursor: string | null };
@@ -115,6 +115,25 @@ describe('the voice kind: rules, genre', () => {
     const fly = (await w.req('GET', `/v1/plazas/${u}/saturn/flying`, v)).json();
     expect(JSON.stringify(fly)).toContain('"genre":"food"');
   });
+  it('every voice carries text: the poster\'s (sanitised, at most 140), else the genre\'s calm default; never on other kinds', async () => {
+    const u = await w.user('tx-1');
+    const a = (await makeVoice(w, u, { genre: 'food', text: '  きょうの\n\tカレー　おいしかった \u0007 ' })).json();
+    expect(a.media).toMatchObject({ t: 'voice', text: 'きょうの カレー おいしかった' });
+    const b = (await makeVoice(w, u, { genre: 'pet' })).json();
+    expect(b.media.text).toBe(VOICE_DEFAULT_TEXT.pet);
+    expect((await makeVoice(w, u, { genre: 'vent', text: '   ' })).json().media.text).toBe(VOICE_DEFAULT_TEXT.vent);
+    const long = await makeVoice(w, u, { text: 'あ'.repeat(141) });
+    expect(long.statusCode).toBe(400);
+    expect((await makeVoice(w, u, { text: 'あ'.repeat(140) })).json().media.text).toHaveLength(140);
+    const m = await upload(w, u, 'image', IMG);
+    const art = await w.req('POST', '/v1/works', u, { kind: 'art', title: 'a', mediaId: m.id, text: 'x' });
+    expect(art.statusCode).toBe(400);
+    expect(art.json().details).toMatchObject({ field: 'text' });
+    // a voice written before this field (no text in its version) still shows the default
+    const old = await seedVoice(u, 'tx-old', { genre: 'retire' });
+    await w.db.update(workVersions).set({ payload: { sec: 20 } }).where(eq(workVersions.workId, old));
+    expect((await w.req('GET', `/v1/works/${old}`, await w.user('tx-viewer'))).json().media.text).toBe(VOICE_DEFAULT_TEXT.retire);
+  });
   it('refuses an unknown genre (400), and a genre on art (400)', async () => {
     const u = await w.user('vc-3');
     expect((await makeVoice(w, u, { genre: 'popular' })).statusCode).toBe(400);
@@ -163,7 +182,7 @@ describe('the orb feed', () => {
     await friends(V, F);
     await block(V, B);
     const ok = {
-      friend: await seedVoice(F, 'f-friend-1', { ageH: 2 }),
+      friend: await seedVoice(F, 'f-friend-1', { ageH: 2, text: 'こんにちは' }),
       stranger: await seedVoice(S, 'f-stranger-1', { ageH: 3, genre: 'pet', sec: 50 }),
     };
     const no = {
@@ -183,9 +202,11 @@ describe('the orb feed', () => {
     for (const id of Object.values(no)) if (id) expect(got).not.toContain(id);
     const orbs = f.rows.flatMap((r) => r.orbs);
     for (const row of f.rows) expect(row.orbs.length).toBeLessThanOrEqual(3);
+    const withText = orbs.find((o) => o.workId === ok.friend)!;
+    expect(withText.text).toBe('こんにちは');
     const strangerOrb = orbs.find((o) => o.workId === ok.stranger)!;
     expect(strangerOrb).toMatchObject({
-      source: 'recent', genre: 'pet', durationSec: 50, sizeClass: 3,
+      source: 'recent', genre: 'pet', text: VOICE_DEFAULT_TEXT.pet, durationSec: 50, sizeClass: 3,
       author: { userId: S, displayName: 'f-stranger', avatarSpec: { v: 1, kind: 'animal', animal: 'cat', colour: 'sky', look: 'soft' } },
     });
     expect(strangerOrb.mediaUrl).toMatch(/^https:\/\/media\.test\/m\//);
