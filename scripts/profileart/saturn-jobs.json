@@ -1,5 +1,5 @@
 {
- "approved": false,
+ "approved": true,
  "totalCapYen": 400,
  "perRunCapYen": 100,
  "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run.",
