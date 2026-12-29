@@ -84266,12 +84266,44 @@
     "design/mv-art/out/mikiemv/ac/s1-tp-door-i2-a.jpg"
    ],
    "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Recompose the reference exactly the same camera and composition (students' backs in the foreground, teacher standing at the front by the lectern), but the DOOR at the right is completely CLOSED: a closed wooden sliding door with frosted glass panes and a soft bright glow behind the glass; no person stands in the doorway and no figure is visible. Everyone else stays exactly as in the reference. Keep the chalkboard, window light and the room exactly as in the reference. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/p1-03-gap-g3c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/p1-03-gap-g3.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, cinematic depth. Hand-made painting, never a photograph. Edit the FIRST reference image. Keep EVERYTHING identical (classroom, students, desks, light, Souta and Yui, the camera angle) except Mikie in the right foreground, seen from behind: pull the camera back slightly so that her whole body from head to feet is inside the frame at the right edge, standing between the desks. Her lower body must be correct: below her navy blazer hem she wears a KNEE-LENGTH FLORAL skirt with large pink, blue and cream flowers (the skirt covers her knees); her right lower leg is a steel drill, her left leg wears a navy sock and a white sneaker. Her right arm (gatling gun, with the soy-sauce bottles) rests forward toward the empty desk between the boy and the girl. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/op-hw-26-bust",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/op-hw-26-pose-arm.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, cinematic depth. Hand-made painting, never a photograph. A bold hero bust-up shot of Mikie (65-year-old woman, wavy dark shoulder-length hair, round black sunglasses, navy blazer, pink blouse, pearl necklace) at the school gate, taken from slightly BELOW eye level with a wide lens: she looks straight into the camera with a confident, calm, closed-mouth expression, her whole head fully inside the frame. Behind her: pink cherry blossom branches, the school building and bright sun rays with lens flare, petals in the air. Her right arm (viewer's LEFT) is a gatling gun and her left arm (viewer's RIGHT) a single slim chrome J-hook, both at the lower corners of the frame. Same face, hair and costume as the first reference; it is the same moment as the first reference but much closer. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-tp-calm3-c",
-  "mikiemv/ac/raw/s1-tp-call2-c",
-  "mikiemv/ac/raw/s1-tp-door-i2-closed"
+  "mikiemv/ac/raw/p1-03-gap-g3c",
+  "mikiemv/ac/raw/op-hw-26-bust"
  ]
 }
