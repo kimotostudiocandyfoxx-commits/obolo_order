@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect } from 'react';
+import { atRocketPace } from '@/lib/moon3d/rocketSpeed';
 import { arrivalTake, DEFAULT_PALETTE, UNCOVER_S } from '@/lib/moon3d/brushCover';
 import { getBrushCover } from './brushCover';
 
@@ -26,8 +27,8 @@ export function BrushArrival({ planet }: { planet: string }) {
     let gone = false, t = 0;
     const t0 = performance.now();
     // hold until the page has drawn something (a canvas, or 5 s at most; at least 0.9 s of the painting is seen as the arrival), then uncover
-    const ready = () => { const waited = performance.now() - t0; return waited > 900 && (document.querySelector('canvas:not([aria-hidden])') != null || waited > 5000); };
-    const poll = () => { if (gone) return; if (!ready()) { t = window.setTimeout(poll, 100); return; } void b.animate(1, 0, UNCOVER_S * 1000).then(() => { if (!gone) b.release(); }); };
+    const ready = () => { const waited = performance.now() - t0; return waited > atRocketPace(900) && (document.querySelector('canvas:not([aria-hidden])') != null || waited > 5000); };
+    const poll = () => { if (gone) return; if (!ready()) { t = window.setTimeout(poll, 100); return; } void b.animate(1, 0, atRocketPace(UNCOVER_S * 1000)).then(() => { if (!gone) b.release(); }); };
     poll();
     return () => { gone = true; window.clearTimeout(t); };
   }, [planet]);

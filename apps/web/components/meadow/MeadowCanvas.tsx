@@ -22,6 +22,8 @@ import { idleWorksOf } from '@/lib/sky/islandWorks';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
+import { visitContext } from '@/lib/planet/visit';
+import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
 import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
 import { FX_RICH } from '@/lib/meadow/world';
 import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
@@ -175,6 +177,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     renderer.toneMapping = THREE.NoToneMapping;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
+    renderer.localClippingEnabled = true; // the rocket's ground plane (rocketLanding.ts clipAtGround): only materials that carry a clipping plane are affected
     const scene = new THREE.Scene();
     // Venus's cloud-terrace dusk (components/planet/dome): a warm peach sky and fog; every other planet keeps the meadow's
     const DOME = isDome();
@@ -737,6 +740,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
     const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
     if (seats) add('seats', seats.group);
+    // the member's Moon furniture linked to this planet stands left of My ~'s entrance (components/planet/planetFurniture.ts; own plaza only, decoration only, ?moonfurn=0 hides it): its design follows the Moon's layout
+    if (!island && visitContext() === null && QS('moonfurn', '1') !== '0') keep(mountPlanetFurniture({ scene, planet: currentPlanet().id, material: () => toon({ vertexColors: true }, 'moonfurn') }));
 
     // the oshi trees' doors (oshiDoor.ts, owner 12/19): one instanced card draw; entry is only by tapping a door (pick below)
     // (Mercury's reef islands carry their own modelled doors: no card there; their islands keep the whole-island tap until reefWorld exposes door spots)

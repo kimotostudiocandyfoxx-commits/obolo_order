@@ -98,7 +98,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   });
   const [settings, setSettings] = useState<InteriorSettings>(() => {
     const s = loadSettings();
-    return { ...s, hints: q.get('hints') === '1' ? false : s.hints };
+    return { ...s, hints: true /* the hand hints are removed: owner 2026-12-29 */ };
   });
   // round / square: the shared winged-frame setting (lib/frame/shape, key obolo.frameShape), the same in every place that shows works
   const shape = useFrameShape();

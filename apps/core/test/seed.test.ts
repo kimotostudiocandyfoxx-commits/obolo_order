@@ -21,10 +21,11 @@ describe('seed', () => {
     expect(() => assertSeedAllowed('real')).toThrow(/CORE_ENV=test/);
     expect(() => assertSeedAllowed('test')).not.toThrow();
   });
-  it('fills 6 named users + 1 viewer, every row flagged test = true', async () => {
-    expect(await count('users')).toBe(7);
+  it('fills the cast (6 named users, the viewer and the SEED-PLAN extras), every row flagged test = true', async () => {
+    expect(await count('users')).toBe(SEED_USERS.length);
+    expect(SEED_USERS.length).toBeGreaterThanOrEqual(28);
     for (const t of ['users', 'friendships', 'plazas', 'media', 'works', 'work_versions']) expect(await count(t, 'NOT test'), t).toBe(0);
-    expect(await count('users', `kind = 'test'`)).toBe(7);
+    expect(await count('users', `kind = 'test'`)).toBe(SEED_USERS.length);
     expect(SEED_USERS.map((u) => u.name).slice(0, 6)).toEqual(['ミオ', 'ソラ', 'ハル', 'ミナ', 'ユキ', 'リク']);
   });
   it('works per plaza = the web mock (inside + flying + 3 hidden extras): Jupiter art, Mercury song; plazas with at most 8 oshi', async () => {

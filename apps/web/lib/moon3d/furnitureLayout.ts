@@ -62,5 +62,10 @@ export const LAYOUT_KEY = 'moon3d.furn.layout.v1';
 export function loadLayout(kv: KV | null, key = LAYOUT_KEY): FurnLayout {
   try { const s = kv?.getItem(key); return s ? parseLayout(JSON.parse(s)) : defaultLayout(); } catch { return defaultLayout(); }
 }
-export function saveLayout(kv: KV | null, l: FurnLayout, key = LAYOUT_KEY): void { try { kv?.setItem(key, JSON.stringify(l)); } catch { /* private mode: the layout lives for the page */ } }
+/** fired on `window` after every save: the planet scenes of the same page (a client-side navigation keeps the module state) redraw their furniture at once; other tabs get the browser's `storage` event */
+export const FURN_LAYOUT_EVENT = 'furnLayoutChanged';
+export function saveLayout(kv: KV | null, l: FurnLayout, key = LAYOUT_KEY): void {
+  try { kv?.setItem(key, JSON.stringify(l)); } catch { /* private mode: the layout lives for the page */ }
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(FURN_LAYOUT_EVENT)); } catch { /* no window */ }
+}
 export const browserKv = (): KV | null => { try { return typeof window === 'undefined' ? null : window.localStorage; } catch { return null; } };

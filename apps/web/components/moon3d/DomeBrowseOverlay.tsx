@@ -184,7 +184,6 @@ export function DomeBrowseOverlay({ opened, hint, reduced, onClose, ui, api, ren
   return (
     <>
       {ui && api && !opened && <EditUi ui={ui} api={api} rename={rename ?? null} onRenameDone={onRenameDone ?? (() => undefined)} accent={accent} pl={pl} />}
-      {hint && !opened && !(ui?.edit) && <BrowseHint pl={pl} />}
       {opened && <OpenedView opened={opened} reduced={reduced} onClose={onClose} pl={pl} onFly={onFly} />}
     </>
   );

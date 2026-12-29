@@ -116,3 +116,37 @@ Eight bursts over 0.95 s (was four), each 3.2x the plaza's stroke size, 2.2x the
 `?meadow=0` always shows the common home. **Everything else is unchanged**: a plain visit still shows the common planet home (`NewPlanetScreen` -> `LivePlanetHome`, with its works / cast / goods / profile sections) because the meadow does not carry all of those; flipping the cutover flag is a release decision, not made here. Same sign-in wall and header frame (`RequireAuth`, `PlanetShell`, `DemoBanner`).
 Not done: the meadow has no entry to the common home's sections; before the cutover flag goes on, decide whether they move into the meadow's rooms or stay reachable from a link.
 Evidence (11.1 / 11.2): `design/concepts/moon/jupiter-departure/` : `p390-departure.mp4` (iPhone 390x844 dsf3, 12 fps manual time: the sky planet token -> the card (Moon / Earth) -> 「のる」 -> the rocket appears from the floor with the big strokes -> the animal walks to the door and boards -> launch -> the brush cover; the hand-over is not taken in the film), `p390-landing-vanish.mp4` (the landing with the enlarged vanish), `stills-p360.jpg`, `stills-p430.jpg`, `stills-ipad820.jpg` (card / appearing / boarding / launch). Recorder: `apps/web/scripts/e2e/moonjourney-video.mjs jdepart|jupiter`. Tests: `lib/moon3d/{departure,landing,destinations,jupiterEntry}.test.ts`, `e2e/jupland.spec.ts` (the departure phases, the card lists Moon + Earth and never Jupiter). The real `/jupiter` route was NOT run in `next dev` (the dev server is OOM-killed compiling it on this machine); its gate is unit-tested and typechecked.
+
+## 12. Update 2026-12-29 (latest): sink / rise at full size from the ground, no idle start, ONE rocket pace (1.25x), hints removed
+### 12.1 Vanish and appear (owner: 「小さくなって消えるのではなく、大きさはそのまま下に吸い込まれる。エフェクトも地面から」)
+- The rocket never changes size. It sinks straight down (`vanishPose`: 0 -> 1.05 rocket heights) and rises the same way when it appears (`appearBelow`: 1.05 -> 0, smooth, never above the floor). The part under the floor is CLIPPED by the ground plane (`GROUND_CLIP`, y = 0, `clipAtGround` on every rocket material; `MeadowCanvas` sets `renderer.localClippingEnabled`).
+- The brush strokes come OUT OF THE GROUND: the vanish bursts spawn at the footprint on the floor (`bigVanish`: y 0.05, a low band, spread 7x) and fly up and out; the appear strokes sweep up from the floor round the footprint (a low band, area 6) while the hull rises.
+### 12.2 The landing starts moving (owner: 「最初の1秒を切って、降りてくるところからスタート」)
+`ARR.HOLD` is 0: the descent begins at once (the rocket is already falling in the first frame); the old 1 s hang in the sky is gone from the real sequence and so from the films.
+### 12.3 ONE rocket pace: `ROCKET_SPEED = 1.25` (`lib/moon3d/rocketSpeed.ts`)
+The pure timelines keep their designed seconds (and their tests); the drivers advance them `ROCKET_SPEED` times faster, so every pause, ease tail, door and cover is 0.8x as long with the same curves. Walking is not sped (the walkers move at the world's speed); only the waits round it shrink. Applied in: `rocketPlay.frame` (entrance machine, arrival, launch, cover hold: the Moon, Jupiter landing and departure), the door tween (`rocketModel`), the Jupiter vanish / appear clocks, the temple's door play (`hallDoor`), launch (`hallLaunch.frame`), arrival (`TempleStart`), and the brush cover real-time animations (`atRocketPace`: `BrushArrival`, `TempleHall`, `TempleStart`). Change the one number to tune.
+
+| scene | before (s) | after (s) |
+|---|---|---|
+| Moon / Jupiter arrival: descent to touchdown | 1.0 hang + 4.2 fall = 5.2 | 3.4 (no hang) |
+| landing settle (squash, puffs) | 1.0 | 0.8 |
+| descent + settle until the door starts | 6.2 | 4.2 |
+| door open / close | 0.75 / 0.6 | 0.6 / 0.48 |
+| launch: anticipation / lift to the cover / cover / total | 1.6 / 3.6 / 3.0 / 8.2 | 1.3 / 2.9 / 2.4 / 6.6 |
+| launch return hold + uncover (a launch that does not hand over) | 2.2 | 1.8 |
+| brush cover lifting on arrival | 1.8 | 1.4 |
+| Jupiter vanish (sink) | 2.1 | 1.7 |
+| Jupiter appear (rise) | 1.8 | 1.4 |
+| temple launch (to the seam) | 8.3 | 6.6 |
+| temple arrival: landing drop / settle | 1.9 / 0.35 | 1.5 / 0.3 |
+| hand-over `give` pause | 0.45 | 0.36 |
+
+### 12.4 The HINT is removed (owner: 「ヒントのような機能は一切消して。最後に必要ならつける」) — removed; add back only if needed at the very end
+Removed (the painted finger / swipe-hand, chevrons and first-run hint texts):
+- Meadow first-run hand hint `components/meadow/MeadowHint.tsx` (file deleted, its mount in `MeadowLab` removed) — this was the finger seen in the rocket films.
+- Planet warp hint `components/planet/warp/WarpHint.tsx` (file deleted, mount in `PlanetWarp` removed).
+- `components/interior/Hand.tsx`: `HandIcon`, `SwipeHint` and `DownChevron` now render nothing; that switches off every caller: Showtime (its hint effect removed), `OshiTreeRoom` and `InteriorRoom` (hints always "seen", `?hints=1` no longer shows them), `MeadowLab` / sky rooms.
+- Sky first-visit texts `SkyLab` 「島をタップで、そこへ飛ぶよ」 and `IslandLab` 「ちょうをタップで作品…」 (timers removed).
+- Moon plaza dome browser: the first-time swipe hint (`BrowseHint` is no longer mounted in `DomeBrowseOverlay`; `hintSeen` / `markHintSeen` are kept as no-ops for their callers).
+NOT removed (not a finger button; they are the shows' own instruction lines and flow notes): the planet shows' `InkLine` hints (Venus dial / surf, Uranus, Pluto meteor / sled, Neptune aqua), `PlanetTrip` swipe chevron, `TripLab` sky hint, `TreePanel2` pulse, `useGestures` `gesture-hint`, `TempleStart` `data-fp-hint` (first-person walk instruction), `BatiHint` (a note about quieter effects), login `data-hint`, `HandHint` (story; unused). Say the word and they go too.
+Evidence (section 12): `design/concepts/moon/rocket-pace125/` (iPhone 390x844 dsf3, 12 fps manual time, at ROCKET_SPEED 1.25, no hint finger): `p390-journey.mp4` (Moon boarding -> card -> launch + cover, then the Jupiter landing from the first falling frame -> door -> the animal walks out -> the rocket sinks at full size with the strokes from the ground; 3.3 MB), its parts `p390-moon.mp4` / `p390-landing-vanish.mp4`, and `p390-departure.mp4` (Jupiter: card -> the rocket rises out of the floor at full size with strokes from the ground -> boarding -> launch). The 360 / 430 / iPad stills of the earlier folders (`jupiter-landing/`, `jupiter-departure/`) are from the old pace and were not re-shot: the dev server kept being OOM-killed on this machine.

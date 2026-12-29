@@ -23,13 +23,14 @@ import { useGekioshi } from './useGekioshi';
 import { inBluena, loadInbox } from '@/lib/gekioshi/inbox';
 import { MeadowFocus } from './cutin/MeadowFocus';
 import { useKeySteer } from '@/lib/input/parity';
-import { MeadowHint } from './MeadowHint';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
+import { entranceFurniture, entranceSolid } from '@/lib/moon3d/planetFurniture';
+import { furnLayoutSource } from '@/lib/moon3d/furnitureLayoutSource';
 import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
 import { isLibrary, libraryWordOf } from '@/components/planet/library/libraryWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
@@ -49,7 +50,7 @@ import { ringsView } from '@/lib/interior/rings';
 import { plazaOwnerKey } from '@/lib/interior/mock';
 import { memberColorFromSearch } from '@/lib/planet/memberColor';
 import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, getPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
-import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
+import { setVisitContext, visitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
 import { hostShowSource } from '@/lib/planet/hostShow';
@@ -483,7 +484,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   }, []);
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
   // the sofa and the tree seats are solid wherever they are drawn (MeadowCanvas: the sofa at home, the seats with Showtime on)
-  useEffect(() => { st.solids = showtimeOn() ? [SOFA_SOLID, ...seatSpots.map(seatSolid)] : []; }, [st, seatSpots]);
+  useEffect(() => { const mf = entranceSolid(currentPlanet().id), own = visitContext() === null && !!mf && entranceFurniture(currentPlanet().id, furnLayoutSource().read()) !== null; st.solids = [...(showtimeOn() ? [SOFA_SOLID, ...seatSpots.map(seatSolid)] : []), ...(own && mf ? [mf] : [])]; }, [st, seatSpots]);
   const showCtx = () => ({
     planet: planetProvider().planet, selfId: SELF_ID, now: Date.now(), pushed: pushed.map((p) => p.categoryId),
     dachi: st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) })),
@@ -783,7 +784,6 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
           <button onClick={() => hud.preview && keepFriend(st, hud.preview.id)} style={{ ...token, background: '#f4a98a', color: '#fff', fontSize: 14 }}>しまう</button>
         </div>
       )}
-      {!inside && !seated && !hudOff && <MeadowHint />}
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}

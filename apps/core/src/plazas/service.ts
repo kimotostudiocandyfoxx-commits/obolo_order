@@ -1,12 +1,13 @@
 import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
-import { MY_PLAZA_CAP, growthStage, isPlanetOpen, type PlanetId, type PlazaDto, type PlazaPatchBody, type Relation } from '@obolo/core-types';
+import { MY_PLAZA_CAP, growthStage, isPlanetOpen, type AroundDto, type PlanetId, type PlazaDto, type PlazaPatchBody, type Relation } from '@obolo/core-types';
 import { isOnline } from '../auth/users';
 import type { Db } from '../db/db';
 import { blocks, friendships, plazas, users, works } from '../db/schema';
 import { CoreError, notFound } from '../errors';
 import { recordEvent } from '../obs/events';
 import { effectiveFriendsOnly, mayEnter, viewerRelation } from '../relation';
-import { insideCount, listInside, type WorksDeps } from '../works/service';
+import { insideCount, listFlying, listInside, type WorksDeps } from '../works/service';
+import { lookOfRow } from '../chat/look';
 
 export interface PlazaDeps extends WorksDeps {
   db: Db;
@@ -22,6 +23,7 @@ export function assertReleased(planet: string, extra: readonly PlanetId[] = []):
 export async function loadOwner(d: PlazaDeps, viewerId: string, ownerId: string): Promise<{ owner: UserRow; relation: Relation }> {
   const [owner] = await d.db.select().from(users).where(eq(users.id, ownerId)).limit(1);
   if (!owner || owner.status !== 'active') throw notFound('Not found');
+  if (d.testRows === false && owner.test) throw notFound('Not found'); // a test row is never visible outside the core-test environment
   const rel = await viewerRelation(d.db, viewerId, ownerId);
   if (rel === 'blocked') throw notFound('Not found');
   return { owner, relation: rel };
@@ -94,11 +96,12 @@ export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetI
   const others = await d.db
     .select({ id: users.id })
     .from(users)
-    .where(and(inArray(users.kind, ['test', 'npc']), eq(users.status, 'active'), ne(users.id, viewerId), hidden.size ? notInArray(users.id, [...hidden]) : undefined))
+    // the seeded strangers (kind 'test') exist only in the core-test environment; outside it only 'npc' rows may be listed and never one flagged test
+    .where(and(inArray(users.kind, d.testRows === false ? ['npc'] : ['test', 'npc']), d.testRows === false ? eq(users.test, false) : undefined, eq(users.status, 'active'), ne(users.id, viewerId), hidden.size ? notInArray(users.id, [...hidden]) : undefined))
     .orderBy(asc(users.displayName), asc(users.id));
   const ids = [...friendIds, ...others.map((o) => o.id).filter((id) => !friendSet.has(id))].slice(0, limit);
   if (!ids.length) return [];
-  const owners = new Map((await d.db.select().from(users).where(and(inArray(users.id, ids), eq(users.status, 'active')))).map((u) => [u.id, u] as const));
+  const owners = new Map((await d.db.select().from(users).where(and(inArray(users.id, ids), eq(users.status, 'active'), d.testRows === false ? eq(users.test, false) : undefined))).map((u) => [u.id, u] as const));
   const out: PlazaDto[] = [];
   for (const id of ids) {
     const owner = owners.get(id);
@@ -107,6 +110,35 @@ export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetI
     out.push(mayEnter(relation, effectiveFriendsOnly(owner, now)) ? await buildPlaza(d, owner, planet, relation) : gatedShell(owner, planet, relation, now));
   }
   return out;
+}
+
+/**
+ * GET /v1/me/around?planet=: who and what is "around my tree" for the viewer: ONLY the viewer's mutual friends (blocked pairs, closed accounts and, outside the core-test environment, test rows never),
+ * each with the works still flying (posted < 88 h ago, newest first) and the number of works inside. Strangers never appear here, whatever their ダチのみ switch says (a stranger's open plaza is
+ * reachable by its own address, it is not part of "my" Jupiter). A friend's room (the works past 88 h) is read with GET /v1/plazas/:userId/:planet/works. Oshi: see SEED-PLAN.md (no per-member follow exists).
+ */
+export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: PlanetId, limit = 50): Promise<AroundDto> {
+  const blockedRows = await d.db.select({ a: blocks.blockerId, b: blocks.blockedId }).from(blocks).where(or(eq(blocks.blockerId, viewerId), eq(blocks.blockedId, viewerId)));
+  const hidden = new Set(blockedRows.map((r) => (r.a === viewerId ? r.b : r.a)));
+  const rows = await d.db
+    .select({ u: users, at: friendships.createdAt })
+    .from(friendships)
+    .innerJoin(users, eq(users.id, friendships.friendId))
+    .where(and(eq(friendships.userId, viewerId), eq(friendships.status, 'mutual'), eq(users.status, 'active'), d.testRows === false ? eq(users.test, false) : undefined))
+    .orderBy(asc(friendships.createdAt), asc(friendships.friendId));
+  const now = d.clock();
+  const items: AroundDto['friends'] = [];
+  for (const { u } of rows) {
+    if (hidden.has(u.id) || u.id === viewerId) continue;
+    if (items.length >= limit) break;
+    // a friend whose own mutual row is missing (a half-deleted pair) is not a friend
+    if ((await viewerRelation(d.db, viewerId, u.id)) !== 'dachi') continue;
+    items.push({
+      userId: u.id, displayName: u.displayName, memberColor: (u.memberColor as PlazaDto['memberColor']) ?? null, ...lookOfRow(u, d.mediaBase),
+      online: isOnline(u.lastSeenAt, now), insideCount: await insideCount(d, u.id, planet, false), flying: await listFlying(d, { ownerId: u.id, planet, self: false }),
+    });
+  }
+  return { planet, friends: items };
 }
 
 /** the If-Match / ETag value: the plaza's version, with or without quotes */
