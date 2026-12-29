@@ -311,6 +311,64 @@
    "faceLimit": 4000,
    "estYen": 46.5,
    "note": "favourite-record mic cottage; views = split of saturnK (front, side); the round record base stays procedural (cleanup --cutbelow)"
+  },
+  {
+   "id": "saturnH5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the reference pictures into ONE character TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the BODY ONLY of the pink Bati-trike. The design must match the FIRST reference picture (the fox riding the Bati-trike) and the SECOND reference (the hero view of the trike) EXACTLY: the same big chubby rounded glossy PINK jelly body (pink all over, the face area is the SAME pink as the body, NOT cream or white), the same face placed low at the front (two big dark glossy round eyes, a tiny w-shaped cat mouth, soft pink round cheeks), the same big swirled tuft on top of the head at the front, the same small pink fin-wings at the back and the sides, the same lilac-and-cream striped band running along the flank with the round pearl badge on it, and the same cream quilted saddle cushion on the back with its cream edge. REMOVE the rider and REMOVE everything else: NO rider, NO fox, NO wheels at all (leave smooth round empty wheel arches in the body, one at the front under the face and one on each side at the back, with nothing in them, not even axles), NO handlebar, NO brass horn, NO headlamp, NO stand; the body floats a little above the ground with only a faint soft contact shadow. Same soft storybook gouache look as the references, plain flat warm cream background, flat even soft light, all three views at the SAME scale and eye level, orthographic-style turnaround (no perspective), each view complete inside the picture with wide margins. NO glow, NO bloom, NO neon, no text, no letters, no numbers, no logos, no watermark, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refH3.jpg",
+    "scripts/profileart/saturn-refs/refH2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "FAITHFUL trike body-only turnaround edited from H3 + H2 (owner pick: H3 is the best design); input views for Tripo saturnT1b"
+  },
+  {
+   "id": "saturnT1b",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/trike-body2-front.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body2-side.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body2-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "faithful Bati-trike body only; views = split of saturnH5: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH5.webp scripts/profileart/saturn-refs/views/trike-body2 row3 front,side,back  BEFORE dispatching"
+  },
+  {
+   "id": "saturnH6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Edit the reference pictures into ONE character TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the BODY ONLY of the pink Bati-trike. The design is the pink jelly Bati body of the FIRST reference picture (the fox riding the Bati-trike; use only the pink body, ignore the fox, the wheels, the horn and the handlebar) with these CHANGES: (1) the body is LONGER: more horizontally elongated, about 1.5 times as long as it is wide, a smooth rounded loaf or bean shape, the face at the low front end and the saddle on the back half; (2) a SMOOTH, SOLID, uniform jelly surface: NO dents, NO hollows, NO cut-outs, NO wheel arches, NO wheel wells, NO notches, NO grooves and NO contour lines along the sides or the underside; the underside is a plain smooth rounded belly; (3) NO wings, NO fins, NO ears, NO flaps and NO bumps sticking out of the sides or the back at all (the second picture shows small pink wings and cut-out wheel arches: do NOT draw them, the first picture has none); (4) KEEP: the pink face (the same pink as the body, two big dark glossy round eyes, a tiny w-shaped cat mouth, soft pink round cheeks), the big swirled tuft on top of the head at the front, the lilac-and-cream striped band along the flank with the round pearl badge on it, and the cream quilted saddle cushion on the back with its cream edge. REMOVE everything else: NO rider, NO fox, NO wheels, NO axles, NO handlebar, NO brass horn, NO headlamp, NO stand; the body floats a little above the ground with only a faint soft contact shadow. Same soft storybook gouache look as the references, plain flat warm cream background, flat even soft light, all three views at the SAME scale and eye level, orthographic-style turnaround (no perspective), each view complete inside the picture with wide margins. NO glow, NO bloom, NO neon, no text, no letters, no numbers, no logos, no watermark, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refH3.jpg",
+    "scripts/profileart/saturn-refs/refH5.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "owner: body longer, NO side dents / wheel arches, NO wings or fins (H5 still had them). Body-only turnaround for Tripo saturnT1c"
+  },
+  {
+   "id": "saturnT1c",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/trike-body3-front.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body3-side.jpg",
+    "scripts/profileart/saturn-refs/views/trike-body3-back.jpg"
+   ],
+   "faceLimit": 6000,
+   "estYen": 46.5,
+   "note": "longer smooth body without dents / wings; views = split of saturnH6 (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH6.webp scripts/profileart/saturn-refs/views/trike-body3 row3 front,side,back) BEFORE dispatching"
   }
  ]
 }

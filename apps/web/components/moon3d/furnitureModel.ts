@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { defaultLayout, themeOf, yawOf, type FurnLayout } from '@/lib/moon3d/furnitureLayout';
 import { FURNITURE, FURN_SCALE, spotOf, type FurnitureDef, type FurnitureState, type FurnitureTheme } from '@/lib/moon3d/furniture';
 
 /**
@@ -87,7 +88,20 @@ const arcade = () => build([
   { g: box(0.44, 0.04, 0.2), c: '#8a97d6', m: at(0, 0.36, 0.2, 1, 1, 1, -0.25) }, { g: cyl(0.012, 0.012, 0.09, 5), c: DARK, m: at(-0.1, 0.42, 0.2) }, { g: sph(0.03, 7, 5), c: '#e0798f', m: at(-0.1, 0.47, 0.2) },
   { g: cyl(0.025, 0.025, 0.02, 8), c: YEL, m: at(0.06, 0.39, 0.21) }, { g: cyl(0.025, 0.025, 0.02, 8), c: MINT, m: at(0.14, 0.39, 0.21) },
 ]);
-export const BUILDERS: Record<FurnitureTheme, () => THREE.BufferGeometry> = { plant, jelly, record, radio, books, projector, crystal, arcade };
+/** Jupiter's second design: a little bonsai tree in a round bowl */
+const bonsai = () => build([
+  { g: cyl(0.22, 0.17, 0.14, 12), c: '#7fa6c8', m: at(0, 0.07, 0) }, { g: cyl(0.2, 0.2, 0.025, 12), c: '#6b4a2e', m: at(0, 0.15, 0) },
+  { g: cyl(0.03, 0.045, 0.34, 7), c: '#8a5f3a', m: at(0.02, 0.32, 0, 1, 1, 1, 0, 0, -0.12) },
+  { g: sph(0.2, 10, 7), c: LEAF2, m: at(-0.02, 0.62, 0, 1.2, 0.8, 1.1) }, { g: sph(0.14, 9, 6), c: LEAF, m: at(0.16, 0.52, 0.04, 1, 0.8, 1) }, { g: sph(0.13, 9, 6), c: LEAF, m: at(-0.17, 0.5, -0.03, 1, 0.8, 1) },
+  { g: sph(0.035, 6, 5), c: PINK2, m: at(0.08, 0.76, 0.1) }, { g: sph(0.03, 6, 5), c: YEL, m: at(-0.1, 0.68, 0.14) },
+]);
+/** Mercury's second design: a music box (a little chest with an open lid, a note-star above) */
+const musicbox = () => build([
+  { g: box(0.42, 0.2, 0.3), c: LAV, m: at(0, 0.1, 0) }, { g: box(0.44, 0.03, 0.32), c: LAV2, m: at(0, 0.215, 0) },
+  { g: box(0.42, 0.03, 0.3), c: LAV2, m: at(0, 0.34, -0.17, 1, 1, 1, -1.1) }, { g: cyl(0.1, 0.1, 0.02, 12), c: YEL, m: at(0, 0.24, 0) }, { g: cyl(0.012, 0.012, 0.1, 5), c: CREAM, m: at(0, 0.3, 0) },
+  { g: new THREE.OctahedronGeometry(0.06, 0), c: PINK, m: at(0.03, 0.55, 0.02, 1, 1.3, 1) }, { g: sph(0.025, 6, 5), c: TEAL, m: at(-0.12, 0.45, 0.05) }, { g: sph(0.02, 6, 5), c: MINT, m: at(0.14, 0.5, -0.04) },
+]);
+export const BUILDERS: Record<FurnitureTheme, () => THREE.BufferGeometry> = { plant, jelly, record, radio, books, projector, crystal, arcade, bonsai, musicbox };
 /** the awake shape of a piece (origin at the centre of its base; the unit tests measure it) */
 export const awakeGeometry = (theme: FurnitureTheme) => BUILDERS[theme]();
 
@@ -103,11 +117,11 @@ export function sleepGeometry(f: Pick<FurnitureDef, 'footprintR' | 'height'>): T
 }
 
 /** every piece at its spot, in its state, in ONE geometry */
-export function buildFurniture(states: Record<string, FurnitureState>, list: readonly FurnitureDef[] = FURNITURE): THREE.BufferGeometry {
+export function buildFurniture(states: Record<string, FurnitureState>, layout: FurnLayout = defaultLayout(), list: readonly FurnitureDef[] = FURNITURE): THREE.BufferGeometry {
   const gs = list.map((f) => {
-    const awake = states[f.id] === 'active', g = awake ? awakeGeometry(f.theme) : sleepGeometry(f); // the awake shapes are modelled at 1x and drawn at FURN_SCALE; a sleeping cloth is built from the def's drawn size
+    const awake = states[f.id] === 'active', g = awake ? awakeGeometry(themeOf(layout, f)) : sleepGeometry(f); // the awake shapes are modelled at 1x and drawn at FURN_SCALE; a sleeping cloth is built from the def's drawn size
     const s = spotOf(f), k = awake ? FURN_SCALE : 1;
-    g.applyMatrix4(new THREE.Matrix4().compose(V.set(s.x, 0, s.z), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw), S.set(k, k, k)));
+    g.applyMatrix4(new THREE.Matrix4().compose(V.set(s.x, 0, s.z), Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), yawOf(layout, f)), S.set(k, k, k)));
     return g;
   });
   const out = mergeGeometries(gs, false)!;

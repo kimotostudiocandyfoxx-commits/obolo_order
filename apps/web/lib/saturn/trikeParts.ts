@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
-export const BRASS = '#dcae58', BRASS_DARK = '#a8762c', BRASS_LIGHT = '#f7e0a0', BRASS_DEEP = '#6b4316', VINYL = '#1d1a1f', PINK = '#f4a9bf';
+export const BRASS = '#dcae58', BRASS_DARK = '#a8762c', BRASS_LIGHT = '#f7e0a0', BRASS_DEEP = '#6b4316', VINYL = '#a07787', GROOVE_LO = 'rgba(96,56,76,0.20)', GROOVE_HI = 'rgba(255,232,242,0.22)', PINK = '#f4a9bf';
 /** display-referred colour: the app renders with outputColorSpace = Linear and raw-sRGB textures (the animal material does the same), so colours are NOT converted to linear */
 export const disp = (c: THREE.ColorRepresentation) => (typeof c === 'string' ? new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace) : new THREE.Color(c));
 /** vertex colours: a flat colour or a function of the vertex index; the geometry is made merge-safe (non-indexed, position + normal + color only) */
@@ -18,10 +18,10 @@ const paint = (g0: THREE.BufferGeometry, c: THREE.ColorRepresentation | ((i: num
 export function recordFaceTexture(px = 256): THREE.CanvasTexture {
   const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d')!; const m = px / 2;
   g.fillStyle = VINYL; g.fillRect(0, 0, px, px);
-  for (let r = m * 0.46; r < m * 0.98; r += 2.2) { g.strokeStyle = `rgba(${95 + ((r * 7) % 40)},${90 + ((r * 5) % 30)},${105},${0.12 + 0.1 * ((r * 3) % 2)})`; g.lineWidth = 0.9; g.beginPath(); g.arc(m, m, r, 0, 7); g.stroke(); }
-  for (let i = 0; i < 2; i++) { g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 6; g.beginPath(); g.arc(m, m, m * 0.72, i * 3.14 + 0.5, i * 3.14 + 1.2); g.stroke(); } // a soft sheen
-  const W = 72; for (let i = 0; i < W; i++) { const a0 = (i / W) * 6.2832, a1 = ((i + 1.2) / W) * 6.2832; const h = (200 + 160 * Math.sin(a0 * 2 + 0.6) + 60 * Math.sin(a0 * 3)) % 360; g.fillStyle = `hsl(${(h + 360) % 360},62%,${82 + 6 * Math.sin(a0 * 4)}%)`; g.beginPath(); g.moveTo(m, m); g.arc(m, m, m * 0.42, a0, a1); g.closePath(); g.fill(); }
-  g.beginPath(); g.arc(m, m, m * 0.43, 0, 7); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.stroke();
+  for (let r = m * 0.6; r < m * 0.98; r += 2.4) { g.strokeStyle = (Math.round(r / 2.4) % 2 ? GROOVE_LO : GROOVE_HI); g.lineWidth = 0.9; g.beginPath(); g.arc(m, m, r, 0, 7); g.stroke(); }
+  for (let i = 0; i < 2; i++) { g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 6; g.beginPath(); g.arc(m, m, m * 0.78, i * 3.14 + 0.5, i * 3.14 + 1.2); g.stroke(); } // a soft sheen
+  const W = 72; for (let i = 0; i < W; i++) { const a0 = (i / W) * 6.2832, a1 = ((i + 1.2) / W) * 6.2832; const h = (200 + 160 * Math.sin(a0 * 2 + 0.6) + 60 * Math.sin(a0 * 3)) % 360; g.fillStyle = `hsl(${(h + 360) % 360},62%,${82 + 6 * Math.sin(a0 * 4)}%)`; g.beginPath(); g.moveTo(m, m); g.arc(m, m, m * 0.56, a0, a1); g.closePath(); g.fill(); }
+  g.beginPath(); g.arc(m, m, m * 0.57, 0, 7); g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,0.55)'; g.stroke();
   g.fillStyle = '#e3b865'; g.fillRect(0, 0, 18, 18); g.fillStyle = VINYL; g.fillRect(px - 18, 0, 18, 18); // swatches: brass (top-left), vinyl (top-right)
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; return t;
 }
@@ -31,7 +31,7 @@ const withUV = (g0: THREE.BufferGeometry, uv: [number, number]) => { const g = g
 /** one record-disc wheel, axle along x, centred on its axle: a ROUND disc (radius r, width w) with a rounded vinyl lip, the label faces and a small brass hub, ONE mesh / ONE material. `userData.spin` = the node to rotate about x. */
 export function recordWheel(r: number, w: number, face: THREE.Texture, seg = 32): THREE.Group {
   const g = new THREE.Group(); g.name = 'recordWheel'; const spin = new THREE.Group(); spin.name = 'spin'; g.add(spin);
-  const hub = r * 0.17;
+  const hub = r * 0.2;
   const pts = [[r * 0.985, w / 2], [r, w * 0.34], [r, -w * 0.34], [r * 0.985, -w / 2]].map(([x, y]) => new THREE.Vector2(x, y));
   const edge = withUV(new THREE.LatheGeometry(pts, seg).rotateZ(Math.PI / 2), UV_VINYL);
   const hubG = withUV(new THREE.CylinderGeometry(hub, hub, w * 1.22, 10).rotateZ(Math.PI / 2), UV_BRASS);
@@ -60,24 +60,32 @@ export function flowerBell(R: number, depth: number, petals = 8, rings = 10, seg
 /** the brass flower horn geometry: a goose-neck tube (Catmull-Rom, rises and bends forward) ending in the scalloped bell. Origin = the base of the neck, +y up; the mouth faces forward (+z), up and a little to the rider's left. */
 export function hornGeometry(mouthR = 0.17, neck = 0.15): THREE.BufferGeometry {
   const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, neck * 0.55, -0.005), new THREE.Vector3(0, neck * 0.95, 0.03), new THREE.Vector3(0, neck * 1.1, 0.085), new THREE.Vector3(0, neck * 1.08, 0.14)]);
-  const tube = paint(new THREE.TubeGeometry(curve, 14, 0.021, 7, false), BRASS);
+  const tube = paint(new THREE.TubeGeometry(curve, 14, 0.03, 7, false), BRASS);
   const collar = paint(new THREE.TorusGeometry(0.03, 0.008, 5, 12).rotateX(Math.PI / 2).translate(0, neck * 0.28, 0), BRASS_LIGHT), base = paint(new THREE.CylinderGeometry(0.026, 0.032, 0.024, 8).translate(0, 0.006, 0), BRASS_DARK);
   const bell = flowerBell(mouthR, mouthR * 1.9); const tip = curve.getPoint(1);
-  bell.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.62, 0.78).normalize())); bell.rotateY(0.35); bell.translate(tip.x, tip.y, tip.z);
+  bell.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.5, 0.86).normalize())); bell.rotateY(0.2); bell.translate(tip.x, tip.y, tip.z);
   return mergeGeometries([tube, collar, base, bell])!;
 }
 /** the handlebar: a brass bar across (x) + a stem going down into the body + pink grip knobs at the ends. Origin = the middle of the bar. */
 export function barGeometry(span = 0.5): THREE.BufferGeometry {
-  const bar = paint(new THREE.CylinderGeometry(0.0095, 0.0095, span, 6).rotateZ(Math.PI / 2), BRASS), stem = paint(new THREE.CylinderGeometry(0.013, 0.017, 0.17, 6).translate(0, -0.085, 0), BRASS);
-  const knobs = [1, -1].map((s) => paint(new THREE.SphereGeometry(0.036, 9, 6).translate(s * span / 2, 0, 0), PINK)), grips = [1, -1].map((s) => paint(new THREE.CylinderGeometry(0.014, 0.014, 0.09, 6).rotateZ(Math.PI / 2).translate(s * (span / 2 - 0.045), 0, 0), PINK));
-  return mergeGeometries([bar, stem, ...knobs, ...grips])!;
+  // each half: a curve from the stem out and BACK / down towards the rider (the concept's swept grips), then the pink grip + a round pink knob at the end
+  const half = (s: number) => {
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(s * span * 0.25, 0.012, -0.008), new THREE.Vector3(s * span * 0.42, 0.004, -0.05), new THREE.Vector3(s * span * 0.5, -0.02, -0.1)]);
+    const end = c.getPoint(1), dir = c.getTangent(1);
+    const tube = paint(new THREE.TubeGeometry(c, 10, 0.0105, 6, false), BRASS);
+    const grip = paint(new THREE.CylinderGeometry(0.017, 0.017, 0.085, 7).rotateX(Math.PI / 2).translate(0, 0, 0), PINK); grip.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.clone().normalize())); grip.translate(end.x + dir.x * 0.03, end.y + dir.y * 0.03, end.z + dir.z * 0.03);
+    const knob = paint(new THREE.SphereGeometry(0.036, 9, 6), PINK); knob.translate(end.x + dir.x * 0.085, end.y + dir.y * 0.085, end.z + dir.z * 0.085);
+    return [tube, grip, knob];
+  };
+  const stem = paint(new THREE.CylinderGeometry(0.013, 0.017, 0.17, 6).translate(0, -0.085, 0), BRASS);
+  return mergeGeometries([stem, ...half(1), ...half(-1)])!;
 }
 /** the pearl headlamp: a brass ring + a pearl dome (vertex colours white -> pastel lilac / cream: no texture), axis +z (the lens faces forward). R = the pearl radius. Origin = the centre of the ring. */
 export function lampGeometry(R = 0.065): THREE.BufferGeometry {
   const ring = paint(new THREE.TorusGeometry(R * 1.04, R * 0.2, 6, 20), BRASS), back = paint(new THREE.CylinderGeometry(R * 1.02, R * 1.02, R * 0.3, 16).rotateX(Math.PI / 2).translate(0, 0, -R * 0.12), BRASS_DARK);
   const dome = new THREE.SphereGeometry(R, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2); dome.scale(1, 1, 0.7);
   const pearl = paint(dome, (i, g) => { const p = new THREE.Vector3().fromBufferAttribute(g.attributes.position, i).normalize(); const t = 0.5 + 0.5 * Math.sin(p.x * 3.1 + p.y * 2.2); return disp('#ffffff').lerp(disp(t > 0.5 ? '#dfeefc' : '#f6e1f3'), 0.55 * Math.abs(t - 0.5) * 2 + 0.15).lerp(disp('#f9e7c9'), Math.max(0, 0.5 - p.z) * 0.6); });
-  return mergeGeometries([ring, back, pearl])!;
+  const lamp = mergeGeometries([ring, back, pearl])!; lamp.rotateX(-0.45); return lamp; // faces forward and a little up, like the concept
 }
 /** ALL the static procedural bits of the trike in ONE mesh (1 draw): handlebar at `bar`, horn at `horn`, lamp at `lamp` (anchors of trike-body.anchors.json, body frame) */
 export function accessories(a: { bar: number[]; span: number; horn: number[]; mouthR: number; neck: number; lamp: number[]; lampR: number }): THREE.Mesh {

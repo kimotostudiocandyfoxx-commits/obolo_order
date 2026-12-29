@@ -21,7 +21,7 @@ export type MountTune = { /** seated skin for the skirt (seatedSkin.ts, default 
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
   jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
   /** Saturn trike (trikeMount.ts): the pink jelly body is 1.0 long = one figure height; the pelvis rides 0.07 above the cushion; the rider is the same size as on the planets (height 1.0). seatZ is unused (the seat anchor comes from trike-body.anchors.json) */
-  trike: { mountScale: 1, reinX: 0.12, reinZ: 0.14, lift: 0.0, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...TRIKE_TUNE } },
+  trike: { mountScale: 1, reinX: 0.12, reinZ: 0.14, lift: 0.0, seatZ: 0.5, seatDy: 0, height: 1.2, faceYaw: 0, tune: { ...TRIKE_TUNE } },
   mercury: { mountScale: 1, bowl: { r: 0.32, depth: 0.3, dy: 0 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
