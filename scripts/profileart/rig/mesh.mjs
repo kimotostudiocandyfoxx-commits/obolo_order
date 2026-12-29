@@ -37,6 +37,7 @@ export async function regionLabels(animal, uv) {
   const [A, B, C] = await Promise.all([rd('maskA'), rd('maskB'), rd('maskC')]); const n = uv.length / 2; const lab = new Uint8Array(n);
   const px = (M, u, v, c) => { const x = Math.min(M.w - 1, Math.max(0, Math.floor(u * M.w))), y = Math.min(M.h - 1, Math.max(0, Math.floor(v * M.h))); return M.data[(y * M.w + x) * 3 + c] / 255; };
   for (let i = 0; i < n; i++) { const u = uv[i * 2], v = uv[i * 2 + 1]; const w = [0, px(A, u, v, 0), px(A, u, v, 1), px(A, u, v, 2), px(B, u, v, 0), px(B, u, v, 1), px(B, u, v, 2), px(C, u, v, 0), px(C, u, v, 1)]; let best = 0, bw = 0.5; for (let k = 1; k < 9; k++) if (w[k] > bw) { bw = w[k]; best = k; } lab[i] = best; }
+  lab.maskA = (uv) => [px(A, uv[0], uv[1], 0), px(A, uv[0], uv[1], 1), px(A, uv[0], uv[1], 2)]; // robe, trim, boot weights at a uv (round 6: tube / wall texels must be recolourable)
   return lab;
 }
 export const loadAnimal = (a) => readGlb(`${DATA}/${a}.glb`);
