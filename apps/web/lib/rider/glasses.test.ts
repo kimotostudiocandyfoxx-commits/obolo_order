@@ -11,6 +11,7 @@ describe('Bati glasses', () => {
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 48, 32), new THREE.MeshBasicMaterial()); body.position.y = 0.35; carrier.add(body); root.updateMatrixWorld(true);
     const g = attachGlasses(root, 'jupiter')!; expect(g).toBeTruthy(); expect(g.parent).toBe(carrier);
     expect(g.children.length).toBe(3); // 2 lenses (rim + disc + glint each) + the bridge
+    expect(g.children.every((c) => !c.visible)).toBe(true); // asset-first: the procedural pair stays hidden while the real asset loads (shown only on failure / ?glasses=proc)
     const [a, b] = [g.children[0], g.children[1]]; expect(a.position.x).toBeCloseTo(-b.position.x, 4); expect(a.position.y).toBeCloseTo(b.position.y, 4); expect(a.position.z).toBeCloseTo(b.position.z, 4);
     for (const l of [a, b]) { const d = l.position.clone().sub(body.position).length(); expect(d).toBeGreaterThan(0.3); } // outside the head surface: no clipping into it
     expect(g.userData.er).toBeGreaterThan(0.02);

@@ -2,10 +2,10 @@
  "version": 1,
  "unit": "1.0 = the trike body length (z) = ONE rider figure height (the animals are 1.0 tall, feet on y=0)",
  "front": "+z",
- "groundY": -0.14,
+ "groundY": -0.05,
  "size": [
-  0.787,
-  0.646,
+  0.524,
+  0.454,
   1.0
  ],
  "wheels": [
@@ -13,89 +13,90 @@
    "id": "front",
    "pos": [
     0,
-    0.04,
-    0.36
+    0.06,
+    0.38
    ],
-   "radius": 0.18,
-   "width": 0.17
+   "radius": 0.11,
+   "width": 0.1
   },
   {
    "id": "rearL",
    "pos": [
-    0.35,
-    0.09,
-    -0.2
+    0.22,
+    0.105,
+    -0.25
    ],
-   "radius": 0.23,
-   "width": 0.15
+   "radius": 0.155,
+   "width": 0.1
   },
   {
    "id": "rearR",
    "pos": [
-    -0.35,
-    0.09,
-    -0.2
+    -0.22,
+    0.105,
+    -0.25
    ],
-   "radius": 0.23,
-   "width": 0.15
+   "radius": 0.155,
+   "width": 0.1
   }
  ],
  "seat": {
   "pos": [
    0,
-   0.5,
-   -0.2
+   0.4,
+   -0.13
   ]
  },
  "handlebar": {
   "pos": [
    0,
-   0.72,
+   0.49,
    0.2
   ],
-  "span": 0.52,
+  "span": 0.44,
   "gripL": [
-   0.26,
-   0.7,
+   0.22,
+   0.46,
    0.13
   ],
   "gripR": [
-   -0.26,
-   0.7,
+   -0.22,
+   0.46,
    0.13
   ]
  },
  "horn": {
   "pos": [
    0,
-   0.74,
-   0.2
+   0.552,
+   0.268
   ],
-  "mouthRadius": 0.21,
-  "neck": 0.15
+  "mouthRadius": 0.16,
+  "neck": 0,
+  "note": "no pipe: the bell grows out of the headlamp (pos = the top of the lamp ring)"
  },
  "headlamp": {
   "pos": [
    0,
-   0.73,
-   0.29
+   0.5,
+   0.27
   ],
-  "radius": 0.065
+  "radius": 0.055
  },
  "footrest": {
   "L": [
-   0.28,
-   0.42,
+   0.2,
+   0.3,
    -0.02
   ],
   "R": [
-   -0.28,
-   0.42,
+   -0.2,
+   0.3,
    -0.02
   ]
  },
  "budget": {
-  "tris": 5954,
+  "tris": 5886,
   "draws": 1
  }
 }

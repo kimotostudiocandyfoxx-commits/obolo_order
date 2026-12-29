@@ -430,6 +430,9 @@ Owner decision (A): the temple start is the real entry. A NEW member after the s
 ### 21.3 The end: 「のる」 -> the Moon
 `TempleStart.onLaunched` (the host `StartEntry`): `markLaunched` (marker + progress forgotten), `arrivalArm(sessionStorage, 'earth')`, `location.assign(moonAfterLaunch(NEW_WORLD))` = `/moon` once the cutover is on (it redirects to the plaza `/enter`), `/enter` before it (the old `/moon` page has no arrival). The Moon plays the arrival (MOON-ARRIVAL.md section 9). There is no planet chooser in this path: a new member has only the Moon (the chooser stays in `/temple`, `TempleHall`).
 
+**Owner decision (2026-12-29)**: the first-run flow ends at the Moon (login -> temple entry -> profile / fitting -> rocket -> Moon arrival) and that is enough for now. No planet picker in the first-run path. Story content is added last, after all features and planets are finished. Nothing in `TempleStart` / the arrival assumes a picker step in this path (the picker lives only in `/temple`, `TempleHall`), so no code change was needed.
+
+
 ### 21.4 「きがえる」 (revisit)
 * From the profile sheet of the plaza (`ProfileSheet`, button 「きがえる」, `data-cta="dress"`) -> `/temple/start?revisit=1`: the story starts overhead at the rocket with the avatar the profile has (`startAvatar` prop; a legacy mask / face member starts from the default animal); the label 「きがえる」 on the dais opens the room (booth swap); 「きる」 makes the avatar PUT (animal x colour x look x robe, no birth); `TempleStart` stores nothing in this mode (`storage={null}`); 「もどる」 (`data-start-back`, shown while overhead) goes to `/enter`; 「のる」 flies to the Moon again.
 * The hall dais label 「きがえる」 inside the start flow (section 18) is unchanged.
