@@ -75,7 +75,7 @@ describe('the planet gate: Saturn is CLOSED by default', () => {
     expect(r.statusCode).toBe(404);
     expect(r.json().code).toBe('PLANET_NOT_OPEN');
     const otherId = idOf('sv:gate');
-    for (const [method, url] of [['GET', '/v1/planets/saturn/orbs'], ['POST', `/v1/planets/saturn/orbs/${otherId}/seen`], ['POST', `/v1/planets/saturn/orbs/${otherId}/heard`], ['GET', '/v1/me/saturn/oshi-genres'], ['PUT', '/v1/me/saturn/oshi-genres'], ['GET', `/v1/plazas/${u}/saturn`]] as const) {
+    for (const [method, url] of [['GET', '/v1/planets/saturn/orbs'], ['POST', `/v1/planets/saturn/orbs/${otherId}/seen`], ['POST', `/v1/planets/saturn/orbs/${otherId}/heard`], ['POST', `/v1/planets/saturn/orbs/${otherId}/picked`], ['POST', `/v1/planets/saturn/orbs/${otherId}/collect`], ['GET', '/v1/me/saturn/oshi-genres'], ['PUT', '/v1/me/saturn/oshi-genres'], ['GET', `/v1/plazas/${u}/saturn`]] as const) {
       const x = await closed.req(method, url, u, method === 'PUT' ? { genres: [] } : method === 'POST' ? {} : undefined);
       expect(x.statusCode, `${method} ${url}`).toBe(404);
       expect(x.json().code, `${method} ${url}`).toBe('PLANET_NOT_OPEN');
@@ -257,7 +257,7 @@ describe('the orb feed', () => {
 
 describe('seen / heard', () => {
   freshWorld();
-  it('skipped: not offered again, NOT collected; hearing it later still collects (heard is never downgraded)', async () => {
+  it('skipped: not offered again, NOT collected, cannot be collected; heard is never downgraded', async () => {
     const V = await w.user('s-v'), A = await w.user('s-a');
     const id = await seedVoice(A, 's-1');
     expect(orbIds(await feed(V))).toContain(id);
@@ -268,28 +268,65 @@ describe('seen / heard', () => {
     expect(await w.db.select().from(collects).where(eq(collects.userId, V))).toHaveLength(0);
     // another viewer is not affected
     expect(orbIds(await feed(await w.user('s-v2')))).toContain(id);
+    // a skipped voice cannot be collected (it was never heard)
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V)).json().code).toBe('STATE_CONFLICT');
     const h = await w.req('POST', `/v1/planets/saturn/orbs/${id}/heard`, V);
-    expect(h.json()).toEqual({ collected: true, already: false });
+    expect(h.json()).toEqual({ heard: true });
+    expect(await w.db.select().from(collects).where(eq(collects.userId, V))).toHaveLength(0);
     expect((await w.db.select().from(saturnSeen).where(and(eq(saturnSeen.userId, V), eq(saturnSeen.workId, id))))[0].action).toBe('heard');
     await w.req('POST', `/v1/planets/saturn/orbs/${id}/seen`, V, { action: 'skipped' });
     expect((await w.db.select().from(saturnSeen).where(and(eq(saturnSeen.userId, V), eq(saturnSeen.workId, id))))[0].action).toBe('heard');
   });
-  it('heard to the end collects the voice into Bluena, once (idempotent), and it is not offered again', async () => {
+  it('heard to the end does NOT collect; only the explicit second tap (collect) does, once (idempotent); a heard voice is not offered again', async () => {
     const V = await w.user('h-v'), A = await w.user('h-a');
     const id = await seedVoice(A, 'h-1', { genre: 'food' });
     const a = await w.req('POST', `/v1/planets/saturn/orbs/${id}/heard`, V);
     expect(a.statusCode, a.body).toBe(200);
-    expect(a.json()).toEqual({ collected: true, already: false });
-    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/heard`, V)).json()).toEqual({ collected: true, already: true });
+    expect(a.json()).toEqual({ heard: true });
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/heard`, V)).json()).toEqual({ heard: true });
+    // nothing else happens: Bluena stays empty, the voice is not offered again
+    expect(await w.db.select().from(collects).where(eq(collects.userId, V))).toHaveLength(0);
+    expect((await w.req('GET', '/v1/me/bluena', V)).json().collected).toEqual([]);
+    expect(orbIds(await feed(V))).not.toContain(id);
+    const c1 = await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V);
+    expect(c1.statusCode, c1.body).toBe(200);
+    expect(c1.json()).toEqual({ collected: true, already: false });
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V)).json()).toEqual({ collected: true, already: true });
     const rows = await w.db.select().from(collects).where(eq(collects.userId, V));
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ workId: id, kind: 'voice', planet: 'saturn', authorId: A });
-    expect(orbIds(await feed(V))).not.toContain(id);
     const shelf = (await w.req('GET', '/v1/me/bluena', V)).json();
     expect(shelf.collected[0]).toMatchObject({ kind: 'voice', planet: 'saturn', author: 'h-a' });
     expect(shelf.collected[0].audioUrl).toContain('https://media.test/');
     // the maker never learns who collected: nothing about collectors on the author's side
     expect(JSON.stringify((await w.req('GET', '/v1/me/works?state=all', A)).json())).not.toContain(V);
+  });
+  it('collect needs a voice picked within 10 minutes (the voice\'s own 88 h is irrelevant); an unpicked one is a 409; a kept one answers already', async () => {
+    const V = await w.user('c-v'), A = await w.user('c-a');
+    const id = await seedVoice(A, 'c-1', { ageH: 87.95 });
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V)).statusCode).toBe(409); // never heard
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/picked`, V)).json()).toEqual({ heard: true });
+    // tapping to collect WHILE the voice is still playing is valid (only `picked` was sent)
+    w.advance(9 * 60_000); // the voice is now past its 88 h, 9 minutes after the pick: still inside the grace
+    expect(orbIds(await feed(V))).not.toContain(id);
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V)).json()).toEqual({ collected: true, already: false });
+    const id2 = await seedVoice(A, 'c-2', { ageH: 1 });
+    await w.req('POST', `/v1/planets/saturn/orbs/${id2}/picked`, V);
+    w.advance(11 * 60_000); // picked too long ago (the grace is only technical)
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id2}/collect`, V)).statusCode).toBe(409);
+    expect((await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V)).json()).toEqual({ collected: true, already: true }); // kept earlier: still fine
+  });
+  it('a full bag does not fail collect: collected:false + reason, the voice stays heard', async () => {
+    const V = await w.user('bag-v'), A = await w.user('bag-a');
+    const id = await seedVoice(A, 'bag-1');
+    await w.req('POST', `/v1/planets/saturn/orbs/${id}/heard`, V);
+    // fill the shelf to its limit (8888 kept pictures) with one SQL statement
+    const mid = idOf('sv-m:bag-1');
+    await w.sql.query(`INSERT INTO collects (id, user_id, media_id, kind, title, test) SELECT gen_random_uuid(), $1, $2, 'image', '', true FROM generate_series(1, 8888)`, [V, mid]);
+    const r = await w.req('POST', `/v1/planets/saturn/orbs/${id}/collect`, V);
+    expect(r.statusCode, r.body).toBe(200);
+    expect(r.json()).toEqual({ collected: false, already: false, reason: 'SAVED_LIMIT' });
+    expect((await w.db.select().from(saturnSeen).where(and(eq(saturnSeen.userId, V), eq(saturnSeen.workId, id))))[0].action).toBe('heard');
   });
   it('your own voice, a missing voice and a non-voice are a 404; a bad body is a 400', async () => {
     const V = await w.user('e-v'), A = await w.user('e-a');
@@ -309,10 +346,10 @@ describe('seen / heard', () => {
     expect(await sweepSeen(w.db, w.clock())).toBe(0);
     expect(await sweepSeen(w.db, new Date(w.clock().getTime() + 200 * HOUR))).toBeGreaterThanOrEqual(1);
   });
-  it('heard needs the core Bluena switch (COLLECT_CORE_ENABLED)', async () => {
+  it('collect needs the core Bluena switch (COLLECT_CORE_ENABLED); heard does not', async () => {
     const x = await makeMoneyWorld({ start: '2026-12-29T12:00:00Z', env: { SATURN_ENABLED: 'true' } });
     const u = await x.user('nb-v');
-    const r = await x.req('POST', `/v1/planets/saturn/orbs/${idOf('whatever')}/heard`, u);
+    const r = await x.req('POST', `/v1/planets/saturn/orbs/${idOf('whatever')}/collect`, u);
     expect(r.json().code).toBe('FEATURE_DISABLED');
     await x.close();
   });
