@@ -67,6 +67,8 @@ export type HallLaunchCtx = {
   reduced: boolean;
   /** where the hero stands now (the boarding starts from here) */
   hero: () => { x: number; z: number };
+  /** the hero is already inside the rocket (it walked in through the back door, components/temple/hallDoor.ts): the launch does not draw or move it */
+  heroInside?: () => boolean;
   /** the seam (the Moon's onLaunchComplete): true = the host takes over (the chooser opens under the cover; the world waits for `restore`), anything else = the hall uncovers with the same strokes */
   onComplete?: () => boolean | void;
   /** the launch starts / ends (the host locks its buttons) */
@@ -148,8 +150,9 @@ export function createHallLaunch(c: HallLaunchCtx) {
   function pose(L: Run, s: HallLaunchSample, dt: number) {
     const rk = rocketOf(), baseY = c.hall.rocketBaseY();
     // the hero goes aboard
-    c.player.visible = s.board < 1;
-    if (s.board > 0 && s.board < 1) { const h = c.hero(); c.player.position.x = h.x + (R.x - h.x) * s.board * 0.9; c.player.position.z = h.z + (R.z + 1.2 - h.z) * s.board * 0.9; c.player.scale.setScalar(Math.max(0.05, 1 - s.board)); }
+    const inside = !!c.heroInside?.();
+    c.player.visible = !inside && s.board < 1;
+    if (!inside && s.board > 0 && s.board < 1) { const h = c.hero(); c.player.position.x = h.x + (R.x - h.x) * s.board * 0.9; c.player.position.z = h.z + (R.z + 1.2 - h.z) * s.board * 0.9; c.player.scale.setScalar(Math.max(0.05, 1 - s.board)); }
     // the puffs round the base, as the Moon's
     const F = getFx();
     while (L.puffs < PUFFS.length && L.t >= PUFFS[L.puffs]) { F.burst(R.x, baseY + 0.1, R.z, 2.6, L.puffs >= 3); L.puffs++; }

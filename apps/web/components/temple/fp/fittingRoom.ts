@@ -4,6 +4,7 @@ import { PAL, bannerTex, lanternTex } from '../templeArt';
 import { canvasTex, rng } from '@/components/moon3d/paint';
 import { loadGateGlb } from '../gateAssets';
 import { DECK_R, SWAP_AT } from '@/lib/temple/swap';
+import { doorTweenDone, doorTweenValue, type DoorTween } from '@/lib/moon3d/rocket';
 
 /**
  * The FITTING ROOM (試着室), built procedurally (no model downloads; look target = design/concepts/moon/profile-art/gate-frext_*.webp / gate-frint_*.webp, spec: design/spec/moon-core/TEMPLE-START.md).
@@ -30,12 +31,14 @@ const BD = 1.4;
 export const BOOTH_S = 1.3;
 export const BOOTH_FRONT = { x: 0, z: OLD_AT.z + (BD - 0.7) * BOOTH_S + 0.5 + DZ };
 /** the booth's body for the walkers (three round solids across its width; the curtain's front stays free) */
-export const BOOTH_SOLIDS = [{ x: 0, z: SWAP_AT.z, r: 2.45 }];
+export const BOOTH_SOLIDS: { x: number; z: number; r: number }[] = [{ x: 0, z: SWAP_AT.z, r: 2.45 }];
 /** where the hero steps out (on the deck, in front of the curtain, facing it) */
 export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.6 };
 /** the room is built far from the hall (the hall is hidden while it shows) */
 export const ROOM_AT = { x: 0, z: -80 } as const;
 const GOLD = PAL.gold, CREAM = PAL.cream, LAV = '#bda8e0', LAVD = PAL.lavD, PINK = PAL.pink;
+/** the doorway flap's size and place as fractions of the dome's box (width, height, how far out the front the flap hangs, its bottom): tuned on the renders */
+const FLAP = { w: 0.5, h: 0.7, x: 0.82, y: 0.02 };
 const stripe = (v: number, w: number, a: string, b: string) => (Math.floor(v / w) % 2 === 0 ? a : b);
 const LIGHT = new THREE.Vector3(-0.42, 0.8, 0.44).normalize();
 /** like hallBuild's paint, but ONE colour per triangle (taken at its centre): crisp stripes on a coarse mesh, no gradient across a face */
@@ -71,7 +74,11 @@ const extrude = (shape: THREE.Shape, depth: number, bevel = 0.012) => new THREE.
 const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count / 3 : g.attributes.position.count / 3);
 
 // ---------------------------------------------------------------- the booth (outside, in the hall)
-export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the swap's lift: the booth + deck offset in world y (<= 0; lib/temple/swap.ts) */ setLift: (y: number) => void; dispose: () => void };
+export type Booth = { group: THREE.Group; tris: number; /** swap in the generated dome tent (public/temple/fit/dome.glb, TEMPLE-START.md section 12); resolves false when the file is missing (the procedural booth stays) */ loadGen: () => Promise<boolean>; setVisible: (v: boolean) => void; /** the swap's lift: the booth + deck offset in world y (<= 0; lib/temple/swap.ts) */ setLift: (y: number) => void;
+  /** the cloth flap over the doorway (TEMPLE-START.md section 19): it parts to both sides when open; `update(dt)` runs its tween (the Moon's door curves); present once the dome has loaded */
+  /** the dome's box in the booth's local frame (null until it has loaded): its front distance from the centre, half width, height */
+  measure: () => { front: number; halfW: number; height: number; centreX: number } | null;
+  door: { open: () => void; close: () => void; openness: () => number; setOpen: (k: number) => void; update: (dt: number) => void }; dispose: () => void };
 export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth {
   const g = new THREE.Group(); g.name = 'fitting-booth';
   const inner = new THREE.Group(); inner.name = 'fitting-booth-body'; inner.rotation.y = BOOTH_ROT; inner.scale.setScalar(BOOTH_S); inner.position.set(OLD_AT.x + BOOTH_S * (BOOTH_T.x - OLD_AT.x), 0, OLD_AT.z + BOOTH_S * (BOOTH_T.z - OLD_AT.z)); g.add(inner);
@@ -133,6 +140,16 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   let hullMesh: THREE.Mesh | null = null, hullGeo: THREE.BufferGeometry | null = null, outMat: THREE.Material | null = null;
   if (o.outline !== false && hulls.length) { hullGeo = merge(hulls); outMat = makeOutlineMat(o.decorate, 0.025); hullMesh = new THREE.Mesh(hullGeo, outMat); hullMesh.frustumCulled = false; inner.add(hullMesh); }
   let genTris = 0, proc = true, genDone = false;
+  // the flap's tween (the Moon's door curves): openness 0 = shut (the panels meet), 1 = open (they are gathered at the posts)
+  const flaps: { piv: THREE.Group; sd: number }[] = []; let flapMat: THREE.Material | null = null, domeBox: { front: number; halfW: number; height: number; centreX: number } | null = null;
+  let tween: DoorTween = { from: 0, to: 0, t: 99 }, doorK = 0;
+  const applyDoor = (k: number) => { doorK = k; for (const f of flaps) f.piv.scale.z = Math.max(0.07, 1 - Math.min(1, k) * 0.93); };
+  const door: Booth['door'] = {
+    open: () => { if (tween.to === 1 && (!doorTweenDone(tween) || doorK > 0.98)) return; tween = { from: doorK, to: 1, t: 0 }; },
+    close: () => { if (tween.to === 0 && (!doorTweenDone(tween) || doorK < 0.02)) return; tween = { from: doorK, to: 0, t: 0 }; },
+    openness: () => doorK, setOpen: (k) => { tween = { from: k, to: k > 0.5 ? 1 : 0, t: 99 }; applyDoor(k); },
+    update: (dt) => { if (!doorTweenDone(tween)) { tween.t += dt; applyDoor(doorTweenValue(tween)); if (doorTweenDone(tween)) applyDoor(tween.to); } },
+  };
   const disposables: { dispose(): void }[] = [];
   const loadGen = async (): Promise<boolean> => {
     if (genDone) return true;
@@ -147,6 +164,18 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
       const rimG = new THREE.TorusGeometry(1.9, 0.045, 6, 48); rimG.rotateX(Math.PI / 2); rimG.translate(cx + 0.75, Y0 - 0.06, cz);
       const pGeo = merge([paint(plG, CREAM, undefined, 1), paint(rimG, GOLD)]); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; inner.add(pm);
       const nGeo = pGeo;
+      // the doorway's cloth flap: two lavender / cream striped panels that hang in the dome's front opening and part to the sides (gathered at the posts); the stripes continue the tent's. Measured from the dome's own box (front toward +x after its quarter turn).
+      dome.geo.computeBoundingBox(); const bb = dome.geo.boundingBox!;
+      const fW = (bb.max.x - bb.min.x) * SC * FLAP.w, fH = (bb.max.y - bb.min.y) * SC * FLAP.h, fX = cx + 0.75 + bb.max.z * SC * FLAP.x, fY = Y0 - 0.1 + (bb.min.y * SC) + FLAP.y * (bb.max.y - bb.min.y) * SC;
+      flapMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tflap'); disposables.push(flapMat);
+      for (const sd of [-1, 1]) {
+        const pg = new THREE.PlaneGeometry(fW / 2, fH, 6, 1); pg.rotateY(Math.PI / 2); pg.translate(0, 0, -sd * fW / 4); // its outer edge at z = 0 (the pivot), the panel toward the middle
+        const pp = pg.attributes.position as THREE.BufferAttribute; for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) + 0.05 * Math.sin(pp.getZ(i) * 14) * (0.4 + 0.6 * (1 - (pp.getY(i) + fH / 2) / fH)));
+        const painted = paintFlat(pg, (p) => stripe(p.z * sd + 20, 0.22, LAV, CREAM), undefined, 0.9); disposables.push(painted);
+        const piv = new THREE.Group(); piv.position.set(fX, fY, cz + sd * fW / 2); const mm = new THREE.Mesh(painted, flapMat); mm.frustumCulled = false; piv.add(mm); inner.add(piv); flaps.push({ piv, sd });
+      }
+      applyDoor(doorK);
+      domeBox = { front: bb.max.z * SC, halfW: (bb.max.x - bb.min.x) * SC / 2, height: (bb.max.y - bb.min.y) * SC, centreX: cx + 0.75 };
       mesh.visible = false; if (hullMesh) hullMesh.visible = false; proc = false; genDone = true; genTris = tri(dome.geo) + tri(nGeo);
       return true;
     } catch { return false; }
@@ -160,7 +189,7 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   const deckGeo = merge(DK), deck = new THREE.Mesh(deckGeo, stone); deck.frustumCulled = false; deck.name = 'booth-deck'; g.add(deck);
   g.position.set(0, 0, DZ);
   const extra = tri(deckGeo);
-  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { g.visible = v; }, setLift: (y) => { g.position.y = y; }, dispose: () => { g.removeFromParent(); deckGeo.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
+  return { group: g, get tris() { return extra + (proc ? tri(geo) + (hullGeo ? tri(hullGeo) : 0) : genTris); }, loadGen, setVisible: (v) => { g.visible = v; }, setLift: (y) => { g.position.y = y; }, door, measure: () => domeBox, dispose: () => { g.removeFromParent(); deckGeo.dispose(); geo.dispose(); stone.dispose(); hullGeo?.dispose(); outMat?.dispose(); for (const d of disposables) d.dispose(); } };
 }
 
 // ---------------------------------------------------------------- the room (inside)
