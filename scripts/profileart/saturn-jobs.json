@@ -1,8 +1,8 @@
 {
  "approved": true,
- "totalCapYen": 80,
- "perRunCapYen": 60,
- "note": "SATURN concept pass, HYBRID (owner): home = round My Record + round favourite records; expedition = long bending race-course record road. 7 images. approved stays false until the coordinator flips it. Ledger design/concepts/moon/profile-art/spent-saturn.json (cap 80). Run 1: saturnA,saturnB,saturnC,saturnE. Run 2: saturnD,saturnF,saturnG.",
+ "totalCapYen": 400,
+ "perRunCapYen": 100,
+ "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run.",
  "jobs": [
   {
    "id": "saturnA",
@@ -116,6 +116,148 @@
    ],
    "estYen": 8.6,
    "note": "expedition: long bending race-course record road, bike flying/riding, orbs 3 lanes"
+  },
+  {
+   "id": "saturnH1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character TURNAROUND SHEET for a 3D modeller: the Bati-trike WITHOUT any rider, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view. THE BATI-TRIKE: Bati, the pink jelly-blob mascot (round chubby glossy pink body, small curled tuft on top of the head, two big dark round eyes, tiny cat-mouth smile, rosy cheeks, two tiny pink fin-ears at the back), has taken the shape of a chubby friendly TRICYCLE, based on the LEFT design of the FIRST reference picture but with a different wheel layout: exactly ONE small front wheel under the smiling face and exactly TWO rear wheels, one on each side of the back; all three wheels are little vinyl records (black grooved disc with a pearly pastel label and a brass centre cap). A cream cushion seat on the back, short round handlebar with a small honey-brass scalloped gramophone-flower horn and a round pearl headlamp. No engine parts, no exhaust, no pedals. The FIRST reference picture gives the colours, materials and the chubby jelly look; the SECOND reference picture is the original Bati for the face and tuft. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under each object, flat even soft light, all views at the SAME scale, same eye level, drawn as clean orthographic-style turnaround views (no perspective distortion), each view complete and fully inside the picture with wide empty margins. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refF.jpg",
+    "apps/web/public/lab/moon/bati-original.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati-trike turnaround (front/side/back) no rider, for Tripo"
+  },
+  {
+   "id": "saturnH2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE large hero picture of the Bati-trike WITHOUT any rider, in a clean three-quarter front view from slightly above, centred on a plain flat warm cream background with only a soft contact shadow, the whole trike inside the picture with wide margins, sharp readable shapes for 3D modelling. THE BATI-TRIKE: Bati, the pink jelly-blob mascot (round chubby glossy pink body, small curled tuft on top of the head, two big dark round eyes, tiny cat-mouth smile, rosy cheeks, two tiny pink fin-ears at the back), has taken the shape of a chubby friendly TRICYCLE, based on the LEFT design of the FIRST reference picture but with a different wheel layout: exactly ONE small front wheel under the smiling face and exactly TWO rear wheels, one on each side of the back; all three wheels are little vinyl records (black grooved disc with a pearly pastel label and a brass centre cap). A cream cushion seat on the back, short round handlebar with a small honey-brass scalloped gramophone-flower horn and a round pearl headlamp. No engine parts, no exhaust, no pedals. The FIRST reference picture gives the colours, materials and jelly look; the SECOND is the original Bati for the face. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refF.jpg",
+    "apps/web/public/lab/moon/bati-original.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati-trike 3/4 hero without rider (Tripo single image)"
+  },
+  {
+   "id": "saturnH3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE large hero picture of the Bati-trike WITH its rider, three-quarter front view from slightly above, centred on a plain flat warm cream background with a soft contact shadow, everything inside the picture with margins. The rider is the fox avatar of the SECOND reference picture (small, round, plush white fox with blue-tipped ears and tails, round gold-rimmed sunglasses, soft blue hooded robe with cream lattice trim, white boots; keep it exactly) sitting happily on the cream seat with both paws on the handlebar, legs tucked beside the body. THE BATI-TRIKE: Bati, the pink jelly-blob mascot (round chubby glossy pink body, small curled tuft on top of the head, two big dark round eyes, tiny cat-mouth smile, rosy cheeks, two tiny pink fin-ears at the back), has taken the shape of a chubby friendly TRICYCLE, based on the LEFT design of the FIRST reference picture but with a different wheel layout: exactly ONE small front wheel under the smiling face and exactly TWO rear wheels, one on each side of the back; all three wheels are little vinyl records (black grooved disc with a pearly pastel label and a brass centre cap). A cream cushion seat on the back, short round handlebar with a small honey-brass scalloped gramophone-flower horn and a round pearl headlamp. No engine parts, no exhaust, no pedals. The FIRST reference picture gives the colours and jelly look of the bike and the way the fox sits on it; the SECOND is the fox. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refF.jpg",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati-trike hero with the fox rider"
+  },
+  {
+   "id": "saturnI",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE landscape painting of VOICE ORBS with the poster's icon inside, on the circular record. Low camera just above the vinyl. Three rows of three orbs in three lanes (left, middle, right), the nearest row large, the others smaller, like the item-box orbs of the FIRST reference picture, but each orb is a clear pearly GLASS bubble sitting on a short round honey-brass stand, with the poster's ICON: a tiny cute animal-avatar head (round plush head with round gold-rimmed sunglasses) shown INSIDE the glass orb like a little character face in a bubble; the nine orbs show nine different animals: dog, cat, rabbit, sheep, wolf, deer, hamster, koala, fox, each head friendly and different in fur colour, orb rim tinted pastel (pink, mint, lilac, butter, peach), a tiny sound-wave mark on the brass stand (not on the glass). The record is soft dusty-plum vinyl with fine groove rings and a cream label ring, golden dunes, lilac sky with Saturn's rings behind. Gentle, cute, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "orb-with-animal-icon close-up, 3 lanes"
+  },
+  {
+   "id": "saturnN",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. The FIRST reference picture is the world (golden dunes, lilac sky, rings), the SECOND the bike, the THIRD the orbs. Draw ONE portrait concept painting for a phone screen, a gameplay-like still but painted, no interface: a low three-quarter rear view of the fox avatar of the SECOND reference picture (small, round, plush white fox with blue-tipped ears and tails, round gold-rimmed sunglasses, soft blue hooded robe with cream lattice trim, white boots; keep it exactly) riding the pink round Bati-trike (one front wheel, two rear wheels, vinyl-record wheels, brass flower horn on the handlebar) round the circle of a giant ROUND vinyl record plate that turns slowly, the gramophone house with its big scalloped brass flower horn standing in the middle of the record. Voice orbs come round the circle toward the rider in rows THREE ACROSS, each a pearly glass bubble on a small brass stand with a tiny cute animal head inside it (different animals). Soft cream dust puffs behind the wheels, small round favourite records spinning in the far distance, lilac sky with Saturn's rings. Warm, cheerful, gentle mood. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "scripts/profileart/saturn-refs/refF.jpg",
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "portrait gameplay composition: trike on circular record, orbs with icons"
+  },
+  {
+   "id": "saturnJ",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller of the gramophone house 'My Record' (design of the FIRST reference picture): four views in a 2 by 2 grid: FRONT, SIDE, BACK and TOP-DOWN. The house: a small rounded cottage whose body is a warm honey-wood cabinet with softly curved corners, a round arched wooden door, a round cream radio-dial window and three round knobs on the front, on its flat roof a turntable with a black record and a thin curved tonearm, and rising from it a BIG matte honey-brass horn shaped like a scalloped eight-petal flower leaning gently to one side. Keep the shapes, colours and proportions of the reference exactly; show the same house in every view, plus the short wooden tonearm-shaped boardwalk with a few brass posts leading to the door in the front and top views. Show only the house, not the record plate. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under each object, flat even soft light, all views at the SAME scale, same eye level, drawn as clean orthographic-style turnaround views (no perspective distortion), each view complete and fully inside the picture with wide empty margins. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Record gramophone house: front/side/back/top turnaround"
+  },
+  {
+   "id": "saturnK",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE TURNAROUND SHEET for a 3D modeller of a FAVOURITE-RECORD mini plaza: a small flat ROUND vinyl record (pastel lilac or mint label ring, fine groove rings) with a cute little microphone-shaped cottage at its centre (a rounded cream cottage with a round mesh-grille microphone head as its roof, a round wooden door, a tiny flag in a soft colour, no writing) and a few small brass posts with pennants round the rim. Three views in one row: FRONT, SIDE, TOP-DOWN, same object, same scale. Painting style, shapes and colours as the reference pictures (the SECOND shows the small round records around the big one). Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under each object, flat even soft light, all views at the SAME scale, same eye level, drawn as clean orthographic-style turnaround views (no perspective distortion), each view complete and fully inside the picture with wide empty margins. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "favourite-record mini plaza turnaround (mic-house on round record)"
+  },
+  {
+   "id": "saturnL",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE KIT SHEET of modular road pieces for the EXPEDITION COURSE, the long bending record road (a giant vinyl record stretched into a ribbon: soft dusty-plum vinyl, fine lilac groove lines, cream label stripe, low honey-brass edge posts with cream pennant strings, three lanes wide). Seven separate pieces in a loose grid on plain cream, each from the same high three-quarter angle: straight piece with three lanes of orb spots (three small pearly orbs on brass stands across), gentle curve, hairpin turn, ramp up, small bridge over another road, loop, start gate arch (round, no writing). Same scale, wide gaps, no scenery. The FIRST reference picture shows the course in context. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under each object, flat even soft light NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "course kit sheet: ramp, hairpin, bridge, loop, orb lanes"
+  },
+  {
+   "id": "saturnM",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE tall portrait SKY BACKDROP panorama for a phone screen, no characters: a pale lavender to apricot-cream sky filled with Saturn's huge soft rings arcing across in cream, lilac and butter bands, a big soft Saturn globe with pastel stripes low on one side, three small pastel moons, a few thin wisps of cloud, tiny stars, and along the very bottom edge a low line of golden dunes and rounded sandstone mesas. Empty in the middle so UI can sit on it. Use the FIRST reference picture for the style and colours only. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "sky/rings backdrop portrait"
   }
  ]
 }
