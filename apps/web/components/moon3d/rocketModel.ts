@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { toonMat } from './paint';
 import { tintMember } from './memberTint';
+import { splitFinRemnants } from '@/lib/moon3d/rocketFins';
 import { ROCKET, DOOR_OPEN_RAD, rocketDoorYaw, doorTweenDone, doorTweenValue, rocketIdle, type DoorTween, type RocketPlace, type V3 } from '@/lib/moon3d/rocket';
 
 /**
@@ -66,11 +67,23 @@ export function buildRocket(data: RocketData, place: RocketPlace, decorate: <M e
     m.material = nm; mats.push(nm);
   });
   const rocket = src.getObjectByName('rocket') as THREE.Mesh;
+  // the fins' outer tips were left in `base` by the model's cut: they would stay on the pad when the hull lifts (the launch, the Temple's landing); they move to the hull (lib/moon3d/rocketFins.ts)
+  { const baseM = src.getObjectByName('base') as THREE.Mesh | undefined;
+    if (baseM?.isMesh && rocket.parent) {
+      const sp = splitFinRemnants(baseM.geometry);
+      if (sp.parts) {
+        src.updateMatrixWorld(true);
+        baseM.geometry = sp.main;
+        const fins = new THREE.Mesh(sp.parts, baseM.material); fins.name = 'fins'; fins.castShadow = false;
+        fins.applyMatrix4(new THREE.Matrix4().copy(rocket.parent.matrixWorld).invert().multiply(baseM.matrixWorld));
+        rocket.parent.add(fins);
+      }
+    } }
   // the hull rocks about a pivot on the pad's top: the hull and what is fixed to it (glass, door, doorway) sit in a pivot group, the meshes moved back down
   const pivot = new THREE.Group();
   pivot.position.y = ROCKET.padTopY;
   rocket.parent?.add(pivot);
-  for (const n of ['rocket', 'glass', 'door', 'interior']) { const o = src.getObjectByName(n) as THREE.Mesh; o.position.y -= ROCKET.padTopY; pivot.add(o); }
+  for (const n of ['rocket', 'fins', 'glass', 'door', 'interior']) { const o = src.getObjectByName(n) as THREE.Mesh | undefined; if (!o) continue; o.position.y -= ROCKET.padTopY; pivot.add(o); }
   const group = new THREE.Group();
   group.name = 'moon-rocket';
   group.add(src);

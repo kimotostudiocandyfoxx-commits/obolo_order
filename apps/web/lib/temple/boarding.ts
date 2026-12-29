@@ -44,6 +44,12 @@ export function boothEnterGeo(): EnterGeo {
     plane: { nx: dir.x, nz: dir.z, c: -(dir.x * back.x + dir.z * back.z) }, collider: { x: c.x, z: c.z, r: 1.7 }, others: [],
   };
 }
-/** the hero on the booth's deck: no sill, no shrink (the deck is flush with the floor; the plinth is low) */
-export const boothHeroFx = (): { lift: number; scale: number } => ({ lift: 0, scale: 1 });
+/**
+ * The walking surface in and round the booth (owner 2026-12-29: the animal sank into the floor). Along the whole route, measured on the dome's own geometry (its model is 4.6 tall; inner floor 0.32 of a model unit up; shown at 1.12 x 1.3 x):
+ * the deck (flush, 0) -> the round plinth's thin step (0.052, r 2.6..2.4) -> the dome's own step up to its inner floor (0.466, from r 1.78 to 1.30). `boothLift(d)` is that height field at distance d from the booth's centre (smooth, only upward toward the middle).
+ */
+export const BOOTH_PLINTH = 0.052, BOOTH_STEP = 0.466;
+export const BOOTH_FLOOR = BOOTH_PLINTH + BOOTH_STEP;
+export const boothLift = (d: number) => BOOTH_PLINTH * sm((2.62 - d) / 0.25) + BOOTH_STEP * sm((1.78 - d) / 0.48);
+export const boothHeroFx = (hero: Enter2): { lift: number; scale: number } => ({ lift: boothLift(Math.hypot(hero.x - SWAP_AT.x, hero.z - SWAP_AT.z)), scale: 1 });
 void DOOR_R;

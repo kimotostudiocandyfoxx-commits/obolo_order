@@ -19,7 +19,7 @@ const errors = new WeakMap<Page, string[]>();
 const watch = (page: Page) => {
   const list: string[] = []; errors.set(page, list);
   // (TS_DEV=1: the run is against `next dev`, whose React dev build warns about the layout's script tag and may reload a chunk after a hot update: not the scene's errors)
-  const dev = (t: string) => !!process.env.TS_DEV && /script tag while rendering|Loading chunk/.test(t);
+  const dev = (t: string) => !!process.env.TS_DEV && /script tag while rendering|Loading chunk|useInsertionEffect/.test(t);
   page.on('pageerror', (e) => { if (!dev(e.message)) list.push(`pageerror ${e.message}`); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !dev(m.text())) list.push(m.text().slice(0, 200)); });
 };
@@ -417,6 +417,44 @@ test.describe('boarding, arrival and the booth doors (390x844)', () => {
     const outSeen = await watchStages(page, 'booth', "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to");
     expect(outSeen).toEqual(expect.arrayContaining(['openingOut', 'goOut', 'closingOut'])); // the hero stepped out before the booth sank
     expect((await plays(page)).flap).toBeLessThan(0.1);
+    expect(errors.get(page)).toEqual([]);
+  });
+});
+test.describe('round 4: fins stay on the hull, the feet stay on the floor, the curtain (390x844)', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
+  test('rocket: the fins are on the hull (one parent, no pad piece above the pad), and they travel with it in every flight pose', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    const r = await page.evaluate(() => {
+      const rb = (window as unknown as { __tstart: { world: () => { hallBuild: { rocketBuild: () => { group: { traverse: (f: (o: Record<string, any>) => void) => void; getObjectByName: (n: string) => Record<string, any> | undefined; updateMatrixWorld: (b: boolean) => void }; flight: { set: (p: object) => void; reset: () => void } } } } } }).__tstart.world().hallBuild.rocketBuild();
+      const names = ['rocket', 'fins', 'glass', 'door', 'interior'], parents = names.map((n) => rb.group.getObjectByName(n)?.parent?.uuid);
+      const base = rb.group.getObjectByName('base')!, bp = base.geometry.attributes.position, bi = base.geometry.index; let baseMaxY = -1; for (let i = 0; i < bi.count; i++) baseMaxY = Math.max(baseMaxY, bp.getY(bi.getX(i)));
+      const fins = rb.group.getObjectByName('fins')!, fp = fins.geometry.attributes.position, fi = fins.geometry.index;
+      const lowY = () => { rb.group.updateMatrixWorld(true); let m = 1e9; const v = fins.position.clone(); for (let i = 0; i < fi.count; i++) { const k = fi.getX(i); m = Math.min(m, v.set(fp.getX(k), fp.getY(k), fp.getZ(k)).applyMatrix4(fins.matrixWorld).y); } return m; };
+      const rest = lowY(), lifts: number[] = [];
+      for (const off of [0.5, 3, 8, 16]) { rb.flight.set({ offset: { x: 0, y: off, z: 0 }, dir: null, squash: 0, wobble: 0, flame: 0.5, t: 1, size: 1 }); lifts.push(lowY() - rest); }
+      rb.flight.reset();
+      return { same: parents.every((p) => p && p === parents[0]), baseMaxY, finTris: fi.count / 3, rest, lifts, after: lowY() - rest };
+    });
+    expect(r.same).toBe(true); expect(r.finTris).toBeGreaterThan(30); expect(r.baseMaxY).toBeLessThan(0.19);
+    [0.5, 3, 8, 16].forEach((off, i) => expect(r.lifts[i]).toBeGreaterThan(off - 0.05)); // the fins rise with the hull (within the pose's tiny tilt), none stays on the pad
+    expect(Math.abs(r.after)).toBeLessThan(0.02); // (back to rest, within the hull's own idle sway)
+    expect(errors.get(page)).toEqual([]);
+  });
+  test('booth: along the whole enter and exit route the feet are on the surface (no sinking), frame by frame', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    await page.evaluate(() => {
+      const w = window as unknown as { __tstart: { world: () => { player: { position: { y: number }; visible: boolean }; hero: () => { x: number; z: number } }; surfaceAt: (x: number, z: number) => number; plays: () => { booth: string } }; __feet?: { st: string; d: number; y: number; s: number; v: boolean }[] };
+      w.__feet = []; const tick = () => { const t = w.__tstart; const h = t.world().hero(), p = t.plays(); w.__feet!.push({ st: p.booth, d: Math.hypot(h.x, h.z + 9.7), y: t.world().player.position.y, s: t.surfaceAt(h.x, h.z), v: t.world().player.visible }); requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    });
+    await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'", 120_000); await page.click('[data-fitting-leave]');
+    await waitFor(page, "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to", 120_000);
+    const f = await page.evaluate(() => (window as unknown as { __feet: { st: string; d: number; y: number; s: number; v: boolean }[] }).__feet);
+    const deck = f.filter((e) => e.d > 3 && e.st === 'idle').map((e) => e.y), y0 = deck.length ? deck.reduce((a, b) => a + b, 0) / deck.length : 0;
+    const act = f.filter((e) => e.st !== 'idle' && e.st !== 'none' && e.v); // (a frame where the hero is hidden inside is not a foot on a floor)
+    expect(act.length).toBeGreaterThan(40); let worst = 0, max = 0, ws: unknown = null; for (const e of act) { const err = e.y - y0 - e.s; if (err < worst) { worst = err; ws = e; } max = Math.max(max, e.s); }
+    expect(worst, `feet below the surface: ${JSON.stringify(ws)} y0 ${y0}`).toBeGreaterThan(-0.03); expect(max).toBeGreaterThan(0.45); // it did climb onto the dome floor
     expect(errors.get(page)).toEqual([]);
   });
 });
