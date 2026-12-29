@@ -11,6 +11,9 @@ import { readGlb, writeGlb } from './rig/glb.mjs'; import { uncut } from './rig/
 const [inP, outP, nArg] = process.argv.slice(2); const N = +(nArg ?? process.env.A3D_TAILS ?? 3); const ZMAX = +(process.env.T3_ZMAX ?? -0.085); const dbg = process.env.T3_DEBUG;
 // an already rigged / sleeve-cut input is restored to the original mesh first (build.mjs cuts again)
 const m = uncut(readGlb(inP));
+{ const X = m.material?.extras?.tails3; if (X) { // an input that already has copies (re-run on the shipped 3-tail model): drop them, the donor is the original tail
+  const keep = []; for (let t = 0; t < m.index.length / 3; t++) if (m.index[t * 3] < X.v0 && m.index[t * 3 + 1] < X.v0 && m.index[t * 3 + 2] < X.v0) keep.push(m.index[t * 3], m.index[t * 3 + 1], m.index[t * 3 + 2]);
+  m.position = m.position.slice(0, X.v0 * 3); m.normal = m.normal.slice(0, X.v0 * 3); m.uv = m.uv.slice(0, X.v0 * 2); m.index = new m.index.constructor(keep); const { tails3, ...ex } = m.material.extras; m.material = { ...m.material, extras: ex }; console.log('previous copies dropped, tris', keep.length / 3); } }
 const nV = m.position.length / 3, nT = m.index.length / 3, P = m.position, NR = m.normal;
 // ---- donor
 const LAB = await regionLabels('fox', m.uv); // region id per vertex (masks in public/animal3d): robe / trim triangles are never donor (they are the robe back the tail root merges into)
@@ -34,19 +37,20 @@ for (const e0 of bnd) { if (usedE.has(e0)) continue; const lp = []; let e = e0; 
 console.log('boundary loops', loops.map((l) => l.length).join(','));
 // the root ring = the loop with the highest centroid (top of the tail)
 const loopC = loops.map((lp) => { const c = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) c[k] += P[e.ia * 3 + k] / lp.length; return c; });
-const rootI = loops.reduce((b, l, i) => (l.length > loops[b].length ? i : b), 0); const PIVY = process.env.T3_PIVY ?? 0.33; let ymax = -1e9; for (const v of src) ymax = Math.max(ymax, P[v * 3 + 1]); const PIV = (process.env.T3_PIV ?? `0,${(+PIVY).toFixed(3)},-0.085`).split(',').map(Number); console.log('root ring centre', PIV.map((x) => x.toFixed(3)).join(','));
+const rootI = loops.reduce((b, l, i) => (l.length > loops[b].length ? i : b), 0); const PIVY = process.env.T3_PIVY ?? 0.43; let ymax = -1e9; for (const v of src) ymax = Math.max(ymax, P[v * 3 + 1]); const PIV = (process.env.T3_PIV ?? `0,${(+PIVY).toFixed(3)},-0.085`).split(',').map(Number); console.log('root ring centre', PIV.map((x) => x.toFixed(3)).join(','));
 // ---- copies
 const D = Math.PI / 180;
-const COPIES = N === 4 ? [{ a: 66, tw: 8, pt: 6, s: 1, side: 1 }, { a: -66, tw: -8, pt: 6, s: 0.94, side: -1 }, { a: 176, tw: 0, pt: -4, s: 0.66, side: 1 }] : [{ a: 70, tw: 8, pt: 6, s: 1, side: 1 }, { a: -70, tw: -8, pt: 6, s: 0.94, side: -1 }];
+const YAW = +(process.env.T3_YAW ?? 26), DROP = +(process.env.T3_DROP ?? 0.03), PLOW = +(process.env.T3_PITCH_LOW ?? 4), SL = +(process.env.T3_SCALE_LOW ?? 1.08); // gentle fan: lower tails splay YAW degrees (in the view from behind, about the root) off the centre line, sit DROP lower, pitch PLOW degrees back
+const COPIES = [{ a: YAW, tw: 6, pt: PLOW, s: SL, side: 1, dy: -DROP }, { a: -YAW, tw: -6, pt: PLOW, s: SL * 0.97, side: -1, dy: -DROP * 1.05 }, ...(N === 4 ? [{ a: 176, tw: 0, pt: -4, s: 0.62, side: 1, dy: 0.02 }] : [])];
 const FWD = +(process.env.T3_FWD ?? 0.035); // roots buried in the robe back
 const rotAll = (v, a, tw, pt) => { // rotate about z by a (deg), then y by tw, then x by pt  (applied to a vector relative to the pivot)
   let [x, y, z] = v; let c = Math.cos(a * D), s = Math.sin(a * D); [x, y] = [x * c - y * s, x * s + y * c]; c = Math.cos(tw * D); s = Math.sin(tw * D); [x, z] = [x * c + z * s, -x * s + z * c]; c = Math.cos(pt * D); s = Math.sin(pt * D); [y, z] = [y * c - z * s, y * s + z * c]; return [x, y, z]; };
 const posO = Array.from(P), norO = Array.from(NR), uvO = Array.from(m.uv), idxO = Array.from(m.index); const v0 = posO.length / 3; let block = 0;
 for (const C of COPIES) { const base = posO.length / 3; const mine = []; // vertex list: donor vertices, then cap centres
-  for (const v of src) { const r = rotAll([P[v * 3] - PIV[0], P[v * 3 + 1] - PIV[1], P[v * 3 + 2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); posO.push(PIV[0] + r[0], PIV[1] + r[1], PIV[2] + r[2] + FWD); const n = rotAll([NR[v * 3], NR[v * 3 + 1], NR[v * 3 + 2]], C.a, C.tw, C.pt); norO.push(...n); uvO.push(m.uv[v * 2], m.uv[v * 2 + 1]); mine.push(v); }
+  for (const v of src) { const r = rotAll([P[v * 3] - PIV[0], P[v * 3 + 1] - PIV[1], P[v * 3 + 2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + FWD); const n = rotAll([NR[v * 3], NR[v * 3 + 1], NR[v * 3 + 2]], C.a, C.tw, C.pt); norO.push(...n); uvO.push(m.uv[v * 2], m.uv[v * 2 + 1]); mine.push(v); }
   for (const t of tris) idxO.push(t[0] + base, t[1] + base, t[2] + base);
   // caps: centroid fan per loop (vertex = loop centroid pushed 1 cm along -tail direction, uv/normal of the first loop vertex)
-  for (const lp of loops) { const l0 = lp[0].ia; const cc = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) cc[k] += P[e.ia * 3 + k] / lp.length; const r = rotAll([cc[0] - PIV[0], cc[1] - PIV[1], cc[2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); const ci = posO.length / 3; posO.push(PIV[0] + r[0], PIV[1] + r[1], PIV[2] + r[2] + FWD); norO.push(NR[l0 * 3], NR[l0 * 3 + 1], NR[l0 * 3 + 2]); uvO.push(m.uv[l0 * 2], m.uv[l0 * 2 + 1]); mine.push(l0);
+  for (const lp of loops) { const l0 = lp[0].ia; const cc = [0, 0, 0]; for (const e of lp) for (let k = 0; k < 3; k++) cc[k] += P[e.ia * 3 + k] / lp.length; const r = rotAll([cc[0] - PIV[0], cc[1] - PIV[1], cc[2] - PIV[2]], C.a, C.tw, C.pt).map((x) => x * C.s); const ci = posO.length / 3; posO.push(PIV[0] + r[0], PIV[1] + r[1] + C.dy, PIV[2] + r[2] + FWD); norO.push(NR[l0 * 3], NR[l0 * 3 + 1], NR[l0 * 3 + 2]); uvO.push(m.uv[l0 * 2], m.uv[l0 * 2 + 1]); mine.push(l0);
     for (const e of lp) { const a = base + loc.get(e.ia), b = base + loc.get(e.ib); idxO.push(b, a, ci, a, b, ci); } } // both windings (closed, occlusion only; the root sits inside the robe)
   block = mine.length; if (!global.SRC) global.SRC = mine; }
 const nvOut = posO.length / 3; console.log('copies', COPIES.length, 'tris', nT, '->', idxO.length / 3, 'verts', nV, '->', nvOut);
