@@ -12,7 +12,7 @@ import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultP
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 
 const MODELS = ['trike', 'body', 'house', 'cottage'] as const; type ModelId = (typeof MODELS)[number];
-const VIEWS: Record<string, { az: number; el: number }> = { front: { az: 0, el: 8 }, q34: { az: 38, el: 16 }, q34b: { az: -38, el: 16 }, cq: { az: 50, el: 20 }, side: { az: 90, el: 6 }, back: { az: 180, el: 8 }, top: { az: 20, el: 72 }, low: { az: 25, el: -4 } };
+const VIEWS: Record<string, { az: number; el: number }> = { front: { az: 0, el: 8 }, q34: { az: 38, el: 16 }, q34b: { az: -38, el: 16 }, cq: { az: 50, el: 20 }, race: { az: 172, el: 7 }, rear34: { az: 140, el: 14 }, side: { az: 90, el: 6 }, back: { az: 180, el: 8 }, top: { az: 20, el: 72 }, low: { az: 25, el: -4 } };
 const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T => (v && (all as readonly string[]).includes(v) ? (v as T) : d);
 const FOV = 28;
 /** the 8 profile animals + the fox (a story character: it has a rig and a model, not a profile id) */

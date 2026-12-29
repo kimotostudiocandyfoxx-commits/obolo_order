@@ -13,31 +13,31 @@
    "id": "front",
    "pos": [
     0,
-    0.09,
-    0.37
+    0.06,
+    0.38
    ],
-   "radius": 0.14,
-   "width": 0.12
+   "radius": 0.11,
+   "width": 0.1
   },
   {
    "id": "rearL",
    "pos": [
     0.22,
-    0.15,
+    0.105,
     -0.25
    ],
-   "radius": 0.2,
-   "width": 0.12
+   "radius": 0.155,
+   "width": 0.1
   },
   {
    "id": "rearR",
    "pos": [
     -0.22,
-    0.15,
+    0.105,
     -0.25
    ],
-   "radius": 0.2,
-   "width": 0.12
+   "radius": 0.155,
+   "width": 0.1
   }
  ],
  "seat": {
@@ -68,11 +68,12 @@
  "horn": {
   "pos": [
    0,
-   0.51,
-   0.2
+   0.552,
+   0.268
   ],
   "mouthRadius": 0.16,
-  "neck": 0.12
+  "neck": 0,
+  "note": "no pipe: the bell grows out of the headlamp (pos = the top of the lamp ring)"
  },
  "headlamp": {
   "pos": [
