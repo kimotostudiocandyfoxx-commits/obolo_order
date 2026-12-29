@@ -1,0 +1,141 @@
+// The My Saturn world (SATURN-DESIGN d2/d3, procedural placeholders, cost 0): painted-sky shader (the saturnM backdrop, world-fixed so it parallaxes with the camera), dunes ground, terracotta mesas + cypress (instanced),
+// ONE big round My Record with the gramophone house and its scalloped brass flower horn, 8 pastel favourite records with mic cottages and word flags, brass posts + pennants, soft lane bands.
+// The house / cottages are swapped for the GLBs of the asset lane (public/saturn/*.glb) when they exist (same anchors), see loadGlbSwap. Draws: sky 1, ground 1, mesas 1, trees 1, records 2, house 2, cottages 1, posts 1, pennants 1, flags 8, lane bands 3.
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { ALL_PLATES, MY_PLATE, OSHI_PLATES, SATURN_GENRES_LOCAL, type Plate } from '@/lib/saturnplay/config';
+import { laneRadius } from '@/lib/saturnplay/lanes';
+import { recordTexture, rng, sandTexture, wordTexture } from './paint';
+import { loadProp } from '@/lib/saturn/props';
+
+export const PLATE_TOP = 0.3;
+const col = (g: THREE.BufferGeometry, c: THREE.ColorRepresentation) => { const k = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+const ni = (g: THREE.BufferGeometry) => (g.index ? g.toNonIndexed() : g);
+const place = (g: THREE.BufferGeometry, x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, ry = 0) => { g.scale(sx, sy, sz); g.rotateY(ry); g.translate(x, y, z); return g; };
+const merge = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((g) => { const n = ni(g); if (!n.attributes.uv) n.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); if (!n.attributes.normal) n.computeVertexNormals(); return n; }))!;
+const lamb = (o: THREE.MeshLambertMaterialParameters = {}) => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
+
+/** the sky: the saturnM painting as a world-fixed backdrop (azimuth / elevation lookup), full-screen, 1 draw; `tint` mixes toward the evening mood */
+export function createSky(tex: THREE.Texture | null): THREE.Mesh {
+  const mat = new THREE.ShaderMaterial({ depthWrite: false, depthTest: false, uniforms: { map: { value: tex ?? new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1) }, has: { value: tex ? 1 : 0 }, camQ: { value: new THREE.Matrix3() }, tanV: { value: 0.4 }, aspect: { value: 0.46 }, tint: { value: new THREE.Color(1, 1, 1) } },
+    vertexShader: 'varying vec2 vN; void main(){ vN = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }',
+    fragmentShader: `uniform sampler2D map; uniform float has; uniform mat3 camQ; uniform float tanV; uniform float aspect; uniform vec3 tint; varying vec2 vN;
+      void main(){ vec3 d = normalize(camQ * normalize(vec3(vN.x * tanV * aspect, vN.y * tanV, -1.0))); float el = asin(clamp(d.y, -1.0, 1.0)); float az = atan(d.x, -d.z);
+        vec3 fall = mix(vec3(0.97, 0.84, 0.76), vec3(0.62, 0.55, 0.9), smoothstep(0.0, 1.0, el * 1.4));
+        float v = 0.13 + max(el, 0.0) / 0.62 * 0.87; float u = 0.5 + az / 0.95; vec3 c = has > 0.5 ? texture2D(map, vec2(u, clamp(v, 0.001, 0.999))).rgb : fall;
+        c = mix(c, vec3(0.97, 0.84, 0.74), smoothstep(0.02, -0.12, el) * 0.9); gl_FragColor = vec4(c * tint, 1.0); }` });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); m.frustumCulled = false; m.renderOrder = -10; m.name = 'sky'; return m;
+}
+export function updateSky(sky: THREE.Mesh, cam: THREE.PerspectiveCamera) { const u = (sky.material as THREE.ShaderMaterial).uniforms; u.camQ.value.setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(cam.quaternion)); u.tanV.value = Math.tan((cam.fov * Math.PI) / 360); u.aspect.value = cam.aspect; }
+
+/** dunes: soft swells, flat under every record, lilac dusk far away (vertex colours + the sand tile) */
+function dunes(): THREE.Mesh {
+  const N = 56, S = 900; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i); let flat = 1; for (const pl of ALL_PLATES) { const r = Math.hypot(x - pl.cx, z - pl.cz); flat = Math.min(flat, Math.max(0, (r - pl.R - 2) / 14)); }
+    const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 160) / 280)); const sw = Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) * 2.6 + Math.sin(x * 0.043 + z * 0.031) * 1.2; p.setY(i, sw * flat * (0.4 + far * 1.4) - 0.02);
+    c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.03 + z * 0.02) * flat).lerp(d, far * 0.5); cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: sandTexture() }); const m = new THREE.Mesh(g, mat); m.name = 'dunes'; return m;
+}
+const rockGeo = (): THREE.BufferGeometry => { const g = new THREE.CylinderGeometry(0.62, 1, 1, 7, 2); const p = g.attributes.position; const r = rng(3); for (let i = 0; i < p.count; i++) { const k = 0.82 + r() * 0.36; p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.translate(0, 0.5, 0); return col(g, '#fff'); };
+/** mesas + cypress: instanced, scattered outside the records */
+function scatter(): THREE.Object3D {
+  const grp = new THREE.Group(); const r = rng(11); const spots: { x: number; z: number; s: number }[] = [];
+  while (spots.length < 50) { const a = r() * Math.PI * 2, d = 150 + r() * 300, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 22)) continue; spots.push({ x, z, s: 0.6 + r() * 1.2 }); }
+  const rocks = new THREE.InstancedMesh(rockGeo(), new THREE.MeshLambertMaterial({ color: 0xffffff }), spots.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
+  spots.forEach((s, i) => { const h = 7 + s.s * 15, w = 6 + s.s * 9; m.compose(new THREE.Vector3(s.x, -1, s.z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(w, h, w)); rocks.setMatrixAt(i, m); c.set(r() < 0.5 ? '#d8946c' : '#e2a981').offsetHSL(0, 0, (r() - 0.5) * 0.06); rocks.setColorAt(i, c); });
+  rocks.name = 'mesas'; rocks.frustumCulled = false; grp.add(rocks);
+  const tree = merge([col(new THREE.ConeGeometry(1.1, 3.4, 7).translate(0, 2.1, 0), '#4c7a52'), col(new THREE.ConeGeometry(0.8, 2.4, 7).translate(0, 3.6, 0), '#5a8c5e'), col(new THREE.CylinderGeometry(0.15, 0.2, 0.6, 5).translate(0, 0.3, 0), '#7a5a3c')]);
+  const ts: { x: number; z: number; s: number }[] = []; while (ts.length < 60) { const a = r() * Math.PI * 2, d = 90 + r() * 260, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6)) continue; ts.push({ x, z, s: 0.7 + r() * 0.9 }); }
+  const trees = new THREE.InstancedMesh(tree, lamb(), ts.length); ts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, 0, s.z), q.identity(), new THREE.Vector3(s.s, s.s, s.s)); trees.setMatrixAt(i, m); }); trees.name = 'cypress'; trees.frustumCulled = false; grp.add(trees); return grp;
+}
+
+/** the gramophone house (image C): honey-wood cabinet cottage, round arched door, round windows, turntable on top, scalloped brass flower horn on a neck. Merged vertex-coloured: 2 draws (body, brass). */
+export function gramophoneHouse(): THREE.Group {
+  const grp = new THREE.Group(); grp.name = 'house'; const wood = '#e9c88f', stone = '#f2e6d0', brass = '#d6a94a', door = '#9a6a3c';
+  const body: THREE.BufferGeometry[] = [col(new THREE.CylinderGeometry(7.6, 8.1, 0.7, 28).translate(0, 0.35, 0), '#f6efdc'), col(new THREE.CylinderGeometry(5.6, 6.2, 5.2, 24).translate(0, 3.3, 0), stone), col(new THREE.CylinderGeometry(6.0, 5.7, 0.7, 24).translate(0, 6.2, 0), wood),
+    col(new THREE.CylinderGeometry(4.7, 4.7, 0.5, 24).translate(0, 6.8, 0), '#3b2c4d'), col(new THREE.CylinderGeometry(1.6, 1.6, 0.1, 18).translate(0, 7.1, 0), '#f1dfae')];
+  const rim: THREE.BufferGeometry[] = [];
+  // door + windows on the front (+z)
+  body.push(col(new THREE.CylinderGeometry(1.3, 1.3, 0.5, 16, 1, false, 0, Math.PI).rotateX(Math.PI / 2).rotateZ(0).translate(0, 3.1, 5.85), door)); body.push(col(new THREE.BoxGeometry(2.6, 2.4, 0.5).translate(0, 1.9, 5.86), door));
+  for (const sx of [-1, 1]) body.push(col(new THREE.CylinderGeometry(0.75, 0.75, 0.3, 14).rotateX(Math.PI / 2).translate(sx * 3.1, 4.1, 5.3), '#8fb2c8'));
+  for (const a of [0.9, 2.3, 3.9, 5.3]) { const w = new THREE.CylinderGeometry(0.7, 0.7, 0.3, 12).rotateX(Math.PI / 2).translate(0, 4.2, 5.45); w.rotateY(a); body.push(col(w, '#8fb2c8')); }
+  // shrubs round the base
+  const r = rng(9); for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2, d = 7.1 + r() * 0.5; if (Math.abs(a - Math.PI / 2) < 0.35) continue; body.push(col(new THREE.ConeGeometry(0.7, 2.2 + r(), 6).translate(Math.cos(a) * d, 1.5, Math.sin(a) * d), i % 3 ? '#5c8a58' : '#4d7a52')); body.push(col(new THREE.SphereGeometry(0.45, 6, 4).translate(Math.cos(a + 0.12) * (d + 0.5), 0.6, Math.sin(a + 0.12) * (d + 0.5)), i % 2 ? '#e8a4c4' : '#f3d27a')); }
+  // brass: spindle, neck, scalloped flower horn (8 lobes)
+  rim.push(col(new THREE.CylinderGeometry(0.28, 0.28, 2.0, 8).translate(0, 8.1, 0), brass)); rim.push(col(new THREE.CylinderGeometry(0.9, 1.1, 0.4, 14).translate(0, 7.3, 0), brass));
+  const neck = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 7.4, 0), new THREE.Vector3(0, 10.6, 0.4), new THREE.Vector3(0.1, 12.4, 1.8), new THREE.Vector3(0.3, 13.2, 3.2)]); rim.push(col(new THREE.TubeGeometry(neck, 22, 0.38, 8), brass));
+  const prof: THREE.Vector2[] = []; for (let i = 0; i <= 14; i++) { const t = i / 14; prof.push(new THREE.Vector2(0.4 + 6.2 * Math.pow(t, 2.2), t * 7.0)); } const lg = new THREE.LatheGeometry(prof, 64); const lp = lg.attributes.position; for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), z = lp.getZ(i), y = lp.getY(i), rr = Math.hypot(x, z), a = Math.atan2(z, x); const lobe = 1 + 0.12 * (y / 7) * Math.cos(a * 8); lp.setX(i, x * lobe); lp.setZ(i, z * lobe); void rr; } lg.computeVertexNormals();
+  const horn = col(lg, '#e3b552'); horn.rotateX(Math.PI / 2 - 0.55); horn.translate(0.3, 13.2, 3.2); rim.push(horn);
+  const mb = new THREE.Mesh(merge(body), lamb({ side: THREE.DoubleSide })); const mr = new THREE.Mesh(merge(rim), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x665533, side: THREE.DoubleSide })); mb.name = 'houseBody'; mr.name = 'houseHorn'; grp.add(mb, mr); grp.userData.horn = mr; return grp;
+}
+/** a mic cottage for a favourite record: round cream cottage, round door, a mic grille on top, a flag pole; all 8 + their records are merged into one mesh by the caller */
+function micCottage(i: number): THREE.BufferGeometry[] {
+  const gs: THREE.BufferGeometry[] = []; const k = 0.95;
+  gs.push(col(new THREE.CylinderGeometry(1.5 * k, 1.7 * k, 2.4, 14).translate(0, 1.2, 0), '#f3e8d2')); gs.push(col(new THREE.SphereGeometry(1.35 * k, 14, 10).translate(0, 3.2, 0), '#c9a85a')); gs.push(col(new THREE.TorusGeometry(1.2 * k, 0.09, 5, 16).rotateX(Math.PI / 2).translate(0, 3.2, 0), '#8f6b2a'));
+  gs.push(col(new THREE.TorusGeometry(1.2 * k, 0.09, 5, 16).translate(0, 3.2, 0), '#8f6b2a')); gs.push(col(new THREE.BoxGeometry(0.9, 1.5, 0.3).translate(0, 0.85, 1.65 * k), '#9a6a3c')); gs.push(col(new THREE.CylinderGeometry(0.45, 0.45, 0.3, 10).rotateX(Math.PI / 2).translate(0, 1.6, 1.65 * k), '#9a6a3c'));
+  gs.push(col(new THREE.CylinderGeometry(0.06, 0.06, 4.4, 5).translate(2.4, 2.2, 0), '#d6a94a')); void i; return gs;
+}
+const pennantGeo = (cx: number, cz: number, R: number, n: number, y: number, hues: string[]): THREE.BufferGeometry => { const gs: THREE.BufferGeometry[] = []; const r = rng(R); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, a2 = ((i + 0.5) / n) * Math.PI * 2; const x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R; const tri = new THREE.BufferGeometry(); const mx = cx + Math.cos(a2) * R, mz = cz + Math.sin(a2) * R; const nx = cx + Math.cos(((i + 1) / n) * Math.PI * 2) * R, nz = cz + Math.sin(((i + 1) / n) * Math.PI * 2) * R; void x; void z; tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x + (mx - x) * 0.4, y, z + (mz - z) * 0.4, nx + (mx - nx) * 0.4, y, nz + (mz - nz) * 0.4, mx, y - 0.6, mz]), 3)); tri.setIndex([0, 1, 2, 2, 1, 0]); tri.computeVertexNormals(); gs.push(col(tri, hues[Math.floor(r() * hues.length)])); } return merge(gs); };
+
+export type World = {
+  scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
+  update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
+};
+export function createWorld(skyTex: THREE.Texture | null): World {
+  const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf6d6bf, 500, 1200); scene.fog = fog; scene.background = new THREE.Color(0xf6d6bf);
+  const hemi = new THREE.HemisphereLight(0xfff3e6, 0xe9c9a6, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
+  const sky = createSky(skyTex); scene.add(sky);
+  scene.add(dunes(), scatter());
+  // records: ONE shared disc geometry per size class; each plate has its own painted texture (the big one 1536 px, the small ones 384 px with the genre pastel)
+  const plates = new Map<string, THREE.Mesh>();
+  { // My Record: 2 draws (side + painted top)
+    const p = MY_PLATE; const geo = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 128, 1); geo.groups = geo.groups.slice(0, 2);
+    const mesh = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ color: 0x4a3a62 }), new THREE.MeshLambertMaterial({ map: recordTexture(p, 1536) })]); mesh.position.set(p.cx, PLATE_TOP / 2, p.cz); mesh.name = 'plate-my'; scene.add(mesh); plates.set(p.id, mesh);
+  }
+  { // the 8 favourite records: ONE merged mesh, pastel by vertex colour over a shared groove tile (1 draw)
+    const gs = OSHI_PLATES.map((p) => { const g = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 48, 1); const hex = new THREE.Color(SATURN_GENRES_LOCAL.find((x) => x.id === p.genre)!.hex).multiplyScalar(0.94); const side = new THREE.Color(0x4a3a62); const n = g.attributes.normal, cs = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < n.count; i++) { const c = n.getY(i) > 0.5 ? hex : side; cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.clearGroups(); g.translate(p.cx, PLATE_TOP / 2, p.cz); return g; });
+    const mesh = new THREE.Mesh(mergeGeometries(gs.map((g) => g.toNonIndexed()))!, new THREE.MeshLambertMaterial({ map: recordTexture(OSHI_PLATES[0], 384, { vinyl: '#ffffff', lanes: false }), vertexColors: true })); mesh.name = 'plates-oshi'; scene.add(mesh); for (const p of OSHI_PLATES) plates.set(p.id, mesh);
+  }
+  // house on My Record
+  const house = gramophoneHouse(); house.position.set(MY_PLATE.cx, PLATE_TOP, MY_PLATE.cz); scene.add(house);
+  // cottages + flag poles (merged)
+  const cg: THREE.BufferGeometry[] = []; OSHI_PLATES.forEach((p, i) => { const g = micCottage(i); const hexC = SATURN_GENRES_LOCAL[i].hex; g.push(col(new THREE.CylinderGeometry(p.R * 0.42, p.R * 0.46, 0.25, 20).translate(0, 0.12, 0), '#f4ecd8')); g.push(col(new THREE.TorusGeometry(p.R * 0.44, 0.12, 4, 24).rotateX(Math.PI / 2).translate(0, 0.25, 0), hexC)); const ry = Math.atan2(-p.cz, -p.cx) * -1 + Math.PI / 2; for (const x of g) cg.push(place(x, p.cx, PLATE_TOP, p.cz, 1, 1, 1, ry)); });
+  const cot = new THREE.Mesh(merge(cg), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
+  // brass posts + pennants round My Record's rim, and small bunting on the favourite records
+  const post = merge([col(new THREE.CylinderGeometry(0.28, 0.34, 2.2, 8).translate(0, 1.1, 0), '#d6a94a'), col(new THREE.SphereGeometry(0.42, 8, 6).translate(0, 2.4, 0), '#e8c168')]);
+  const NP = 36; const posts = new THREE.InstancedMesh(post, lamb(), NP + OSHI_PLATES.length * 8); const m4 = new THREE.Matrix4(); let pi = 0; for (let i = 0; i < NP; i++) { const a = (i / NP) * Math.PI * 2; m4.makeTranslation(Math.cos(a) * (MY_PLATE.R - 0.9), PLATE_TOP, Math.sin(a) * (MY_PLATE.R - 0.9)); posts.setMatrixAt(pi++, m4); }
+  for (const p of OSHI_PLATES) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; m4.makeTranslation(p.cx + Math.cos(a) * (p.R - 0.5), PLATE_TOP, p.cz + Math.sin(a) * (p.R - 0.5)); m4.scale(new THREE.Vector3(0.55, 0.55, 0.55)); posts.setMatrixAt(pi++, m4); }
+  posts.count = pi; posts.frustumCulled = false; scene.add(posts);
+  const hues = ['#f4b3c8', '#fbd77f', '#b9a4e8', '#a9d9c4', '#9cc7ee']; const pg = [pennantGeo(MY_PLATE.cx, MY_PLATE.cz, MY_PLATE.R - 0.9, NP, PLATE_TOP + 2.2, hues), ...OSHI_PLATES.map((p) => pennantGeo(p.cx, p.cz, p.R - 0.5, 8, PLATE_TOP + 1.3, hues))];
+  const pen = new THREE.Mesh(merge(pg), lamb({ side: THREE.DoubleSide })); pen.name = 'pennants'; scene.add(pen);
+  // word flags (genre) over each favourite record (sprites)
+  const flags: THREE.Sprite[] = []; OSHI_PLATES.forEach((p, i) => { const g = SATURN_GENRES_LOCAL[i]; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wordTexture(g.label, g.hex), transparent: true, depthWrite: false, fog: false })); sp.scale.set(11, 4.1, 1); sp.position.set(p.cx, PLATE_TOP + 9.5, p.cz); sp.name = 'flag-' + g.id; scene.add(sp); flags.push(sp); });
+  // lane bands (3 soft rings on My Record; the trike's lane glows)
+  const laneBands: THREE.Mesh[] = [-1, 0, 1].map((u) => { const r = laneRadius(MY_PLATE, u); const g = new THREE.RingGeometry(r - MY_PLATE.laneW * 0.48, r + MY_PLATE.laneW * 0.48, 128, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.position.y = PLATE_TOP + 0.03; m.renderOrder = 1; scene.add(m); return m; });
+  // a pin over the trike in the sky view
+  const locator = new THREE.Mesh(merge([col(new THREE.ConeGeometry(1.4, 2.6, 10).rotateX(Math.PI).translate(0, 0, 0), '#ff8fb4'), col(new THREE.SphereGeometry(0.9, 10, 8).translate(0, 2.0, 0), '#ffd0e0')]), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthTest: false, transparent: true })); locator.renderOrder = 10; locator.name = 'locator'; scene.add(locator);
+  const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false;
+  /** world units per prop unit (1 unit = one rider figure height there): the house is a doll house, the cottage a small mic house */
+  const HOUSE_S = 4.2, COTTAGE_S = 2.5;
+  const useGlb = async () => {
+    try {
+      const [h, c] = await Promise.all([loadProp('my-record-house'), loadProp('fav-cottage')]); if (gone) { h.dispose(); c.dispose(); return; }
+      h.root.position.set(MY_PLATE.cx, PLATE_TOP, MY_PLATE.cz); h.root.scale.setScalar(HOUSE_S); scene.remove(house); scene.add(h.root); house.visible = false; house.userData.horn = new THREE.Object3D(); world.house = h.root;
+      const inst = new THREE.InstancedMesh(c.mesh.geometry, c.mesh.material as THREE.Material, OSHI_PLATES.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      OSHI_PLATES.forEach((p, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(-p.cx, -p.cz)); m.compose(new THREE.Vector3(p.cx, PLATE_TOP, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); inst.setMatrixAt(i, m); }); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.remove(cot); scene.add(inst); glbState = 'glb';
+    } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
+  };
+  const world: World = {
+    scene, sky, fog, plates, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
+    update(time, cam, o) {
+      updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
+      laneBands.forEach((b, i) => { const u = i - 1; const k = o.onPlate ? Math.max(0, 1 - Math.abs(o.laneCur - u)) : 0; const mm = b.material as THREE.MeshBasicMaterial; mm.opacity += (0.2 * k - mm.opacity) * 0.2; b.visible = mm.opacity > 0.01; });
+      for (const s of flags) { const d = s.position.distanceTo(cam.position); const k = Math.min(1, Math.max(0.6, d / 160)); s.scale.set(11 * k, 4.1 * k, 1); s.visible = o.t <= 0.6; }
+    },
+    setMood(m) { if (m === 'evening') { hemi.color.set(0xf3d2ff); sun.color.set(0xffb892); sun.intensity = 1.5; fog.color.set(0xe6b9b8); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1.0, 0.82, 0.86); (scene.background as THREE.Color).set(0xe6b9b8); } else { hemi.color.copy(base.hemi); sun.color.copy(base.sun); sun.intensity = 2.0; fog.color.set(0xf6d6bf); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1, 1, 1); (scene.background as THREE.Color).set(0xf6d6bf); } },
+    dispose() { gone = true; scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh || (o as THREE.Sprite).isSprite) { m.geometry?.dispose(); const mt = m.material as THREE.Material | THREE.Material[]; for (const x of Array.isArray(mt) ? mt : [mt]) { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); } } }); },
+  };
+  return world;
+}

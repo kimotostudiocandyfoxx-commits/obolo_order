@@ -1,0 +1,75 @@
+// The Bati-trike's rails controller (SATURN-DESIGN b1/b2/b8, Drive.ts): parked on the sand -> drive onto a record (radius test with 0.5 u hysteresis) -> auto-run round its groove lanes (3 lanes, eased lane change) -> leave over the rim.
+// Pure and deterministic: update(dt) only. Position is world x/z, heading is a yaw with forward = (sin h, cos h). No three.js.
+import { PLAY, type Plate } from './config';
+import { clampLane, headingOf, laneRadius, polar, wrap2Pi, wrapPi, type Lane } from './lanes';
+
+export type DriveMode = 'parked' | 'roam' | 'plate';
+export type DriveState = {
+  mode: DriveMode; x: number; z: number; heading: number; speed: number;
+  /** the record the trike is on (hysteresis applied) or null */ plateId: string | null;
+  theta: number; r: number; vr: number; enterT: number;
+  /** target lane and the continuous lane (-1 left/outer .. +1 right/inner) */ lane: Lane; laneCur: number;
+  /** roam goal: a plate to drive onto, or a point to park at */ goalPlate: string | null; goal: { x: number; z: number } | null;
+  /** leaving the plate over the rim */ leaving: boolean;
+  /** signed yaw rate (rad/s), for the camera bank */ yawRate: number; /** lateral velocity across lanes, u/s */ laneVel: number;
+};
+export type DriveCtl = { hold?: boolean; /** a voice card is open: idle */ paused?: boolean; reduced?: boolean };
+
+export function createDrive(start: { x: number; z: number }, heading = Math.PI): DriveState {
+  return { mode: 'parked', x: start.x, z: start.z, heading, speed: 0, plateId: null, theta: 0, r: 0, vr: 0, enterT: 0, lane: 0, laneCur: 0, goalPlate: null, goal: null, leaving: false, yawRate: 0, laneVel: 0 };
+}
+const approach = (v: number, t: number, a: number) => (v < t ? Math.min(t, v + a) : Math.max(t, v - a));
+const turnTo = (h: number, t: number, maxStep: number) => h + Math.max(-maxStep, Math.min(maxStep, wrapPi(t - h)));
+const distTo = (s: DriveState, p: Plate) => Math.hypot(s.x - p.cx, s.z - p.cz);
+
+/** ask the trike to drive onto a record (the "はしる" button, or tapping a favourite record) */
+export function driveTo(s: DriveState, p: Plate) { if (s.plateId === p.id && !s.leaving) return; s.goalPlate = p.id; s.goal = null; if (s.mode === 'parked') s.mode = 'roam'; if (s.mode === 'plate') s.leaving = true; }
+/** leave the record you are on (the "おりる" button): out over the rim, then park */
+export function leave(s: DriveState) { if (s.mode === 'plate') { s.leaving = true; s.goalPlate = null; } else { s.goalPlate = null; s.goal = { x: s.x, z: s.z }; } }
+export function nudgeLane(s: DriveState, step: -1 | 0 | 1) { if (!step || s.mode !== 'plate') return; s.lane = clampLane(s.lane + step); }
+export function setLane(s: DriveState, u: Lane) { if (s.mode === 'plate') s.lane = u; }
+
+export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[], ctl: DriveCtl = {}): DriveState {
+  const byId = (id: string | null) => (id ? plates.find((p) => p.id === id) ?? null : null);
+  const prevH = s.heading; const prevLane = s.laneCur;
+  if (s.mode === 'plate') {
+    const p = byId(s.plateId)!;
+    s.enterT += dt;
+    const target = s.leaving ? PLAY.cruise * 0.9 : ctl.paused ? PLAY.idle : ctl.hold ? PLAY.coast : s.enterT < PLAY.enterEase ? PLAY.enterSpeed + (PLAY.cruise - PLAY.enterSpeed) * Math.min(1, s.enterT / PLAY.enterEase) : PLAY.cruise;
+    s.speed = approach(s.speed, target, PLAY.accel * dt * (ctl.paused ? 1.6 : 1));
+    const rT = s.leaving ? p.R + 7 : laneRadius(p, s.lane);
+    const lo = s.enterT < 1.5 ? PLAY.enterOmega + (PLAY.laneOmega - PLAY.enterOmega) * (s.enterT / 1.5) : ctl.reduced ? PLAY.laneOmegaReduced : PLAY.laneOmega;
+    const w = s.leaving ? 1.6 : ctl.reduced && s.enterT >= 1.5 ? PLAY.laneOmegaReduced : lo;
+    // critically damped spring on the radius (keeps the incoming radial velocity: no jerk at the rim)
+    const acc = w * w * (rT - s.r) - 2 * w * s.vr; s.vr += acc * dt; s.r += s.vr * dt;
+    s.theta = wrap2Pi(s.theta + (s.speed / Math.max(1, s.r)) * dt);
+    const q = polar(p, s.theta, s.r); const vt = s.speed;
+    const vx = s.vr * Math.cos(s.theta) - vt * Math.sin(s.theta), vz = s.vr * Math.sin(s.theta) + vt * Math.cos(s.theta);
+    s.x = q.x; s.z = q.z; if (Math.hypot(vx, vz) > 0.05) s.heading = headingOf(vx, vz);
+    s.laneCur = (p.rMid - s.r) / p.laneW; // continuous lane coordinate from the real radius
+    if (Math.hypot(s.x - p.cx, s.z - p.cz) > p.R + PLAY.hysteresis && s.leaving) { // crossed the rim: off the record
+      s.mode = 'roam'; s.plateId = null; s.leaving = false; s.lane = 0; s.laneCur = 0;
+      if (!s.goalPlate) { const a = Math.atan2(s.z - p.cz, s.x - p.cx); s.goal = { x: p.cx + Math.cos(a + 0.35) * (p.R + 12), z: p.cz + Math.sin(a + 0.35) * (p.R + 12) }; }
+    }
+  } else if (s.mode === 'roam') {
+    let tx = s.x, tz = s.z; let arrived = false;
+    const gp = byId(s.goalPlate);
+    if (gp) { // a straight run at the record's centre side: radial entry at the nearest rim point
+      const d = distTo(s, gp); const k = d < 1e-3 ? 0 : 1 / d; const rr = Math.max(0, gp.rMid);
+      tx = gp.cx + (s.x - gp.cx) * k * rr; tz = gp.cz + (s.z - gp.cz) * k * rr;
+    } else if (s.goal) { tx = s.goal.x; tz = s.goal.z; const dd = Math.hypot(tx - s.x, tz - s.z); arrived = dd < 0.6; }
+    const dx = tx - s.x, dz = tz - s.z, dd = Math.hypot(dx, dz);
+    const want = !arrived && dd > 0.3 ? PLAY.roam * (gp ? 1 : Math.min(1, 0.25 + dd / 10)) : 0;
+    s.speed = approach(s.speed, want, PLAY.accel * 2.5 * dt);
+    if (dd > 0.3) s.heading = turnTo(s.heading, headingOf(dx, dz), 3 * dt);
+    s.x += Math.sin(s.heading) * s.speed * dt; s.z += Math.cos(s.heading) * s.speed * dt;
+    if (gp && distTo(s, gp) < gp.R - PLAY.hysteresis) { // on the record: race mode begins
+      s.mode = 'plate'; s.plateId = gp.id; s.goalPlate = null; s.leaving = false; s.enterT = 0;
+      s.theta = wrap2Pi(Math.atan2(s.z - gp.cz, s.x - gp.cx)); s.r = distTo(s, gp); s.vr = -Math.min(s.speed, 6) * 0.6; s.speed = PLAY.enterSpeed; s.lane = 0; s.laneCur = (gp.rMid - s.r) / gp.laneW;
+    } else if (!gp && arrived && s.speed < 0.2) { s.mode = 'parked'; s.goal = null; s.speed = 0; }
+  }
+  s.yawRate = wrapPi(s.heading - prevH) / Math.max(1e-4, dt); s.laneVel = (s.laneCur - prevLane) / Math.max(1e-4, dt);
+  return s;
+}
+/** which record the trike's point is on (hysteresis is the drive's own plateId; this is the plain radius test used by tests / tap picking) */
+export const plateAt = (x: number, z: number, plates: readonly Plate[], pad = 0): Plate | null => { for (const p of plates) if (Math.hypot(x - p.cx, z - p.cz) <= p.R + pad) return p; return null; };

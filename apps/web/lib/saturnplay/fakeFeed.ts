@@ -1,0 +1,53 @@
+// A deterministic FAKE orb feed for the lab (no core, no audio files): fake authors across the 8 animals and 8 genres, fake short tone clips, and a fake store that follows the core's contract (picked / finished / skipped
+// = mark only, collect = the explicit tap, oshi PUT replaces the set in the fixed genre order). Seeded: the same page number always gives the same rows.
+import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
+import { avatarSpecOf } from '@/lib/avatar/spec';
+import { SATURN_GENRES_LOCAL, type GenreId } from './config';
+import type { HeardResult, Orb, OrbPage, OrbRow, SaturnSource, SeenAction } from './types';
+
+const NAMES = ['みどり', 'そら', 'ほのか', 'ことり', 'はる', 'ゆず', 'まめ', 'いろは', 'なぎ', 'りん', 'もも', 'あお'];
+const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const hx = (x: number) => (Math.imul(x | 0, 2654435761) >>> 0).toString(16).padStart(8, '0');
+const uuid = (n: number, k: number) => `${hx(n * 7 + k)}-${hx(n + 11).slice(0, 4)}-4${hx(k + 3).slice(0, 3)}-8${hx(n + k).slice(0, 3)}-${(hx(n * 131 + k) + hx(k + 9)).slice(0, 12)}`;
+export const FAKE_NOW = Date.UTC(2026, 11, 29, 3, 0, 0);
+
+/** a short fake clip: a little melody of sine blips, 16-bit mono WAV as a data URL (the seconds are real: the card's bar and the end event follow it) */
+export function toneWavUrl(seed: number, seconds: number, rate = 8000): string {
+  const n = Math.floor(seconds * rate), buf = new Uint8Array(44 + n * 2), dv = new DataView(buf.buffer);
+  const w = (o: number, s: string) => { for (let i = 0; i < s.length; i++) buf[o + i] = s.charCodeAt(i); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * 2, true);
+  const base = 330 + (seed % 7) * 40; const note = Math.max(1, Math.floor(rate * 0.28));
+  for (let i = 0; i < n; i++) { const k = Math.floor(i / note), f = base * [1, 1.25, 1.5, 1.25, 2, 1.5][(k + seed) % 6], e = Math.sin((Math.PI * (i % note)) / note); dv.setInt16(44 + i * 2, Math.round(Math.sin((2 * Math.PI * f * i) / rate) * e * 5200), true); }
+  let bin = ''; for (let i = 0; i < buf.length; i += 0x2000) bin += String.fromCharCode(...buf.subarray(i, i + 0x2000));
+  return 'data:audio/wav;base64,' + btoa(bin);
+}
+
+export function fakeOrb(n: number, k: number, oshi: readonly GenreId[] = []): Orb {
+  const r = rng(n * 977 + k * 31 + 5); const a = (n * 3 + k) % PROFILE_ANIMAL_IDS.length;
+  const animal = PROFILE_ANIMAL_IDS[(a + Math.floor(r() * 3)) % PROFILE_ANIMAL_IDS.length], colour = MEMBER_COLOR_IDS[Math.floor(r() * 8)];
+  const genre = (oshi.length && r() < 0.45 ? oshi[Math.floor(r() * oshi.length)] : SATURN_GENRES_LOCAL[Math.floor(r() * 8)].id) as GenreId;
+  const dur = [2.6, 4.2, 6.4][Math.floor(r() * 3)]; // short on purpose in the lab
+  const source = (['friend', 'oshi', 'recent'] as const)[(k + n) % 3];
+  return { workId: uuid(n, k), source, author: { userId: uuid(n + 100, k), displayName: NAMES[Math.floor(r() * NAMES.length)], avatarSpec: avatarSpecOf({ animal, colour, look: 'normal' }) }, genre, durationSec: dur, postedAt: FAKE_NOW - Math.floor(r() * 80 * 3600e3), flyUntil: FAKE_NOW + 8 * 3600e3, sizeClass: dur < 3 ? 1 : dur < 5 ? 2 : 3, mediaUrl: 'fake:' + Math.floor(dur * 10) + ':' + ((n + k) % 7) };
+}
+export const fakeAudioUrl = (o: Orb) => { const [, d, s] = o.mediaUrl.split(':'); return toneWavUrl(+s, +d / 10); };
+
+export type FakeLog = { seen: { id: string; action: SeenAction }[]; collected: string[] };
+/** the lab's source: `pages` pages of 3 rows, then the calm end (cursor null). `bagFull` simulates a full bag on collect. */
+export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean } = {}): SaturnSource & { log: FakeLog } {
+  const pages = opts.pages ?? 5; let oshi: GenreId[] = [...(opts.oshi ?? [])]; const log: FakeLog = { seen: [], collected: [] };
+  const wait = () => (opts.delayMs ? new Promise<void>((r) => setTimeout(r, opts.delayMs)) : Promise.resolve());
+  return {
+    mode: 'fake', log,
+    async nextRows(cursor, rows): Promise<OrbPage> {
+      await wait(); const n = cursor ? Number(cursor.replace('p', '')) : 0; if (n >= pages) return { rows: [], cursor: null };
+      const out: OrbRow[] = []; for (let i = 0; i < Math.min(rows, 3); i++) out.push({ rowId: `fr-${n}-${i}`, orbs: [0, 1, 2].map((k) => fakeOrb(n * 10 + i, k, oshi)) });
+      return { rows: out, cursor: n + 1 >= pages ? null : 'p' + (n + 1) };
+    },
+    async seen(id, action) { log.seen.push({ id, action }); },
+    async collect(id): Promise<HeardResult> { if (opts.bagFull) return { collected: false, already: false, reason: 'BAG_FULL' }; const already = log.collected.includes(id); if (!already) log.collected.push(id); return { collected: !already, already }; },
+    async getOshi() { return [...oshi]; },
+    async putOshi(ids) { const set = new Set(ids); oshi = SATURN_GENRES_LOCAL.map((g) => g.id).filter((g) => set.has(g)) as GenreId[]; return [...oshi]; },
+  };
+}
