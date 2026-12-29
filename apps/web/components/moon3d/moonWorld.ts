@@ -37,7 +37,7 @@ import { HERO_LEAN, scaleFor } from '@/lib/moon3d/scale';
 import { releasedPlanets, pickSky, skyDrift, withSky, skyTapAllowed, type SkyPlanet } from '@/lib/moon3d/planets';
 import { attachSwipeLeave } from './swipeAttach';
 import { RUN, idleRun, startRun, stepRun, stopPointFor, type RunState } from '@/lib/moon3d/autoRun';
-import { planRun } from '@/lib/moon3d/autoRun';
+import { planRun, segDist } from '@/lib/moon3d/autoRun';
 import { SHOT, angDiff, faceOfYaw, pickTwoShot, stageGeo, twoShotHide, twoShotRig, type Art, type ShotPick } from '@/lib/moon3d/twoShot';
 import { initialSteer, stepSteer, steerText, type PtrType, type SteerEvent } from '@/lib/moon3d/steerInput';
 import { STEER, cycleRate, runLean, runSpeedJ, runTarget, smooth, speedAt, stepBlend, walkAmt, walkSpeedJ } from '@/lib/moon3d/steer';
@@ -59,6 +59,8 @@ import { getBrushCover, type BrushCover } from './brushCover';
 import { DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { PLANETS } from '@/lib/planet/planets';
 import { createPlacementWorld, type PlaceWorld } from './placementWorld';
+import { createFurnitureWorld, type FurnitureWorld, type FlyingItem } from './furnitureWorld';
+import { furnitureById, spotOf, standPoint, type FurnitureState } from '@/lib/moon3d/furniture';
 import { spotById, type Catalog } from '@/lib/moon3d/itemPlacement';
 import type { PlacementController } from '@/lib/moon3d/placementController';
 import { avoidRocket, detourPath, rocketColliderR, rocketPlaceFor, rocketSolid, screenClass, ROCKET, type RocketPlace } from '@/lib/moon3d/rocket';
@@ -116,7 +118,7 @@ export type WorldOpts = {
   friendRobes?: Record<string, { color: MemberColorId; style: RobeStyle }>;
   pics: string[];
   /** the seated view: folders of round thumbnails ('folders', default) or the old arc of pictures ('arc'); null source = the arc */
-  browse?: { /** the layered sky backdrop (the big 3D planet at the bottom); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null;  /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; reduced: boolean; onEvent: (e: BrowseEvent) => void };
+  browse?: { /** the layered sky backdrop (the big 3D planet at the bottom); onPick = a swipe chose a planet, onLocked = it wanted a locked one */ sky?: { onPick: (id: string) => void; onLocked: () => void; startId?: string } | null; source: CollectionSource | null; /** the member's own edit of the library (the sofa saves it to the core: lib/bluena/sofaLink.ts) */ onLibrary?: (prev: CollectionSource, next: CollectionSource) => void;  /** the planetarium type direction (seated planet space) */ pl?: TypeSet | null; reduced: boolean; onEvent: (e: BrowseEvent) => void };
   dpr: number;
   onPhase: (p: Phase) => void;
   /** the hero's run to a chat friend ended without a chat (a press / the 6 s limit): the page forgets the chat it had started */
@@ -136,6 +138,8 @@ export type WorldOpts = {
   rocket?: { /** ?rocketat= override */ override: RocketPlace | null; reduced: boolean; /** a tap on the rocket walks the hero in through the back door (?rocketenter=0 = off) */ enter: boolean; /** ?rocketlaunch=1: after the hero is in, the hull lifts off and flies toward a planet */ launch: boolean; /** the seam: called when the launch has faded the scene (planet id) */ onLaunchComplete?: (planetId: string, palette: string[]) => boolean | void } | null;
   /** ?place=1: the placed decorative items (components/moon3d/placementWorld.ts); omitted / null = the plaza is exactly as before */
   place?: { controller: PlacementController; catalog: Catalog; reduced: boolean } | null;
+  /** the Moon's default FURNITURE (lib/moon3d/furniture.ts, components/moon3d/furnitureWorld.ts): the 8 planet-linked pieces round the sofa, in their state (awake / sleeping); omitted / null = no furniture */
+  furniture?: { states: Record<string, FurnitureState>; reduced: boolean } | null;
   /** the Moon ARRIVAL (lib/moon3d/arrival.ts; the rocket from the Earth Temple lands, the animal walks out, the controls come): omitted = the plaza opens as usual. `spec` = the user's animal x colour x look x robe (null = the plaza's own hero walks out) */
   /** the unified 3D ANIMAL hero (lib/avatar/load.ts: animal x colour x look x robe; Moon hero lane): the plaza hero IS this animal, skeleton-driven (also the figure that walks out of the arrival's rocket). null / omitted = the kit's Moon body with the member's head (legacy avatars, no profile); a failed load falls back to it too */
   heroAnimal?: HeroSpecIn | null;
@@ -243,7 +247,7 @@ export function createMoonWorld(o: WorldOpts) {
   // ---- dome ----
   const seats: SeatPose[] = sofa.seats;
   let domeRef: GlassDome | null = null;
-  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ rowDrop: o.browse?.sky ? (w: number, h: number) => { const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('rowdrop'); if (q != null && q !== '') return Number(q); const wide = w >= h * 0.8; return wide ? SKY_BOT.rowDropWide : SKY_BOT.rowDrop; } : 0, soloLabel: !!o.browse?.sky, pl: o.browse?.pl ?? null, feather: true, theme: DOME_THEMES[1], decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
+  const browser: DomeBrowser | null = o.browse?.source ? createDomeBrowser({ rowDrop: o.browse?.sky ? (w: number, h: number) => { const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search).get('rowdrop'); if (q != null && q !== '') return Number(q); const wide = w >= h * 0.8; return wide ? SKY_BOT.rowDropWide : SKY_BOT.rowDrop; } : 0, soloLabel: !!o.browse?.sky, pl: o.browse?.pl ?? null, feather: true, theme: DOME_THEMES[1], decorate: (m) => bend(m, 'dome'), host: o.canvas.parentElement ?? document.body, source: o.browse.source, onLibrary: o.browse.onLibrary, gaze: seats[0].gaze, eye: seats[0].eye, project: (x, y, z) => screenB(x, y, z), onEvent: (e) => { if (e.type === 'ui') domeRef?.setFolder(e.ui.focus.count, e.ui.focus.id); o.browse?.onEvent(e); }, light: o.light, reduced: o.browse.reduced }) : null;
   const dome: GlassDome = createGlassDome({ sky: o.browse?.sky, reduced: o.browse?.reduced, browser, decorate: (m) => bend(m, 'dome'), pics: o.pics, gaze: seats[0].gaze, eye: seats[0].eye, tableTop: sofa.tableTop, light: o.light });
   domeRef = dome;
   scene.add(dome.group);
@@ -273,6 +277,9 @@ export function createMoonWorld(o: WorldOpts) {
   const rocketSol = o.rocket ? rocketSolid(rocketAt, SC.HERO_R * U) : null;
   if (rocketSol) solids.push(rocketSol);
   const placeW: PlaceWorld | null = o.place ? createPlacementWorld({ scene, renderer, decorate: (m, k) => bend(m, k), controller: o.place.controller, catalog: o.place.catalog, solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), reduced: o.place.reduced }) : null;
+  const furnW: FurnitureWorld | null = o.furniture ? createFurnitureWorld({ scene, camera: cam, decorate: (m, k) => bend(m, k), solids, hero: HERO_H, walkerR: SC.HERO_R * U, shadow, project: (x, y, z) => screenB(x, y, z), states: o.furniture.states, reduced: o.furniture.reduced }) : null;
+  /** the hero's auto-walk to a piece (the launch's first step): waypoints round the obstacles to the stand point, then a turn to face the piece; `done` once arrived, `cancel` if the member steers / a chat or the picker takes over */
+  let fwalk: { wp: { x: number; z: number }[]; i: number; v: number; stall: number; face: { x: number; z: number }; done: () => void; cancel: () => void } | null = null;
   let animalHero: AnimalHero | null = null; // the unified 3D animal hero (heroKind 'animal'): its rig is driven in the frame from P.speed / P.yaw
   let hLastX = 0, hLastZ = 0; // the hero's position at the last frame (the animal's gait follows the ground really covered)
   let heroFadeIn = 1; // 0 -> 1 when the hero's model arrives (no pop)
@@ -454,6 +461,20 @@ export function createMoonWorld(o: WorldOpts) {
   const hideAt = new Map<string, number | null>(), hideK = new Map<string, number>();
   /** the obstacles of the chat's runs / cameras, read fresh each time (the rocket's collider is added and moved after the world is built) */
   const chatCirclesNow = () => [...circlesOfSolids(solids, U), { x: 0, z: 0, r: DOME.r + 0.1 }];
+  /** the planner's waypoints made safe: each (but the last) pushed out of every circle, then any waypoint the straight way already clears is dropped (lib/moon3d/autoRun.ts segDist) */
+  const clearWay = (wp: { x: number; z: number }[], circ: { x: number; z: number; r: number }[], from: { x: number; z: number }) => {
+    const out = wp.map((q, i) => {
+      if (i === wp.length - 1) return q;
+      let { x, z } = q;
+      for (let k = 0; k < 3; k++) for (const c of circ) { const d = Math.hypot(x - c.x, z - c.z); if (d < c.r + 0.15) { const l = d || 1; x = c.x + ((x - c.x) / l) * (c.r + 0.2); z = c.z + ((z - c.z) / l) * (c.r + 0.2); } }
+      return { x, z };
+    });
+    const free = (a: { x: number; z: number }, b: { x: number; z: number }) => circ.every((c) => segDist(c, a, b) >= c.r + 0.05 || Math.hypot(a.x - c.x, a.z - c.z) < c.r);
+    const res: { x: number; z: number }[] = [];
+    let at = from;
+    for (let i = 0; i < out.length; i++) { const nxt = out[i + 1]; if (nxt && free(at, nxt)) continue; res.push(out[i]); at = out[i]; }
+    return res.length ? res : [out[out.length - 1]];
+  };
   const moveMs = () => (o.light ? CHAT.moveMsLight : CHAT.moveMs);
   /** tap on a friend a second time: start the chat with it (false = not now: only from the plaza, and the friend must be risen) */
   /**
@@ -727,6 +748,8 @@ export function createMoonWorld(o: WorldOpts) {
         if (pu.z < 1 && (best.kind !== 'bati' ? bs < Math.min(1, bd) : bluenaWins(bs, batiScore))) { bd = bs; best = { kind: 'bluena' }; bdist = 0; }
       }
     }
+    // the furniture: a press on a piece (only when nothing nearer was hit; a sleeping piece answers too, with its quiet line)
+    if (furnW && ms.phase === 'plaza' && best.kind === 'none' && !pad?.isOpen()) { const fid = furnW.hit(sx, sy); if (fid) return { kind: 'furniture', id: fid }; }
     // the summon pad: a press on its stone (only when nothing nearer was hit)
     if (ms.phase === 'plaza' && pad && best.kind === 'none' && !pad.isOpen() && pad.hit(sx, sy)) return { kind: 'pad' };
     // the sofa is bent in the shader: hit-test it on the screen (the bed itself and the front of the ring), like Jupiter's projected-box furniture pick
@@ -1067,6 +1090,34 @@ export function createMoonWorld(o: WorldOpts) {
         if (gd > 0.06) st.face = Math.atan2(gx, -gz); // faces where it walks until it is there
       } else st.vx = st.vz = 0;
     }
+    // the furniture walk: round to the piece's stand point at the walk / run gait of the sit approach (the legs follow the ground speed), then turn to face the piece
+    if (fwalk) {
+      if (ms.phase !== 'plaza' || inp.hold || keys.size || pad?.isOpen() || play?.busy()) { const c = fwalk.cancel; fwalk = null; st.vx = st.vz = 0; c(); }
+      else {
+        st.dash = null; st.preview = null;
+        const w = fwalk, last = w.i >= w.wp.length - 1, tgt = w.wp[w.i];
+        const gx = tgt.x / U - st.x, gz = tgt.z / U - st.z, gd = Math.hypot(gx, gz);
+        if (!last && gd * U < 0.3) w.i++;
+        else if (gd * U > 0.06) {
+          w.v = sitSpeed(w.v, { dt, remaining: pathLeft({ x: P.x, z: P.z }, w.wp.slice(w.i)), last, walk: walkSpeedJ(SC.HERO_H_J) * U, run: runSpeedJ(SC.HERO_H_J) * U });
+          const step = Math.min(gd, (Math.max(w.v, 0.05) / U) * dt);
+          const x0 = st.x, z0 = st.z;
+          st.x += (gx / gd) * step; st.z += (gz / gd) * step;
+          for (const c of solids) { const q = pushOutOf(c, st.x, st.z); if (q) { st.x = q.x; st.z = q.z; } } // never through a solid (the planner's way is clear, this is the net)
+          const moved = Math.hypot(st.x - x0, st.z - z0);
+          st.vx = (st.x - x0) / Math.max(dt, 1e-3); st.vz = (st.z - z0) / Math.max(dt, 1e-3);
+          // pressed against something for over a second: give that waypoint up (the last one: arrive where it stands)
+          w.stall = moved < step * 0.3 ? w.stall + dt : 0;
+          if (w.stall > 1) { w.stall = 0; if (!last) w.i++; else { st.vx = st.vz = 0; const dn3 = w.done; fwalk = null; dn3(); } }
+          st.face = Math.atan2(gx, -gz);
+        } else {
+          st.vx = st.vz = 0; w.v = 0;
+          const want = Math.atan2(w.face.x - st.x * U, -(w.face.z - st.z * U)), d = angDiff(want, st.face), step = 10 * dt;
+          st.face += Math.max(-step, Math.min(step, d));
+          if (Math.abs(d) < 0.06) { const dn2 = w.done; fwalk = null; dn2(); }
+        }
+      }
+    }
     let moving = Math.hypot(st.vx, st.vz) > 0.3;
     if (ms.phase === 'seatedLoading' && sitStage === 'walk') {
       const tgt = path[0];
@@ -1225,6 +1276,7 @@ export function createMoonWorld(o: WorldOpts) {
     }
     shadow(0, -1.5, 3.7, 3.1);
     placeW?.frame(worldT, dt, { x: P.x, z: P.z });
+    furnW?.frame(worldT, dt);
     if (rocket) { rocket.update(worldT); shadow(rocketAt.x, rocketAt.z, rocketAt.h * ROCKET.footR * 2.3, rocketAt.h * ROCKET.footR * 2.0); }
 
     // friends: MeadowCanvas.tsx L1484-1531. Inside FR_IN a friend rises in (1 / 2.2 s, appearScale), past FR_OUT it sinks away; it turns to the player inside NOTICE.
@@ -1410,6 +1462,27 @@ export function createMoonWorld(o: WorldOpts) {
     runInfo: () => ({ phase: run.phase, pending: pendingChat, chatId, stop: { ...stopSpot }, shot: shot ? { hero: shot.hero, cam: shot.cam, mid: shot.mid, sep: shot.rig.sep, D: shot.rig.D, ok: shot.ok, lens: { ...shotLens }, friend: chatId ? { x: fobjs.get(chatId)?.dx, z: fobjs.get(chatId)?.dz } : null } : null }),
     steerInfo: () => ({ active: sm.active, reason: sm.reason, forced: sm.forced, hold: inp.hold, dn: !!dn }),
     releaseSteer,
+    /** the Moon's furniture (null = none): picking, the auto-walk to a piece, the hover and the fly-away of the launch item */
+    furniture: furnW ? {
+      hit: (sx: number, sy: number) => furnW.hit(sx, sy), screenOf: (id: string) => furnW.screenOf(id), stats: () => furnW.stats(), setStates: (v: Record<string, FurnitureState>) => furnW.setStates(v),
+      hover: (id: string | null, item?: FlyingItem) => furnW.hover(id, item), fly: (id: string, item: FlyingItem, done: () => void) => furnW.fly(id, item, done),
+      /** walk the hero to the piece (from the plaza only); false = not now */
+      goTo: (id: string, cb: { done: () => void; cancel: () => void }): boolean => {
+        const f = furnitureById(id);
+        if (!f || ms.phase !== 'plaza' || fwalk || play?.busy()) return false;
+        const sp = spotOf(f), others = circlesOfSolids(solids, U).filter((c) => Math.hypot(c.x - sp.x, c.z - sp.z) > 0.05);
+        const sp2 = standPoint(f, others, 0.05);
+        st.dash = null; st.preview = null; setInp(false); dn = null; run = idleRun();
+        // the way round the solids (the sofa, the rocket, the pad, the other pieces; NOT the chat's dome circle: it is not there on the plaza) and the friends; the target's own disc is left out (the stand point is outside it)
+        const circ = [...others, ...[...fobjs.values()].filter((q) => !q.leaving && q.k > 0.1).map((q) => ({ x: q.dx, z: q.dz, r: 0.8 }))];
+        fwalk = { wp: clearWay(planRun({ x: P.x, z: P.z }, { x: sp2.x, z: sp2.z }, circ), circ, { x: P.x, z: P.z }), i: 0, v: P.speed, stall: 0, face: { x: sp.x, z: sp.z }, done: cb.done, cancel: cb.cancel };
+        return true;
+      },
+      cancelWalk: () => { if (fwalk) { const c = fwalk.cancel; fwalk = null; st.vx = st.vz = 0; c(); } },
+      walking: () => !!fwalk,
+      walkInfo: () => (fwalk ? { wp: fwalk.wp.map((q) => ({ x: +q.x.toFixed(2), z: +q.z.toFixed(2) })), i: fwalk.i, v: fwalk.v } : null),
+      circles: () => circlesOfSolids(solids, U).map((c) => ({ x: +c.x.toFixed(2), z: +c.z.toFixed(2), r: +c.r.toFixed(2) })),
+    } : null,
     place: placeW ? { stats: placeW.stats, previews: placeW.previews, spotY: (id: string) => { const sp = spotById(id); return sp ? screenB(sp.x, 0, sp.z).y / H : null; }, /** a spot's centre in canvas pixels (tests / debugging) */ spotXY: (id: string) => { const sp = spotById(id); if (!sp) return null; const q = screenB(sp.x, 0.2, sp.z); return { x: q.x, y: q.y, front: q.z < 1 }; } } : null,
     /** test / debug: the rocket (door, entrance, launch) */
     /** the arrival's read-out (QA): the machine's phase, the animal's pose / clip */
@@ -1449,7 +1522,7 @@ export function createMoonWorld(o: WorldOpts) {
       document.removeEventListener('visibilitychange', onHide); window.removeEventListener('blur', onBlur); window.removeEventListener('pagehide', onPageHide); steerDbg?.remove();
       o.canvas.removeEventListener('pointerdown', onDown); o.canvas.removeEventListener('pointermove', onMove); o.canvas.removeEventListener('pointerup', onUp); o.canvas.removeEventListener('pointercancel', onUp);
       window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku);
-      animalFr?.dispose(); pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
+      animalFr?.dispose(); pad?.dispose(); play?.dispose(); rocketFx?.dispose(); poofFx?.dispose(); rocket?.dispose(); placeW?.dispose(); furnW?.dispose(); setObstacles(null); avatar?.dispose(); batiDispose(); bluObj?.dispose(); dome.dispose(); sofa.dispose();
       kitFriends.dispose();
       ground.dispose();
       [skyGeo, shGeo, fGeo, starGeo].forEach((g) => g.dispose());

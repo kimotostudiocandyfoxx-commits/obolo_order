@@ -77,6 +77,8 @@ export type DomeBrowser = {
   rename: (folder: number, title: string) => void;
   /** the current library (tests / debug) */
   library: () => CollectionSource;
+  /** replace the library (the core's shelf arrived, or changed behind the sofa's back: lib/bluena/sofaLink.ts): the rows are rebuilt, the focus is kept where it can be; clears the one-step undo */
+  setSource: (next: CollectionSource) => void;
   ui: () => BrowseUi;
   debug: () => { f: number; tf: number; x: number[]; tx: number[]; used: number };
 };
@@ -103,6 +105,8 @@ export function createDomeBrowser(o: {
   theme?: DomeTheme | null;
   decorate?: <M extends THREE.Material>(m: M) => M;
   source: CollectionSource;
+  /** the member's own edit changed the library (create / rename / move / copy / delete, undo): the host saves it (lib/bluena/sofaLink.ts); not called for `setSource` */
+  onLibrary?: (prev: CollectionSource, next: CollectionSource) => void;
   /** the element the drag ghost lives in (the canvas's parent) */
   host: HTMLElement;
   eye: V3;
@@ -584,7 +588,9 @@ export function createDomeBrowser(o: {
   const commit = (res: { lib: CollectionSource; ok: boolean; reason?: string }, focusTo?: string, fresh = ''): boolean => {
     if (!res.ok) { say(res.reason === 'smart' ? 'そこにはいれられません' : res.reason === 'full' ? 'まとめはいっぱいです' : res.reason === 'dup' ? 'もう はいっています' : res.reason === 'folderFull' ? 'このフォルダは いっぱいです' : res.reason === 'folderLimit' ? 'フォルダが いっぱいです' : ''); return false; }
     undo = pushUndo(lib, performance.now());
+    const before = lib;
     lib = res.lib;
+    o.onLibrary?.(before, lib);
     if (fresh) { freshId = fresh; freshUntil = performance.now() + 700; }
     rebuild(focusTo);
     return true;
@@ -857,7 +863,8 @@ export function createDomeBrowser(o: {
     edges: () => { const f = Math.round(st.tf); return { atTop: f <= 0, atBottom: f >= st.n - 1, busy: open || edit || !!openB || !!colId }; },
     setOpen: (b) => { open = b; if (b) { drag = null; window.clearTimeout(lpTimer); } },
     setMode: (m) => { copyMode = m; emitUi(); },
-    undo: () => { if (undo && canUndo(undo, performance.now())) { lib = undo.lib; undo = null; rebuild(); } },
+    undo: () => { if (undo && canUndo(undo, performance.now())) { const before = lib; lib = undo.lib; undo = null; o.onLibrary?.(before, lib); rebuild(); } },
+    setSource: (next) => { lib = next; undo = null; rebuild(); },
     addFolder: () => { const r = createFolder(lib, ''); freshFolder = r.id; if (commit(r, r.id)) { setEdit(true); } },
     setPlanet: (id) => { if (id === planetId) return; planetId = id; freshFolder = ''; openB = null; rebuild('made'); },
     deleteFocused: () => { const f = view[Math.round(st.tf)]; if (f) commit(deleteFolder(lib, f.id), view[Math.max(0, Math.round(st.tf) - 1)]?.id); },
