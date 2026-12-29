@@ -1,11 +1,11 @@
 {
  "dog": {
-  "maxInside": 101,
-  "maxDepth": 0.051623168351801835,
-  "maxPct": 3.7686567164179103,
-  "maxFlipPct": 12.806539509536785,
-  "maxFlipped": 94,
-  "hemTris": 734,
+  "maxInside": 5,
+  "maxDepth": 0.04320681974492719,
+  "maxPct": 0.19083969465648856,
+  "maxFlipPct": 13.150684931506849,
+  "maxFlipped": 96,
+  "hemTris": 730,
   "samples": 11,
   "budget": {
    "mount": {
@@ -14,21 +14,21 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 14625
+    "tris": 15917
    },
    "rider": {
     "calls": 1,
-    "tris": 10921
+    "tris": 12213
    }
   }
  },
  "cat": {
-  "maxInside": 314,
-  "maxDepth": 0.08691466348103677,
-  "maxPct": 7.684777288301517,
-  "maxFlipPct": 2.9808374733853795,
-  "maxFlipped": 42,
-  "hemTris": 1409,
+  "maxInside": 57,
+  "maxDepth": 0.08193957755108688,
+  "maxPct": 1.1031546351848267,
+  "maxFlipPct": 3.7037037037037037,
+  "maxFlipped": 55,
+  "hemTris": 1485,
   "samples": 11,
   "budget": {
    "mount": {
@@ -37,11 +37,11 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 14482
+    "tris": 15868
    },
    "rider": {
     "calls": 1,
-    "tris": 10778
+    "tris": 12164
    }
   }
  },
@@ -49,8 +49,8 @@
   "maxInside": 0,
   "maxDepth": 0,
   "maxPct": 0,
-  "maxFlipPct": 8.54368932038835,
-  "maxFlipped": 88,
+  "maxFlipPct": 11.16504854368932,
+  "maxFlipped": 115,
   "hemTris": 1030,
   "samples": 11,
   "budget": {
@@ -60,11 +60,11 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 15024
+    "tris": 16111
    },
    "rider": {
     "calls": 1,
-    "tris": 11320
+    "tris": 12407
    }
   }
  },
@@ -72,8 +72,8 @@
   "maxInside": 0,
   "maxDepth": 0,
   "maxPct": 0,
-  "maxFlipPct": 9.025787965616045,
-  "maxFlipped": 63,
+  "maxFlipPct": 11.461318051575931,
+  "maxFlipped": 80,
   "hemTris": 698,
   "samples": 11,
   "budget": {
@@ -95,8 +95,8 @@
   "maxInside": 0,
   "maxDepth": 0,
   "maxPct": 0,
-  "maxFlipPct": 5.801435406698564,
-  "maxFlipped": 97,
+  "maxFlipPct": 6.399521531100478,
+  "maxFlipped": 107,
   "hemTris": 1672,
   "samples": 11,
   "budget": {
@@ -106,11 +106,11 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 14922
+    "tris": 15648
    },
    "rider": {
     "calls": 1,
-    "tris": 11218
+    "tris": 11944
    }
   }
  },
@@ -118,8 +118,8 @@
   "maxInside": 0,
   "maxDepth": 0,
   "maxPct": 0,
-  "maxFlipPct": 6.405353728489484,
-  "maxFlipped": 67,
+  "maxFlipPct": 7.361376673040153,
+  "maxFlipped": 77,
   "hemTris": 1046,
   "samples": 11,
   "budget": {
@@ -129,11 +129,11 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 14976
+    "tris": 15746
    },
    "rider": {
     "calls": 1,
-    "tris": 11272
+    "tris": 12042
    }
   }
  },
@@ -141,8 +141,8 @@
   "maxInside": 0,
   "maxDepth": 0,
   "maxPct": 0,
-  "maxFlipPct": 5.670103092783505,
-  "maxFlipped": 55,
+  "maxFlipPct": 7.216494845360825,
+  "maxFlipped": 70,
   "hemTris": 970,
   "samples": 11,
   "budget": {
@@ -152,20 +152,20 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 14810
+    "tris": 15442
    },
    "rider": {
     "calls": 1,
-    "tris": 11106
+    "tris": 11738
    }
   }
  },
  "koala": {
-  "maxInside": 0,
-  "maxDepth": 0,
-  "maxPct": 0,
-  "maxFlipPct": 5.633802816901408,
-  "maxFlipped": 40,
+  "maxInside": 11,
+  "maxDepth": 0.046906791482140046,
+  "maxPct": 0.5283381364073007,
+  "maxFlipPct": 7.746478873239437,
+  "maxFlipped": 55,
   "hemTris": 710,
   "samples": 11,
   "budget": {
@@ -175,11 +175,11 @@
    },
    "withRider": {
     "calls": 4,
-    "tris": 15080
+    "tris": 15691
    },
    "rider": {
     "calls": 1,
-    "tris": 11376
+    "tris": 11987
    }
   }
  }

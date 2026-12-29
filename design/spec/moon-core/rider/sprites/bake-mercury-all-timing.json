@@ -3,13 +3,13 @@
  "stat": {
   "64": {
    "n": 24,
-   "meanMs": 275.9,
-   "maxMs": 297.3
+   "meanMs": 292.9,
+   "maxMs": 352.3
   },
   "128": {
    "n": 24,
-   "meanMs": 10.7,
-   "maxMs": 15
+   "meanMs": 12,
+   "maxMs": 18.5
   }
  },
  "keys": [

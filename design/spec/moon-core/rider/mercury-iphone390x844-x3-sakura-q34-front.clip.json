@@ -1,38 +1,42 @@
 [
  {
-  "flipPct": 12,
+  "flipPct": 12.2,
   "v": "",
   "a": "dog",
   "col": "sakura",
   "lk": "normal",
-  "inside": 65,
-  "pct": 2.41,
-  "maxDepth": 0.036,
+  "inside": 5,
+  "pct": 0.19,
+  "maxDepth": 0.043,
   "byPart": {
-   "tail": {
-    "n": 65,
-    "max": 0.036115256132907475
+   "hem": {
+    "n": 5,
+    "max": 0.04325915569518768
+   },
+   "hiddenInJelly": {
+    "n": 361,
+    "max": 0
    }
   }
  },
  {
-  "flipPct": 2.5,
+  "flipPct": 2.9,
   "v": "",
   "a": "cat",
   "col": "sakura",
   "lk": "normal",
-  "inside": 154,
-  "pct": 3.77,
-  "maxDepth": 0.054,
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
   "byPart": {
-   "tail": {
-    "n": 154,
-    "max": 0.05386681373741528
+   "hiddenInJelly": {
+    "n": 868,
+    "max": 0
    }
   }
  },
  {
-  "flipPct": 7.5,
+  "flipPct": 9.7,
   "v": "",
   "a": "rabbit",
   "col": "sakura",
@@ -40,10 +44,15 @@
   "inside": 0,
   "pct": 0,
   "maxDepth": 0,
-  "byPart": {}
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 328,
+    "max": 0
+   }
+  }
  },
  {
-  "flipPct": 8.5,
+  "flipPct": 10.7,
   "v": "",
   "a": "sheep",
   "col": "sakura",
@@ -51,10 +60,15 @@
   "inside": 0,
   "pct": 0,
   "maxDepth": 0,
-  "byPart": {}
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 152,
+    "max": 0
+   }
+  }
  },
  {
-  "flipPct": 4,
+  "flipPct": 4.4,
   "v": "",
   "a": "wolf",
   "col": "sakura",
@@ -62,10 +76,15 @@
   "inside": 0,
   "pct": 0,
   "maxDepth": 0,
-  "byPart": {}
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 762,
+    "max": 0
+   }
+  }
  },
  {
-  "flipPct": 5.9,
+  "flipPct": 6.8,
   "v": "",
   "a": "deer",
   "col": "sakura",
@@ -73,10 +92,15 @@
   "inside": 0,
   "pct": 0,
   "maxDepth": 0,
-  "byPart": {}
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 231,
+    "max": 0
+   }
+  }
  },
  {
-  "flipPct": 5.1,
+  "flipPct": 6.6,
   "v": "",
   "a": "hamster",
   "col": "sakura",
@@ -84,17 +108,31 @@
   "inside": 0,
   "pct": 0,
   "maxDepth": 0,
-  "byPart": {}
+  "byPart": {
+   "hiddenInJelly": {
+    "n": 349,
+    "max": 0
+   }
+  }
  },
  {
-  "flipPct": 5.2,
+  "flipPct": 7,
   "v": "",
   "a": "koala",
   "col": "sakura",
   "lk": "normal",
-  "inside": 0,
-  "pct": 0,
-  "maxDepth": 0,
-  "byPart": {}
+  "inside": 10,
+  "pct": 0.48,
+  "maxDepth": 0.045,
+  "byPart": {
+   "hem": {
+    "n": 10,
+    "max": 0.04540324739976399
+   },
+   "hiddenInJelly": {
+    "n": 339,
+    "max": 0
+   }
+  }
  }
 ]
