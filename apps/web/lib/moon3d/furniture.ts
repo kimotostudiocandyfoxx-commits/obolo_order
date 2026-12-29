@@ -6,14 +6,17 @@ import { SPOTS, SOFA_CENTER, type SpotDef } from './itemPlacement';
  * piece (a potted plant sends to Jupiter, a record player to Saturn ...). The link is FIXED here (members cannot relink or move a piece in v1). Pure data and rules (tested), no three.js.
  * Units: avatar heights, like lib/moon3d/itemPlacement.ts (the pieces stand on its 8 SPOTS; +z is toward the first-view camera).
  */
-export type FurnitureTheme = 'plant' | 'jelly' | 'record' | 'radio' | 'books' | 'projector' | 'crystal' | 'arcade';
+export type FurnitureTheme = 'plant' | 'jelly' | 'record' | 'radio' | 'books' | 'projector' | 'crystal' | 'arcade' | 'bonsai' | 'musicbox';
 export type FurnitureState = 'active' | 'sleeping';
 export type FurnitureDef = {
   id: string;
   /** the planet it is linked to (lib/planet/planets.ts PLANET_IDS) */
   planet: PlanetId;
+  /** the DEFAULT design (variant 0 of `variants`) */
   theme: FurnitureTheme;
-  /** the spot it stands on (lib/moon3d/itemPlacement.ts SPOTS) */
+  /** the designs the member can swap between for this planet (all linked to the same planet, same function); the first is the default */
+  variants: readonly FurnitureTheme[];
+  /** the spot it stands on (this planet's place: a piece linked to this planet can ONLY stand here) (lib/moon3d/itemPlacement.ts SPOTS) */
   spot: string;
   /** the work kind this planet takes (lib/planet/planets.ts PLANETS[planet].kind): the ONLY kind a piece accepts */
   kind: WorkKind;
@@ -29,9 +32,11 @@ const ROW: readonly [PlanetId, FurnitureTheme, number, number][] = [
   ['jupiter', 'plant', 0.3, 0.8], ['saturn', 'record', 0.34, 0.5], ['uranus', 'crystal', 0.26, 0.9], ['neptune', 'arcade', 0.3, 0.95],
   ['pluto', 'books', 0.28, 0.6], ['mars', 'projector', 0.3, 0.85], ['venus', 'radio', 0.3, 0.7], ['mercury', 'jelly', 0.28, 0.85],
 ];
+/** more than one design only where one is drawn so far (Jupiter: a bonsai besides the plant; Mercury: a music box besides the jelly lamp); the others have one until their planet opens */
+const VARIANTS: Partial<Record<PlanetId, readonly FurnitureTheme[]>> = { jupiter: ['plant', 'bonsai'], mercury: ['jelly', 'musicbox'] };
 /** the pieces are drawn this much bigger than the shapes of furnitureModel.ts (about knee to hip high on the hero: a thumb can hit them, and they read beside the big sofa); `footprintR` / `height` of a def are the DRAWN size */
 export const FURN_SCALE = 1.25;
-export const FURNITURE: readonly FurnitureDef[] = ROW.map(([planet, theme, footprintR, height], k) => ({ id: `furn-${planet}`, planet, theme, spot: SPOTS[k].id, kind: PLANETS[planet].kind, footprintR: +(footprintR * FURN_SCALE).toFixed(3), height: +(height * FURN_SCALE).toFixed(3) }));
+export const FURNITURE: readonly FurnitureDef[] = ROW.map(([planet, theme, footprintR, height], k) => ({ id: `furn-${planet}`, planet, theme, spot: SPOTS[k].id, kind: PLANETS[planet].kind, footprintR: +(footprintR * FURN_SCALE).toFixed(3), height: +(height * FURN_SCALE).toFixed(3), variants: VARIANTS[planet] ?? [theme] }));
 export const furnitureById = (id: string): FurnitureDef | null => FURNITURE.find((f) => f.id === id) ?? null;
 export const furnitureOfPlanet = (p: string): FurnitureDef | null => FURNITURE.find((f) => f.planet === p) ?? null;
 export const furnitureOfKind = (kind: string): FurnitureDef | null => FURNITURE.find((f) => f.kind === kind) ?? null;
@@ -43,6 +48,7 @@ export const statesOf = (released?: (p: PlanetId) => boolean): Record<string, Fu
 
 /** the minimal words (no emoji, no 'AI'): the planet's name is the piece's only label */
 export const FURN_TEXT = {
+  edit: 'かざる', editDone: 'おわり', wrongSpot: 'ここは ちがう ほしの ばしょ', turnL: 'まわす', turnR: 'まわす', swap: 'かえる',
   sleeping: 'まだ ねむっている',
   pickerEmpty: 'とばせるものが ない',
   flying: 'とんでいる',
@@ -92,8 +98,8 @@ export function standPoint(f: FurnitureDef, circles: readonly { x: number; z: nu
   return { ...best, yaw: Math.atan2(s.x - best.x, s.z - best.z) };
 }
 
-/** ?furn=0 turns the furniture off; it also stays off while ?place=1 (the decorative placement) uses the same eight spots */
-export const furnitureOn = (q: string | null, placementOn: boolean): boolean => q !== '0' && !placementOn;
+/** ?furn=0 turns the furniture off. The decorative placement (?place=1) IS the furniture now (owner 2026-12-29): one system, the old catalog placement only runs with ?place=legacy */
+export const furnitureOn = (q: string | null): boolean => q !== '0';
 /** ?furnstate=all wakes every piece, ?furnstate=none lets every piece sleep (previews and tests); anything else = the real state (released planets awake) */
 export const statesFromParam = (q: string | null): Record<string, FurnitureState> => (q === 'all' ? stateMap(() => true) : q === 'none' ? stateMap(() => false) : statesOf());
 const stateMap = (released: (p: PlanetId) => boolean) => statesOf(released);
