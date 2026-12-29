@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { LOOK_IDS, type LookId } from '@/lib/profile/looksOverlay';
-import { createMount, createRider, flightAt, type Mount, type Rider, type RideForm } from '@/lib/rider/rider';
+import { createMount, createRider, flightAt, type Mount, type Rider, type BatiRideForm as RideForm } from '@/lib/rider/rider';
 import { ROBE_IDS, type RobeId } from '@/lib/profile/robePattern';
 import type { RideMode } from '@/lib/rider/ridePose';
 
