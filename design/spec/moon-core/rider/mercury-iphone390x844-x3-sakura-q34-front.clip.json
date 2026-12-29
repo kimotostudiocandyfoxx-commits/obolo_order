@@ -5,13 +5,13 @@
   "a": "dog",
   "col": "sakura",
   "lk": "normal",
-  "inside": 60,
-  "pct": 2.22,
-  "maxDepth": 0.035,
+  "inside": 65,
+  "pct": 2.41,
+  "maxDepth": 0.036,
   "byPart": {
    "tail": {
-    "n": 60,
-    "max": 0.03511070073673739
+    "n": 65,
+    "max": 0.036115256132907475
    }
   }
  },
@@ -21,13 +21,13 @@
   "a": "cat",
   "col": "sakura",
   "lk": "normal",
-  "inside": 146,
-  "pct": 3.57,
-  "maxDepth": 0.053,
+  "inside": 154,
+  "pct": 3.77,
+  "maxDepth": 0.054,
   "byPart": {
    "tail": {
-    "n": 146,
-    "max": 0.05299149528033212
+    "n": 154,
+    "max": 0.05386681373741528
    }
   }
  },

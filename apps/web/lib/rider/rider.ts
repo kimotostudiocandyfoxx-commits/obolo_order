@@ -16,8 +16,8 @@ export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'>;
 /** per mount: where the seat sits on the body's bounding box (fractions of the body box, z from the back end), the rider's height relative to the body width, the pose tune */
 export type MountTune = { /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
-  jupiter: { mountScale: 0.82, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
-  mercury: { mountScale: 1, bowl: { r: 0.36, depth: 0.6, dy: 0.1 }, reinX: 0.12, reinZ: 0.14, lift: -0.13, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
+  jupiter: { mountScale: 0.72, reinX: 0.12, reinZ: 0.14, lift: 0.12, seatZ: 0.42, seatDy: 0, height: 1.0, faceYaw: 0, tune: {} },
+  mercury: { mountScale: 1, bowl: { r: 0.36, depth: 0.6, dy: 0.04 }, reinX: 0.12, reinZ: 0.14, lift: -0.13, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
 
@@ -140,8 +140,9 @@ export function flightAt(t: number, root: THREE.Object3D, k = 1) {
 export function buildBowl(R: number, D: number): THREE.Mesh {
   const prof = (k: number) => [[R * k, 0], [R * 0.94 * k, -0.2 * D], [R * 0.8 * k, -0.5 * D], [R * 0.55 * k, -0.8 * D], [R * 0.2 * k, -0.96 * D], [0.0001, -D]].map(([x, y]) => new THREE.Vector2(x, y));
   const col = (g: THREE.BufferGeometry, c: string) => { const n = g.attributes.position.count, k = new THREE.Color(c), a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  const outer = col(new THREE.LatheGeometry(prof(1.0), 28), '#f7a1ac'), inner = col(new THREE.LatheGeometry(prof(0.955), 28), '#e5809b');
-  const tr = 0.075 * R; const rim = new THREE.TorusGeometry(R * 0.985, tr * 1.25, 8, 32); rim.rotateX(Math.PI / 2); col(rim, '#fbb4bf');
-  const geo = mergeGeometries([outer, inner, rim].map((g) => (g.index ? g.toNonIndexed() : g)))!;
+  // no rim tube (it read as a handrail): the walls are closed at the top by a thin flat-ish lip ring that is part of the jelly surface (soft jelly colours, lighter at the lip)
+  const outer = col(new THREE.LatheGeometry(prof(1.0), 28), '#efe1ee'), inner = col(new THREE.LatheGeometry(prof(0.95), 28), '#e8cde0');
+  const lip = new THREE.RingGeometry(R * 0.95, R * 1.0, 32, 1); lip.rotateX(-Math.PI / 2); col(lip, '#f7edf4');
+  const geo = mergeGeometries([outer, inner, lip].map((g) => (g.index ? g.toNonIndexed() : g)))!;
   const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'riderBowl'; m.frustumCulled = false; return m;
 }

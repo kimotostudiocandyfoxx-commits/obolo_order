@@ -18,6 +18,6 @@ describe('Bati glasses', () => {
 describe('Mercury bowl', () => {
   it('is one mesh with a small triangle count, open at the top, hollow below the rim', () => {
     const m = buildBowl(0.2, 0.4); const tris = m.geometry.attributes.position.count / 3; expect(tris).toBeLessThan(2000);
-    m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox!; expect(bb.min.y).toBeCloseTo(-0.4, 2); expect(bb.max.y).toBeGreaterThan(0); expect(bb.max.x).toBeGreaterThan(0.2);
+    m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox!; expect(bb.min.y).toBeCloseTo(-0.4, 2); expect(bb.max.y).toBeGreaterThan(0); expect(bb.max.x).toBeGreaterThanOrEqual(0.199);
   });
 });

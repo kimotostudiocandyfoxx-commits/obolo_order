@@ -1,8 +1,8 @@
 {
  "dog": {
-  "maxInside": 98,
-  "maxDepth": 0.050725175853576304,
-  "maxPct": 3.656716417910448,
+  "maxInside": 101,
+  "maxDepth": 0.051623168351801835,
+  "maxPct": 3.7686567164179103,
   "maxFlipPct": 12.806539509536785,
   "maxFlipped": 94,
   "hemTris": 734,
@@ -10,11 +10,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15073
+    "tris": 14625
    },
    "rider": {
     "calls": 1,
@@ -23,9 +23,9 @@
   }
  },
  "cat": {
-  "maxInside": 308,
-  "maxDepth": 0.08601600384133773,
-  "maxPct": 7.537934410181106,
+  "maxInside": 314,
+  "maxDepth": 0.08691466348103677,
+  "maxPct": 7.684777288301517,
   "maxFlipPct": 2.9808374733853795,
   "maxFlipped": 42,
   "hemTris": 1409,
@@ -33,11 +33,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 14930
+    "tris": 14482
    },
    "rider": {
     "calls": 1,
@@ -56,11 +56,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15472
+    "tris": 15024
    },
    "rider": {
     "calls": 1,
@@ -79,11 +79,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15650
+    "tris": 15202
    },
    "rider": {
     "calls": 1,
@@ -102,11 +102,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15370
+    "tris": 14922
    },
    "rider": {
     "calls": 1,
@@ -125,11 +125,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15424
+    "tris": 14976
    },
    "rider": {
     "calls": 1,
@@ -148,11 +148,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15258
+    "tris": 14810
    },
    "rider": {
     "calls": 1,
@@ -171,11 +171,11 @@
   "budget": {
    "mount": {
     "calls": 3,
-    "tris": 4152
+    "tris": 3704
    },
    "withRider": {
     "calls": 4,
-    "tris": 15528
+    "tris": 15080
    },
    "rider": {
     "calls": 1,
