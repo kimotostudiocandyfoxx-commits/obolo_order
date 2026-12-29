@@ -84221,13 +84221,57 @@
     "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
    ],
    "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Use the FIRST reference for the lunch-time seating: Souta at the left, Mikie beside him on his right (frame right), bento boxes on the desks. NEW moment and framing: a medium two-shot from the front, wider than a close-up. Souta hunches over his smartphone, pressing both hands over it against his chest to muffle the sound, eyes down on the phone in panic, cheeks flushed. Mikie (frame right, sunglasses on) turns her head slightly toward him, calm and deadpan. Classmates eat lunch calmly behind. Classroom rules: a normal Japanese high-school classroom, desks in 6 columns, every student sits on a chair at a desk facing the FRONT of the room (the blackboard side), the windows are on the students' LEFT side. Background students are calm, natural, partly out of focus, none staring at the camera, no one standing, no duplicated or merged people. Uniforms: navy blazers; boys with white shirt and red tie; girls with a red ribbon; skirts knee-length. Souta: messy black hair, red tie. Yui: brown ponytail, red ribbon, beige vest. Mikie (sunglasses woman, wavy dark shoulder-length hair, round black sunglasses, pink blouse, pearl necklace) has her gatling gun on HER right arm (the viewer's LEFT when she faces us) and ONE slim chrome J-hook on HER left arm (the viewer's RIGHT); never two guns, never human hands. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-tp-calm3-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/s1-tp-calm3-b.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Recompose the reference as a medium close-up of ONLY the teacher, standing in the CENTRE of the frame in front of the green chalkboard, from the waist up. The teacher: a gray-haired middle-aged man in a beige sweater vest, brown tie and white shirt with rolled sleeves, holding a green book. He speaks calmly and extends his open right hand to the viewer's LEFT, inviting a person who is off-frame; his gaze follows that direction. The woman in the reference is NOT in this picture. Sunlit window at the left edge. Only the teacher, no students in the frame. Keep the chalkboard, window light and the room exactly as in the reference. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-tp-call2-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/s1-tp-call2-a.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Recompose the reference with the same camera behind the students. The teacher: a gray-haired middle-aged man in a beige sweater vest, brown tie and white shirt with rolled sleeves, holding a green book. He stands at the front beside the lectern and turns his body and face toward the classroom DOOR at the viewer's RIGHT, extending his open right arm toward that door as he calls out to someone behind it. The DOOR is CLOSED: a plain closed wooden sliding door with frosted glass panes. The students in the foreground, seen from behind, are all turning their heads to look at the same closed door on the right; they turn toward the door side, not toward the back of the room. Keep the chalkboard, window light and the room exactly as in the reference. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-tp-door-i2-closed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/s1-tp-door-i2-a.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, rich warm-cool colour, soft golden window light, cinematic depth. Hand-made painting, never a photograph. Recompose the reference exactly the same camera and composition (students' backs in the foreground, teacher standing at the front by the lectern), but the DOOR at the right is completely CLOSED: a closed wooden sliding door with frosted glass panes and a soft bright glow behind the glass; no person stands in the doorway and no figure is visible. Everyone else stays exactly as in the reference. Keep the chalkboard, window light and the room exactly as in the reference. No angels, no cherubs, no clouds, no ceiling painting, no halo, no added people or objects. No text, no letters, no numbers, no logos, no watermark."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-d09-girl-k6",
-  "mikiemv/ac/raw/s1-d15-dream-d",
-  "mikiemv/ac/raw/s1-d15-dream-e",
-  "mikiemv/ac/raw/p1-04-panic-d"
+  "mikiemv/ac/raw/s1-tp-calm3-c",
+  "mikiemv/ac/raw/s1-tp-call2-c",
+  "mikiemv/ac/raw/s1-tp-door-i2-closed"
  ]
 }
