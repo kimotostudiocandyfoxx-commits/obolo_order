@@ -1,0 +1,25 @@
+dog dance:wave TOTAL enclosed-hole px 15 flipped px 3391
+dog dance:bounce TOTAL enclosed-hole px 30 flipped px 12655
+dog emote:wave TOTAL enclosed-hole px 4 flipped px 347
+cat dance:wave TOTAL enclosed-hole px 0 flipped px 347
+cat dance:bounce TOTAL enclosed-hole px 0 flipped px 2262
+cat emote:wave TOTAL enclosed-hole px 0 flipped px 0
+rabbit dance:wave TOTAL enclosed-hole px 10 flipped px 172
+rabbit dance:bounce TOTAL enclosed-hole px 8 flipped px 1799
+rabbit emote:wave TOTAL enclosed-hole px 0 flipped px 10
+wolf dance:wave TOTAL enclosed-hole px 23 flipped px 11
+wolf dance:bounce TOTAL enclosed-hole px 12 flipped px 720
+wolf emote:wave TOTAL enclosed-hole px 22 flipped px 0
+deer dance:wave TOTAL enclosed-hole px 53 flipped px 218
+deer dance:bounce TOTAL enclosed-hole px 53 flipped px 1867
+deer emote:wave TOTAL enclosed-hole px 67 flipped px 26
+hamster dance:wave TOTAL enclosed-hole px 74 flipped px 22
+hamster dance:bounce TOTAL enclosed-hole px 38 flipped px 444
+hamster emote:wave TOTAL enclosed-hole px 68 flipped px 7
+koala dance:wave TOTAL enclosed-hole px 0 flipped px 1170
+koala dance:bounce TOTAL enclosed-hole px 0 flipped px 5075
+koala emote:wave TOTAL enclosed-hole px 0 flipped px 102
+fox dance:wave TOTAL enclosed-hole px 1287 flipped px 0
+fox dance:bounce TOTAL enclosed-hole px 1034 flipped px 17
+fox emote:wave TOTAL enclosed-hole px 1298 flipped px 22
+DONE

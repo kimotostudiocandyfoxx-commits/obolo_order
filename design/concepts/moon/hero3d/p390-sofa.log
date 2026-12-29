@@ -1,0 +1,24 @@
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE warning [.WebGL-0xd640035b800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning [.WebGL-0xd640035b800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning [.WebGL-0xd640035b800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning [.WebGL-0xd640035b800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+[{"i":0,"clip":"walk","shown":true,"y":-0.2836119219796613,"phase":"seatedLoading"},{"i":12,"clip":"walk","shown":true,"y":-0.24283080343789928,"phase":"seatedLoading"},{"i":24,"clip":"walk","shown":true,"y":-0.2398682899889525,"phase":"seatedLoading"},{"i":36,"clip":"walk","shown":true,"y":-0.2397212878321724,"phase":"seatedLoading"},{"i":48,"clip":"walk","shown":true,"y":-0.2442054613886663,"phase":"seatedLoading"},{"i":60,"clip":"walk","shown":true,"y":-0.26907248212072404,"phase":"seatedLoading"},{"i":72,"clip":"idle","shown":true,"y":0.49547424582296873,"phase":"seatedLoading"},{"i":84,"clip":"idle","shown":true,"y":1.274745061644286,"phase":"seatedLoading"},{"i":96,"clip":"idle","shown":true,"y":1.2747101221671964,"phase":"seated"},{"i":108,"clip":"idle","shown":true,"y":1.274708382494461,"phase":"seated"},{"i":120,"clip":"idle","shown":true,"y":1.274708295880912,"phase":"seated"},{"i":132,"clip":"idle","shown":true,"y":1.2747082915686765,"phase":"seated"},{"i":144,"clip":"idle","shown":true,"y":1.274708291353983,"phase":"seated"},{"i":156,"clip":"idle","shown":true,"y":1.2747082913432939,"phase":"seated"},{"i":168,"clip":"idle","shown":true,"y":1.2747082913427619,"phase":"seated"},{"i":180,"clip":"idle","shown":true,"y":1.2747082913427352,"phase":"seated"},{"i":192,"clip":"idle","shown":true,"y":1.274708291342734,"phase":"seated"},{"i":204,"clip":"idle","shown":true,"y":1.274708291342734,"phase":"seated"},{"i":0,"clip":"idle","shown":true,"y":1.2736489353688523,"phase":"leaving"},{"i":12,"clip":"idle","shown":true,"y":0.37319400605810776,"phase":"leaving"},{"i":24,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"leaving"},{"i":36,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":48,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":60,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":72,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":84,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":96,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":108,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":120,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"},{"i":132,"clip":"idle","shown":true,"y":-0.2856419310344826,"phase":"plaza"}]
