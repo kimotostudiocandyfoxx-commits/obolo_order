@@ -1,0 +1,186 @@
+{
+ "dog": {
+  "maxInside": 107,
+  "maxDepth": 0.11215263026951616,
+  "maxPct": 1.3222936233316855,
+  "maxFlipPct": 20.708446866485012,
+  "maxFlipped": 152,
+  "hemTris": 734,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 13808
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 10921
+   }
+  }
+ },
+ "cat": {
+  "maxInside": 254,
+  "maxDepth": 0.08489233231687554,
+  "maxPct": 3.32940096998296,
+  "maxFlipPct": 12.42015613910575,
+  "maxFlipped": 175,
+  "hemTris": 1409,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 13665
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 10778
+   }
+  }
+ },
+ "rabbit": {
+  "maxInside": 172,
+  "maxDepth": 0.04533645003425235,
+  "maxPct": 2.2340563709572674,
+  "maxFlipPct": 14.174757281553399,
+  "maxFlipped": 146,
+  "hemTris": 1030,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 14207
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11320
+   }
+  }
+ },
+ "sheep": {
+  "maxInside": 8,
+  "maxDepth": 0.0025444788677394525,
+  "maxPct": 0.07792713812585232,
+  "maxFlipPct": 16.7621776504298,
+  "maxFlipped": 117,
+  "hemTris": 698,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 14385
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11498
+   }
+  }
+ },
+ "wolf": {
+  "maxInside": 816,
+  "maxDepth": 0.0664733388242763,
+  "maxPct": 9.540512101017187,
+  "maxFlipPct": 8.911483253588516,
+  "maxFlipped": 149,
+  "hemTris": 1672,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 14105
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11218
+   }
+  }
+ },
+ "deer": {
+  "maxInside": 126,
+  "maxDepth": 0.03576178519222928,
+  "maxPct": 1.6151775413408538,
+  "maxFlipPct": 8.98661567877629,
+  "maxFlipped": 94,
+  "hemTris": 1046,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 14159
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11272
+   }
+  }
+ },
+ "hamster": {
+  "maxInside": 138,
+  "maxDepth": 0.04171034239460114,
+  "maxPct": 1.7343219806459722,
+  "maxFlipPct": 10.103092783505154,
+  "maxFlipped": 98,
+  "hemTris": 970,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 13993
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11106
+   }
+  }
+ },
+ "koala": {
+  "maxInside": 146,
+  "maxDepth": 0.08745090924684285,
+  "maxPct": 1.3361398371007596,
+  "maxFlipPct": 10,
+  "maxFlipped": 71,
+  "hemTris": 710,
+  "samples": 11,
+  "budget": {
+   "mount": {
+    "calls": 6,
+    "tris": 2887
+   },
+   "withRider": {
+    "calls": 7,
+    "tris": 14263
+   },
+   "rider": {
+    "calls": 1,
+    "tris": 11376
+   }
+  }
+ }
+}

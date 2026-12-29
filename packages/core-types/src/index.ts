@@ -11,3 +11,4 @@ export * from './money';
 export * from './chat';
 export * from './profile';
 export * from './bluena';
+export * from './avatar';

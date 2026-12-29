@@ -62,6 +62,16 @@ describe('the paired stand-in: the plaza\'s 3D kit head and the chat\'s chibi ar
       expect(standInFor(id)).toBe(realStandInChibi(id));
     }
   });
+  it("a default animal profile is tier 'animal3d' with ONE AvatarSpec (animal x colour x look [+ robe]); the key and the spec agree on every screen; legacy avatars have no spec and keep their tier", () => {
+    const p = { memberColor: 'mint', avatar: { kind: 'animal', id: 'dog' }, avatarLook: 'soft', robePattern: 'ombre' };
+    const l = memberLookOf('u9', p);
+    expect(l.tier).toBe('animal3d'); expect(l.spec).toEqual({ v: 1, kind: 'animal', animal: 'dog', colour: 'mint', look: 'soft', robe: 'ombre' });
+    expect(l.key).toBe('mint|whitish|animal|v1|dog|mint|soft|ombre|-'); expect(myLookOf('u9', p).key).toBe(l.key); expect(l.figureUrl).toBe('dp:dog:mint:soft'); // the old painted token is the legacy fallback
+    expect(memberLookOf('u9', { ...p, avatarLook: 'bold' }).key).not.toBe(l.key); expect(memberLookOf('u9', { ...p, robePattern: null }).key).not.toBe(l.key);
+    expect(memberLookOf('u9', { memberColor: 'mint', avatar: { kind: 'animal', id: 'dog' } }).spec).toMatchObject({ look: 'normal' }); // no look = ふつう
+    expect(memberLookOf('u9', { memberColor: 'mint', avatar: { kind: 'animal', id: 'dog' } }).spec?.robe).toBeUndefined();
+    expect(memberLookOf('u1', face).spec).toBeNull(); expect(memberLookOf('u1', { memberColor: 'sakura', avatar: { kind: 'mask', id: 'oni' } }).tier).toBe('standin'); expect(pendingLook('u1').spec).toBeNull();
+  });
   it('while the plaza runs the 3D head index and the chat chibi come from the same pick; off, the demo mapping is untouched', () => {
     const id = 'f-demo-7';
     expect(standInKitOf(id)).toBe(whoOf(id)); expect(standInChibiOf(id)).toBe(KIT_CHIBI[KIT_MEMBERS[whoOf(id)]]);

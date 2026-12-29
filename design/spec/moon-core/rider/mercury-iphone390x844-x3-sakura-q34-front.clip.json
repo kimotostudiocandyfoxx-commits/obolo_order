@@ -1,0 +1,100 @@
+[
+ {
+  "flipPct": 12,
+  "v": "",
+  "a": "dog",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 65,
+  "pct": 2.41,
+  "maxDepth": 0.036,
+  "byPart": {
+   "tail": {
+    "n": 65,
+    "max": 0.036115256132907475
+   }
+  }
+ },
+ {
+  "flipPct": 2.5,
+  "v": "",
+  "a": "cat",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 154,
+  "pct": 3.77,
+  "maxDepth": 0.054,
+  "byPart": {
+   "tail": {
+    "n": 154,
+    "max": 0.05386681373741528
+   }
+  }
+ },
+ {
+  "flipPct": 7.5,
+  "v": "",
+  "a": "rabbit",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ },
+ {
+  "flipPct": 8.5,
+  "v": "",
+  "a": "sheep",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ },
+ {
+  "flipPct": 4,
+  "v": "",
+  "a": "wolf",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ },
+ {
+  "flipPct": 5.9,
+  "v": "",
+  "a": "deer",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ },
+ {
+  "flipPct": 5.1,
+  "v": "",
+  "a": "hamster",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ },
+ {
+  "flipPct": 5.2,
+  "v": "",
+  "a": "koala",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 0,
+  "pct": 0,
+  "maxDepth": 0,
+  "byPart": {}
+ }
+]

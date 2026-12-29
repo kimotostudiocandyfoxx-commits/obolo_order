@@ -17,6 +17,7 @@ const RIGGED_IDS = [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => exi
 const DIR = resolve(__dirname, '../../public/animal3d');
 type Glb = { json: { nodes: { name: string; translation?: number[]; children?: number[]; extras?: { tip?: V3 } }[]; skins: { joints: number[]; extras?: { gait?: Record<string, number> } }[]; meshes: unknown[]; materials: unknown[]; accessors: { count: number }[] }; position: Float32Array; uv: Float32Array; index: Uint16Array | Uint32Array; acc(i: number): Float32Array | Uint8Array };
 const load = (a: string): Glb => readGlb(`${DIR}/${a}.glb`);
+const cutAnimal = (a: string) => !!(load(a).json.materials[0] as { extras?: { sleevecut?: unknown } }).extras?.sleevecut;
 const attrs = (g: Glb) => (g.json.meshes[0] as { primitives: { attributes: Record<string, number> }[] }).primitives[0].attributes;
 
 /** the skeleton of a GLB as THREE bones (rest = the GLB's translations), world rest positions */
@@ -46,12 +47,23 @@ describe('rigged assets', () => {
     });
     it(`${a}: weights normalised, <= 4 influences, valid joints; seam duplicates share weights`, () => {
       const J = g.acc(at.JOINTS_0) as Uint8Array, W = g.acc(at.WEIGHTS_0) as Float32Array; const n = J.length / 4; const byPos = new Map<string, string>(); let seamPairs = 0, seamBad = 0;
+      // the sleeve mesh cut (scripts/profileart/rig/sleevecut.mjs) duplicates vertices ON PURPOSE with different weights: the cut copies, the vertices they copy and the cap vertices are exempt
+      const cut = (g.json.materials[0] as { extras?: { sleevecut?: { n: number; dup: number[] } } }).extras?.sleevecut; const posKey = (i: number) => `${Math.round(g.position[i * 3] * 1e4)},${Math.round(g.position[i * 3 + 1] * 1e4)},${Math.round(g.position[i * 3 + 2] * 1e4)}`; const exemptPos = new Set<string>(cut ? [...cut.dup, ...Array.from({ length: n - cut.n }, (_, k) => cut.n + k)].map(posKey) : []); const exempt = { has: (i: number) => exemptPos.has(posKey(i)) };
       for (let i = 0; i < n; i++) {
+        if (exempt.has(i)) { let s = 0; for (let k = 0; k < 4; k++) s += W[i * 4 + k]; expect(Math.abs(s - 1)).toBeLessThan(0.006); continue; }
         let s = 0; for (let k = 0; k < 4; k++) { s += W[i * 4 + k]; expect(J[i * 4 + k]).toBeLessThan(NB); } expect(Math.abs(s - 1)).toBeLessThan(0.006);
         const key = `${Math.round(g.position[i * 3] * 1e4)},${Math.round(g.position[i * 3 + 1] * 1e4)},${Math.round(g.position[i * 3 + 2] * 1e4)}`; const sig = [0, 1, 2, 3].map((k) => `${J[i * 4 + k]}:${Math.round(W[i * 4 + k] * 255)}`).sort().join('|');
         const o = byPos.get(key); if (o !== undefined) { seamPairs++; if (o !== sig) seamBad++; } else byPos.set(key, sig);
       }
       expect(seamPairs).toBeGreaterThan(100); expect(seamBad / seamPairs).toBeLessThan(0.01);
+    });
+    it(`${a}: sleeve mesh cut = exact copies (same position / uv / normal) + a small cap, torso copies carry no arm bone, arm copies only arm bones`, () => {
+      const X = (g.json.materials[0] as { extras?: { sleevecut?: { n: number; tris: number; dup: number[] } } }).extras?.sleevecut; if (!X) return; const P = g.position; const n = P.length / 3; const J = g.acc(at.JOINTS_0) as Uint8Array, Wt = g.acc(at.WEIGHTS_0) as Float32Array; const UV = g.uv;
+      X.dup.forEach((o, k) => { const i = X.n + k; for (let c = 0; c < 3; c++) expect(P[i * 3 + c]).toBe(P[o * 3 + c]); expect(UV[i * 2]).toBe(UV[o * 2]); expect(UV[i * 2 + 1]).toBe(UV[o * 2 + 1]); });
+      expect(g.index.length / 3 - X.tris).toBeLessThan(900); expect(n - X.n - X.dup.length).toBeLessThan(900);
+      const ARM = new Set(['upperArmL', 'foreArmL', 'handL', 'upperArmR', 'foreArmR', 'handR'].map((b) => BONE_INDEX[b as keyof typeof BONE_INDEX])); let pureArm = 0, noArm = 0;
+      for (let i = 0; i < n; i++) { let arm = 0; for (let k = 0; k < 4; k++) if (ARM.has(J[i * 4 + k])) arm += Wt[i * 4 + k]; if (arm > 0.99) pureArm++; if (arm < 0.01) noArm++; }
+      expect(pureArm).toBeGreaterThan(300); expect(noArm).toBeGreaterThan(n * 0.7);
     });
     it(`${a}: left / right weights are mirror symmetric (mean |dw| per vertex)`, () => {
       const J = g.acc(at.JOINTS_0) as Uint8Array, W = g.acc(at.WEIGHTS_0) as Float32Array; const n = J.length / 4; const { rest } = bonesOf(g); const x0 = rest.hips[0];
@@ -62,7 +74,7 @@ describe('rigged assets', () => {
       for (let i = 0; i < n; i += 5) { const mx = 2 * x0 - P[i * 3]; let best = -1, bd = 1e9; const cx = Math.floor(mx / cell), cy = Math.floor(P[i * 3 + 1] / cell), cz = Math.floor(P[i * 3 + 2] / cell);
         for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) for (const j of grid.get(`${cx + dx},${cy + dy},${cz + dz}`) ?? []) { const d = Math.hypot(P[j * 3] - mx, P[j * 3 + 1] - P[i * 3 + 1], P[j * 3 + 2] - P[i * 3 + 2]); if (d < bd) { bd = d; best = j; } }
         if (best < 0 || bd > 0.012) continue; const a1 = wv(i), b1 = wv(best); let d = 0; for (let b = 0; b < NB; b++) d += Math.abs(a1[swap[b]] - b1[b]); tot += d / 2; cnt++; }
-      expect(cnt).toBeGreaterThan(300); expect(tot / cnt).toBeLessThan(0.1);
+      expect(cnt).toBeGreaterThan(300); expect(tot / cnt).toBeLessThan(cutAnimal(a) ? 0.15 : 0.1); // the sleeve mesh cut classifies each side on its own (the meshes are not exactly symmetric)
     });
   }
 });

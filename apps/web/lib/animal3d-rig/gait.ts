@@ -18,6 +18,8 @@ export type GaitIn = {
   t: number; move: number;
   /** head look-at offsets (rad) added on top (yaw + = to the animal's left, pitch + = up) */
   lookYaw?: number; lookPitch?: number;
+  /** gait scale (default 1): the figure is drawn `gs` times larger than the clips' own size and keeps the cadence / run mix it would have at its natural size (v * gs): shorter hops, same quick feet (temple walk C) */
+  gs?: number;
   /** extra emote offsets (per bone, euler xyz radians), added at the end */
   add?: Partial<Record<string, V3>>;
 };
@@ -37,14 +39,15 @@ const sstep = (a: number, b: number, x: number) => { const t = clamp((x - a) / (
 const frac = (x: number) => x - Math.floor(x);
 
 /** cadence / stride of the gait for a speed (heights / s) */
-export function gaitParams(v: number, run: number, d: RigDims): GaitParams {
+export function gaitParams(v: number, run: number, d: RigDims, gs = 1): GaitParams {
+  const vb = v * gs; // the speed in natural-size heights / s: the cadence follows it; the stride (v beta / 2f) is then 1 / gs of the natural one, in figure heights
   const Rmax = 0.92 * (d.L1 + d.L2); const beta = lerp(0.62, 0.4, run);
   const Smax = lerp(0.115, 0.15, run); // longest half stride (the legs are short: chibi)
-  const fWalk = 0.95 + 0.7 * v; const f = clamp(Math.max(fWalk, (v * beta) / (2 * Smax)), 0.8, 6.5);
+  const fWalk = 0.95 + 0.7 * vb; const f = clamp(Math.max(fWalk, (vb * beta) / (2 * Smax)), 0.8, 6.5);
   return { f, beta, halfStride: (v * beta) / (2 * f), lift: lerp(0.032, 0.06, run), Rmax, run };
 }
 /** gait mix by speed: 0 = walk .. 1 = run (smooth between 1.7 and 2.6 heights / s) */
-export const runMixOf = (v: number) => sstep(1.7, 2.6, v);
+export const runMixOf = (v: number, gs = 1) => sstep(1.7, 2.6, v * gs);
 
 const tmpQ = new Quaternion(), tmpQ2 = new Quaternion(), tmpQ3 = new Quaternion(), tmpV = new Vector3(), tmpV2 = new Vector3(), UP = new Vector3(0, -1, 0);
 const eul = (x: number, y: number, z: number, out: Quaternion, order: 'XYZ' | 'YXZ' = 'YXZ') => out.setFromEuler(new Euler(x, y, z, order));
@@ -69,7 +72,7 @@ export function footTrack(side: 1 | -1, phase: number, g: GaitParams, d: RigDims
 
 /** the pose of the whole body for one instant */
 export function solveGait(d: RigDims, g: GaitIn): PoseOut {
-  const gp = gaitParams(g.v, g.run, d); const move = clamp(g.move, 0, 1);
+  const gp = gaitParams(g.v, g.run, d, g.gs ?? 1); const move = clamp(g.move, 0, 1);
   const q = new Float32Array(NB * 4); for (let i = 0; i < NB; i++) q[i * 4 + 3] = 1;
   const setQ = (name: keyof typeof BONE_INDEX, qq: Quaternion) => { const o = BONE_INDEX[name] * 4; q[o] = qq.x; q[o + 1] = qq.y; q[o + 2] = qq.z; q[o + 3] = qq.w; };
   const setE = (name: keyof typeof BONE_INDEX, x: number, y: number, z: number) => { eul(x, y, z, tmpQ); setQ(name, tmpQ); };

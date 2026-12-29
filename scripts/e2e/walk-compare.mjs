@@ -1,8 +1,8 @@
 // Walking comparison in the temple (owner 2026-12-28): variant A (the Moon's pace in figure heights: the figure is drawn K times larger, the world speed is unchanged) against variant B (the figure keeps its size, the
-// temple's world speed is played by the walk / run clips: "scurry"). Same scripted route, frame-STEPPED: the world is put into manual mode (templeWorld.setManual / step(dt)) and every output frame is exactly
+// temple's world speed is played by the walk / run clips: "scurry"; C, the default: a figure between, with B's quick feet). Same scripted route, frame-STEPPED: the world is put into manual mode (templeWorld.setManual / step(dt)) and every output frame is exactly
 // 1/FPS s of simulated time, so a slow software-GL render still plays at the designed speed. Writes per-run telemetry (hero px, on-screen ground speed, foot slide, cadence, draws / tris), frames and webm videos.
 // Run:  flock /tmp/claude-0/heavy.lock node scripts/e2e/walk-compare.mjs      (needs `next dev --webpack -p 3925` in apps/web; the lab page /lab/templestart)
-// Env:  WEB (http://localhost:3925)  OUT  ANIMALS (dog,koala,wolf)  VARIANTS (A,B)  AREAS (hall)  FPS (30)  DPR (3)  RECORD (1: frames + webm; 0: numbers only)  ROUTE (full|walk|run)  TURNS (1)  EXACT (1)
+// Env:  BOOTH (1: keep the fitting booth, the default hides it for this comparison)  WEB (http://localhost:3925)  OUT  ANIMALS (dog,koala,wolf)  VARIANTS (A,B,C; default C)  AREAS (hall)  FPS (30)  DPR (3)  RECORD (1: frames + webm; 0: numbers only)  ROUTE (full|walk|run)  TURNS (1)  EXACT (1)
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -10,7 +10,7 @@ const { chromium } = createRequire('/opt/node-tools/')('playwright-core');
 const WEB = process.env.WEB ?? 'http://localhost:3925';
 const OUT = process.env.OUT ?? '/tmp/claude-0/walk-out/run';
 const ANIMALS = (process.env.ANIMALS ?? 'dog,koala,wolf').split(',');
-const VARIANTS = (process.env.VARIANTS ?? 'A,B').split(',');
+const VARIANTS = (process.env.VARIANTS ?? 'C').split(',');
 const AREAS = (process.env.AREAS ?? 'hall').split(',');
 const FPS = Number(process.env.FPS ?? 30), DPR = Number(process.env.DPR ?? 3), RECORD = process.env.RECORD !== '0', EXACT = process.env.EXACT !== '0';
 const COLOURS = { dog: 'sky', koala: 'mint', wolf: 'sakura', cat: 'sakura', rabbit: 'sakura', sheep: 'mint', deer: 'sky', hamster: 'mint' };
@@ -50,7 +50,7 @@ async function run(animal, variant, area) {
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', (e) => errs.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|GL Driver|GPU stall|ReadPixels/.test(m.text())) errs.push(m.text().slice(0, 160)); });
-  const q = `booth=0&fresh=1&persist=0&dpr=${DPR}&step=${area === 'gate' ? 'gate&view=overhead' : 'rocket'}&animal=${animal}&colour=${COLOURS[animal] ?? 'sky'}&look=normal&walk=${variant}&reduced=1`;
+  const q = `${process.env.BOOTH === '1' ? '' : 'booth=0&'}fresh=1&persist=0&dpr=${DPR}&step=${area === 'gate' ? 'gate&view=overhead' : 'rocket'}&animal=${animal}&colour=${COLOURS[animal] ?? 'sky'}&look=normal&walk=${variant}&reduced=1`;
   await page.goto(`${WEB}/lab/templestart?${q}`, { timeout: 300000 });
   await page.waitForFunction(() => document.querySelector('[data-templestart]')?.getAttribute('data-ready') === '1' && window.__tstart?.world()?.walkInfo().clip !== 'none', null, { timeout: 300000 });
   await sleep(1500);
@@ -88,7 +88,7 @@ async function run(animal, variant, area) {
       }
       W.prev = { feet, stance: info.stance };
       const st = w.stats();
-      document.getElementById('walk-label').textContent = `${variant === 'A' ? 'A  Moon pace (figure x' + info.figScale.toFixed(2) + ')' : 'B  scurry (world speed)'}\n${tSim.toFixed(1)} s  ${label}\n${info.heightsPerSec.toFixed(2)} heights/s  ${info.clip}  ${info.cadence.toFixed(1)} Hz`;
+      document.getElementById('walk-label').textContent = `${variant === 'A' ? 'A  Moon pace' : variant === 'C' ? 'C  chokochoko' : 'B  scurry'} (figure x${info.figScale.toFixed(2)})\n${tSim.toFixed(1)} s  ${label}\n${info.heightsPerSec.toFixed(2)} heights/s  ${info.clip}  ${info.cadence.toFixed(1)} Hz`;
       let img = null;
       if (shoot) { const c = document.querySelector('canvas'), o = (W.oc = W.oc || document.createElement('canvas')); o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.drawImage(c, 0, 0); const k = c.width / 390; g.font = `700 ${13 * k}px sans-serif`; const lines = document.getElementById('walk-label').textContent.split('\n'); g.fillStyle = 'rgba(255,255,255,.82)'; g.fillRect(8 * k, 8 * k, 250 * k, (lines.length * 16 + 8) * k); g.fillStyle = '#222'; lines.forEach((t, i) => g.fillText(t, 14 * k, (24 + i * 16) * k)); img = o.toDataURL('image/jpeg', 0.9).split(',')[1]; }
       return { img, x: h.x, z: h.z, speedU: info.speedU, hps: info.heightsPerSec, v: info.v, omega: info.omega, cadence: info.cadence, clip: info.clip, stance: info.stance, figH: info.figH, figScale: info.figScale, footX: foot.x, footY: foot.y, headY: head.y, refX: ref.x, refY: ref.y, gpx, slide, draws: st.draws, tris: st.tris };
