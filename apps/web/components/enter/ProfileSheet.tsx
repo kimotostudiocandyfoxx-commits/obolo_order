@@ -12,6 +12,7 @@ import { coreSession } from '@/lib/core/session';
 import { colourJa } from '@/components/profile/theme';
 import { InviteSheet } from './InviteSheet';
 import { memberInvites } from '@/lib/core/invites';
+import { DRESS_PATH } from '@/lib/temple/fp/entry';
 
 /**
  * 「プロフィール」 of the front door (stage 5A): who I am in the new world, read-only (name, member colour, my figure), and the way out (ログアウト). Editing the profile is not offered yet:
@@ -49,6 +50,7 @@ export function ProfileSheet({ onClose, onLogout, busy }: { onClose: () => void;
         )}
         <div style={{ marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
           {canInvite && <PlateButton t={T} seed={63} onClick={() => setInviting(true)} data-cta="invite-open">ともだちを よぶ</PlateButton>}
+          {p && p !== 'error' && <PlateButton t={T} seed={64} onClick={() => window.location.assign(DRESS_PATH)} data-cta="dress">きがえる</PlateButton>}
           <PlateButton t={T} seed={61} onClick={onClose} data-cta="profile-close">ひろばへ もどる</PlateButton>
           <PlateButton t={T} seed={62} primary={false} onClick={onLogout} disabled={busy} data-cta="logout">ログアウト</PlateButton>
         </div>

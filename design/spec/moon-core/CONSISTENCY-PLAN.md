@@ -99,7 +99,7 @@ Where things live: core = `apps/core` (Fastify, PGlite tests), web = `apps/web`,
 
 | Item | Status | Where |
 |---|---|---|
-| Login welcome / temple start | **stub→partial** | `/lab/templestart` (fitting room saves animal+colour+look through a mock adapter; the real adapter's PUT already carries `avatarLook`); real login → temple start **not wired**; legacy 2D `ProfileFlow` still the real entry (TEMPLE-START §17.4). `/temple` page is the hall (older). |
+| Login welcome / temple start | **done (real entry, 2026-12-29)** | login → `/temple/start` (gate → MONBAN reception PUT → fitting room → avatar PUT incl. robe → rocket → Moon), resume, 「きがえる」 revisit; legacy 2D `ProfileFlow` deleted. See §9.2. `/temple` page is the hall (older). |
 | Moon plaza / other planets / temple hero | see F1 | stand-in everywhere except the fitting room. |
 | Notifications | **missing** | no push/mail notifications in core (only unread marks in chat, `moonmark/*`); `/notice-core` is a policy page. |
 | Demo cast (アイ deer) | **done (server seed)** | `apps/core/src/cast/*`, `cast.test.ts`, `scripts/e2e/cast-local.mjs`. Must follow the same avatar spec (animal=deer). |
@@ -127,7 +127,7 @@ Where things live: core = `apps/core` (Fastify, PGlite tests), web = `apps/web`,
 | G13 | F8 | e2e with a clock jump: post → flying around own tree → +88 h → inside room, ring order, My Tree growth stage | M | G11 |
 | G14 | F9 | "User on Bati" rider (§6) | M | G3 |
 | G15 | all | Account delete must call `deleteUserBluena` / `deleteUserPlacements` (STAGE3A: "not called yet") | S | — |
-| G16 | all | Real login → temple start → `PUT /v1/me/profile` (replace mock adapter; delete legacy 2D ProfileFlow after) | M | G1 |
+| G16 | all | Real login → temple start → `PUT /v1/me/profile` (replace mock adapter; delete legacy 2D ProfileFlow after) | M | G1 | **DONE 2026-12-29 (§9.2)**
 | G17 | all | Notifications (decide scope: in-app only vs push) | — | owner D6 |
 
 ---
@@ -356,3 +356,37 @@ The Moon plaza hero and the animal members shown on it are the unified 3D animal
 Evidence: `design/concepts/moon/hero3d/` (iPhone 390x844 dsf 3 first: walk film + arrival/boarding film; then dog, cat, rabbit, sheep, wolf, deer (hamster / koala films were queued behind other agents and are not included) with different colours / looks / robes; 360x780 dog, 430x932 cat, iPad 820 wolf; crowd; sofa; `readout.json` + `contact.jpg` + `film.webm` per folder). Every size: 13 draws / ~29.5k tris (no friends), steady foot slide 2.0 % of travel.
 
 **Open / not done**: real-device frame rate and thumbnail bake time; the sofa: the animal walks up and sits on the rim with the dome camera taking over (see the sofa contact sheet), the lying basis itself was not exercised separately; the flat chat still shows the painted chibi (W6); name labels / bubbles read `proj` / `heroAnchor` (the page's own overlay for the hero is not added here).
+
+### 9.2 W2 real login → temple start → profile save (G16, done, Cost ¥0; owner decision A 2026-12-29)
+
+The temple start is the real entry. New member: login → gate → MONBAN reception (name + birth, same for every age, ONE PUT) → hall → fitting room (animal, colour, look, robe) → 「きる」 (second PUT) → overhead → rocket → Moon arrival. Existing member: straight to the app; 「きがえる」 (profile sheet, `/temple/start?revisit=1`) reopens the fitting room. Details, routing table, adapter rules and the removed files: **TEMPLE-START.md section 21**.
+
+| Piece | Where |
+|---|---|
+| Real adapter (two PUTs, validation reuse, retry, no double save, name from the core after a reload) | `apps/web/lib/temple/fp/coreApi.ts` (+ `coreApi.test.ts`) |
+| New / existing decision, per-member progress + launch marker | `lib/temple/fp/entry.ts` (+ `entry.test.ts`); `lib/core/entry.ts` route `start` |
+| Host + routes | `components/temple/StartEntry.tsx`, `app/temple/start/page.tsx`; `LoginFlow` (profile phase removed), `EnterApp`, `TempleScene`, `ProfileSheet` (「きがえる」) |
+| Robe on the core | migration `apps/core/migrations/0022_avatar_robe.sql`; core-types `AvatarRobePattern`; `profile/service.ts`, `chat/look.ts`, `ring.ts`, `chat/service.ts`, `account/delete.ts`, `db/schema.ts`; web `coreAdapter` (capability check + device fallback), `memberLookOf` (`avatarRobe` → spec.robe) |
+| Legacy 2D flow | deleted (TEMPLE-START §21.5); kept: legacy avatar display, `lookOf`, painted fallback |
+| GL telemetry | `reportGlOk('templestart')` |
+| Tests | web vitest (entry, coreApi), core `templeStartEntry.test.ts` (PGlite, real server, web adapter), e2e `start-entry.spec.ts` (stubbed core) |
+
+**Deploy core (real) before the web release**: migrations `0020_mana_lots`, `0021_avatar_look`, `0022_avatar_robe` (+ the Saturn lane's `0023_works_genre`, `0024_saturn_feed`). Order is safe either way (the web checks `GET /v1/profile/options`).
+
+## 10. Status: B1 Bluena on every screen (code done, Cost ¥0; furniture UX NOT built)
+
+Owner requirements (2026-12-29): (a) tap Bluena any time, (b) Jupiter / Mercury (later Saturn) collects land in Bluena, (c) items can be sent to friends in chat, (d) pictures made with Bati go into Bluena, (e) "fly to a planet" will be started from the furniture around the Moon sofa (**not built here**; this lane only prepares `lib/bluena/api.ts`). Decisions applied: D3 own works only can fly, D5 Bluena starts empty, D6 in-app only.
+
+| Gap | Now | Where |
+|---|---|---|
+| G8 "Bluena entry on every screen" | **done (flagged)**: ONE shared icon, mounted once in the root layout, shown only with the core on + signed in, on `DOCK_SCREENS` (`/enter /lab/enter /me /friends /temple /chat /jupiter /mercury /saturn /lab/moon-chat`). 44 px, top-left, just under the 12..56 px back-button row (iPhone 360/390/430 and iPad). It steps aside on a screen that has its own tappable Bluena (`data-bluena-local` / `-btn` / `-button`: chat composer button, plaza button). The planet rooms' pouch (Interior, Oshi tree, Meadow), which was a non-tappable counter, is now the tap target (`openBluena()`). One shelf only: the shared shelf answers `openBluena` only when no screen carries its own. | `components/bluena/BluenaDock.tsx`, `lib/bluena/dock.ts`, `components/moon/Bluena.tsx` (`shared`), `LazyHosts.tsx`, `app/layout.tsx`, 3 pouches |
+| keep from a Jupiter / Mercury room calls the core | **was missing, now done**: the rooms' keep (`InteriorRoom`, `OshiTreeRoom`) wrote only to the local inbox; it now also calls `POST /v1/me/collects {workId}` when the core is on and the id is a core work id (the room's mock ids request nothing). The shelf reloads on the `bluenaChanged` event. | `lib/bluena/keep.ts`, `useCoreShelf.ts` |
+| G10 part: Bati "make image" saves to Bluena | **done with a FAKE generator**: every new result card in the Bati chat is generated by `fakeImageGenerator` (seeded canvas JPEG, cost ¥0), uploaded (`/v1/media`) and saved as a PRIVATE `art` work via `POST /v1/works` (Idempotency-Key per result: a retry never makes two). The chat shows one quiet line 「ブルーナに入れました」 (failure: 「ブルーナに いれられなかった」). It shows in the 'made' row and opens from Bluena. Not done: mana charge through the making engine (`/v1/making`), the real generator, Bati's brain; the lab's scripted autoplay does not save. | `lib/bati/makeToBluena.ts`, `app/lab/bati-talk/BatiTalk.tsx` |
+| Item model for flying | **done**: `BluenaItemDto.fly?: 'ready' \| 'posted' \| 'back'` (own works only; additive, optional). With `id` (= work id for own works), `kind`, `authorId` (owner), `at` (created_at) this is all the furniture lane needs. | `packages/core-types/src/bluena.ts`, `bluena/service.ts` |
+| G11 thin client API | **done (flight itself NOT included)**: `listBluena`, `openItem`, `canFly` / `flyVerdict` / `flyTarget` (D3), `sendToFriend` / `sendToFriendId` (one work card), `openBluena()`. Calling `POST /v1/works/:id/post` is left to the furniture lane. | `lib/bluena/api.ts` (+ `api.test.ts`) |
+| G15 account delete cleans Bluena / placements | **already done in `purgeUser`** (inline SQL: collects, folders, list, placements, copies of the leaver's works); this section's older note ("not called yet") was stale. Now pinned by a test. | `test/bluenaFlow.test.ts` |
+| F4 send to a friend | works (work card, receiver keeps by messageId, unsend removes the copy); pinned in the new integration test. | `test/bluenaFlow.test.ts` |
+
+Tests: web `lib/bluena/api.test.ts`, `keep.test.ts`, `lib/bati/makeToBluena.test.ts`; core `test/bluenaFlow.test.ts` (PGlite: starts empty, made + fly state, keep from a planet, own work refused, work card to a friend and keep, unsend, account purge).
+
+Not verified: the icon was **not** looked at on a real screen at 360/390/430/iPad (no browser run in this lane): the position rule is "under the back-button row, left", checked against the known controls in code (back button 12..56 top-left on chat / Moon / Temple; menu and sound toggles top-right). Check once on the iPad. Voice (Saturn): `flyVerdict` already answers "does not fly" for any kind other than art / song, and Saturn voices auto-collect through the same `collectWork` / shelf path once the Saturn lane adds the kind.

@@ -14,7 +14,7 @@ import { useCoreShelf } from '@/lib/bluena/useCoreShelf';
  * Without `onPick` it is the browse presentation (tap = look, a bundle opens); with `onPick` (a chat is open on the 2D Moon) it is the send presentation:
  * the chosen items go to the conversation one by one.
  */
-export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = false }: { /** hide the round cloud button (the shelf itself stays: Bati's Bluena / the 'openBluena' event still open it) */ hideButton?: boolean; onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
+export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = false, shared = false }: { /** the layout's one shared shelf (components/bluena/BluenaDock.tsx): answers 'openBluena' only when no screen carries its own shelf */ shared?: boolean; /** hide the round cloud button (the shelf itself stays: Bati's Bluena / the 'openBluena' event still open it) */ hideButton?: boolean; onPick?: (it: BluenaItem) => void; insetBottom?: number; source?: CollectionSource }) {
   const [open, setOpen] = useState(false);
   const [seen, setSeen] = useState(false);
   useEffect(() => { if (open) setSeen(true); }, [open]);
@@ -22,7 +22,13 @@ export function BluenaButton({ onPick, insetBottom = 14, source, hideButton = fa
   // with the core on (?core=1) the shelf is the member's real one: loaded from the core and every edit is saved there (lib/bluena/useCoreShelf.ts); off = the mock, as before
   const core = useCoreShelf(open || seen);
   // touching Bluena in the 3D plaza (it follows Bati) emits 'openBluena'
-  useEffect(() => { const h = () => setOpen(true); window.addEventListener('openBluena', h); return () => window.removeEventListener('openBluena', h); }, []);
+  useEffect(() => {
+    const w = window as unknown as { __bluenaShelves?: number };
+    if (!shared) w.__bluenaShelves = (w.__bluenaShelves ?? 0) + 1; // a screen with its own shelf: the shared one stays closed
+    const h = () => { if (!shared || !w.__bluenaShelves) setOpen(true); };
+    window.addEventListener('openBluena', h);
+    return () => { window.removeEventListener('openBluena', h); if (!shared) w.__bluenaShelves = Math.max(0, (w.__bluenaShelves ?? 1) - 1); };
+  }, [shared]);
   return (
     <>
       {(open || seen) && <BluenaShelf

@@ -25,6 +25,8 @@ export const BluenaItemDto = z.object({
   at: z.number(),
   /** the chat message a kept copy came from (null for the member's own works and public works kept from a planet) */
   fromMessage: z.guid().nullable(),
+  /** the member's OWN works only: 'ready' = never flown (can still be flown to its planet), 'posted' = flown (flying or inside), 'back' = taken back (cannot be flown again). Absent on kept items. */
+  fly: z.enum(['ready', 'posted', 'back']).optional(),
 });
 export type BluenaItemDto = z.infer<typeof BluenaItemDto>;
 

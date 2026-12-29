@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { MemberColorId } from './user';
 import { Head3dDto } from './head';
-import { AvatarDto, AvatarLookId, EarsId, GlassesId, GlassesWear, RobeStyle } from './profile';
+import { AvatarDto, AvatarLookId, AvatarRobePattern, EarsId, GlassesId, GlassesWear, RobeStyle } from './profile';
 
 /** what a friend looks like (added after the profile build; all nullable, always present): the same fields as GET /v1/users/:id/profile, so the Moon draws a friend without a second request */
 export const LookFields = {
@@ -12,6 +12,8 @@ export const LookFields = {
   earsId: EarsId.nullable(),
   /** the look of an animal avatar (Phase D); absent / null = ふつう */
   avatarLook: AvatarLookId.nullable().optional(),
+  /** the robe pattern of an animal avatar (migration 0022); absent / null = classic */
+  avatarRobe: AvatarRobePattern.nullable().optional(),
   /** the finished face figure (512x768 webp with alpha) and its 256x384 thumb; null until one was generated (stage 2B, backward compatible) */
   figureUrl: z.string().nullable().optional(),
   figureThumbUrl: z.string().nullable().optional(),

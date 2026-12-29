@@ -30,6 +30,8 @@ export function useCoreShelf(wanted: boolean): { source: CollectionSource | unde
     loaded.current = true;
     void reload(null);
   }, [core, wanted, reload]);
+  // something was added behind the shelf's back (a keep in a planet room, a picture Bati made): when it is already loaded, load it again
+  useEffect(() => { if (!core) return; const h = () => { if (loaded.current) void reload(null); }; window.addEventListener('bluenaChanged', h); return () => window.removeEventListener('bluenaChanged', h); }, [core, reload]);
   useEffect(() => { if (!note) return; const t = window.setTimeout(() => setNote(null), 4000); return () => window.clearTimeout(t); }, [note]);
 
   const onSourceChange = useCallback((next: CollectionSource) => {

@@ -18,6 +18,10 @@ export type BrowseItem = {
   planet?: string;
   /** made by the user (shows a tiny mark); undefined = collected from someone else */
   mine?: boolean;
+  /** own works from the core: never flown / flown / taken back (lib/bluena/api.ts canFly) */
+  fly?: 'ready' | 'posted' | 'back';
+  /** the maker (the core's user id) */
+  authorId?: string;
   /** bundle view only: the members (the cover is a collage of the first 4) */
   members?: BrowseItem[];
   /** the cache key of the drawn cover (a bundle's changes with its members) */

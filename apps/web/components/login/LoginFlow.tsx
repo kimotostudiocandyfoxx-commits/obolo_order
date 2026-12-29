@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { ProfileFlow } from '@/components/profile/ProfileFlow';
 import { PlateButton, Backdrop, TAP, Figure, GeneratedFigureCtx, StandInCtx } from '@/components/profile/ui';
 import { lookOf, standInFor } from '@/lib/profile/look';
 import { FONT, TOKENS, type Tokens } from '@/components/profile/theme';
@@ -10,20 +9,20 @@ import { CODE_LENGTH, cleanCode, inviteFromPaste, isEmailLike, loginReason, logo
 import { CORE_URL, setCoreFlag } from '@/lib/core/flag';
 import { friendPagePath, isFriendPath, pendingFriend } from '@/lib/core/friendLink';
 import { coreSession } from '@/lib/core/session';
-import { corePhotoPathOpen, createCoreAdapter } from '@/lib/profile/coreAdapter';
-import { createCoreFigureApi } from '@/lib/profile/figureClient';
-import { resumeDraftOf, shouldResume, type ResumeInfo } from '@/lib/profile/figureFlow';
+import { createCoreAdapter } from '@/lib/profile/coreAdapter';
+import { START_PATH } from '@/lib/core/entry';
+import { entryDecision, launchedOf, progressOf } from '@/lib/temple/fp/entry';
 import type { Profile } from '@/lib/profile/adapter';
 
 /**
- * The sign-in screen (/login, /lab/login) and the invite screen (/join/<code>): core-native sign-in (e-mail + 6-digit code), then the profile flow for a new account, then the Moon.
+ * The sign-in screen (/login, /lab/login) and the invite screen (/join/<code>): core-native sign-in (e-mail + 6-digit code), then the TEMPLE START for a new account (/temple/start: gate, MONBAN's reception, fitting room, rocket; TEMPLE-START.md section 19), then the Moon.
  * The app is invite-only and the invite is a LINK: /join/<code> shows the welcome (who sent it) and asks for the e-mail; /login is for returning members only (e-mail + code),
  * with a small 「コードを もっている」 for someone who was handed a bare code (it sends them to /join/<code>). Opening a link never uses it up (the preview only looks).
  * Needs NEXT_PUBLIC_CORE_URL. The one-time code is NOT shown here: the local core prints it in its own terminal.
  *   ?look=night|paper   ?next=/enter   where 「つきへ」 goes (a path on this site)
  * Token storage: lib/core/session.ts (localStorage, own key; choice documented there). The invite of this tab: sessionStorage only (authClient pendingInvite).
  */
-type Phase = 'boot' | 'closed' | 'offline' | 'email' | 'code' | 'profile' | 'ready' | 'nocore';
+type Phase = 'boot' | 'closed' | 'offline' | 'email' | 'code' | 'ready' | 'nocore';
 const WORDS: Record<LoginReason, string> = {
   email: 'メールを たしかめてね',
   code: 'コードが ちがうよ',
@@ -50,11 +49,8 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   const [wait, setWait] = useState(0); // seconds until the next code may be asked for
   useEffect(() => { if (wait <= 0) return; const id = window.setTimeout(() => setWait((n) => n - 1), 1000); return () => window.clearTimeout(id); }, [wait]);
   const [err, setErr] = useState<LoginReason | null>(null);
-  const [showPhoto, setShowPhoto] = useState(false);
   const [mine, setMine] = useState<Profile | null>(null); // the saved profile of a returning member (the おかえり screen shows who they are)
-  const [resume, setResume] = useState<(ResumeInfo & { birthStored?: boolean }) | null>(null);
   const adapter = useMemo(() => createCoreAdapter(), []);
-  const figureApi = useMemo(() => createCoreFigureApi(), []);
   const next = useCallback(() => {
     const n = new URLSearchParams(window.location.search).get('next');
     if (n && /^\/[A-Za-z0-9/_-]*$/.test(n)) return n;
@@ -68,19 +64,14 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
   const route = useCallback(async () => {
     const r = await adapter.get();
     if (!r.ok) { if (r.error.code === 'UNAUTHENTICATED') setPhase('email'); else { setErr('network'); setPhase('email'); } return; }
-    const photoOpen = await corePhotoPathOpen();
-    setShowPhoto(photoOpen); // photo path only when the core's face photo AND figure job are open: otherwise animal / mask, no figure wait
-    // a reload while the figure is made: the profile was saved early, so the core says "complete", but the job is the truth: resume the waiting (or failure) screen instead of "おかえり"
-    setResume(null);
-    if (photoOpen && r.value.avatar?.kind === 'face') {
-      const job = await figureApi.status();
-      if (job.ok && shouldResume(r.value, job.value)) { setResume({ job: job.value, draft: resumeDraftOf(r.value, null), birthStored: true }); setPhase('profile'); return; }
-    }
+    // a NEW account (the profile is not complete), or one whose start story was left unfinished on this device, goes into the temple start (lib/temple/fp/entry.ts); everyone else skips it
+    const uid = coreSession.get()?.userId ?? '';
+    if (entryDecision({ complete: r.value.complete }, progressOf(window.localStorage, uid), launchedOf(window.localStorage, uid)) === 'start') { window.location.replace(START_PATH); return; }
     // a member who came for a friend link goes straight back to it (no 「おかえり」 stop): the link page is what they want
     if (r.value.complete && isFriendPath(next())) { window.location.replace(next()); return; }
     setMine(r.value);
-    setPhase(r.value.complete ? 'ready' : 'profile'); // a new account (isNewAccount) is always incomplete, so it lands in the profile flow
-  }, [adapter, figureApi, next]);
+    setPhase('ready');
+  }, [adapter, next]);
   const look3 = useCallback(async () => {
     if (!joinCode) return;
     setPhase('boot');
@@ -132,13 +123,6 @@ export function LoginFlow({ joinCode }: { joinCode?: string }) {
 
   if (phase === 'boot') return col(null);
   if (phase === 'nocore') return col(<>{title('コアが ないよ')}</>);
-  if (phase === 'profile') {
-    return (
-      <StandInCtx.Provider value={coreSession.get()?.userId ? standInFor(coreSession.get()!.userId) : 'e05'}>
-      <ProfileFlow adapter={adapter} figureApi={showPhoto ? figureApi : undefined} resume={resume ?? undefined} look={look} showPhoto={showPhoto} labNotes={false} onSaved={() => undefined} onDone={() => { window.location.assign(next()); }} />
-      </StandInCtx.Provider>
-    );
-  }
   if (phase === 'ready') {
     return col(<>
       {title('おかえり')}

@@ -7,13 +7,14 @@ import type { Db } from '../db/db';
 import { CoreError } from '../errors';
 import { moneyConfigOf } from '../money/context';
 import type { WorksDeps } from '../works/service';
-import { getOshiGenres, orbFeed, recordHeard, recordSeen, setOshiGenres, type SaturnCtx } from './feed';
+import { collectHeard, getOshiGenres, orbFeed, recordHeard, recordSeen, setOshiGenres, type SaturnCtx } from './feed';
 
 /**
  * Saturn Phase 1 routes (My Saturn). ALL of them answer PLANET_NOT_OPEN (404) while Saturn is closed (SATURN_ENABLED, default false): there is no age tier (deferred).
  *   GET  /v1/planets/saturn/orbs?mode=home&cursor=&rows=      the orb rows (3 lanes each); only `mode=home` exists (the expedition's visit / genre modes are a later phase)
  *   POST /v1/planets/saturn/orbs/:workId/seen   {action?}     skipped (default) or heard, remembered so it is not offered again; never collects
- *   POST /v1/planets/saturn/orbs/:workId/heard                played to the end: remembered AND collected into Bluena (idempotent)
+ *   POST /v1/planets/saturn/orbs/:workId/picked | /heard     the orb was picked (plays at once) / played to the end: only REMEMBERED, never collected
+ *   POST /v1/planets/saturn/orbs/:workId/collect              the explicit second tap (also valid while it still plays): collects a voice picked within 10 minutes (idempotent)
  *   GET / PUT /v1/me/saturn/oshi-genres                        the viewer's followed genres (at most 8)
  */
 export interface SaturnRouteCtx {
@@ -48,12 +49,19 @@ export function registerSaturnRoutes(c: SaturnRouteCtx): void {
     const me = requireViewer(req);
     return recordSeen(sc, { id: me.id, test: me.row.test }, workId, body);
   });
-  app.post('/v1/planets/saturn/orbs/:workId/heard', { preHandler: pre }, async (req) => {
+  // `picked` (the orb was taken: it plays at once) and `heard` (it played to the end) do the same thing: remember it, never collect
+  for (const verb of ['picked', 'heard'] as const) {
+    app.post(`/v1/planets/saturn/orbs/:workId/${verb}`, { preHandler: pre }, async (req) => {
+      const { workId } = WorkIdParam.parse(req.params);
+      const me = requireViewer(req);
+      return recordHeard(sc, { id: me.id, test: me.row.test }, workId);
+    });
+  }
+  app.post('/v1/planets/saturn/orbs/:workId/collect', { preHandler: pre }, async (req) => {
     // the voice goes onto the viewer's Bluena shelf: that needs the core's Bluena to be switched on as well
     if (!c.cfg.COLLECT_CORE_ENABLED) throw new CoreError('FEATURE_DISABLED', 'Bluena in the core is not switched on');
     const { workId } = WorkIdParam.parse(req.params);
-    const me = requireViewer(req);
-    return recordHeard(sc, bc, { id: me.id, test: me.row.test }, workId);
+    return collectHeard(sc, bc, requireViewer(req), workId);
   });
   app.get('/v1/me/saturn/oshi-genres', { preHandler: pre }, async (req) => ({ genres: await getOshiGenres(db, requireViewer(req).id) }));
   app.put('/v1/me/saturn/oshi-genres', { preHandler: pre }, async (req) => {

@@ -35,3 +35,4 @@ export const NewPlanetClock = lazy(() => import('./onboarding/NewPlanetClock').t
 export const HalfClock = lazy(() => import('./half/HalfClock').then((m) => m.HalfClock));
 export const FpsMeter = lazy(() => import('./player/stage/FpsMeter').then((m) => m.FpsMeter));
 export const InAppGuide = lazy(() => import('./InAppGuide').then((m) => m.InAppGuide));
+export const BluenaDock = lazy(() => import('./bluena/BluenaDock').then((m) => m.BluenaDock));

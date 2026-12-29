@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENTER_PATH, NAV_ITEMS, NAV_LABEL, entryRoute, loginUrl } from './entry';
+import { ENTER_PATH, NAV_ITEMS, NAV_LABEL, START_PATH, entryRoute, loginUrl } from './entry';
 
 const ok = (complete: boolean) => ({ ok: true as const, complete });
 describe('front door routing', () => {
@@ -13,9 +13,12 @@ describe('front door routing', () => {
   it('signed in, still asking the core -> checking (nothing is drawn yet)', () => {
     expect(entryRoute({ active: true, signedIn: true, profile: null })).toBe('checking');
   });
-  it('signed in with an incomplete profile -> the profile flow; complete -> the plaza', () => {
-    expect(entryRoute({ active: true, signedIn: true, profile: ok(false) })).toBe('profile');
+  it('signed in with an incomplete profile -> the temple start; complete -> the plaza; complete but the story was left unfinished on this device -> the temple start again (resume)', () => {
+    expect(entryRoute({ active: true, signedIn: true, profile: ok(false) })).toBe('start');
     expect(entryRoute({ active: true, signedIn: true, profile: ok(true) })).toBe('plaza');
+    expect(entryRoute({ active: true, signedIn: true, profile: { ok: true, complete: true, resume: true } })).toBe('start');
+    expect(entryRoute({ active: true, signedIn: true, profile: { ok: true, complete: true, resume: false } })).toBe('plaza');
+    expect(START_PATH).toBe('/temple/start');
   });
   it('a dead session (401) goes back to login; a core that does not answer is offline, not login', () => {
     expect(entryRoute({ active: true, signedIn: true, profile: { ok: false, code: 'UNAUTHENTICATED' } })).toBe('login');

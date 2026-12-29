@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module'; import { mkdirSync, writeFileSync } from 'node:fs'; import { spawn } from 'node:child_process';
 const { chromium } = createRequire('/opt/node-tools/')('playwright-core'); const sharp = createRequire('/tmp/claude-0/m3d-tools/')('sharp');
 const [port, out] = process.argv.slice(2); mkdirSync(out, { recursive: true });
-const BEFORE_J = { seatedSkin: false, tune: { hemK: 1, tailK: 1, footL: [0.09, 0.26], footR: [-0.09, 0.26], footDy: -0.03, spread: 0.32 } }, BEFORE = { seatedSkin: false, tune: { hemK: 1, tailK: 1 } }, AFTER = {};
+const BEFORE_J = { doubleSide: false, seatOpts: { legKeep: 0 }, tune: { tailK: 0.35 } }, BEFORE = BEFORE_J, AFTER = {};
 const launch = () => chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const open = async (b, w, h, dsf) => { const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf })).newPage(); p.on('pageerror', (e) => console.error('pageerror', e.message)); await p.goto(`http://localhost:${port}/page.html?w=${w}&h=${h}&dsf=${dsf}`); await p.waitForFunction(() => window.__r?.ready, null, { timeout: 120000 }); return p; };
 const b = await launch();

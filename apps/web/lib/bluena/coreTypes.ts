@@ -15,6 +15,8 @@ export type CoreBluenaItem = {
   bytes: number;
   at: number;
   fromMessage: string | null;
+  /** own works only: never flown / flown / taken back */
+  fly?: 'ready' | 'posted' | 'back';
 };
 export type CoreBluenaFolder = { id: string; title: string; position: number; version: number; items: string[] };
 export type CoreBluena = { made: CoreBluenaItem[]; collected: CoreBluenaItem[]; folders: CoreBluenaFolder[]; listVersion: number; bagFull: boolean; savedCount: number };
