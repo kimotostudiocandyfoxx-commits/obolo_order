@@ -13,9 +13,10 @@ export type SeatSkinOpts = {
   /** share of a trouser patch that moves to the pelvis (0 = off; 0.5 / 0.9 measured WORSE than 0: the patch then tears against the thighs) */ patchHips: number;
   /** hem CORNERS: a leg-weighted vertex that shares a triangle with a hem-driven vertex, hangs at most cornerDy below the hem line and lies farther than cornerR from its leg axis (the cloth corner beside the thigh, not the trouser tube) is skirt, not leg:
    *  it is handed to the 4 hem bones by the angle round the body axis (the weights.mjs skirt rule). axis = { x0, dx, z } of the left leg from the rig dims (the right leg mirrors); null = rule off */
+  /** share of the UPPER-leg weight a skirt vertex keeps (0 = none: the skirt only follows the pelvis / hem bones; > 0: the lap panels ride up a little with the thigh so it does not vanish into a hanging skirt). lowerLeg / foot weights are always removed */ legKeep: number;
   cornerR: number; cornerDy: number; axis: { x0: number; dx: number; z: number } | null;
 };
-export const SEAT_SKIN: SeatSkinOpts = { legMin: 0.02, hemY: 0.2, patchDy: 0.03, patchHips: 0, cornerR: 0.04, cornerDy: 0.09, axis: null };
+export const SEAT_SKIN: SeatSkinOpts = { legMin: 0.02, hemY: 0.2, patchDy: 0.03, patchHips: 0, legKeep: 0.15, cornerR: 0.04, cornerDy: 0.09, axis: null };
 const SECTORS: [number, string][] = [[Math.PI / 4, 'hemFL'], [(3 * Math.PI) / 4, 'hemBL'], [(5 * Math.PI) / 4, 'hemBR'], [(7 * Math.PI) / 4, 'hemFR']];
 const isHem = (n: string) => n.startsWith('hem'); const isLeg = (n: string) => /^(upperLeg|lowerLeg|foot)/.test(n);
 
@@ -38,7 +39,7 @@ export function seatedSkin(index: ArrayLike<number>, weight: ArrayLike<number>, 
     }
     let hem = 0, leg = 0; for (let k = 0; k < 4; k++) { const w = W[i * 4 + k]; if (w <= 0) continue; const nm = names[J[i * 4 + k]]; if (isHem(nm)) hem += w; else if (isLeg(nm)) leg += w; }
     if (hem <= 0) continue; const patch = hem > 0.5 && position[i * 3 + 1] < T.hemY - T.patchDy;
-    if (leg > 0 && hem >= T.legMin) { let rest = 0; for (let k = 0; k < 4; k++) { if (isLeg(names[J[i * 4 + k]])) W[i * 4 + k] = 0; else rest += W[i * 4 + k]; } if (rest > 0) for (let k = 0; k < 4; k++) W[i * 4 + k] /= rest; changed++; }
+    if (leg > 0 && hem >= T.legMin) { let rest = 0; for (let k = 0; k < 4; k++) { const nm = names[J[i * 4 + k]]; if (isLeg(nm)) { W[i * 4 + k] = nm.startsWith('upperLeg') ? W[i * 4 + k] * T.legKeep : 0; } rest += W[i * 4 + k]; } if (rest > 0) for (let k = 0; k < 4; k++) W[i * 4 + k] /= rest; changed++; }
     if (patch && T.patchHips > 0 && hips >= 0) { let slot = -1; for (let k = 0; k < 4; k++) if (J[i * 4 + k] === hips && W[i * 4 + k] > 0) slot = k; if (slot < 0) for (let k = 0; k < 4; k++) if (W[i * 4 + k] === 0) { slot = k; break; } if (slot >= 0) { for (let k = 0; k < 4; k++) W[i * 4 + k] *= 1 - T.patchHips; J[i * 4 + slot] = hips; W[i * 4 + slot] += T.patchHips; changed++; } }
   }
   return { index: J, weight: W, changed };
