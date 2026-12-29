@@ -403,3 +403,6 @@ The flat striped flap is gone. The dome's own curtains (baked, lavender, tied ba
 
 ### 20.4 Budgets
 Unchanged in kind: the plinth is one cylinder + a ring, the inner curtain one draw; see 19.5 (re-measured in `round4/dais-swap-numbers.json`).
+
+### 20.5 Numbers and evidence (round 4)
+Budgets (390x844, software GL): rocket up 37 draws / 73,741 tris; swap running (worst) 38 / 75,037; booth up 35 / 74,109 (all within 45 / 80k). Evidence: `design/concepts/earth-temple/hq/dais-swap/round4/`: door videos (boarding, arrival, booth) at 390 / 360 / 430 / iPad 820, swap videos p390 / iPad 820 / iPad 1180, landing frames (`arrival-landing-*`: both fins stay on the hull), the curtain closed / half / open from the front and three-quarter view (`curtain-*`), `dais-swap-numbers.json`. The first-time full-flow video is round 3's (the flow itself is unchanged; the round-4 build passed the full flow e2e once during the round; the last run after the final one-line curtain tweak (fully-open panels hidden) hit a dev-server error and was not repeated).

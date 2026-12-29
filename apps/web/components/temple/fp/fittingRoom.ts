@@ -145,7 +145,7 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   // the flap's tween (the Moon's door curves): openness 0 = shut (the panels meet), 1 = open (they are gathered at the posts)
   const flaps: { piv: THREE.Group; sd: number }[] = []; let flapMat: THREE.Material | null = null, domeBox: { front: number; halfW: number; height: number; centreX: number } | null = null;
   let tween: DoorTween = { from: 0, to: 0, t: 99 }, doorK = 0;
-  const applyDoor = (k: number) => { doorK = k; const m = Math.min(1, k), sw = Math.sin(m * Math.PI); for (const f of flaps) { f.piv.scale.z = Math.max(0.07, 1 - m * 0.93); f.piv.rotation.x = f.sd * 0.035 * sw; f.piv.position.x = f.piv.userData.x0 + 0.03 * sw; } };
+  const applyDoor = (k: number) => { doorK = k; const m = Math.min(1, k), sw = Math.sin(m * Math.PI); for (const f of flaps) { f.piv.scale.z = Math.max(0.03, 1 - m * 0.97); f.piv.visible = m < 0.985; // fully open: tucked away behind the tied curtains, nothing left standing f.piv.rotation.x = f.sd * 0.035 * sw; f.piv.position.x = f.piv.userData.x0 + 0.03 * sw; } };
   const door: Booth['door'] = {
     open: () => { if (tween.to === 1 && (!doorTweenDone(tween) || doorK > 0.98)) return; tween = { from: doorK, to: 1, t: 0 }; },
     close: () => { if (tween.to === 0 && (!doorTweenDone(tween) || doorK < 0.02)) return; tween = { from: doorK, to: 0, t: 0 }; },
