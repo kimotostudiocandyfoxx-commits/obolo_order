@@ -1,0 +1,104 @@
+{
+ "approved": false,
+ "totalCapYen": 80,
+ "perRunCapYen": 60,
+ "note": "SATURN concept pass (6 images). approved stays false until the owner OKs the spend; the coordinator flips it in a commit. Ledger: design/concepts/moon/profile-art/spent-saturn.json (cap 80). Dispatch: task=saturn, animals=saturnA,..,saturnF.",
+ "jobs": [
+  {
+   "id": "saturnA",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE wide landscape concept painting of the whole world of Saturn, the voice planet, seen from a high angle above, like a gentle bird's-eye view. Use the FIRST reference picture only for its painting style, its golden dunes, lilac sky with Saturn's rings and its gramophone house; ignore any signs, labels or little people in it. THE RACE-COURSE: a GIANT vinyl record that has been stretched out into a very long ribbon road and bent in many directions like a Mario-Kart style race track: wide sweeping curves, a hairpin turn, a gentle loop, a bridge crossing over itself, always several lanes wide. Its surface is soft dusty-plum vinyl with many fine concentric-looking groove lines running along its length in slightly lighter lilac, a pale cream-and-pastel label stripe along the middle in places, and low rounded honey-brass posts with cream pennant strings along both edges. The long bent record race-course winds across soft golden sand dunes and small rounded sandstone mesas, looping once around a small gramophone house at the middle. GRAMOPHONE HOUSE (inspired by a vintage gramophone, made gentle and cute): a small rounded cottage whose body is a warm honey-wood cabinet with softly curved corners, a round arched wooden door, a round cream radio-dial window and three round knobs on its front, and on its flat roof a turntable with a black record and a thin curved tonearm; rising from it a BIG matte honey-brass horn shaped like a scalloped eight-petal flower (like a morning glory) leaning gently to one side. Several voice orbs sit along the road in rows of three, and a few tiny round vehicles with riders are racing on it, very small. In the sky: pale lavender sky, huge soft Saturn rings arcing overhead in cream and lilac bands, two small pastel moons. Warm late-afternoon light, a calm, safe, cheerful, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/sat-world.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "note": "overview: stretched bent record race-course world from above"
+  },
+  {
+   "id": "saturnB",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. The FIRST reference picture is only for the painting style and the golden dunes. Draw ONE portrait concept painting for a phone screen, like a still from a gentle kart-racing game (but a painting, no game interface): a low three-quarter rear view looking down a long curving road. In the foreground a plush animal rider on a Bati-bike speeds along, seen from behind and slightly from the side, soft cream dust puffs behind the wheels. THE RIDER: the fox animal avatar of the SECOND reference picture, small, round and plush, with round gold-rimmed sunglasses, a soft blue hooded robe with cream lattice trim and white boots (keep its face, ears, tails, colours and costume exactly), sitting happily on the bike with both paws on the handlebar. THE BIKE (BATI-BIKE): Bati, the pink jelly-blob mascot of the THIRD reference picture (round pink body, small curled tuft on top of the head, two big dark round eyes, tiny cat-mouth smile, rosy cheeks), has taken the shape of a chubby friendly motorbike: its round pink body is the bike body with its smiling face on the front, the curl tuft on top, two chunky wheels made from little vinyl records with pearly label centres, a soft seat on its back and short round handlebars. The road ahead is a GIANT vinyl record stretched into a very long ribbon road, bent in wide sweeping curves, several lanes wide, soft dusty-plum vinyl with fine lilac groove lines, a pale cream label stripe, and low honey-brass edge posts with cream pennant strings. It sweeps away from the bike in a big curve across golden sand dunes toward the distance, with the rings of Saturn arching in a pale lavender sky. VOICE ORBS: pearly, round, softly translucent orbs about the size of a beach ball, each in one pastel tint (blush pink, powder mint, soft lilac, butter yellow, peach), with a smooth pearl sheen (no glow) and one small neat sound-wave mark (three little curved bars) on its front; they hover just above the road like friendly item boxes, arranged THREE ACROSS in a row (three lanes: left, middle, right) at regular intervals along the road. Three rows of three-across voice orbs are on the road ahead, the first row close to the bike and the others getting smaller into the distance, so the rider can choose a left, middle or right orb. Warm, cheerful, speedy but gentle mood. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/sat-world.jpg",
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "apps/web/public/lab/moon/bati-original.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "note": "gameplay-like: Bati-bike + animal rider, orbs in 3 lanes (portrait)"
+  },
+  {
+   "id": "saturnC",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE portrait concept painting of 'My Record', the home of the player on Saturn: a gramophone house standing at the centre of a round giant vinyl record plaza, the middle of 'My Course'. GRAMOPHONE HOUSE (inspired by a vintage gramophone, made gentle and cute): a small rounded cottage whose body is a warm honey-wood cabinet with softly curved corners, a round arched wooden door, a round cream radio-dial window and three round knobs on its front, and on its flat roof a turntable with a black record and a thin curved tonearm; rising from it a BIG matte honey-brass horn shaped like a scalloped eight-petal flower (like a morning glory) leaning gently to one side. The house stands on the middle of a big round record disc with a cream label ring, and a wooden boardwalk shaped like a tonearm leads to its round door. From the disc, several race-course ribbons (the stretched record road) lead away in different directions across golden dunes, carrying a few pastel voice orbs in rows of three, small round sign-flags in soft colours (no writing), and tiny friends' houses shaped like little microphones in the distance. Pale lavender sky with Saturn's rings, soft warm light, a cosy welcoming home mood. The big flower-shaped horn is the clear hero shape, filling the upper middle of the picture. Use the FIRST reference picture for the style, colours and the house idea; ignore its text signs. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/sat-world.jpg",
+    "scripts/profileart/saturn-refs/record-kart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 10,
+   "note": "My Record home: soft cute gramophone house with big flower horn at the centre of My Course (portrait)"
+  },
+  {
+   "id": "saturnD",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE landscape close-up concept painting of the VOICE ORBS on the race-course, the item-box-like pickups. Camera is low and close, just above the road surface. VOICE ORBS: pearly, round, softly translucent orbs about the size of a beach ball, each in one pastel tint (blush pink, powder mint, soft lilac, butter yellow, peach), with a smooth pearl sheen (no glow) and one small neat sound-wave mark (three little curved bars) on its front; they hover just above the road like friendly item boxes, arranged THREE ACROSS in a row (three lanes: left, middle, right) at regular intervals along the road. Show three rows of three orbs in the lanes, the nearest row large and detailed (the orbs differ in tint: blush pink, powder mint, soft lilac, butter yellow, peach, each with a different small sound-wave mark), the farther rows smaller. One orb is just being picked up by a plush animal rider on a pink round bike passing at the edge of the picture, with a few tiny pearly sparkle-dots and curved sound-ripple lines floating out of the orb (soft, small, no glow). The road is soft dusty-plum vinyl with fine groove lines and a cream label stripe, honey-brass edge posts with pennant strings; behind it blurred golden dunes and a lilac sky with the rings of Saturn. Gentle, cute, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/sat-world.jpg",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "note": "close-up: pearly item-box-like voice orbs on the track"
+  },
+  {
+   "id": "saturnE",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE wide landscape concept painting: a WARMER SUNSET VARIANT of the whole world of Saturn, the voice planet. THE RACE-COURSE: a GIANT vinyl record that has been stretched out into a very long ribbon road and bent in many directions like a Mario-Kart style race track: wide sweeping curves, a hairpin turn, a gentle loop, a bridge crossing over itself, always several lanes wide. Its surface is soft dusty-plum vinyl with many fine concentric-looking groove lines running along its length in slightly lighter lilac, a pale cream-and-pastel label stripe along the middle in places, and low rounded honey-brass posts with cream pennant strings along both edges. The long bent record race-course glides over honey-gold dunes in sweeping curves and one loop around a small gramophone house with a big flower-shaped honey-brass horn; the road surface reflects soft apricot and rose light; small voice orbs (pearly pastel balls with a tiny sound-wave mark) are lined up three across along it; a few tiny round riders race far away. The sky is a gradient of apricot, rose and soft lilac with huge creamy Saturn rings arching over, a big low sun with a soft edge (no glow), long gentle shadows, tiny paper pennants fluttering. Use the FIRST reference picture for the shapes and painting style (ignore its text). Peaceful, nostalgic, warm and kind mood, still bright and cute, never gloomy. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/sat-world.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "note": "mood variation: warm sunset world"
+  },
+  {
+   "id": "saturnF",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE landscape DESIGN SHEET with TWO different designs of the BATI-BIKE side by side on a plain warm cream background, each shown large from a three-quarter front view with a plush fox rider, with a soft ground shadow, and NOTHING else (no text, no labels). Bati is the pink jelly-blob mascot of the SECOND reference picture (round pink body, small curled tuft on its head, two big dark round eyes, tiny cat-mouth smile, rosy cheeks); the rider is the fox avatar of the FIRST reference picture (round gold-rimmed sunglasses, blue hooded robe with cream lattice trim, white boots; keep it exactly). LEFT design 1: a chubby SCOOTER-style bike, Bati's round pink body is the whole bike with its face on the front, the tuft as a little front curl, two small chunky vinyl-record wheels with pearly label centres, a cream cushion seat, short round handlebar. RIGHT design 2: a slightly sportier but still cute and round MOTORBIKE: Bati's long rounded pink body leans forward like a bike, the tuft swept back like a little flag, two big vinyl-record wheels with pastel lilac labels, a small round honey-brass horn like a gramophone flower on the handlebar, a tiny pearl headlight, and a slim ringed stripe around the body hinting at Saturn's ring. Both are soft, glossy-pearl jelly looking, friendly, with no engine parts, no exhaust, no weapons. The THIRD reference picture shows a record-wheeled toy cart for the wheel and pastel-pearl idea only. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no speech bubbles, never a photograph.",
+   "refs": [
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "apps/web/public/lab/moon/bati-original.webp",
+    "scripts/profileart/saturn-refs/record-kart.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 10,
+   "note": "variation: two Bati-bike designs in one sheet"
+  }
+ ]
+}
