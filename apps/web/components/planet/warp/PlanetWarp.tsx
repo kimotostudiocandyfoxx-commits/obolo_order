@@ -11,7 +11,6 @@ import { getPlazaProvider } from '@/lib/planet/plazas';
 import { currentHost, openPlanets, setWarpBusy, setWarpHost, visitPlanet, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
 import { CoreGate } from '@/components/core/CoreGate';
 import { PlanetCarousel } from './PlanetCarousel';
-import { WarpHint } from './WarpHint';
 import { preloadPlanet } from './preload';
 import { rocketDepartOn } from '@/lib/moon3d/departure';
 
@@ -171,7 +170,6 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
           <PaintedEmpty text={note} />
         </div>
       )}
-      {w.s === 'idle' && <WarpHint n={n} />}
       <SceneWipe run={wipeRun} onCovered={onCovered} ready={ready} onDone={onDone} palette={to ? PLANETS[to].paint.wipe : undefined} />
     </div>
   );

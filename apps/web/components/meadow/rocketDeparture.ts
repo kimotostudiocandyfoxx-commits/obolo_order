@@ -1,3 +1,4 @@
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import * as THREE from 'three';
 import { loadRocketGlb, buildRocket, type RocketBuild } from '@/components/moon3d/rocketModel';
 import { createRocketFx, type RocketFx } from '@/components/moon3d/rocketFx';
@@ -8,9 +9,9 @@ import { DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { PLANETS } from '@/lib/planet/planets';
 import { createBrushFx } from './extras';
 import { JUPITER_PAL } from './plazaFx';
-import { LANDING_AT, LANDING_FIG_H, LANDING_WALK, LANDING_YAW, bigVanish, brushBasis, type LandingSpec } from './rocketLanding';
+import { LANDING_AT, LANDING_FIG_H, LANDING_WALK, LANDING_YAW, bigVanish, brushBasis, clipAtGround, type LandingSpec } from './rocketLanding';
 import { enterGeo, doorDir, type RocketPlace } from '@/lib/moon3d/rocket';
-import { APPEAR, VANISH, appearK, vanishPose } from '@/lib/moon3d/landing';
+import { APPEAR, VANISH, appearBelow, vanishPose } from '@/lib/moon3d/landing';
 import { departSite, DEPART_WALK } from '@/lib/moon3d/departure';
 import type { Destination } from '@/lib/moon3d/destinations';
 
@@ -56,7 +57,7 @@ export function createDeparture(o: DepartureOpts): Departure {
     if (gone || !data) return;
     rocket = buildRocket(data, at, (m) => m, { reduced: o.reduced });
     rocket.group.rotation.y = LANDING_YAW;
-    rocket.group.scale.setScalar(0.001); rocket.group.visible = false;
+    clipAtGround(rocket.group); rocket.group.position.y = -at.h * 1.05; rocket.group.visible = false;
     scene.add(rocket.group);
     const solid = { x: at.x, z: at.z, yaw: 0, half: 0, r: 0 };
     play = createRocketPlay({
@@ -70,19 +71,19 @@ export function createDeparture(o: DepartureOpts): Departure {
       onLaunchComplete: (id, palette) => { handed = o.navigate(o.dest, palette.length >= 5 ? palette : wipePal(id)); return handed; },
     });
     ready = true; t = 0;
-    if (o.reduced) { rocket.group.visible = true; rocket.group.scale.setScalar(at.h); phase = 'board'; play.board(o.dest.id); }
+    if (o.reduced) { rocket.group.visible = true; rocket.group.position.y = 0; phase = 'board'; play.board(o.dest.id); }
   });
-  const reveal = (k: number) => { if (!rocket) return; rocket.group.visible = k > 0.001; rocket.group.scale.setScalar(Math.max(0.001, at.h * k)); };
+  const reveal = (below: number) => { if (!rocket) return; rocket.group.visible = true; rocket.group.position.y = -below * at.h; }; // full size, rising out of the floor (clipped by the ground)
   const frame = (dt: number, camPos: THREE.Vector3) => {
     if (gone) return;
     fx.update(dt, o.cam); bfx.update(dt, o.cam, null);
     if (!ready || !rocket || !play) return;
-    clock += dt; t += dt;
+    clock += dt; t += dt * ROCKET_SPEED;
     if (phase === 'appear') {
       const b = brushBasis(o.cam);
-      while (appearN < APPEAR.strokeAt.length && t >= APPEAR.strokeAt[appearN] && !o.reduced) { appearN++; bfx.appear(at.x, 0, at.z, at.h * 0.95, pal, b, { area: APPEAR.area, count: APPEAR.count }); if (appearN === 1) fx.burst(at.x, 0.4, at.z, at.h * 0.25, false); }
-      reveal(appearK(t)); rocket.update(clock);
-      if (t >= APPEAR.DUR) { reveal(1); phase = 'board'; play.board(o.dest.id); }
+      while (appearN < APPEAR.strokeAt.length && t >= APPEAR.strokeAt[appearN] && !o.reduced) { appearN++; bfx.appear(at.x, 0, at.z, at.h * 0.3, pal, b, { area: APPEAR.area, count: APPEAR.count }); if (appearN === 1) fx.burst(at.x, 0.4, at.z, at.h * 0.25, false); } // strokes come OUT OF THE GROUND round the footprint
+      reveal(appearBelow(t)); rocket.update(clock);
+      if (t >= APPEAR.DUR) { reveal(0); phase = 'board'; play.board(o.dest.id); }
     } else {
       if (speed > 0) { pos.x += dir.x * speed * dt; pos.z += dir.z * speed * dt; yaw = Math.atan2(dir.x, dir.z); }
       play.frame(dt, { x: camPos.x, y: camPos.y, z: camPos.z });
@@ -90,10 +91,10 @@ export function createDeparture(o: DepartureOpts): Departure {
       if (play.launching()) phase = 'launch';
       if (phase === 'launch' && !play.launching() && !handed) { phase = 'back'; vanishT = 0; } // the launch came back (nothing to go to): the rocket sinks away again, the rider returns
       if (phase === 'back' && vanishT >= 0) {
-        vanishT += dt;
+        vanishT += dt * ROCKET_SPEED;
         const p = vanishPose(vanishT);
         if (vanishN < VANISH.strokeAt.length && vanishT >= VANISH.strokeAt[vanishN] && !o.reduced) bigVanish(bfx, at, vanishN++, brushBasis(o.cam));
-        rocket.group.position.y = -p.sink * at.h; rocket.group.scale.setScalar(at.h * (1 - VANISH.SHRINK * p.k));
+        rocket.group.position.y = -p.sink * at.h;
         if (p.k >= 1) { rocket.group.visible = false; phase = 'done'; }
       }
     }
@@ -111,7 +112,7 @@ export function createDeparture(o: DepartureOpts): Departure {
     camera: (pos, look) => { if (play && play.launching()) play.camera(pos, look); }, // only the launch's follow: the planet's own camera follows the walker to the door (the Moon's close door arc is sized for a small rocket)
     busy: () => phase !== 'done',
     heroHidden: () => phase !== 'done',
-    state: () => ({ phase, t, stage: play?.stage() ?? null, fig: fig ? { shown: fig.root.visible, clip: fig.info().clip, x: fig.root.position.x, z: fig.root.position.z } : null, site: at, rocketScale: rocket ? rocket.group.scale.x / at.h : 0, ready, handed }),
+    state: () => ({ phase, t, stage: play?.stage() ?? null, fig: fig ? { shown: fig.root.visible, clip: fig.info().clip, x: fig.root.position.x, z: fig.root.position.z } : null, site: at, rocketScale: rocket ? 1 - Math.max(0, -rocket.group.position.y / at.h) / 1.05 : 0, /* 0 = under the floor, 1 = up */ ready, handed }),
     dispose: () => { gone = true; fig?.dispose(); fx.dispose(); if (rocket) { scene.remove(rocket.group); rocket.dispose(); } play?.dispose(); void boarded; void doorDir; },
   };
 }

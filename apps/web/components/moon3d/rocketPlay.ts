@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import type { RocketBuild } from './rocketModel';
 import {
   ARRIVAL_DOOR_VIEW, arcCamera, arcPlan, clearOfCircles, doorHeroScale, doorLift, enterBusy, enterCam, enterGeo, enterIdle, enterStep, enterTap, rocketSolid, solidCircles, ROCKET,
@@ -82,7 +83,8 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
     const far = 70, e = { x: camPos.x + dir.x * far, y: camPos.y + dir.y * far, z: camPos.z + dir.z * far };
     return launchPath(s, e, 5 * ctx.at.h + 6, u);
   };
-  function frame(dt: number, camPos: V3) {
+  function frame(dt0: number, camPos: V3) {
+    const dt = dt0 * ROCKET_SPEED; // every rocket timeline (entrance, arrival, launch, cover hold) runs at the shared rocket pace
     lastDt = dt;
     if (!ctx.plazaOk() && (enterBusy(enter) || launch)) { if (!launch) cancel(); }
     // ---- the launch

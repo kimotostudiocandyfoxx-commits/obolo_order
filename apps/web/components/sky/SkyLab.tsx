@@ -269,9 +269,7 @@ export function SkyLab() {
     const w = currentPlanet().world.sky?.style === 'sea' ? startSurf() : startWind();
     const vis = () => w.level(document.hidden ? 0 : 1);
     document.addEventListener('visibilitychange', vis);
-    const t0 = window.setTimeout(() => firstTime('sky') && setHint('島をタップで、そこへ飛ぶよ'), 2600);
-    const t1 = window.setTimeout(() => setHint(''), 9000);
-    return () => (w.stop(), document.removeEventListener('visibilitychange', vis), window.clearTimeout(t0), window.clearTimeout(t1));
+    return () => (w.stop(), document.removeEventListener('visibilitychange', vis)); // (the first-time hint text is removed: owner 2026-12-29)
   }, [skySt]);
   const hudKey = useRef('');
   useEffect(() => {
