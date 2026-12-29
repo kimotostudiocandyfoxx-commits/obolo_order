@@ -7,7 +7,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, edgeAt, islandD, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { outwardAngle, pushingOut } from '@/lib/sky/rim';
 import { CLOUD_STYLE, cloudCard } from '@/components/sky/skyPaint';
 import { createUchiwa } from './uchiwa';
@@ -27,7 +27,12 @@ import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
 import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
 import { FX_RICH } from '@/lib/meadow/world';
 import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
-import { createLanding, type Landing } from './rocketLanding';
+import { createLanding, specMemory, type Landing } from './rocketLanding';
+import { createDeparture, type Departure } from './rocketDeparture';
+import type { Destination } from '@/lib/moon3d/destinations';
+import { arrivalArm, ARRIVE_KEY } from '@/lib/moon3d/arrival';
+import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
+import { memberLookOf } from '@/lib/core/memberLook';
 import { ARRIVE_JUPITER_KEY, arrivalTakeOnce } from '@/lib/moon3d/arrival';
 import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
@@ -172,6 +177,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     renderer.toneMapping = THREE.NoToneMapping;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
+    renderer.localClippingEnabled = true; // the rocket's ground plane (rocketLanding.ts clipAtGround): only materials that carry a clipping plane are affected
     const scene = new THREE.Scene();
     // Venus's cloud-terrace dusk (components/planet/dome): a warm peach sky and fog; every other planet keeps the meadow's
     const DOME = isDome();
@@ -1318,7 +1324,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           }
         }
       }
-      stepMeadow(st, landing?.busy() ? { hold: false, dx: 0, dz: 0, amt: 0 } : inp.current, dt);
+      stepMeadow(st, landing?.busy() || departure?.busy() ? { hold: false, dx: 0, dz: 0, amt: 0 } : inp.current, dt);
+      departure?.frame(dt, cam.position);
       if (landing) { landing.frame(dt, cam.position); if (landing.busy()) { st.x = landing.state().stand.x; st.z = landing.state().stand.z; st.vx = st.vz = 0; } }
       // 激推しモード: the machine, the pull of friends into the hero, the speed (lib/gekioshi; nothing runs without the lab's runtime)
       const GK = gekiRef.current;
@@ -1340,6 +1347,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if ((island?.arrive || arrive || landing) && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
+      if (departure) { departure.camera(cam.position, camLook); cam.lookAt(camLook); } // the departure's door arc and the launch follow
       diveK = 0;
       if (diveCam) {
         // the door dive (components/transition/DoorDive): the camera pushes in tight to the door (ease-in), or starts there and pulls back
@@ -1413,14 +1421,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
-      if (landing?.heroHidden()) player.visible = false; // the rider appears when the animal has stepped out and the door is shut
+      if (landing?.heroHidden() || departure?.heroHidden()) player.visible = false; // the rider appears when the animal has stepped out and the door is shut
       // the door dive: the player goes in first (glides to the doorway ahead of the camera, then is through it), so the camera never pushes
       // through the player's back
       if (diveCam && diveCam.dir === 'in') {
         const d = diveCam.p;
         player.position.lerp(dvC.set(d.x, d.y + bendY(d.x, d.z) - 0.2, d.z + 0.2), Math.min(1, diveK * 1.8));
         player.visible = diveK < 0.5;
-      } else if (!player.visible && !landing?.heroHidden()) player.visible = true;
+      } else if (!player.visible && !landing?.heroHidden() && !departure?.heroHidden()) player.visible = true;
       if (soarCb.current) stepSoar(dt);
       player.rotation.y = Math.PI - st.face;
       // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
@@ -1726,6 +1734,36 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         landing = createLanding({ scene, keep, cam, spec: sp, reduced: !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches, place: (x, z) => { st.x = x; st.z = z; st.vx = st.vz = 0; }, showHero: () => { /* the loop shows the rider once heroHidden() is false */ } });
       }
     }
+    // the DEPARTURE (components/meadow/rocketDeparture.ts): a planet in the sky was tapped and a destination chosen (MeadowLab's card sends 'meadow:depart'): the rocket appears out of the floor with big brush strokes at the
+    // member's spot, their animal boards, the launch flies it, `navigate` hands over to the destination's own arrival (MOON-ARRIVAL.md section 10)
+    let departure: Departure | null = null;
+    const onDepart = (e: Event) => {
+      const dest = (e as CustomEvent<{ dest: Destination }>).detail?.dest;
+      if (!dest || departure || landing?.busy() || island) return;
+      const q = new URLSearchParams(window.location.search);
+      const ml = (() => { try { return memberLookOf(member, {}, true).spec; } catch { return null; } })();
+      const spec = q.get('animal') ? { animal: q.get('animal'), colour: q.get('colour') ?? 'sakura', look: q.get('look'), robe: q.get('robe') } : specMemory.spec ?? (ml ? { animal: ml.animal, colour: ml.colour, look: ml.look, robe: ml.robe ?? null } : { animal: 'dog', colour: 'sakura', look: null, robe: null });
+      const clamp = (x: number, z: number) => {
+        for (let k = 0; k < 40 && islandD(x, z) > edgeAt(x, z) - 9; k++) { x *= 0.93; z = CZ + (z - CZ) * 0.93; }
+        const d = Math.hypot(x, z); if (d < 9) { const l = d || 1; x = (x / l) * 9 || 9; z = (z / l) * 9; } // keep clear of My Tree (0, 0)
+        return { x, z };
+      };
+      departure = createDeparture({
+        scene, keep, cam, spec, reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, dest, hero: { x: st.x, z: st.z }, clamp,
+        place: (x, z) => { st.x = x; st.z = z; st.vx = st.vz = 0; },
+        navigate: (d, palette) => {
+          try {
+            if ((window as unknown as { __meadowNoNav?: boolean }).__meadowNoNav) return false; // QA: the hand-over is not taken (the rocket comes back and sinks away)
+            if (!arrivalSet(window.sessionStorage, d.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false;
+            if (d.id === 'moon') arrivalArm(window.sessionStorage, currentPlanet().id, Date.now(), ARRIVE_KEY, spec.animal ? { animal: spec.animal, colour: spec.colour ?? 'sakura', look: spec.look ?? null, robe: spec.robe ?? null } : null);
+            const lab = window.location.pathname.startsWith('/lab/');
+            const route = d.id === 'moon' && lab ? '/lab/moon3d' : d.arriveRoute ?? d.route;
+            window.location.assign(route); return true;
+          } catch { return false; }
+        },
+      });
+    };
+    window.addEventListener('meadow:depart', onDepart);
     // the planet's movement effect (world.wake): Jupiter's brush trail (fx above), or Mercury's foam wake on the water
     const seaWake = !island && currentPlanet().world.wake === 'sea' ? createSeaWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'snow' ? createSnowWake(keep, bend, SPEED * 1.6) : !island && currentPlanet().world.wake === 'cloud' ? createCloudWake(keep, bend, SPEED * 1.6) : null;
     if (seaWake) add('wake', seaWake.mesh);
@@ -2079,6 +2117,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const dropHandle = setHandle('__meadow', {
       /** QA: the Jupiter landing's read-out, and one fixed frame in manual time */
       landing: () => landing?.state() ?? null,
+      departure: () => departure?.state() ?? null,
       step: (d: number) => { stepping = true; try { const n = Math.max(1, Math.ceil(d / 0.05 - 1e-9)); for (let i = 0; i < n; i++) { forcedDt = d / n; loop(); } } finally { stepping = false; forcedDt = null; } },
       st, renderer, scene, cam, parts, view: viewApi, geki: gekiRig,
       /** My Tree's growth (lab): the stage shown, play a stage change, and the tree's own cost (draws / triangles) */
@@ -2121,6 +2160,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (!island) setLiveSkyDisc(null);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('meadow:depart', onDepart);
+      departure?.dispose();
       landing?.dispose();
       mini?.dispose();
       for (const p of f3dPool) p.api.dispose();

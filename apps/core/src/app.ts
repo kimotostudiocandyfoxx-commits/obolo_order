@@ -10,7 +10,7 @@ import type { Db } from './db/db';
 import { CoreError } from './errors';
 import { headOf } from './heads/service';
 import { loggerOptions, REQUEST_ID_RE, userPrefix } from './obs/log';
-import { assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
+import { aroundFriends, assertMayEnter, assertReleased, buildPlaza, listPlazas, loadOwner, parseIfMatch, patchOwnPlaza, setFriendsOnly } from './plazas/service';
 import { registerChatRoutes } from './chat/routes';
 import { registerGlTelemetryRoutes } from './telemetry/gl';
 import { registerFriendRoutes } from './friends/routes';
@@ -82,7 +82,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   const bridge = deps.bridge === undefined && cfg.OLD_API_URL
     ? new OldApiBridge({ baseUrl: cfg.OLD_API_URL, timeoutMs: cfg.OLD_API_TIMEOUT_MS, cacheSeconds: cfg.AUTH_CACHE_SECONDS })
     : (deps.bridge ?? null);
-  const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock };
+  const wd: WorksDeps = { db, mediaBase: cfg.MEDIA_PUBLIC_BASE, clock, testRows: cfg.CORE_ENV === 'test' };
   /** flagged planets that are open (Saturn behind SATURN_ENABLED, default closed) */
   const openPlanets = openPlanetsOf(cfg);
 
@@ -190,6 +190,12 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     const q = z.object({ planet: z.string(), near: z.literal('me').optional(), limit: Limit.optional() }).parse(req.query);
     assertReleased(q.planet, openPlanets);
     return { planet: q.planet, items: await listPlazas({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 50) };
+  });
+  // "around my tree": the viewer's friends and their flying works (friends only; strangers never; see plazas/service.ts aroundFriends)
+  app.get('/v1/me/around', { preHandler: [authed, planetsGate] }, async (req) => {
+    const q = z.object({ planet: z.string(), limit: Limit.optional() }).parse(req.query);
+    assertReleased(q.planet, openPlanets);
+    return aroundFriends({ ...wd, db }, requireViewer(req).id, q.planet, q.limit ?? 50);
   });
   app.get('/v1/plazas/:userId/:planet', { preHandler: [authed, planetsGate] }, async (req, reply) => {
     const p = PlazaParams.parse(req.params);

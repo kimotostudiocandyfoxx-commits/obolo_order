@@ -1,3 +1,4 @@
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import { enterBusy, enterIdle, enterStep, enterTap, type EnterGeo, type EnterState, type Enter2 } from '@/lib/moon3d/rocket';
 
 /**
@@ -22,7 +23,7 @@ export function createDoorPlay(ctx: DoorPlayCtx) {
     if (!active) { entK += Math.max(-dt / 1.5, Math.min(dt / 1.5, 0 - entK)); hide += Math.max(-dt * 3, Math.min(dt * 3, 0 - hide)); ghost = false; return; }
     if (enterBusy(enter)) { busyT += dt; if (busyT > TIMEOUT) { cancel(); return; } }
     const g = ctx.geo(), prev = enter.stage;
-    const eo = enterStep(enter, dt, me, g, ctx.door.openness());
+    const eo = enterStep(enter, dt * ROCKET_SPEED, me, g, ctx.door.openness());
     enter = eo.s;
     if (eo.door === 'open') ctx.door.open(); else if (eo.door === 'close') ctx.door.close();
     // (the machine asks once, in the first 50 ms of a stage: at a low frame rate that frame can be missed; the commands are idempotent, so they are repeated while the stage lasts)

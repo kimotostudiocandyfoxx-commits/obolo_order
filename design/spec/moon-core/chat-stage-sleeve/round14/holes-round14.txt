@@ -1,0 +1,10 @@
+ROUND 14 holes/flippedpx
+dog      holes/flippedpx rest:2/0 tpose:0/104 armup:0/0 cheer:0/0 up22:0/0
+cat      holes/flippedpx rest:0/0 tpose:0/0 armup:0/13 cheer:0/0 up22:0/10
+rabbit   holes/flippedpx rest:1/0 tpose:2/7 armup:0/0 cheer:0/0 up22:2/1
+wolf     holes/flippedpx rest:12/0 tpose:12/14 armup:12/18 cheer:12/0 up22:12/0
+deer     holes/flippedpx rest:7/0 tpose:6/31 armup:7/6 cheer:56/0 up22:57/17
+hamster  holes/flippedpx rest:4/0 tpose:4/3 armup:4/0 cheer:4/0 up22:10/0
+koala    holes/flippedpx rest:0/0 tpose:15/0 armup:15/75 cheer:0/0 up22:15/52
+fox      holes/flippedpx rest:66/0 tpose:66/0 armup:66/0 cheer:66/0 up22:66/0
+TOTAL enclosed-hole px 601 flipped px 351

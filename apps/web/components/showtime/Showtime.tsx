@@ -317,18 +317,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   }, [entry, tick, flags, audio]);
   useEffect(() => () => stopSong(450), []);
 
-  useEffect(() => {
-    if (!settled || entry?.kind !== 'item' || hint) return;
-    let seenHint = false;
-    try { seenHint = localStorage.getItem(HINT_KEY) === '1' || new URLSearchParams(window.location.search).get('showhint') === '0'; } catch { /* no storage */ }
-    if (seenHint && new URLSearchParams(window.location.search).get('showhint') !== '1') return;
-    setHint('side');
-    const t1 = window.setTimeout(() => setHint((h) => (h ? 'down' : h)), 3400);
-    const t2 = window.setTimeout(hintDone, 6800);
-    return () => (window.clearTimeout(t1), window.clearTimeout(t2));
-    // once: the first settled post
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settled]);
+  // (the first-run hand hint is removed: owner 2026-12-29; `hint` stays null)
   const go = useCallback((dir: 1 | -1, how?: ShowOut, keepTo?: { x: number; y: number }) => {
     const q = queue.current;
     if (!q || !q.size()) return;

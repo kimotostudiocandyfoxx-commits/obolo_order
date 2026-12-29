@@ -73,3 +73,34 @@ test('Jupiter without the flag opens as always; ?rocketarrive=0 forbids it', asy
   expect(await page.evaluate(() => (window as unknown as { __meadow: { landing: () => unknown } }).__meadow.landing())).toBeNull();
   await ctx.close();
 });
+
+test('Jupiter DEPARTURE: the sky planet opens the card (Moon, Earth; never Jupiter), the rocket appears from the floor, the animal boards, the launch flies', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
+  const page = await ctx.newPage(); const errors = errs(page);
+  await page.addInitScript(() => { (window as unknown as { __meadowManual: boolean }).__meadowManual = true; });
+  await page.goto('/lab/planet/jupiter?animal=wolf&colour=mint', { timeout: 240_000 });
+  await page.waitForFunction(() => !!(window as unknown as { __meadow?: { ready: boolean } }).__meadow?.ready, null, { timeout: 240_000 });
+  await page.waitForTimeout(2500);
+  await page.evaluate(() => { (window as unknown as { __meadowNoNav: boolean }).__meadowNoNav = true; }); // the hand-over is not taken: the rocket comes back and sinks away
+  const step = (n: number) => page.evaluate((k) => { for (let i = 0; i < k; i++) (window as unknown as { __meadow: { step: (d: number) => void } }).__meadow.step(0.05); }, n);
+  await step(40);
+  await page.click('[data-sky-planet-token]'); await page.waitForSelector('[data-planet-go]');
+  expect(await page.locator('[data-planet-icon]').evaluateAll((els) => els.map((e) => e.getAttribute('data-planet-icon')))).toEqual(['moon', 'earth']);
+  await page.click('[data-planet-go]');
+  const phases: string[] = []; let walked = false, minScale = 9, maxScale = 0;
+  for (let i = 0; i < 20 * 50; i++) {
+    await step(1);
+    const d = await page.evaluate(() => (window as unknown as { __meadow: { departure: () => { phase: string; stage: string | null; rocketScale: number; fig: { shown: boolean; clip: string } | null } | null } }).__meadow.departure());
+    if (!d) continue;
+    if (phases[phases.length - 1] !== d.phase) phases.push(d.phase);
+    if (d.phase === 'appear') { minScale = Math.min(minScale, d.rocketScale); maxScale = Math.max(maxScale, d.rocketScale); }
+    if (d.fig?.shown && d.fig.clip === 'walk') walked = true;
+    if (d.phase === 'done') break;
+  }
+  expect(phases).toEqual(['appear', 'board', 'launch', 'back', 'done']);
+  expect(minScale).toBeLessThan(0.4); expect(maxScale).toBeGreaterThan(0.95); expect(walked).toBe(true);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});
+
+// (the real /jupiter route is covered by lib/moon3d/jupiterEntry.test.ts + tsc: compiling that page in `next dev` needs more memory than this machine's cgroup allows, the dev server is OOM-killed at ~5.5 GB; run it with a build when the cutover is tested)

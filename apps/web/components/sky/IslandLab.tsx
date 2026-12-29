@@ -142,9 +142,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member, h
   const hs = useHudScale();
   useEffect(() => {
     // the real gestures, as few words as possible (client: tapping a tree opens its gallery)
-    const t0 = window.setTimeout(() => firstTime('island') && setHint(treePanelFlag ? 'ちょうをタップで作品\n木をタップで推す' : 'ちょうをタップで作品\n木をタップで中へ'), 3200);
-    const t1 = window.setTimeout(() => setHint(''), 10000);
-    return () => (window.clearTimeout(t0), window.clearTimeout(t1));
+    // (the first-time hint text is removed: owner 2026-12-29)
+    return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
