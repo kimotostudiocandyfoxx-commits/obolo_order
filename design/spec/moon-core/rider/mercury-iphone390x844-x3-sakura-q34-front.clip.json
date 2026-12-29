@@ -1,0 +1,162 @@
+[
+ {
+  "flipPct": 6.3,
+  "v": "",
+  "a": "dog",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 27,
+  "pct": 0.33,
+  "maxDepth": 0.029,
+  "byPart": {
+   "boot": {
+    "n": 8,
+    "max": 0.016793148036947314
+   },
+   "hem": {
+    "n": 19,
+    "max": 0.028810691897883767
+   }
+  }
+ },
+ {
+  "flipPct": 4,
+  "v": "",
+  "a": "cat",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 39,
+  "pct": 0.51,
+  "maxDepth": 0.021,
+  "byPart": {
+   "boot": {
+    "n": 25,
+    "max": 0.01498276162434864
+   },
+   "hem": {
+    "n": 14,
+    "max": 0.020547994244898837
+   }
+  }
+ },
+ {
+  "flipPct": 7.8,
+  "v": "",
+  "a": "rabbit",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 46,
+  "pct": 0.6,
+  "maxDepth": 0.013,
+  "byPart": {
+   "shank": {
+    "n": 13,
+    "max": 0.012238047719584255
+   },
+   "boot": {
+    "n": 33,
+    "max": 0.012533808731237217
+   }
+  }
+ },
+ {
+  "flipPct": 8,
+  "v": "",
+  "a": "sheep",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 59,
+  "pct": 0.57,
+  "maxDepth": 0.011,
+  "byPart": {
+   "shank": {
+    "n": 9,
+    "max": 0.01037542966950844
+   },
+   "boot": {
+    "n": 50,
+    "max": 0.01099889333161308
+   }
+  }
+ },
+ {
+  "flipPct": 4.5,
+  "v": "",
+  "a": "wolf",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 119,
+  "pct": 1.39,
+  "maxDepth": 0.029,
+  "byPart": {
+   "boot": {
+    "n": 81,
+    "max": 0.02866907287775633
+   },
+   "shank": {
+    "n": 22,
+    "max": 0.017945523575273237
+   },
+   "tail": {
+    "n": 16,
+    "max": 0.008034675094874988
+   }
+  }
+ },
+ {
+  "flipPct": 5.4,
+  "v": "",
+  "a": "deer",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 47,
+  "pct": 0.6,
+  "maxDepth": 0.017,
+  "byPart": {
+   "boot": {
+    "n": 23,
+    "max": 0.014520036176824624
+   },
+   "shank": {
+    "n": 24,
+    "max": 0.016610505115633112
+   }
+  }
+ },
+ {
+  "flipPct": 4.5,
+  "v": "",
+  "a": "hamster",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 38,
+  "pct": 0.48,
+  "maxDepth": 0.015,
+  "byPart": {
+   "shank": {
+    "n": 23,
+    "max": 0.012643156227833297
+   },
+   "boot": {
+    "n": 15,
+    "max": 0.014525472358590363
+   }
+  }
+ },
+ {
+  "flipPct": 4.3,
+  "v": "",
+  "a": "koala",
+  "col": "sakura",
+  "lk": "normal",
+  "inside": 18,
+  "pct": 0.16,
+  "maxDepth": 0.004,
+  "byPart": {
+   "boot": {
+    "n": 18,
+    "max": 0.004121769590028745
+   }
+  }
+ }
+]
