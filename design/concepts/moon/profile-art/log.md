@@ -661,3 +661,9 @@
 - 2026-12-29T04:19 a3d: 1 job(s) to make: glassestripo; estimate ¥46.5; run cap ¥47; ledger ¥750.5; total cap ¥800
 - 2026-12-29T04:20 a3d: glassestripo: tripo ok 852512 bytes, cost $0.3 = ¥46.5 (ledger ¥797)
 - 2026-12-29T04:20 a3d: run done: ¥46.5; ledger ¥797 of ¥800
+- 2026-12-29T06:38 saturn: 4 job(s) to make: saturnA, saturnB, saturnC, saturnE; estimate ¥34.4; run cap ¥60; ledger ¥0; total cap ¥80
+- 2026-12-29T06:39 saturn: saturnA: image ok ¥7.79 (cost field 0.050282) 1536x1024, 504248 bytes (ledger ¥7.79)
+- 2026-12-29T06:40 saturn: saturnB: image ok ¥10.95 (cost field 0.070674) 1024x1536, 472552 bytes (ledger ¥18.74)
+- 2026-12-29T06:40 saturn: saturnC: image ok ¥9.05 (cost field 0.058384) 1024x1536, 553536 bytes (ledger ¥27.79)
+- 2026-12-29T06:41 saturn: saturnE: image ok ¥7.78 (cost field 0.050207) 1536x1024, 529034 bytes (ledger ¥35.57)
+- 2026-12-29T06:41 saturn: run done: ¥35.6; ledger ¥35.57 of ¥80
