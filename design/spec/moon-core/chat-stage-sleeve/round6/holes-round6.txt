@@ -1,0 +1,10 @@
+ROUND 6 (owner poses rest/tpose/armup/cheer/up22, 4 views, 390x844 CPU render; holes/flippedpx)
+dog      holes/flippedpx rest:2/0 tpose:0/0 armup:0/0 cheer:0/14 up22:0/28
+cat      holes/flippedpx rest:1/0 tpose:1/0 armup:0/0 cheer:0/0 up22:1/0
+rabbit   holes/flippedpx rest:1/0 tpose:175/24 armup:0/0 cheer:0/0 up22:0/0
+wolf     holes/flippedpx rest:0/0 tpose:0/21 armup:0/0 cheer:0/0 up22:0/0
+deer     holes/flippedpx rest:4/0 tpose:4/0 armup:4/0 cheer:4/0 up22:4/0
+hamster  holes/flippedpx rest:6/0 tpose:133/0 armup:6/0 cheer:6/0 up22:66/0
+koala    holes/flippedpx rest:66/0 tpose:481/0 armup:10/0 cheer:0/0 up22:9/0
+fox      holes/flippedpx rest:80/0 tpose:86/0 armup:80/0 cheer:80/0 up22:80/0
+TOTAL enclosed-hole px 1390 flipped px 87

@@ -8,6 +8,7 @@ import { mkdirSync } from 'node:fs';
  * iPhone portrait 390x844 first, then 360 / 430 / iPad 820. Draw / triangle counts are device-independent; frame rates are NOT.
  */
 const OUT = process.env.MA_OUT ?? 'e2e/.results/moonarrive';
+const PATH = process.env.MA_PATH ?? '/lab/moonarrive'; // the harness (scripts/e2e/moon-hero3d-serve.mjs) serves the same world at '/'
 mkdirSync(OUT, { recursive: true });
 const exe = process.env.PW_CHROMIUM;
 test.use({ launchOptions: { ...(exe ? { executablePath: exe } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] } });
@@ -19,7 +20,7 @@ type World = { step: (dt: number) => void; arrival: () => { on: boolean; play: {
 const W = (page: Page, f: string) => page.evaluate((src) => new Function('w', `return ${src}`)((window as unknown as { __moon3d: { world: World } }).__moon3d.world), f);
 const step = (page: Page, n: number, dt = 1 / 24) => page.evaluate(([k, d]) => { for (let i = 0; i < k; i++) (window as unknown as { __moon3d: { world: World } }).__moon3d.world.step(d); }, [n, dt]);
 
-async function open(page: Page, q: string, path = '/lab/moonarrive') {
+async function open(page: Page, q: string, path = PATH) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(`pageerror ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|GL Driver|script tag while rendering|Loading chunk/.test(m.text())) errors.push(m.text().slice(0, 200)); });
@@ -46,8 +47,9 @@ test('iPhone 390x844: the whole arrival, in order, within budget, then the contr
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage();
   const errors = await open(page, 'animal=wolf&colour=mint&look=soft');
+  await step(page, 2); // the first frames of the descent hide the plaza hero (it stands behind the page's veil until then)
   const a0 = await W(page, 'w.arrival()') as ReturnType<World['arrival']>;
-  expect(a0.on).toBe(true); expect(a0.ok).toBe(true);
+  expect(a0.on).toBe(true); expect(a0.ok).toBe(true); // ok = the hero is the unified animal
   expect(a0.play?.phase).toBe('descend');
   expect(a0.fig?.shown).toBe(false); // the animal is not drawn while the rocket is still in the sky
   expect(await W(page, 'w.rocket.busy()')).toBe(true); // the plaza's controls are locked
@@ -71,8 +73,9 @@ test('iPhone 390x844: the whole arrival, in order, within budget, then the contr
   await until(page, 'null');
   expect(await W(page, 'w.rocket.door.openness()')).toBeLessThan(0.02);
   expect(await W(page, 'w.rocket.busy()')).toBe(false);
-  // the hand-off: the animal is gone, the plaza's hero stands outside the door
-  expect((await W(page, 'w.arrival()') as ReturnType<World['arrival']>).fig?.shown).toBe(false);
+  // the hand-off: NO swap (Moon hero lane, 2026-12-29): the animal that walked out of the door IS the controlled hero and still stands there, drawn by the same unified loader
+  const ho = (await W(page, 'w.arrival()') as ReturnType<World['arrival']>).fig as unknown as { shown: boolean; kind: string; tris: number } | null;
+  expect(ho?.shown).toBe(true); expect(ho?.kind).toBe('animal'); expect(ho?.tris).toBeGreaterThan(5000);
   expect(peak.draws).toBeLessThanOrEqual(BUDGET.draws); expect(peak.tris).toBeLessThanOrEqual(BUDGET.tris);
   // the controls: a drag moves the hero
   const p0 = await W(page, 'w.state().player') as { x: number; z: number };

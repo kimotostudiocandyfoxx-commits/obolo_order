@@ -1,0 +1,25 @@
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE warning [.WebGL-0x84c00363800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning THREE.Material: parameter 'map' has value of undefined.
+CONSOLE warning [.WebGL-0x84c00363800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE error Failed to load resource: the server responded with a status of 404 (Not Found)
+CONSOLE warning [.WebGL-0x84c01d8d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+CONSOLE warning [.WebGL-0x84c01d8d200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+{"size":"390x844","dsf":"3","q":"animal=cat&colour=sky&animals=1&friends=8","crowd":{"live":2,"sprites":6,"loaded":3,"tris":23650,"thumbs":8},"stats":{"draws":23,"tris":49590,"geometries":36,"textures":58},"msPerStepIncludingSoftwareGL":17.6,"friendsRisen":8,"anchors":[{"id":"f1","x":789,"y":299,"vis":true},{"id":"f2","x":2180,"y":2355,"vis":true},{"id":"f3","x":-105,"y":243,"vis":true},{"id":"f4","x":-462,"y":3531,"vis":true},{"id":"f5","x":502,"y":207,"vis":true},{"id":"f6","x":2334,"y":2036,"vis":true},{"id":"f7","x":1419,"y":758,"vis":true},{"id":"f8","x":3072,"y":4079,"vis":true},{"id":"bati","x":337,"y":613,"vis":true}]}
