@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
+import { ROBE_IDS } from '@/lib/profile/robePattern';
 import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { avatarSpecKey, avatarSpecOf } from './spec';
 // the core's copy (pure TS + zod, no build needed: pulled from source)
@@ -23,5 +24,9 @@ describe('web AvatarSpec == core-types AvatarSpec (pin)', () => {
   it('key covers robe and kazari', () => {
     const b = avatarSpecOf({ animal: 'dog', colour: 'mint', look: 'soft' })!;
     expect(avatarSpecKey(b)).toBe('v1|dog|mint|soft|-|-'); expect(avatarSpecKey({ ...b, robe: 'ombre' })).not.toBe(avatarSpecKey(b)); expect(avatarSpecKey({ ...b, kazari: { item: 'bob', colour: 'x' } })).not.toBe(avatarSpecKey(b));
+  });
+  it('every robe pattern id of the fitting room is accepted by both copies (the five ids are the migration 0022 CHECK list)', () => {
+    expect([...ROBE_IDS]).toEqual(['classic', 'whitish', 'ombre', 'deep', 'midnight']);
+    for (const robe of ROBE_IDS) { const a = avatarSpecOf({ animal: 'wolf', colour: 'ruri', look: 'bold', robe })!, c = coreOf({ animal: 'wolf', colour: 'ruri', look: 'bold', robe })!; expect(a.robe).toBe(robe); expect(CoreSpec.parse(c)).toEqual(c); expect(avatarSpecKey(a)).toBe(coreKey(c)); }
   });
 });
