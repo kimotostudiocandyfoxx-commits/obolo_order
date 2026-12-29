@@ -38,7 +38,9 @@ export const BOOTH_EXIT = { x: 0, z: BOOTH_FRONT.z + 1.6 };
 export const ROOM_AT = { x: 0, z: -80 } as const;
 const GOLD = PAL.gold, CREAM = PAL.cream, LAV = '#bda8e0', LAVD = PAL.lavD, PINK = PAL.pink;
 /** the doorway flap's size and place as fractions of the dome's box (width, height, how far out the front the flap hangs, its bottom): tuned on the renders */
-const FLAP = { w: 0.5, h: 0.7, x: 0.82, y: 0.02 };
+/** the dome stands on a thin round plinth (owner 2026-12-29: the walking animal sank into the old 0.7-high stage): its floor is the deck's, plus the dome's own step (its inner floor is 0.32 of its model height up) */
+const DOME_Y = 0.04;
+const FLAP = { w: 0.5, h: 0.62, x: 0.66 };
 const stripe = (v: number, w: number, a: string, b: string) => (Math.floor(v / w) % 2 === 0 ? a : b);
 const LIGHT = new THREE.Vector3(-0.42, 0.8, 0.44).normalize();
 /** like hallBuild's paint, but ONE colour per triangle (taken at its centre): crisp stripes on a coarse mesh, no gradient across a face */
@@ -143,7 +145,7 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
   // the flap's tween (the Moon's door curves): openness 0 = shut (the panels meet), 1 = open (they are gathered at the posts)
   const flaps: { piv: THREE.Group; sd: number }[] = []; let flapMat: THREE.Material | null = null, domeBox: { front: number; halfW: number; height: number; centreX: number } | null = null;
   let tween: DoorTween = { from: 0, to: 0, t: 99 }, doorK = 0;
-  const applyDoor = (k: number) => { doorK = k; for (const f of flaps) f.piv.scale.z = Math.max(0.07, 1 - Math.min(1, k) * 0.93); };
+  const applyDoor = (k: number) => { doorK = k; const m = Math.min(1, k), sw = Math.sin(m * Math.PI); for (const f of flaps) { f.piv.scale.z = Math.max(0.07, 1 - m * 0.93); f.piv.rotation.x = f.sd * 0.035 * sw; f.piv.position.x = f.piv.userData.x0 + 0.03 * sw; } };
   const door: Booth['door'] = {
     open: () => { if (tween.to === 1 && (!doorTweenDone(tween) || doorK > 0.98)) return; tween = { from: doorK, to: 1, t: 0 }; },
     close: () => { if (tween.to === 0 && (!doorTweenDone(tween) || doorK < 0.02)) return; tween = { from: doorK, to: 0, t: 0 }; },
@@ -158,21 +160,33 @@ export function buildBooth(o: { decorate: Decorate; outline?: boolean }): Booth 
       if (genDone) return true;
       // the dome tent
       const SC = 1.12, mat = o.decorate(new THREE.MeshBasicMaterial({ map: dome.map }), 'tdome'); disposables.push(mat, dome.geo, dome.map);
-      const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.75, Y0 - 0.1, cz); dm.frustumCulled = false; inner.add(dm);
+      const dm = new THREE.Mesh(dome.geo, mat); dm.scale.setScalar(SC); dm.rotation.y = Math.PI / 2; dm.position.set(cx + 0.75, DOME_Y, cz); dm.frustumCulled = false; inner.add(dm);
       // (owner 2026-12-29: no wall-like backdrop: the arched niche frame, its flat back and the sign are gone; the dome tent stands alone on a ROUND plinth, so it looks designed from every side)
-      const plG = new THREE.CylinderGeometry(1.9, 2.0, Y0 - 0.06, 48); plG.translate(cx + 0.75, (Y0 - 0.06) / 2, cz);
-      const rimG = new THREE.TorusGeometry(1.9, 0.045, 6, 48); rimG.rotateX(Math.PI / 2); rimG.translate(cx + 0.75, Y0 - 0.06, cz);
+      const plG = new THREE.CylinderGeometry(1.9, 2.0, DOME_Y, 48); plG.translate(cx + 0.75, DOME_Y / 2, cz);
+      const rimG = new THREE.TorusGeometry(1.9, 0.045, 6, 48); rimG.rotateX(Math.PI / 2); rimG.translate(cx + 0.75, DOME_Y, cz);
       const pGeo = merge([paint(plG, CREAM, undefined, 1), paint(rimG, GOLD)]); disposables.push(pGeo); const pm = new THREE.Mesh(pGeo, stone); pm.frustumCulled = false; inner.add(pm);
       const nGeo = pGeo;
       // the doorway's cloth flap: two lavender / cream striped panels that hang in the dome's front opening and part to the sides (gathered at the posts); the stripes continue the tent's. Measured from the dome's own box (front toward +x after its quarter turn).
       dome.geo.computeBoundingBox(); const bb = dome.geo.boundingBox!;
-      const fW = (bb.max.x - bb.min.x) * SC * FLAP.w, fH = (bb.max.y - bb.min.y) * SC * FLAP.h, fX = cx + 0.75 + bb.max.z * SC * FLAP.x, fY = Y0 - 0.1 + (bb.min.y * SC) + FLAP.y * (bb.max.y - bb.min.y) * SC;
-      flapMat = o.decorate(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'tflap'); disposables.push(flapMat);
+      // the INNER curtain (owner 2026-12-29: the first flap looked cheap): two pleated lavender cloth panels with a cream edge and a gold hem, hung just behind the dome's own draped, tied-back curtains; shut they meet in the middle, open they gather and tuck away behind the tied curtains
+      const floorY = DOME_Y + 0.32 * SC;
+      const fW = (bb.max.x - bb.min.x) * SC * FLAP.w, fH = (bb.max.y - bb.min.y) * SC * FLAP.h, fX = cx + 0.75 + bb.max.z * SC * FLAP.x, fY = floorY;
+      flapMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); o.decorate(flapMat, 'tflap'); disposables.push(flapMat);
+      const PW = fW / 2 * 1.04, NX = 22, NY = 14, LIGHTC = new THREE.Color('#dcd0f0'), DARKC = new THREE.Color('#b7a3da'), CREAMC = new THREE.Color('#f3ead6'), GOLDC = new THREE.Color('#d9b868'), tmp = new THREE.Color();
       for (const sd of [-1, 1]) {
-        const pg = new THREE.PlaneGeometry(fW / 2, fH, 6, 1); pg.rotateY(Math.PI / 2); pg.translate(0, 0, -sd * fW / 4); // its outer edge at z = 0 (the pivot), the panel toward the middle
-        const pp = pg.attributes.position as THREE.BufferAttribute; for (let i = 0; i < pp.count; i++) pp.setX(i, pp.getX(i) + 0.05 * Math.sin(pp.getZ(i) * 14) * (0.4 + 0.6 * (1 - (pp.getY(i) + fH / 2) / fH)));
-        const painted = paintFlat(pg, (p) => stripe(p.z * sd + 20, 0.22, LAV, CREAM), undefined, 0.9); disposables.push(painted);
-        const piv = new THREE.Group(); piv.position.set(fX, fY, cz + sd * fW / 2); const mm = new THREE.Mesh(painted, flapMat); mm.frustumCulled = false; piv.add(mm); inner.add(piv); flaps.push({ piv, sd });
+        const pg = new THREE.PlaneGeometry(PW, fH, NX, NY); pg.rotateY(Math.PI / 2); pg.translate(0, fH / 2, -sd * PW / 2); // its outer edge at z = 0 (the pivot), the panel toward the middle; bottom at y = 0
+        const pp = pg.attributes.position as THREE.BufferAttribute, cols = new Float32Array(pp.count * 3);
+        for (let i = 0; i < pp.count; i++) {
+          const u = Math.abs(pp.getZ(i)) / PW, v = pp.getY(i) / fH; // u 0 = the pivot (outer), 1 = the middle; v 0 = the hem
+          const ph = u * Math.PI * 2 * 6.5 + Math.sin(v * 5) * 0.35, fold = Math.sin(ph);
+          pp.setX(i, pp.getX(i) + 0.055 * fold * (0.55 + 0.45 * v)); // pleats: deeper toward the top where the cloth is gathered
+          tmp.copy(DARKC).lerp(LIGHTC, 0.5 + 0.5 * fold).multiplyScalar(0.92 + 0.08 * v);
+          if (u > 0.955) tmp.copy(CREAMC); // the leading edge
+          if (v < 0.045 || v > 0.965) tmp.copy(GOLDC); // hem and heading
+          cols[i * 3] = tmp.r; cols[i * 3 + 1] = tmp.g; cols[i * 3 + 2] = tmp.b;
+        }
+        pg.setAttribute('color', new THREE.BufferAttribute(cols, 3)); disposables.push(pg);
+        const piv = new THREE.Group(); piv.position.set(fX, fY, cz + sd * fW / 2); const mm = new THREE.Mesh(pg, flapMat); mm.frustumCulled = false; piv.add(mm); inner.add(piv); piv.userData.x0 = fX; flaps.push({ piv, sd });
       }
       applyDoor(doorK);
       domeBox = { front: bb.max.z * SC, halfW: (bb.max.x - bb.min.x) * SC / 2, height: (bb.max.y - bb.min.y) * SC, centreX: cx + 0.75 };

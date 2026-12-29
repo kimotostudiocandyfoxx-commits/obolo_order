@@ -12,7 +12,7 @@ import { lampFrom } from './hallBuild';
 import { meadowFrom } from '@/lib/temple/gate';
 import { createTempleWorld, type TempleWorld } from './templeWorld';
 import { detour } from '@/lib/temple/fp/route';
-import { ROCKET_AT, ROCKET_COLLIDER, ROCKET_WALK, boothEnterGeo, boothHeroFx, rocketBoardCam, rocketEnterGeo, rocketHeroFx } from '@/lib/temple/boarding';
+import { boothLift, ROCKET_AT, ROCKET_COLLIDER, ROCKET_WALK, boothEnterGeo, boothHeroFx, rocketBoardCam, rocketEnterGeo, rocketHeroFx } from '@/lib/temple/boarding';
 import { newArrival, stepArrival, type ArrivalState } from '@/lib/temple/arrival';
 import { arcCamera, arcPlan, routeAround } from '@/lib/moon3d/rocket';
 import { createDoorPlay, type DoorPlay } from './hallDoor';
@@ -61,7 +61,7 @@ const ease3 = (k: number) => { k = Math.min(1, Math.max(0, k)); return k * k * (
 /** streamed while the member reads MONBAN and types (the gate is up): the hall's generated pieces, the rocket and the default animal, one after the other at low priority (the browser cache serves them to the hall's loaders) */
 const HALL_PREFETCH = ['/temple/hall/column.webp', '/temple/hall/floor.webp', '/temple/hall/dais.glb', '/temple/hall/arch.glb', '/temple/hall/ped.glb', '/temple/hall/lamp.glb', '/temple/hall/banner.webp', '/temple/hall/medallion.webp', '/temple/hall/heart.glb', '/temple/hall/crystal.glb', '/temple/hall/book.webp', '/lab/moon/rocket_door.glb', '/animal3d/cat.glb', '/animal3d/cat.maskA.png', '/animal3d/cat.maskB.png', '/animal3d/cat.maskC.png', '/animal3d/cat.stats.json'];
 type Mode = 'fp' | 'room' | 'blend' | 'overhead';
-declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void; swap: () => { at: SwapAt; to: SwapAt | null; t: number; solid: SwapSolid }; swapTo: (to: SwapAt, now?: boolean) => Promise<void>; /** QA: hold the swap at this state (a still) */ swapSet: (at: SwapAt, to: SwapAt | null, t: number) => void; plays: () => { rocket: string; booth: string; arrival: string; boarded: boolean; daisHold: boolean; door: number; flap: number }; board: () => Promise<void>; booth: () => Booth | null } } }
+declare global { interface Window { __tstart?: { state: () => StartState; mode: () => Mode; rig: () => FpState; teleportRig: (x: number, z: number, yaw?: number) => void; world: () => TempleWorld | null; stats: () => Record<string, number | string | boolean>; room: () => Room | null; dispatch: (e: Ev) => void; swap: () => { at: SwapAt; to: SwapAt | null; t: number; solid: SwapSolid }; swapTo: (to: SwapAt, now?: boolean) => Promise<void>; /** QA: hold the swap at this state (a still) */ swapSet: (at: SwapAt, to: SwapAt | null, t: number) => void; plays: () => { rocket: string; booth: string; arrival: string; boarded: boolean; daisHold: boolean; door: number; flap: number }; board: () => Promise<void>; booth: () => Booth | null; surfaceAt: (x: number, z: number) => number } } }
 
 export type TempleStartProps = { api?: StartApi; storage?: Storage | null; /** QA: start at this step */ initialStep?: StepId | null; reduced?: boolean; forceUnsupported?: boolean; onLaunched?: () => void; /** the member arrives from another planet: the rocket lands on the dais and lets the animal out (default off; `?arrive=1` previews it) */ fromPlanet?: boolean };
 
@@ -104,6 +104,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const swapDirty = useRef(true);
   const swapHold = useRef(false);
   const fxOn = useRef(false);
+  const fpLift = useRef(0);
   /** the door plays (rocket back door / booth flap, components/temple/hallDoor.ts), the arrival, and what they ask of the world */
   const rocketPlay = useRef<DoorPlay | null>(null);
   const boothPlay = useRef<DoorPlay | null>(null);
@@ -297,7 +298,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       { const hb = w.hallBuild!, W = w;
         const common = { hero: () => W.hero(), setHero: (x: number, z: number) => W.teleport(x, z), steer: (dx: number, dz: number) => W.driveInput({ dx, dz }), stop: () => W.driveInput(null), face: (x: number, z: number) => W.faceToward({ x, z }) };
         rocketPlay.current = createDoorPlay({ ...common, geo: () => rocketEnterGeo(0.32), door: { open: () => hb.rocketBuild()?.door.open(), close: () => hb.rocketBuild()?.door.close(), openness: () => hb.rocketBuild()?.door.openness() ?? 0 }, fx: (h) => rocketHeroFx(h, hb.rocketBaseY()) });
-        boothPlay.current = createDoorPlay({ ...common, geo: () => boothEnterGeo(), door: { open: () => booth.door.open(), close: () => booth.door.close(), openness: () => booth.door.openness() }, fx: () => boothHeroFx() });
+        boothPlay.current = createDoorPlay({ ...common, geo: () => boothEnterGeo(), door: { open: () => booth.door.open(), close: () => booth.door.close(), openness: () => booth.door.openness() }, fx: (h) => boothHeroFx(h) });
       }
       // the hero: a figure stands in the world as soon as there is an avatar
       if (stRef.current.avatar) void putHero(w, stRef.current.avatar);
@@ -312,7 +313,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       const el = performance.now() - t0;
       if ((still >= 4 && el > 1200) || el > 9000) { window.clearInterval(iv); setReady(true); }
     }, 200);
-    window.__tstart = { state: () => stRef.current, mode: () => modeRef.current, rig: () => rig.current, teleportRig: (x, z, yaw = rig.current.yaw) => { rig.current.x = x; rig.current.z = z; rig.current.yaw = rig.current.yawT = yaw; }, world: () => worldRef.current, stats: () => ({ ...(w?.stats() ?? {}), mode: modeRef.current, step: stRef.current.step } as Record<string, number | string | boolean>), room: () => roomRef.current, dispatch, swap: () => ({ ...swapRef.current, solid: swapLevels(swapRef.current).solid }), swapTo: async (to, now) => { if (now) forceSwap(to); else await swapTo(to); }, booth: () => boothRef.current, plays: () => ({ rocket: rocketPlay.current?.stage() ?? 'none', booth: boothPlay.current?.stage() ?? 'none', arrival: arrival.current?.stage ?? 'none', boarded: boarded.current, daisHold: daisHold.current, door: w?.hallBuild?.rocketBuild()?.door.openness() ?? -1, flap: boothRef.current?.door.openness() ?? -1 }), board: () => startLaunch(), swapSet: (at, to, t) => { swapHold.current = true; swapRef.current = { at, to, t }; swapDirty.current = true; applySwap(0); } };
+    window.__tstart = { state: () => stRef.current, mode: () => modeRef.current, rig: () => rig.current, teleportRig: (x, z, yaw = rig.current.yaw) => { rig.current.x = x; rig.current.z = z; rig.current.yaw = rig.current.yawT = yaw; }, world: () => worldRef.current, stats: () => ({ ...(w?.stats() ?? {}), mode: modeRef.current, step: stRef.current.step } as Record<string, number | string | boolean>), room: () => roomRef.current, dispatch, swap: () => ({ ...swapRef.current, solid: swapLevels(swapRef.current).solid }), swapTo: async (to, now) => { if (now) forceSwap(to); else await swapTo(to); }, booth: () => boothRef.current, surfaceAt: (x, z) => (boothPlay.current?.active() ? boothHeroFx({ x, z }).lift : rocketHeroFx({ x, z }, worldRef.current?.hallBuild?.rocketBaseY() ?? 0.72).lift), plays: () => ({ rocket: rocketPlay.current?.stage() ?? 'none', booth: boothPlay.current?.stage() ?? 'none', arrival: arrival.current?.stage ?? 'none', boarded: boarded.current, daisHold: daisHold.current, door: w?.hallBuild?.rocketBuild()?.door.openness() ?? -1, flap: boothRef.current?.door.openness() ?? -1 }), board: () => startLaunch(), swapSet: (at, to, t) => { swapHold.current = true; swapRef.current = { at, to, t }; swapDirty.current = true; applySwap(0); } };
     };
     const bootT = window.setTimeout(boot, 0);
     return () => {
@@ -361,7 +362,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     { const rp = rocketPlay.current, bp = boothPlay.current;
       rp?.frame(dt, { keepLift: daisHold.current }); bp?.frame(dt); boothRef.current?.door.update(dt);
       const p = rp?.active() || daisHold.current ? rp : bp?.active() ? bp : null;
-      if (p) { w.setHeroFx({ on: true, lift: p.lift(), scale: p.scale(), hide: p.hide() > 0.5 || (!!arrival.current && arrival.current.stage !== 'out'), clip: p.clip() }); fxOn.current = true; }
+      if (p) { w.setHeroFx({ on: true, lift: p.lift(), scale: p.scale(), at: p === bp ? (x, z) => boothHeroFx({ x, z }) : (x, z) => rocketHeroFx({ x, z }, w.hallBuild?.rocketBaseY() ?? 0.72), hide: p.hide() > 0.5 || (!!arrival.current && arrival.current.stage !== 'out'), clip: p.clip() }); fxOn.current = true; }
       else if (fxOn.current) { w.setHeroFx({ on: false }); w.faceToward(null); fxOn.current = false; }
       if (!(rp?.active() || bp?.active() || daisHold.current)) arcDir.current = null;
       stepArrival_(dt);
@@ -435,6 +436,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
         }
       }
       const pz = pose(r, aspectOf(), { reduced });
+      // walking into the booth: the eye rides the same height field as the hero does (plinth step, the dome's inner step), so the floor never comes up through the view
+      { const target = swapRef.current.at === 'booth' ? boothLift(Math.hypot(r.x - SWAP_AT.x, r.z - SWAP_AT.z)) : 0; fpLift.current += (target - fpLift.current) * Math.min(1, dt * 14); pz.pos[1] += fpLift.current; pz.look[1] += fpLift.current; }
       return { pos: TOP.set(...pz.pos).clone(), look: new THREE.Vector3(...pz.look), fov: pz.fov, bend: 0 };
     }
     if (m === 'room') {
@@ -548,7 +551,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     w.setEnvVisible(true);
     if (an) w.setAnimal(an);
     // the way out of the booth (TEMPLE-START.md section 19): the hero is inside (hidden behind the doorway), the camera starts in the doorway looking out; the flap parts, the hero steps out onto the deck, the flap closes
-    booth?.door.setOpen(0); boothPlay.current?.startInside(); w.setHeroFx({ on: true, hide: true, clip: boothEnterGeo().plane }); fxOn.current = true; w.skipIntro();
+    booth?.door.setOpen(0); boothPlay.current?.startInside(); w.setHeroFx({ on: true, hide: true, clip: boothEnterGeo().plane, at: (x, z) => boothHeroFx({ x, z }) }); fxOn.current = true; w.skipIntro();
     blendFrom.current = { pos: new THREE.Vector3(SWAP_AT.x, FP_CFG.eye, SWAP_AT.z + 0.25), look: new THREE.Vector3(SWAP_AT.x, 1.0, SWAP_AT.z + 3), fov: aspectOf() < 0.9 ? FP_CFG.fovPortrait : FP_CFG.fovLandscape };
     tBlend.current = 0; setRoomReady(false);
     setModeBoth('blend'); swapDirty.current = true; applySwap(0); setFade(false);
