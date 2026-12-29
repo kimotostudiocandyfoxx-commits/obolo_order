@@ -18,8 +18,10 @@ const URL = '/lab/templestart?fresh=1&persist=0';
 const errors = new WeakMap<Page, string[]>();
 const watch = (page: Page) => {
   const list: string[] = []; errors.set(page, list);
-  page.on('pageerror', (e) => list.push(`pageerror ${e.message}`));
-  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) list.push(m.text().slice(0, 200)); });
+  // (TS_DEV=1: the run is against `next dev`, whose React dev build warns about the layout's script tag and may reload a chunk after a hot update: not the scene's errors)
+  const dev = (t: string) => !!process.env.TS_DEV && /script tag while rendering|Loading chunk/.test(t);
+  page.on('pageerror', (e) => { if (!dev(e.message)) list.push(`pageerror ${e.message}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text()) && !dev(m.text())) list.push(m.text().slice(0, 200)); });
 };
 const ready = (page: Page, area: 'gate' | 'hall') => page.waitForFunction((a) => document.querySelector('[data-templestart]')?.getAttribute('data-ready') === '1' && (window as unknown as { __tstart?: { world: () => { area: string } | null } }).__tstart?.world()?.area === a, area, { timeout: 150_000 });
 const ts = <T,>(page: Page, f: string) => page.evaluate((src) => new Function('t', `return ${src}`)((window as unknown as { __tstart: unknown }).__tstart) as T, f);
@@ -27,6 +29,7 @@ const stats = (page: Page) => ts<{ draws: number; tris: number; textures: number
 const shot = (page: Page, name: string) => page.screenshot({ path: `${OUT}/${name}.png` });
 const tele = (page: Page, x: number, z: number, yaw = 0) => page.evaluate(([a, b, c]) => (window as unknown as { __tstart: { teleportRig: (x: number, z: number, y: number) => void } }).__tstart.teleportRig(a, b, c), [x, z, yaw]);
 const waitFor = (page: Page, f: string, to = 120_000) => page.waitForFunction((src) => { const t = (window as unknown as { __tstart?: unknown }).__tstart; return !!t && !!new Function('t', `return ${src}`)(t); }, f, { timeout: to });
+const SWAP_STAND = { x: 1.5, z: -4.4 }; // lib/temple/swap.ts SWAP_STAND
 const BUDGET = { draws: 45, gateTris: 80_000, tris: 80_000 }; // owner 2026-12-28: <= 80k triangles everywhere, <= 45 draws
 
 /** every visible button / select / input is at least 44 px in both directions, and nothing scrolls sideways */
@@ -66,13 +69,16 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     await tele(page, 0, -24.6); await page.keyboard.down('w');
     await waitFor(page, "t.state().step === 'hall'"); await page.keyboard.up('w');
     await ready(page, 'hall'); await page.waitForTimeout(2000);
-    // owner 2026-12-28: the fitting booth is the first landmark after the doors, on the axis, in view from the first second (its arch and sign are inside the screen)
-    for (const [x, y, z] of [[0, 2.4, 3.0], [0, 7.4, 3.0]] as const) { const p = await page.evaluate(([a, b, c]) => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number; z: number } } } }).__tstart.world().screenOf(a, b, c), [x, y, z]); expect(p.z, 'in front of the camera').toBeLessThan(1); expect(p.x).toBeGreaterThan(60); expect(p.x).toBeLessThan(330); expect(p.y).toBeGreaterThan(40); expect(p.y).toBeLessThan(760); }
+    // owner 2026-12-29: the fitting booth shares the rocket dais' place (the dais swap): the first landmark after the doors is the rocket on its dais, far ahead on the axis (its body and its nose are inside the screen)
+    for (const [x, y, z] of [[0, 2.4, -9.7], [0, 5.2, -9.7]] as const) { const p = await page.evaluate(([a, b, c]) => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number; z: number } } } }).__tstart.world().screenOf(a, b, c), [x, y, z]); expect(p.z, 'in front of the camera').toBeLessThan(1); expect(p.x).toBeGreaterThan(60); expect(p.x).toBeLessThan(330); expect(p.y).toBeGreaterThan(40); expect(p.y).toBeLessThan(760); }
     const hall = await stats(page); await shot(page, 'p390-08-hall-fp'); await layoutOk(page, 'hall fp');
     expect(hall.draws).toBeLessThanOrEqual(BUDGET.draws); expect(hall.tris).toBeLessThanOrEqual(BUDGET.tris);
-    await tele(page, 0, 7.4, 0); await page.waitForTimeout(1200); await shot(page, 'p390-09-hall-booth');
-    await tele(page, 0, 4.25, 0);
-    await waitFor(page, "t.mode() === 'room'"); await page.waitForSelector('[data-fitting-ui]'); await page.waitForTimeout(2500);
+    await tele(page, 1.5, 2.0, 0); await page.waitForTimeout(1200); await shot(page, 'p390-09-hall-dais');
+    // the first time the swap is part of the flow: walking up to the pit's rim sinks the dais with the rocket and raises the booth (FP view), then the room opens
+    await tele(page, SWAP_STAND.x, SWAP_STAND.z, -0.29);
+    await waitFor(page, "t.swap().to === 'booth'", 30_000); await page.waitForTimeout(900); await shot(page, 'p390-09b-swap-sinking'); await page.waitForTimeout(900); await shot(page, 'p390-09c-swap-rising');
+    await waitFor(page, "t.mode() === 'room'", 90_000); await page.waitForSelector('[data-fitting-ui]'); await page.waitForTimeout(2500);
+    expect(await ts(page, "t.swap().at")).toBe('booth');
     const room = await stats(page); await shot(page, 'p390-10-fitting-room'); await layoutOk(page, 'fitting room');
     expect(room.draws).toBeLessThanOrEqual(BUDGET.draws); expect(room.tris).toBeLessThanOrEqual(BUDGET.tris);
     await page.click('[data-chip="wolf"]'); await page.waitForTimeout(2000); await shot(page, 'p390-11-fitting-wolf');
@@ -98,7 +104,9 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     expect(await ts(page, 't.state().avatar')).toBeNull(); // nothing is saved before 「きる」
     await page.click('[data-fitting-save]');
     await waitFor(page, "t.mode() === 'blend'"); await page.waitForTimeout(600); await shot(page, 'p390-14-exit-blend-1'); await page.waitForTimeout(900); await shot(page, 'p390-15-exit-blend-2');
-    await waitFor(page, "t.mode() === 'overhead' && t.state().step === 'rocket'", 60_000); await page.waitForTimeout(1500);
+    await waitFor(page, "t.mode() === 'overhead' && t.state().step === 'rocket'", 60_000);
+    // the booth sinks and the rocket comes back (the hero first steps back from the deck)
+    await waitFor(page, "t.swap().at === 'rocket' && !t.swap().to", 90_000); await page.waitForTimeout(1500);
     const over = await stats(page); await shot(page, 'p390-16-overhead'); await layoutOk(page, 'overhead');
     expect(over.draws).toBeLessThanOrEqual(BUDGET.draws); expect(over.tris).toBeLessThanOrEqual(BUDGET.tris);
     expect(await ts(page, "JSON.stringify(t.state().avatar)")).toBe('{"animal":"wolf","colour":"mint","look":"soft","robe":"whitish"}');
@@ -128,7 +136,7 @@ test.describe('iPhone portrait 390x844 @3x: walking by taps only (video)', () =>
     for (let i = 0; i < 14 && (await ts<string>(page, 't.state().step')) === 'path'; i++) { await page.touchscreen.tap(195, 330); await page.waitForTimeout(3800); if (i === 1) await shot(page, 'p390-tap-05-path'); }
     await waitFor(page, "t.state().step === 'hall'", 60_000); await ready(page, 'hall'); await page.waitForTimeout(2200); await shot(page, 'p390-tap-06-hall');
     await page.touchscreen.tap(195, 330); await page.waitForTimeout(3000); await shot(page, 'p390-tap-07-hall-walking');
-    const b = await at(0, 1.3, 3.8); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(1500); await shot(page, 'p390-tap-08-to-booth');
+    const b = await at(0, 2.3, -9.7); await page.touchscreen.tap(b.x, b.y); await page.waitForTimeout(1500); await shot(page, 'p390-tap-08-to-dais');
     await waitFor(page, "t.mode() === 'room'", 90_000); await page.waitForSelector('[data-fitting-ui]'); await page.waitForTimeout(2500); await shot(page, 'p390-tap-09-fitting');
     expect(errors.get(page)).toEqual([]);
     await ctx.close(); await page.video()?.saveAs(`${OUT}/p390-tap-walk.webm`);
@@ -144,12 +152,118 @@ for (const [w, h, dsf] of [[360, 780, 2], [430, 932, 3], [820, 1180, 2]] as cons
       await shot(page, `p${w}-1-gate`); await layoutOk(page, `${w} gate`);
       await tele(page, 0, 3.0); await page.waitForSelector('[data-monban-dialog]'); await page.waitForTimeout(500); await shot(page, `p${w}-2-reception`); await layoutOk(page, `${w} reception`);
       await page.goto(`${URL}&step=hall`); await ready(page, 'hall'); await page.waitForTimeout(1500);
-      await tele(page, 0, 7.4, 0); await page.waitForTimeout(800); await shot(page, `p${w}-3-hall-booth`); await layoutOk(page, `${w} hall`);
+      await tele(page, 0, 3.0, 0); await page.waitForTimeout(800); await shot(page, `p${w}-3-hall-dais`); await layoutOk(page, `${w} hall`);
       await page.goto(`${URL}&step=fitting`); await ready(page, 'hall'); await page.waitForSelector('[data-fitting-ui]', { timeout: 120_000 }); await page.waitForTimeout(2500);
       await shot(page, `p${w}-4-fitting`); await layoutOk(page, `${w} fitting`);
       await page.click('[data-tab="look"]'); await page.waitForTimeout(500); await page.click('[data-chip="bold"]'); await page.waitForTimeout(1200); await shot(page, `p${w}-4b-fitting-look`); await layoutOk(page, `${w} fitting look`);
       await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(3000); await shot(page, `p${w}-5-overhead`); await layoutOk(page, `${w} overhead`);
       expect(errors.get(page)).toEqual([]);
+    });
+  });
+}
+
+/** the dais swap (TEMPLE-START.md section 18): the rocket's dais and the fitting booth share one place; only one is up (and drawn) at a time */
+type Vis = { rocket: boolean; booth: boolean; pit: boolean };
+const vis = (page: Page) => ts<Vis>(page, "({ rocket: t.world().rocket.visible, booth: !!t.world().scene.getObjectByName('fitting-booth')?.visible, pit: !!t.world().scene.getObjectByName('swap-pit')?.visible })");
+const heroAt = (page: Page) => ts<{ x: number; z: number }>(page, 't.world().hero()');
+const swapState = (page: Page) => ts<{ at: string; to: string | null; t: number; solid: string }>(page, 't.swap()');
+const PIT = { x: 0, z: -9.7 };
+
+test.describe('the dais swap (390x844): states, solids, budgets', () => {
+  test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
+  test('only one of rocket / booth is up and drawn; nobody stands in the hole; draws and triangles stay in budget in both states', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    const nums: Record<string, unknown> = {};
+    // 1. the rocket is up, the booth is below and not drawn, the pit is closed
+    expect(await vis(page)).toEqual({ rocket: true, booth: false, pit: false }); expect((await swapState(page)).solid).toBe('dais');
+    const up = await stats(page); nums.rocketUp = up; expect(up.draws).toBeLessThanOrEqual(BUDGET.draws); expect(up.tris).toBeLessThanOrEqual(BUDGET.tris);
+    // the dais is a solid: a walker put in its middle is pushed out to the rim
+    await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -9.7));
+    { const h = await heroAt(page); expect(Math.hypot(h.x - PIT.x, h.z - PIT.z)).toBeGreaterThanOrEqual(4.4); }
+    // 2. the swap, frame by frame (held states): never both drawn, the pit open while anything moves, one solid for the whole pit
+    let worstDraws = 0, worstTris = 0;
+    for (const t of [0.05, 0.3, 0.6, 1.0, 1.3, 1.45, 1.6, 1.9, 2.3, 2.5]) {
+      await page.evaluate((tt) => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('rocket', 'booth', tt), t); await page.waitForTimeout(500);
+      const v = await vis(page); expect(v.rocket && v.booth, `both drawn at ${t}`).toBe(false); expect(v.pit, `pit open at ${t}`).toBe(true);
+      expect((await swapState(page)).solid).toBe('hole');
+      const s = await stats(page); worstDraws = Math.max(worstDraws, s.draws); worstTris = Math.max(worstTris, s.tris);
+      await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -9.7));
+      const h = await heroAt(page); expect(Math.hypot(h.x - PIT.x, h.z - PIT.z), `hero out of the hole at ${t}`).toBeGreaterThanOrEqual(4.5);
+      if (t === 0.6 || t === 1.45 || t === 2.3) await shot(page, `p390-swap-held-${String(t).replace('.', '_')}`);
+    }
+    nums.swapWorst = { draws: worstDraws, tris: worstTris }; expect(worstDraws).toBeLessThanOrEqual(BUDGET.draws); expect(worstTris).toBeLessThanOrEqual(BUDGET.tris);
+    // 3. the booth is up: the rocket is not drawn, the pit's lip is, the walkers are blocked only by the booth's three small solids; the deck is walkable
+    await page.evaluate(() => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('booth', null, 0)); await page.waitForTimeout(800);
+    expect(await vis(page)).toEqual({ rocket: false, booth: true, pit: true }); expect((await swapState(page)).solid).toBe('booth');
+    const bo = await stats(page); nums.boothUp = bo; expect(bo.draws).toBeLessThanOrEqual(BUDGET.draws); expect(bo.tris).toBeLessThanOrEqual(BUDGET.tris);
+    await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -7.2)); await page.waitForTimeout(300);
+    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-7.5); expect(h.z).toBeLessThan(-6.9); } // standing on the deck in front of the curtain
+    await page.evaluate(() => (window as unknown as { __tstart: { world: () => { teleport: (x: number, z: number) => void } } }).__tstart.world().teleport(0, -9.2)); await page.waitForTimeout(300);
+    { const h = await heroAt(page); expect(h.z).toBeGreaterThan(-9.0); } // pushed out of the booth's body to its front
+    await shot(page, 'p390-swap-booth-up');
+    // 4. the swap back
+    for (const t of [0.05, 0.5, 1.2, 1.55, 2.0, 2.3]) {
+      await page.evaluate((tt) => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('booth', 'rocket', tt), t); await page.waitForTimeout(500);
+      const v = await vis(page); expect(v.rocket && v.booth, `both drawn (back) at ${t}`).toBe(false); expect((await swapState(page)).solid).toBe('hole');
+    }
+    await page.evaluate(() => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('rocket', null, 0)); await page.waitForTimeout(600);
+    expect(await vis(page)).toEqual({ rocket: true, booth: false, pit: false });
+    fs_write(OUT, 'dais-swap-numbers.json', nums);
+    expect(errors.get(page)).toEqual([]);
+  });
+
+  test('revisit: the label on the dais swaps to the booth and the room; leaving swaps back; the launch still plays with the rocket up', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2500);
+    await expect(page.locator('[data-revisit]')).toHaveText('きがえる'); await layoutOk(page, 'dais label');
+    await page.click('[data-revisit]');
+    await waitFor(page, "t.swap().to === 'booth'", 30_000); await expect(page.locator('[data-revisit], [data-swap-back], [data-temple-launch]')).toHaveCount(0); // nothing to press while it moves
+    await waitFor(page, "t.mode() === 'room'", 90_000); await page.waitForSelector('[data-fitting-leave]');
+    expect(await ts(page, 't.swap().at')).toBe('booth');
+    await page.click('[data-fitting-leave]');
+    await waitFor(page, "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to && t.mode() === 'overhead'", 90_000);
+    expect(await vis(page)).toEqual({ rocket: true, booth: false, pit: false });
+    // a tap on the dais itself does the same as its label
+    await page.waitForTimeout(800); const sp = await page.evaluate(() => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number } } } }).__tstart.world().screenOf(0, 3.2, -9.7));
+    await page.touchscreen.tap(sp.x, sp.y); await waitFor(page, "t.swap().to === 'booth' || t.mode() === 'room'", 30_000);
+    await waitFor(page, "t.mode() === 'room'", 90_000); await page.click('[data-fitting-leave]');
+    await waitFor(page, "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to && t.mode() === 'overhead'", 90_000);
+    // the launch (hall dais 「のる」, lift, glass break, cover) still works after the swaps
+    await page.click('[data-start-skip]'); await page.waitForSelector('[data-temple-launch]', { timeout: 30_000 });
+    await page.click('[data-temple-launch]'); await page.waitForSelector('[data-start-done]', { timeout: 120_000 });
+    expect(errors.get(page)).toEqual([]);
+  });
+
+  test('the rocket cannot be boarded while the booth is up or a swap runs', async ({ page }) => {
+    watch(page);
+    await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(2000);
+    await page.evaluate(() => (window as unknown as { __tstart: { swapSet: (a: string, b: string | null, t: number) => void } }).__tstart.swapSet('booth', null, 0));
+    await page.click('[data-start-skip]').catch(() => undefined); await page.waitForTimeout(1500);
+    await expect(page.locator('[data-temple-launch]')).toHaveCount(0);
+    await expect(page.locator('[data-swap-back]')).toHaveText('ロケットを だす');
+    await page.click('[data-swap-back]'); await waitFor(page, "t.swap().at === 'rocket' && !t.swap().to", 90_000);
+    expect(errors.get(page)).toEqual([]);
+  });
+});
+
+/** the dais swap videos (software GL: real time is ~2x slower than on a phone; the swap itself is 2.5 s of game time): iPhone 390x844 @3x first, then 360 / 430, then iPad */
+for (const [w, h, dsf, tag] of [[390, 844, 3, 'p390'], [360, 780, 3, 'p360'], [430, 932, 3, 'p430'], [820, 1180, 2, 'ipad820'], [1180, 820, 2, 'ipad1180']] as const) {
+  test.describe(`dais swap video ${tag}`, () => {
+    test(`swap down and up (rocket -> booth -> rocket)${tag === 'p390' ? ' + the revisit' : ''}`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dsf, hasTouch: true, isMobile: true, locale: 'ja-JP', baseURL: process.env.E2E_BASE ?? 'http://localhost:3311', recordVideo: { dir: `${OUT}/vid-${tag}`, size: { width: Math.min(w, 800), height: Math.min(h, 1000) } } });
+      const page = await ctx.newPage(); watch(page);
+      await page.goto(`${URL}&step=rocket`); await ready(page, 'hall'); await page.waitForTimeout(3000); await shot(page, `${tag}-swap-0-rocket`);
+      const call = (to: string) => page.evaluate((x) => (window as unknown as { __tstart: { swapTo: (t: string) => Promise<void> } }).__tstart.swapTo(x), to);
+      const go = call('booth'); await page.waitForTimeout(1300); await shot(page, `${tag}-swap-1-sinking`); await go; await page.waitForTimeout(1200); await shot(page, `${tag}-swap-2-booth`);
+      await page.waitForTimeout(1500);
+      const back = call('rocket'); await page.waitForTimeout(2200); await shot(page, `${tag}-swap-3-rising`); await back; await page.waitForTimeout(1800); await shot(page, `${tag}-swap-4-rocket`);
+      if (tag === 'p390') {
+        await page.click('[data-revisit]'); await waitFor(page, "t.mode() === 'room'", 90_000); await page.waitForSelector('[data-fitting-leave]'); await page.waitForTimeout(2200); await shot(page, `${tag}-revisit-room`);
+        await page.click('[data-fitting-leave]'); await waitFor(page, "t.state().step === 'rocket' && t.swap().at === 'rocket' && !t.swap().to && t.mode() === 'overhead'", 90_000); await page.waitForTimeout(1500);
+      }
+      expect(errors.get(page)).toEqual([]);
+      await ctx.close(); await page.video()?.saveAs(`${OUT}/${tag}-dais-swap.webm`);
     });
   });
 }
@@ -175,9 +289,9 @@ test.describe('controls, persistence, errors, fallback (390x844)', () => {
     for (let i = 1; i <= 12; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 120 + i * 20, y: 400, id: 2 }] }); await page.waitForTimeout(40); }
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400);
     const y1 = await ts<number>(page, 't.rig().yawT'); expect(y1).toBeGreaterThan(y0 + 0.3); expect(y1).toBeLessThanOrEqual(2.1 + 1e-6);
-    // the tap on the curtain's tent walks up to it and opens the room
-    await tele(page, 0, 7.4, 0); await page.waitForTimeout(500);
-    const sp = await page.evaluate(() => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number } } } }).__tstart.world().screenOf(0, 1.3, 3.8));
+    // the tap on the dais (the rocket) walks up to the pit's rim and starts the swap, then the room opens
+    await tele(page, 0, 3.0, 0); await page.waitForTimeout(500);
+    const sp = await page.evaluate(() => (window as unknown as { __tstart: { world: () => { screenOf: (x: number, y: number, z: number) => { x: number; y: number } } } }).__tstart.world().screenOf(0, 2.3, -9.7));
     await page.touchscreen.tap(sp.x, sp.y); await waitFor(page, "t.mode() === 'room'", 60_000);
     expect(errors.get(page)).toEqual([]);
   });

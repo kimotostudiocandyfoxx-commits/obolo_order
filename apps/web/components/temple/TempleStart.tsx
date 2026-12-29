@@ -11,6 +11,7 @@ import { floorFrom } from './templeArt';
 import { lampFrom } from './hallBuild';
 import { meadowFrom } from '@/lib/temple/gate';
 import { createTempleWorld, type TempleWorld } from './templeWorld';
+import { detour } from '@/lib/temple/fp/route';
 import { FP_CFG, NO_INPUT, groundPoint, newFp, pose, stepFp, wrapPi, type FpState, type Goal, type YawLimit } from '@/lib/temple/fp/rig';
 import { DEFAULT_AVATAR, areaOfStep, canSkip, initialState, isStepId, reduce, viewOf, withDefaults, type Avatar, type Ev, type StartState, type StepId } from '@/lib/temple/fp/flow';
 import { load as loadSaved, save as saveSaved, clear as clearSaved, mockApi, type StartApi } from '@/lib/temple/fp/persist';
@@ -155,13 +156,14 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   };
   /** run one swap and wait for it (resolves at once when the target is already up) */
   const runSwap = useCallback((to: SwapAt) => new Promise<void>((res) => {
+    swapHold.current = false;
     const s = swapRef.current;
     if (!s.to && s.at === to) { res(); return; }
     if (!s.to) { swapRef.current = startSwap(s, to); swapDirty.current = true; }
     swapWaiters.current.push(res);
   }), []);
   /** put the swap at `at` without the motion (QA starts, a skip) */
-  const forceSwap = useCallback((at: SwapAt) => { swapRef.current = newSwap(at); swapDirty.current = true; applySwap(0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const forceSwap = useCallback((at: SwapAt) => { swapHold.current = false; swapRef.current = newSwap(at); swapDirty.current = true; applySwap(0); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   /** the hero walks (the world's scripted input) to a point; resolves on arrival or after `maxMs` */
   const walkTo = useCallback((x: number, z: number, r = 0.45, maxMs = 9000) => new Promise<void>((res) => {
     const t = window.setTimeout(() => { if (autoWalk.current && autoWalk.current.x === x && autoWalk.current.z === z) { autoWalk.current = null; worldRef.current?.driveInput(null); } res(); }, maxMs);
@@ -302,8 +304,8 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
     // the scripted walk (the hero leaves the pit's edge, walks out of the booth's deck): the world's own scripted input, only in the overhead view (the world freezes the hero otherwise)
     const aw = autoWalk.current;
     if (aw && m === 'overhead') {
-      const h = w.hero(), ax = aw.x - h.x, az = aw.z - h.z, ad = Math.hypot(ax, az);
-      if (ad < aw.r) { autoWalk.current = null; w.driveInput(null); aw.done(); } else w.driveInput({ dx: ax / ad, dz: az / ad });
+      const h = w.hero(), fd = Math.hypot(aw.x - h.x, aw.z - h.z);
+      if (fd < aw.r) { autoWalk.current = null; w.driveInput(null); aw.done(); } else { const t = detour(area.solids, h, aw, 0.32), ax = t.x - h.x, az = t.z - h.z, ad = Math.hypot(ax, az) || 1; w.driveInput({ dx: ax / ad, dz: az / ad }); }
     }
     // (the avatar's walking is the skeleton's: the world drives it by the walking speed, templeWorld.setAnimal / lib/temple/walkRig.ts)
     if (m === 'fp') {
@@ -333,7 +335,9 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
       if (stick || Math.abs(inp.lookYaw) > 0.002) goal.current = null; // the member steers (keys / a drag): the tap's walk stops
       const ly = inp.lookYaw, lp = inp.lookPitch; inp.lookYaw = 0; inp.lookPitch = 0;
       if (ly || lp || stick) setHint((h) => (h ? false : h));
-      stepFp(area, r, { moveX: inp.moveX, moveY: inp.moveY, lookYaw: ly, lookPitch: lp }, dt, { lim, goal: goal.current, frozen: dialogOpen && trans.current === null });
+      // (a goal behind the hall's desks is reached by passing beside them: lib/temple/fp/route.ts)
+      const gl0 = goal.current, steerGoal = gl0 && s.step === 'hall' ? { ...detour(area.solids, r, gl0, FP_CFG.radius), r: gl0.r } : gl0;
+      stepFp(area, r, { moveX: inp.moveX, moveY: inp.moveY, lookYaw: ly, lookPitch: lp }, dt, { lim, goal: steerGoal, frozen: dialogOpen && trans.current === null });
       if (goal.current && Math.hypot(goal.current.x - r.x, goal.current.z - r.z) <= goal.current.r) goal.current = null;
       // the destination marker
       if (markRef.current) {
@@ -426,7 +430,7 @@ export function TempleStart({ api: apiProp, storage, initialStep, reduced: reduc
   const goCurtain = useCallback(async () => {
     if (trans.current) return; trans.current = 'swap'; setPrompt(null);
     goal.current = { x: SWAP_FRONT.x, z: SWAP_FRONT.z, r: 0.1 };
-    await wait(450); rig.current.yawT = 0; rig.current.pitchT = -0.3;
+    await wait(450); rig.current.yawT = Math.atan2(SWAP_AT.x - SWAP_FRONT.x, -(SWAP_AT.z - SWAP_FRONT.z)); rig.current.pitchT = -0.3;
     await swapTo('booth'); await wait(reduced ? 60 : 500);
     setFade(true); await wait(550);
     rig.current.pitchT = 0;

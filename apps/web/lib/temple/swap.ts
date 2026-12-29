@@ -83,7 +83,7 @@ export const upNow = (s: SwapState): SwapAt | null => (s.to ? null : s.at);
 /** is this ground point clear of the pit (so a swap may run without a walker in the hole)? */
 export const clearOfPit = (x: number, z: number, margin = 0.3): boolean => Math.hypot(x - SWAP_AT.x, z - SWAP_AT.z) > HOLE_SOLID_R + margin;
 
-/** where the walker (and the first-person view) stands to start a swap: in front of the pit's rim on the entrance side (between the rim and the "rules" desk at z -2.9), and where the hero steps out when it leaves the booth */
-export const SWAP_STAND = { x: 0, z: SWAP_AT.z + HOLE_SOLID_R + 0.7 };
+/** where the walker (and the first-person view) stands to start a swap: in front of the pit's rim on the entrance side, a little to the east so the "rules" desk (0, -2.9) is not between the follower camera and the hero, and where the hero steps out when it leaves the booth */
+export const SWAP_STAND = { x: 1.5, z: SWAP_AT.z + HOLE_SOLID_R + 0.8 };
 /** the hero steps out of the booth onto the deck, in front of its curtain (the booth's front plane is 1.1 in front of the centre), and walks out to SWAP_STAND before the swap back */
 export const BOOTH_FRONT_Z = SWAP_AT.z + 1.1;
