@@ -26,8 +26,11 @@ declare -A MIR=([sheep]="0.0,0.21,0.375,0.60,0.03,0.17 0.03")
 declare -A CLASP=([cat]="1")
 # geometry fix after the clasp (cat, dog): the Tripo tails (~700-1000 triangles in 7-11 small UV islands, a paddle on the dog's robe side, a lump + stub on the cat's robe back) are replaced by one smooth tube with a procedural fur / stripe paint, see a3d-tail.mjs / PROFILE-3D.md section 7h. The island ids are the ones of the shipped vertex order (guarded by a triangle count). Then: node scripts/profileart/rig/mkfits.mjs && node scripts/profileart/rig/build.mjs apps/web/public/animal3d cat,dog
 declare -A TAIL=([cat]="1" [dog]="1")
+# round 2 of the tails (PROFILE-3D.md section 7i): cat = slim root + evenly spaced brush-stroke spots + the torn robe back healed by a mirror graft (a3d-mirrorarm.mjs, run inside a3d-tail.mjs); dog = the tail cut off the robe SIDE (fur flaps removed, hole closed on the fitted wall) and grown from the rump. The pre-tail glb + masks are kept in <workdir>/pre/ so that a3d-tail.mjs can be re-run without the 4 minute mask bake.
+# dog cheek: the white mark (the cheek fur patch of the normal / bold looks is repainted from the albedo around it), after the looks: a3d-dogcheek.mjs
+declare -A CHEEK=([dog]="1")
 # geometry fix after everything else: clean chunky off-white boot SOLES (a3d-soles.mjs, PROFILE-3D.md section 7g); the value is extra env for that script (empty = defaults). cat / dog / fox are added when their agents are done: SOLE[cat]="" ...
-declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="" [fox]="")
+declare -A SOLE=([rabbit]="" [sheep]="" [wolf]="" [deer]="" [hamster]="" [koala]="" [fox]="" [cat]="" [dog]="")
 # after the bake: node scripts/profileart/a3d-publish.mjs, then re-rig the animals (soles take their skin weights from the boot wall):  RIG_SRC=<dir with the plain published GLBs> node scripts/profileart/rig/build.mjs <out> <animals>
 mkdir -p $W/out $W/base
 for a in $A; do
@@ -36,10 +39,11 @@ for a in $A; do
   cp $W/base/$a.glb $W/out/$a.glb
   env ${ENVS[$a]} node scripts/profileart/a3d-masks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.masks.log
   env ${ENVS[$a]} node scripts/profileart/a3d-looks.mjs $a $W/out/$a.glb $W/out > $W/out/$a.looks.log
+  if [ -n "${CHEEK[$a]}" ]; then node scripts/profileart/a3d-dogcheek.mjs $W/out > $W/out/$a.cheek.log; fi
   # the graft comes LAST: masks / albedo clean-up / looks are baked on the plain model (the mirrored copies would change the atlas statistics), the graft only moves geometry + UV into already baked texels
   if [ -n "${MIR[$a]}" ]; then node scripts/profileart/a3d-mirrorarm.mjs $W/out/$a.glb $W/out/$a.mir.glb ${MIR[$a]} > $W/out/$a.mir.log && mv $W/out/$a.mir.glb $W/out/$a.glb; fi
   if [ -n "${CLASP[$a]}" ]; then node scripts/profileart/a3d-clasp.mjs $W/out/$a.glb $W/out/$a.clasp.glb > $W/out/$a.clasp.log && mv $W/out/$a.clasp.glb $W/out/$a.glb; fi
-  if [ -n "${TAIL[$a]}" ]; then node scripts/profileart/a3d-tail.mjs $a $W/out/$a.glb $W/out $W/out/$a.tail.glb $W/out > $W/out/$a.tail.log && mv $W/out/$a.tail.glb $W/out/$a.glb; fi
+  if [ -n "${TAIL[$a]}" ]; then mkdir -p $W/pre && cp $W/out/$a.glb $W/out/$a.mask?.png $W/pre/ && node scripts/profileart/a3d-tail.mjs $a $W/out/$a.glb $W/out $W/out/$a.tail.glb $W/out > $W/out/$a.tail.log && mv $W/out/$a.tail.glb $W/out/$a.glb; fi
   if [ "${SOLE[$a]+x}" ]; then env A3D_SOLE_MASKS=$W/out ${SOLE[$a]} node scripts/profileart/a3d-soles.mjs $W/out/$a.glb $W/out/$a.sole.glb $a > $W/out/$a.sole.log && mv $W/out/$a.sole.glb $W/out/$a.glb; fi
   echo "$a done"
 done

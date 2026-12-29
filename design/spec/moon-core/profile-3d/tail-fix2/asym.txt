@@ -1,0 +1,56 @@
+cat done
+dog done
+cat      sakura  soft   front worst  12%  lone 0  [v-0.52 du7 dv7 A0.73 a6 n511/372] [v-0.57 du-1 dv0 A1 a1 n44/44] [v-0.22 du-12 dv0 A0.88 a46 n75/66] [v0.49 du-6 dv-3 A0.82 a-8 n171/140]
+cat      sakura  soft   +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.75 a4 n921/691] [v-0.59 du0 dv2 A1.09 a0 n45/49] [v-0.4 du0 dv1 A1.18 a4 n66/78] [v-0.22 du-9 dv1 A1.05 a30 n102/107] [v0.48 du-6 dv-2 A0.51 a-2 n284/145] [v-0.24 du-31 dv69 A2.14 a66 n42/90]
+cat      sakura  soft   +-45  worst  13%  lone 0  [v-0.51 du13 dv7 A0.76 a4 n1030/780] [v-0.59 du-1 dv2 A1.13 a4 n46/52] [v-0.4 du-2 dv1 A1.18 a4 n72/85] [v-0.21 du-11 dv0 A0.88 a19 n121/106] [v0.5 du-7 dv2 A0.39 a7 n107/42] [v0.46 du-6 dv0 A0.77 a-6 n168/130] [v0.5 du-4 dv-4 A0.91 a-18 n58/53]
+cat      sakura  normal front worst  12%  lone 0  [v-0.52 du7 dv7 A0.73 a6 n511/372] [v-0.22 du-12 dv2 A1.15 a41 n75/86]
+cat      sakura  normal +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.75 a4 n921/691] [v-0.22 du-11 dv2 A1.26 a25 n102/129]
+cat      sakura  normal +-45  worst  13%  lone 0  [v-0.51 du13 dv7 A0.76 a4 n1030/780] [v-0.21 du-12 dv1 A1.21 a20 n109/132]
+cat      sakura  bold   front worst  12%  lone 0  [v-0.84 du0 dv1 A1 a0 n295/296] [v-0.52 du7 dv7 A0.73 a6 n511/372] [v-0.22 du-12 dv2 A1.15 a41 n75/86] [v0.83 du-1 dv-5 A0.91 a5 n733/667]
+cat      sakura  bold   +-30  worst  14%  lone 0  [v-0.84 du0 dv1 A1 a0 n384/384] [v-0.51 du14 dv7 A0.75 a4 n921/691] [v-0.22 du-11 dv2 A1.26 a25 n102/129] [v0.8 du1 dv-1 A0.91 a2 n977/888] [v-0.84 du-1 dv3 A0.99 a2 n117/116] [v0.85 du-3 dv-9 A0.92 a3 n279/258]
+cat      sakura  bold   +-45  worst  13%  lone 0  [v-0.85 du-1 dv1 A0.97 a0 n391/379] [v-0.51 du13 dv7 A0.76 a4 n1030/780] [v-0.21 du-12 dv1 A1.21 a20 n109/132] [v0.79 du0 dv-1 A0.9 a0 n991/887]
+cat      ruri    soft   front worst  12%  lone 0  [v-0.52 du7 dv7 A0.73 a5 n545/399] [v-0.57 du-1 dv0 A1 a1 n44/44] [v-0.22 du-12 dv0 A0.88 a46 n75/66] [v0.52 du-4 dv-4 A0.76 a-2 n245/186]
+cat      ruri    soft   +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.75 a4 n992/742] [v-0.59 du0 dv2 A1.09 a0 n45/49] [v-0.4 du0 dv1 A1.18 a4 n66/78] [v-0.22 du-9 dv1 A1.05 a30 n102/107] [v0.48 du-5 dv-2 A0.51 a-1 n321/163] [v-0.24 du-31 dv69 A2.4 a64 n42/101]
+cat      ruri    soft   +-45  worst  14%  lone 0  [v-0.51 du14 dv8 A0.75 a4 n1105/833] [v-0.59 du-1 dv2 A1.13 a4 n46/52] [v-0.4 du-2 dv1 A1.18 a4 n72/85] [v-0.21 du-11 dv0 A0.88 a19 n121/106] [v0.48 du-6 dv0 A0.66 a-2 n310/204] [v0.52 du-3 dv-6 A0.76 a-5 n78/59]
+cat      ruri    normal front worst  12%  lone 0  [v-0.52 du7 dv7 A0.73 a5 n545/399] [v-0.22 du-12 dv2 A1.15 a41 n75/86]
+cat      ruri    normal +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.75 a4 n992/742] [v-0.22 du-11 dv2 A1.26 a25 n102/129]
+cat      ruri    normal +-45  worst  14%  lone 0  [v-0.51 du14 dv8 A0.75 a4 n1105/833] [v-0.21 du-12 dv1 A1.21 a20 n109/132]
+cat      ruri    bold   front worst  12%  lone 0  [v-0.84 du0 dv1 A1 a0 n295/296] [v-0.52 du7 dv7 A0.73 a5 n545/399] [v-0.22 du-12 dv2 A1.15 a41 n75/86] [v0.83 du-1 dv-5 A0.97 a5 n869/847]
+cat      ruri    bold   +-30  worst  14%  lone 0  [v-0.84 du0 dv1 A1 a0 n384/384] [v-0.51 du14 dv7 A0.75 a4 n992/742] [v-0.22 du-11 dv2 A1.26 a25 n102/129] [v0.79 du1 dv-1 A0.98 a0 n1143/1115] [v-0.84 du-1 dv3 A0.99 a2 n117/116] [v0.85 du-3 dv-9 A1.02 a3 n323/331]
+cat      ruri    bold   +-45  worst  14%  lone 0  [v-0.85 du-1 dv1 A0.97 a0 n391/379] [v-0.51 du14 dv8 A0.75 a4 n1105/833] [v-0.21 du-12 dv1 A1.21 a20 n109/132] [v0.79 du0 dv-1 A0.95 a-1 n1164/1106] [v0.79 du-3 dv-6 A0.98 a2 n64/63]
+cat      wakaba  soft   front worst  12%  lone 0  [v-0.52 du7 dv7 A0.71 a6 n495/352] [v-0.57 du-1 dv0 A1 a1 n44/44] [v-0.22 du-12 dv0 A0.88 a46 n75/66] [v0.49 du-6 dv-3 A0.82 a-7 n178/146]
+cat      wakaba  soft   +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.73 a4 n901/661] [v-0.59 du0 dv2 A1.09 a0 n45/49] [v-0.4 du0 dv1 A1.18 a4 n66/78] [v-0.22 du-9 dv1 A1.05 a30 n102/107] [v0.48 du-6 dv-2 A0.52 a-1 n302/156] [v-0.24 du-31 dv69 A2.33 a66 n42/98]
+cat      wakaba  soft   +-45  worst  13%  lone 0  [v-0.51 du13 dv7 A0.73 a4 n1021/748] [v-0.59 du-1 dv2 A1.13 a4 n46/52] [v-0.4 du-2 dv1 A1.18 a4 n72/85] [v-0.21 du-11 dv0 A0.88 a19 n121/106] [v0.48 du-5 dv5 A0.17 a3 n294/49] [v0.52 du-3 dv-6 A0.78 a-6 n74/58]
+cat      wakaba  normal front worst  12%  lone 0  [v-0.52 du7 dv7 A0.71 a6 n495/352] [v-0.22 du-12 dv2 A1.15 a41 n75/86]
+cat      wakaba  normal +-30  worst  14%  lone 0  [v-0.51 du14 dv7 A0.73 a4 n901/661] [v-0.22 du-11 dv2 A1.26 a25 n102/129]
+cat      wakaba  normal +-45  worst  13%  lone 0  [v-0.51 du13 dv7 A0.73 a4 n1021/748] [v-0.21 du-12 dv1 A1.21 a20 n109/132]
+cat      wakaba  bold   front worst  12%  lone 0  [v-0.84 du0 dv1 A1 a0 n295/296] [v-0.52 du7 dv7 A0.71 a6 n495/352] [v-0.22 du-12 dv2 A1.15 a41 n75/86] [v0.83 du-1 dv-5 A0.94 a3 n758/710]
+cat      wakaba  bold   +-30  worst  14%  lone 0  [v-0.84 du0 dv1 A1 a0 n384/384] [v-0.51 du14 dv7 A0.73 a4 n901/661] [v-0.22 du-11 dv2 A1.26 a25 n102/129] [v0.79 du1 dv-1 A0.92 a1 n1021/937] [v-0.84 du-1 dv3 A0.99 a2 n117/116] [v0.85 du-3 dv-9 A0.95 a3 n288/273]
+cat      wakaba  bold   +-45  worst  13%  lone 0  [v-0.85 du-1 dv1 A0.97 a0 n391/379] [v-0.51 du13 dv7 A0.73 a4 n1021/748] [v-0.21 du-12 dv1 A1.21 a20 n109/132] [v0.79 du0 dv-1 A0.9 a1 n1040/931]
+dog      sakura  soft   front worst   0%  lone 0  
+dog      sakura  soft   +-30  worst   0%  lone 0  
+dog      sakura  soft   +-45  worst   0%  lone 0  
+dog      sakura  normal front worst   0%  lone 1  [v0.5 ONLY-L 277px]
+dog      sakura  normal +-30  worst   0%  lone 1  [v0.5 ONLY-L 377px]
+dog      sakura  normal +-45  worst   0%  lone 1  [v0.5 ONLY-L 388px]
+dog      sakura  bold   front worst  46%  lone 2  [v0.5 du-16 dv46 A1.78 a80 n277/493] [v0.95 ONLY-L 244px] [v1.01 ONLY-L 198px]
+dog      sakura  bold   +-30  worst  48%  lone 2  [v0.5 du-22 dv48 A1.75 a10 n377/659] [v0.96 ONLY-L 327px] [v1.02 ONLY-L 265px] [v0.5 du-2 dv42 A1 a27 n99/99] [v0.95 du-10 dv4 A1.03 a-1 n92/95]
+dog      sakura  bold   +-45  worst  48%  lone 2  [v0.5 du-23 dv48 A1.7 a15 n388/661] [v0.96 ONLY-L 330px] [v1.02 ONLY-L 269px]
+dog      ruri    soft   front worst   0%  lone 0  
+dog      ruri    soft   +-30  worst   0%  lone 0  
+dog      ruri    soft   +-45  worst   0%  lone 0  
+dog      ruri    normal front worst   0%  lone 1  [v0.5 ONLY-L 321px]
+dog      ruri    normal +-30  worst   0%  lone 0  [v0.5 du8 dv1 A0.1 a0 n443/45]
+dog      ruri    normal +-45  worst   0%  lone 0  [v0.5 du9 dv1 A0.1 a2 n455/47]
+dog      ruri    bold   front worst  44%  lone 1  [v0.5 du-16 dv44 A2.01 a50 n321/645] [v0.95 ONLY-L 661px]
+dog      ruri    bold   +-30  worst  44%  lone 1  [v0.5 du8 dv1 A0.1 a0 n443/45] [v0.96 du1 dv1 A1 a0 n872/873] [v0.5 du-5 dv44 A2.27 a33 n117/266] [v0.94 ONLY-L 270px]
+dog      ruri    bold   +-45  worst   1%  lone 0  [v0.5 du9 dv1 A0.1 a2 n455/47] [v0.96 du1 dv1 A1 a0 n881/879] [v0.93 du-3 dv1 A0.64 a2 n90/58]
+dog      wakaba  soft   front worst   0%  lone 0  
+dog      wakaba  soft   +-30  worst   0%  lone 0  
+dog      wakaba  soft   +-45  worst   0%  lone 0  
+dog      wakaba  normal front worst   0%  lone 1  [v0.5 ONLY-L 299px]
+dog      wakaba  normal +-30  worst   0%  lone 1  [v0.5 ONLY-L 410px]
+dog      wakaba  normal +-45  worst   0%  lone 1  [v0.5 ONLY-L 422px]
+dog      wakaba  bold   front worst  45%  lone 1  [v0.5 du-16 dv45 A1.84 a44 n299/551] [v0.95 ONLY-L 541px]
+dog      wakaba  bold   +-30  worst  47%  lone 2  [v0.5 du-22 dv47 A1.8 a14 n410/738] [v0.96 ONLY-L 725px] [v0.5 du-5 dv44 A2.05 a32 n109/223] [v0.95 ONLY-L 227px]
+dog      wakaba  bold   +-45  worst  47%  lone 1  [v0.5 du-23 dv47 A1.75 a17 n422/738] [v0.97 ONLY-L 729px]

@@ -67,7 +67,7 @@ export function weightAt(fit, J, p, nrm, rad = RADII) {
   };
   const L = (n) => J[n];
   for (const sd of ['L', 'R']) {
-    limb([L('upperArm' + sd), L('foreArm' + sd), L('hand' + sd), tips['hand' + sd]], ['upperArm' + sd, 'foreArm' + sd, 'hand' + sd], rad.arm, null, { root: 0.07, bw: [0.03, 0.025] });
+    limb([L('upperArm' + sd), L('foreArm' + sd), L('hand' + sd), tips['hand' + sd]], ['upperArm' + sd, 'foreArm' + sd, 'hand' + sd], rad.arm, null, { root: 0.07, bw: [0.03, 0.025], gate: fit.armHole ? (p) => sstep(fit.armHole.r[0], fit.armHole.r[1], Math.hypot(p[0] - fit.armHole.c[0], p[1] - fit.armHole.c[1], p[2] - fit.armHole.c[2])) : undefined }); // fit.armHole: the robe wall behind the arm that was repaired after the dog's tail was cut off (a3d-tail.mjs): it follows the body, not the swinging sleeve
     limb([L('upperLeg' + sd), L('lowerLeg' + sd), L('foot' + sd), tips['foot' + sd]], ['upperLeg' + sd, 'lowerLeg' + sd, 'foot' + sd], rad.leg, null, { rScale: (s) => (s > legFootS ? rad.foot / rad.leg : 1), bw: [0.03, 0.02], gate: (q) => sstep(hemY + 0.03, hemY - 0.01, q[1]) });
     limb([L('ear' + sd), tips['ear' + sd]], ['ear' + sd], rad.ear, null, { root: 0.035, gate: (q) => sstep(0.74, 0.8, q[1]) });
   }
