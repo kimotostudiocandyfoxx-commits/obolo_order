@@ -88,7 +88,10 @@ test.describe('iPhone portrait 390x844 @3x: the whole flow, with the video', () 
     await page.click('[data-chip="soft"]'); await page.waitForTimeout(1200);
     expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"soft"}');
     // robe pattern tab (owner 2026-12-29): ぜんぶ (classic) is preselected; しろ is picked and saved with the rest
-    await page.click('[data-tab="robe"]'); await expect(page.locator('[data-chip]')).toHaveCount(3); await expect(page.locator('[data-chip="classic"]')).toHaveAttribute('data-on', '1'); await layoutOk(page, 'fitting robe tab');
+    await page.click('[data-tab="robe"]'); await expect(page.locator('[data-chip]')).toHaveCount(5); await expect(page.locator('[data-chip="classic"]')).toHaveAttribute('data-on', '1'); await layoutOk(page, 'fitting robe tab');
+    { const bs = await page.locator('[data-chip-row="robe"] [data-chip]').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.top]; })); const vw = page.viewportSize()!.width; expect(bs.every(([l, r]) => l >= 0 && r <= vw), 'five robe chips in one row inside the screen').toBe(true); expect(new Set(bs.map((b) => Math.round(b[2]))).size).toBe(1); }
+    await page.click('[data-chip="deep"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-deep');
+    await page.click('[data-chip="midnight"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-midnight');
     await page.click('[data-chip="ombre"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-ombre');
     await page.click('[data-chip="whitish"]'); await page.waitForTimeout(1200); await shot(page, 'p390-robe-whitish');
     expect(await ts(page, 'JSON.stringify(t.state().draft)')).toBe('{"animal":"wolf","colour":"mint","look":"soft","robe":"whitish"}');

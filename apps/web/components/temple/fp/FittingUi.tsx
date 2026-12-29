@@ -21,11 +21,11 @@ export const TABS: { id: TabId; ja: string; later?: boolean }[] = [
 ];
 const ring = (on: boolean): React.CSSProperties => ({ border: `3px solid ${on ? '#e0798f' : `${INK}33`}`, boxShadow: on ? '0 0 0 2px #fff0f3' : 'none' });
 
-function Chip({ on, label, onClick, children, testId }: { on: boolean; label: string; onClick: () => void; children: React.ReactNode; testId: string }) {
+function Chip({ on, label, onClick, children, testId, compact = false }: { on: boolean; label: string; onClick: () => void; children: React.ReactNode; testId: string; compact?: boolean }) {
   return (
     <button type="button" role="radio" aria-checked={on} aria-label={label} data-chip={testId} data-on={on ? '1' : '0'} onClick={onClick}
-      style={{ flex: 'none', width: 68, minHeight: 82, scrollSnapAlign: 'center', padding: 0, background: 'none', border: 0, display: 'grid', justifyItems: 'center', alignContent: 'start', gap: 3, fontFamily: FONT, color: INK, cursor: 'pointer', touchAction: 'manipulation' }}>
-      <span style={{ width: 62, height: 62, borderRadius: '50%', overflow: 'hidden', background: '#fffaf0', display: 'grid', placeItems: 'center', transform: on ? 'translateY(-2px)' : 'none', transition: 'transform .12s', ...ring(on) }}>{children}</span>
+      style={{ flex: compact ? '1 1 0' : 'none', width: compact ? undefined : 68, minWidth: 0, maxWidth: compact ? 68 : undefined, minHeight: 82, scrollSnapAlign: 'center', padding: 0, background: 'none', border: 0, display: 'grid', justifyItems: 'center', alignContent: 'start', gap: 3, fontFamily: FONT, color: INK, cursor: 'pointer', touchAction: 'manipulation' }}>
+      <span style={{ width: compact ? 'min(62px, 100%)' : 62, aspectRatio: '1', borderRadius: '50%', overflow: 'hidden', background: '#fffaf0', display: 'grid', placeItems: 'center', transform: on ? 'translateY(-2px)' : 'none', transition: 'transform .12s', ...ring(on) }}>{children}</span>
       <span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.1 }}>{label}</span>
     </button>
   );
@@ -34,16 +34,21 @@ function Chip({ on, label, onClick, children, testId }: { on: boolean; label: st
 /** the tabs of a visit: the first one has どうぶつ / いろ / かお (the look is chosen at creation, ふつう preselected); a revisit adds the greyed かざり / スタイル (あとで) */
 export const tabsFor = (revisit: boolean) => (revisit ? TABS : TABS.filter((t) => !t.later));
 
-/** a small flat coat in the member colour showing the pattern: ぜんぶ = whole coat coloured, しろ = white with coloured trim, グラデ = white melting into the colour at the hem */
+/** a small flat coat in the member colour showing the pattern: ぜんぶ = whole coat coloured, しろ = white with coloured trim, グラデ = white melting into the colour at the hem, こい = deeper colour with a cream trim, よる = dark coat with the colour in the trim */
 function RobeIcon({ robe, hex }: { robe: RobeId; hex: string }) {
   const id = `rg-${robe}`; const coat = 'M18 12 L44 12 L52 52 L10 52 Z';
+  const fill = robe === 'classic' ? hex : robe === 'ombre' ? `url(#${id})` : robe === 'deep' ? hex : robe === 'midnight' ? '#3b3350' : '#fdfdfb';
+  const line = robe === 'deep' ? '#fff6e2' : robe === 'classic' ? '#ffffffaa' : hex;
   return (
-    <svg viewBox="0 0 62 62" width="62" height="62" aria-hidden>
+    <svg viewBox="0 0 62 62" width="100%" height="100%" aria-hidden>
       <rect width="62" height="62" fill="#fff4dc" />
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0.3" stopColor="#fdfdfb" /><stop offset="1" stopColor={hex} /></linearGradient></defs>
-      <path d={coat} fill={robe === 'classic' ? hex : robe === 'ombre' ? `url(#${id})` : '#fdfdfb'} stroke="#5b4a6e" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M31 12 L31 52" stroke={robe === 'classic' ? '#ffffffaa' : hex} strokeWidth={robe === 'whitish' ? 4 : 3} />
-      {robe !== 'classic' && <path d="M12 47 L50 47" stroke={hex} strokeWidth={robe === 'whitish' ? 4 : 2} opacity={robe === 'ombre' ? 0.6 : 1} />}
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">{robe === 'deep' ? <><stop offset="0.2" stopColor="#ffffff" /><stop offset="1" stopColor={hex} /></> : <><stop offset="0.3" stopColor="#fdfdfb" /><stop offset="1" stopColor={hex} /></>}</linearGradient>
+      </defs>
+      <path d={coat} fill={fill} stroke="#5b4a6e" strokeWidth="2" strokeLinejoin="round" />
+      {robe === 'deep' && <path d={coat} fill={`url(#${id})`} style={{ mixBlendMode: 'multiply' }} />}
+      <path d="M31 12 L31 52" stroke={line} strokeWidth={robe === 'whitish' || robe === 'midnight' ? 4 : 3} />
+      {robe !== 'classic' && <path d="M12 47 L50 47" stroke={line} strokeWidth={robe === 'whitish' || robe === 'midnight' ? 4 : 2} opacity={robe === 'ombre' ? 0.6 : 1} />}
     </svg>
   );
 }
@@ -88,7 +93,7 @@ export function FittingUi({ draft, tab, onTab, onPick, onSave, onRevert, onLeave
           </Chip>
         ))}
         {tab === 'robe' && ROBE_IDS.map((r) => (
-          <Chip key={r} testId={r} on={(draft.robe ?? DEFAULT_ROBE) === r} label={ROBE_JA[r]} onClick={() => onPick({ robe: r })}>
+          <Chip key={r} compact testId={r} on={(draft.robe ?? DEFAULT_ROBE) === r} label={ROBE_JA[r]} onClick={() => onPick({ robe: r })}>
             <RobeIcon robe={r} hex={MEMBER_COLORS[draft.colour].hex} />
           </Chip>
         ))}

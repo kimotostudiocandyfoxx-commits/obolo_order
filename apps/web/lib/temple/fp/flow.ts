@@ -20,7 +20,7 @@ export const viewOf = (s: StepId): View => (isFirstPerson(s) ? 'fp' : s === 'fit
 /** the area (scene) each step lives in: the gate front, or the hall (the fitting room is a part of the hall scene) */
 export const areaOfStep = (s: StepId): 'gate' | 'hall' => (s === 'gate' || s === 'reception' || s === 'path' ? 'gate' : 'hall');
 
-/** robe: the robe pattern (classic / whitish / ombre); ABSENT = classic (so a saved avatar from before the choice stays byte-identical) */
+/** robe: the robe pattern (classic / whitish / ombre / deep / midnight); ABSENT = classic (so a saved avatar from before the choice stays byte-identical) */
 export type Avatar = { animal: ProfileAnimalId; colour: MemberColorId; look: LookId; robe?: RobeId };
 export const DEFAULT_AVATAR: Avatar = { animal: 'cat', colour: 'sakura', look: 'normal' };
 export type Net = 'idle' | 'saving' | 'error';
