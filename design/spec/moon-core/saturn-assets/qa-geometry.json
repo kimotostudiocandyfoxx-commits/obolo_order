@@ -1,0 +1,112 @@
+[
+ {
+  "file": "trike-body.glb",
+  "meshes": 1,
+  "prims": 1,
+  "materials": 1,
+  "tris": 5954,
+  "verts": 3766,
+  "bytes": 249924,
+  "tex": "1024x1024 jpeg alpha=false",
+  "size": [
+   0.787,
+   0.644,
+   1
+  ],
+  "baseY": 0,
+  "centre": [
+   0,
+   0
+  ],
+  "pieces": [
+   5954
+  ],
+  "floaters": 0,
+  "degenerate": 0,
+  "signedVolume": 0.2099,
+  "normalsAgree": "98.9%",
+  "uvRange": [
+   0,
+   1
+  ],
+  "mirrorX_pctOfLongest": {
+   "mean": 0.41,
+   "p95": 1.7,
+   "max": 5.02
+  }
+ },
+ {
+  "file": "my-record-house.glb",
+  "meshes": 1,
+  "prims": 1,
+  "materials": 1,
+  "tris": 4253,
+  "verts": 3742,
+  "bytes": 343760,
+  "tex": "1024x1024 jpeg alpha=false",
+  "size": [
+   2.624,
+   3.6,
+   2.827
+  ],
+  "baseY": 0,
+  "centre": [
+   -0.012,
+   0.015
+  ],
+  "pieces": [
+   4253
+  ],
+  "floaters": 0,
+  "degenerate": 0,
+  "signedVolume": 4.3732,
+  "normalsAgree": "97.1%",
+  "uvRange": [
+   0,
+   1
+  ],
+  "mirrorX_pctOfLongest": {
+   "mean": 1.93,
+   "p95": 5,
+   "max": 6.37
+  }
+ },
+ {
+  "file": "fav-cottage.glb",
+  "meshes": 1,
+  "prims": 1,
+  "materials": 1,
+  "tris": 3133,
+  "verts": 2854,
+  "bytes": 297196,
+  "tex": "1024x1024 jpeg alpha=false",
+  "size": [
+   2.648,
+   1.9,
+   2.118
+  ],
+  "baseY": 0,
+  "centre": [
+   0.016,
+   -0.317
+  ],
+  "pieces": [
+   2933,
+   108,
+   92
+  ],
+  "floaters": 0,
+  "degenerate": 0,
+  "signedVolume": 1.462,
+  "normalsAgree": "96.2%",
+  "uvRange": [
+   0,
+   1
+  ],
+  "mirrorX_pctOfLongest": {
+   "mean": 2.85,
+   "p95": 5,
+   "max": 7.1
+  }
+ }
+]
