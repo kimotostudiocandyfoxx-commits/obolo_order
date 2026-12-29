@@ -101,8 +101,8 @@ export const bridgeZoneOf = (plateId: string) => ({ center: Math.PI / 2, half: B
 export const inZoneOf = (plateId: string, theta: number, pad = 0): boolean => { const z = bridgeZoneOf(plateId); let d = (theta - z.center) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= z.half + pad; };
 /** the way to a record's door: a leading point on the sand 4 u beyond the ramp foot on the centre line, then straight along the centre line up the bridge to the door */
 export const doorRoute = (plateId: string): { x: number; z: number }[] => { const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId]; return [{ x: p.cx, z: p.cz + b.zFoot + 4 }, { x: p.cx, z: p.cz + b.zDoor }]; };
-/** the ceiling the chase camera must stay under while it is beneath a deck (underside minus a margin); Infinity elsewhere */
-export function cameraCeiling(x: number, z: number): number { for (const p of ALL_PLATES) { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; if (lz >= b.zDescent - 0.5 && lz <= b.zRampTop + 0.4 && Math.abs(lx) <= halfWAt(b, lz) + 1.6) return b.top - b.thick - 0.25; } return Infinity; }
+/** the ceiling the chase camera must stay under while it is under / beside a deck (underside minus a margin); Infinity elsewhere */
+export function cameraCeiling(x: number, z: number): number { for (const p of ALL_PLATES) { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; if (lz >= b.zDescent - 0.5 && lz <= b.zRampTop + 2.5 && Math.abs(lx) <= halfWAt(b, lz) + 8) return b.top - b.thick - 0.25; /* the camera at the deck's own height would see its top edge-on as a wall: it ducks below the underside from 8 u before the deck */ } return Infinity; }
 
 // ---- My Record's bridge under the names the rest of the code already uses ----
 const MYB = BRIDGES.my;
