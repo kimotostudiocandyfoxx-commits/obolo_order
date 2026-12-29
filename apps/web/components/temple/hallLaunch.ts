@@ -1,3 +1,4 @@
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import * as THREE from 'three';
 import { getBrushCover, type BrushCover } from '@/components/moon3d/brushCover';
 import { createRocketFx, type RocketFx } from '@/components/moon3d/rocketFx';
@@ -201,7 +202,7 @@ export function createHallLaunch(c: HallLaunchCtx) {
       return true;
     },
     /** the frame step (the world calls it every frame while active) */
-    frame: (dt: number) => step(dt),
+    frame: (dt: number) => step(dt * ROCKET_SPEED), // the live clock at the shared rocket pace (at(t) scrubs unchanged)
     /** the camera for this frame: the pure launch camera over the walking camera captured at the press (returns null when no launch is playing) */
     camera(): Cam | null {
       const L = run; if (!L || c.reduced) return null;

@@ -23,7 +23,6 @@ import { useGekioshi } from './useGekioshi';
 import { inBluena, loadInbox } from '@/lib/gekioshi/inbox';
 import { MeadowFocus } from './cutin/MeadowFocus';
 import { useKeySteer } from '@/lib/input/parity';
-import { MeadowHint } from './MeadowHint';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
@@ -783,7 +782,6 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
           <button onClick={() => hud.preview && keepFriend(st, hud.preview.id)} style={{ ...token, background: '#f4a98a', color: '#fff', fontSize: 14 }}>しまう</button>
         </div>
       )}
-      {!inside && !seated && !hudOff && <MeadowHint />}
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}

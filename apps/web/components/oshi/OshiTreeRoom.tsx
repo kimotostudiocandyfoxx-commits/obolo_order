@@ -83,7 +83,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
   const [heartPop, setHeartPop] = useState(0);
   const [stats, setStats] = useState('');
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
-  const seenHints = useRef(loadSettings().hints);
+  const seenHints = useRef(true); // (the hand hints are removed: owner 2026-12-29)
   // the exit through the skylight (owner 12/19): the camera glides to the window, the sashes open, on into the daylight, then the wipe;
   // a touch skips it; reduced motion = a quick fade to daylight
   const [cine, setCine] = useState<'' | 'run' | 'fade'>('');

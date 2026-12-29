@@ -29,6 +29,7 @@ import { Warp, type WarpFrom } from '@/components/player/stage';
 import { STAGE } from '@/lib/player/stage';
 import { PICKER_INK, openPlanets, planetPicture, type PickerPlanet } from '@/lib/planetPicker/config';
 import { getBrushCover, releaseBrushCover } from '@/components/moon3d/brushCover';
+import { atRocketPace } from '@/lib/moon3d/rocketSpeed';
 import { arrivalArm } from '@/lib/moon3d/arrival';
 
 /**
@@ -196,14 +197,14 @@ export function TempleHall() {
   const startLaunch = useCallback(() => { if (launchingRef.current || sheetRef.current) return; wref.current?.launch.start(); }, []);
   startLaunchRef.current = startLaunch;
   // the chooser is up under the cover: lift the cover (the Moon's arrival does the same)
-  useEffect(() => { if (picker) void getBrushCover()?.animate(1, 0, 1700); }, [picker]);
+  useEffect(() => { if (picker) void getBrushCover()?.animate(1, 0, atRocketPace(1700)); }, [picker]);
   // the chooser closed (no planet picked): paint the cover again, put the hall back under it (the glass whole, the rocket on its dais), lift the cover
   const closePicker = useCallback(async () => {
     const b = getBrushCover();
-    await b?.animate(0, 1, 1200);
+    await b?.animate(0, 1, atRocketPace(1200));
     if (!aliveRef.current) return;
     setPicker(false); wref.current?.launch.restore();
-    await b?.animate(1, 0, 1800);
+    await b?.animate(1, 0, atRocketPace(1800));
   }, []);
   const goPlanet = useCallback((to: PickerPlanet, rect: DOMRect | null) => {
     if (to === 'moon') { try { arrivalArm(window.sessionStorage, 'earth'); } catch { /* no storage */ } } // the Moon plays its ARRIVAL: the rocket lands, the animal walks out (lib/moon3d/arrival.ts)

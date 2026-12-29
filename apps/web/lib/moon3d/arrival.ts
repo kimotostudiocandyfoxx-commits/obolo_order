@@ -14,7 +14,7 @@ import type { V3 } from './rocket';
  *
  * Reduced motion: no descent, the rocket is already on its pad; the door and the walk are the same, quick.
  */
-export const ARR = { HOLD: 1.0, DESC: 4.2, LAND: 1.0, GIVE: 0.45, OUT_MAX: 25, U0: 0.36 } as const;
+export const ARR = { HOLD: 0, DESC: 4.2, LAND: 1.0, GIVE: 0.45, OUT_MAX: 25, U0: 0.36 } as const;
 /** touchdown time (s) and the base puffs' times (touchdown, then a little after) */
 export const TOUCH_AT = ARR.HOLD + ARR.DESC;
 export const ARR_PUFFS = [TOUCH_AT, TOUCH_AT + 0.14, TOUCH_AT + 0.34] as const;

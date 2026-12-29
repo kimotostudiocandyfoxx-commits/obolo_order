@@ -1,3 +1,4 @@
+import { ROCKET_SPEED } from '@/lib/moon3d/rocketSpeed';
 import * as THREE from 'three';
 import { loadRocketGlb, buildRocket, type RocketBuild } from '@/components/moon3d/rocketModel';
 import { createRocketFx, type RocketFx } from '@/components/moon3d/rocketFx';
@@ -34,11 +35,16 @@ export const LANDING_YAW = Math.PI + 0.3;
 /** the animal's drawn height (the rider hero is 2.9) and the walking speed (world units / s) */
 export const LANDING_FIG_H = 2.7, LANDING_WALK = 4.3;
 
+/** the ground plane (y = 0) clips whatever is below it: a rocket sinking into / rising out of the floor shows only the part above (owner 2026-12-29: full size, no shrinking). The renderer needs localClippingEnabled (MeadowCanvas). */
+export const GROUND_CLIP = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02);
+export function clipAtGround(root: THREE.Object3D) {
+  root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; for (const x of Array.isArray(m.material) ? m.material : [m.material]) { x.clippingPlanes = [GROUND_CLIP]; x.needsUpdate = true; } });
+}
 /** the camera's right (x, z) in the ground plane: the strokes' angles and drift use it (plazaFx.ts does the same) */
 export function brushBasis(cam: THREE.Camera): { rx: number; rz: number } { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; return { rx: e[0] / l, rz: e[2] / l }; }
 /** burst `i` of the rocket's big vanish: the strokes peel it from the base upward over and round the whole rocket (bands rise with i) */
 export function bigVanish(bfx: ReturnType<typeof createBrushFx>, at: RocketPlace, i: number, b: { rx: number; rz: number }) {
-  bfx.vanish(at.x, at.h * 0.1 * (i % 5), at.z, at.h * 0.7, JUPITER_PAL, b, VANISH_BIG);
+  bfx.vanish(at.x, 0.05, at.z, at.h * 0.16, JUPITER_PAL, b, VANISH_BIG); // from the GROUND round the footprint, flying up and out
 }
 export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispose(): void }>(x: T) => T; cam: THREE.Camera; spec: LandingSpec | null; reduced: boolean; place: (x: number, z: number) => void; showHero: () => void; onEvent?: (ev: ArrEvent | 'begin' | 'vanished') => void }): Landing {
   const { scene } = o;
@@ -62,6 +68,7 @@ export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispos
     if (gone || !data) { if (!data) { o.showHero(); doneAll = true; } return; }
     rocket = buildRocket(data, ctxAt, (m) => m, { reduced: o.reduced });
     rocket.group.rotation.y = LANDING_YAW;
+    clipAtGround(rocket.group);
     rocketVisible = true;
     scene.add(rocket.group);
     play = createRocketPlay({
@@ -97,11 +104,10 @@ export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispos
     }
     // the rocket sinks into the ground with the brush strokes once the animal has been handed over
     if (vanishT >= 0 && rocketVisible) {
-      vanishT += dt;
+      vanishT += dt * ROCKET_SPEED;
       const h = LANDING_AT.h, p = vanishPose(vanishT);
       if (vanishPuffs < VANISH.strokeAt.length && vanishT >= VANISH.strokeAt[vanishPuffs] && !o.reduced) { const i = vanishPuffs++; bigVanish(bfx, LANDING_AT, i, basis()); if (i === 0) fx?.burst(LANDING_AT.x, 0.4, LANDING_AT.z, h * 0.3, false); }
-      rocket.group.position.y = -p.sink * h;
-      rocket.group.scale.setScalar(h * (1 - 0.35 * p.k));
+      rocket.group.position.y = -p.sink * h; // straight down at full size; the part under the floor is clipped
       if (p.k >= 1) { rocketVisible = false; rocket.group.visible = false; doneAll = true; o.onEvent?.('vanished'); }
     }
   };

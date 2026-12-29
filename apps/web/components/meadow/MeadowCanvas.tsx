@@ -175,6 +175,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     renderer.toneMapping = THREE.NoToneMapping;
     el.appendChild(renderer.domElement);
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
+    renderer.localClippingEnabled = true; // the rocket's ground plane (rocketLanding.ts clipAtGround): only materials that carry a clipping plane are affected
     const scene = new THREE.Scene();
     // Venus's cloud-terrace dusk (components/planet/dome): a warm peach sky and fog; every other planet keeps the meadow's
     const DOME = isDome();
