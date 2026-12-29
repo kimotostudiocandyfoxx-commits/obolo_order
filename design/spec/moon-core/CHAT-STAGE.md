@@ -504,3 +504,4 @@ Avatars are `SkinnedMesh`es with the common 27-bone rig (CHAT-3D.md section 12).
 * **Shoulder position, round 7**: the arm joint of all animals moved from [0.15, 0.57] to [0.16, 0.62] (natural shoulder at the robe yoke line); see `ANIMAL-RIG.md` "Shoulder position, round 7" and `chat-stage-sleeve/round7/`.
 * **Shoulder, rounds 8 / 9**: joint per animal at the hood line (y 0.66, x = robe shoulder edge + 3 cm) with a shoulder-cap chest weight; see ANIMAL-RIG.md.
 * **Material match, round 10**: smoother torso wall texture and restored sleeve fold shading from the old texels; see ANIMAL-RIG.md.
+* **Robe restoration, round 11**: hood / collar and robe back restored to the original (keep line, liner width / top / texel); see ANIMAL-RIG.md.
