@@ -1,5 +1,5 @@
 {
- "yen": 134.03,
+ "yen": 281.04,
  "totalCapYen": 400,
  "perRunCapYen": 150,
  "entries": [
@@ -92,6 +92,30 @@
    "kind": "image",
    "yen": 7.46,
    "usd": 0.048147
+  },
+  {
+   "id": "saturnH4",
+   "kind": "image",
+   "yen": 7.51,
+   "usd": 0.048427
+  },
+  {
+   "id": "saturnT2",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "saturnT1",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "saturnT3",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
   }
  ]
 }
