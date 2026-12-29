@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { enterIdle, enterStep, enterTap, doorTweenValue, type EnterState, type EnterGeo } from '@/lib/moon3d/rocket';
-import { BOOTH_DOOR_R, BOOTH_CLIP_R, DAIS_TOP, ROCKET_AT, ROCKET_YAW, boothEnterGeo, daisLift, rocketBoardCam, rocketEnterGeo, rocketHeroFx } from './boarding';
+import { BOOTH_FLOOR, BOOTH_PLINTH, BOOTH_STEP, boothLift, BOOTH_DOOR_R, BOOTH_CLIP_R, DAIS_TOP, ROCKET_AT, ROCKET_YAW, boothEnterGeo, daisLift, rocketBoardCam, rocketEnterGeo, rocketHeroFx } from './boarding';
 import { HALL, isWalkable } from './hall';
 import { SWAP_AT, SWAP_STAND } from './swap';
 
@@ -68,5 +68,17 @@ describe('the booth\'s doorway (the same machine, the cloth flap)', () => {
   it('in: walkTo, opening, goIn, closing, inside; out: openingOut, goOut, closingOut, idle', () => {
     const a = run(g, SWAP_STAND, 'tap'); expect(a.seen).toEqual(['walkTo', 'opening', 'goIn', 'closing', 'inside']);
     const b = run(g, g.inside, 'inside'); expect(b.seen).toEqual(['openingOut', 'goOut', 'closingOut', 'idle']);
+  });
+});
+
+describe('the walking surface in and round the booth (no sinking, no pops)', () => {
+  it('flat on the deck, a thin plinth step, then the dome\'s own step up to its floor; only upward toward the middle; no jump bigger than a few mm per cm', () => {
+    expect(boothLift(4)).toBe(0); expect(boothLift(2.7)).toBe(0); expect(boothLift(0)).toBeCloseTo(BOOTH_FLOOR, 3); expect(BOOTH_FLOOR).toBeCloseTo(BOOTH_PLINTH + BOOTH_STEP);
+    let prev = 0, worst = 0; for (let d = 4; d >= 0; d -= 0.01) { const y = boothLift(d); expect(y).toBeGreaterThanOrEqual(prev - 1e-9); worst = Math.max(worst, y - prev); prev = y; }
+    expect(worst).toBeLessThan(0.03); // per centimetre walked: the steepest part is a ramp, not a cliff
+  });
+  it('the door plane sits on the ramp, so the hero is already rising when it steps in; the clipped place is on the inner floor', () => {
+    expect(boothLift(BOOTH_DOOR_R)).toBeGreaterThan(0.05); expect(boothLift(BOOTH_DOOR_R)).toBeLessThan(BOOTH_FLOOR);
+    expect(boothLift(0.5)).toBeCloseTo(BOOTH_FLOOR, 3);
   });
 });

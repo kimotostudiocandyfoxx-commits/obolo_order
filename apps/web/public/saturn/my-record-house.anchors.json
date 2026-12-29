@@ -1,0 +1,38 @@
+{
+ "version": 1,
+ "unit": "1.0 = one rider figure height; the house is 3.6 tall (doll-house scale: the animals stand beside it, the door is ~1.05)",
+ "front": "+z",
+ "size": [
+  2.624,
+  3.6,
+  2.827
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.1,
+   0.85
+  ],
+  "width": 0.66,
+  "height": 1.05
+ },
+ "stepOff": [
+  0,
+  0,
+  1.4
+ ],
+ "horn": {
+  "mouth": [
+   0.17,
+   2.9,
+   0.1
+  ],
+  "radius": 0.95,
+  "note": "the bell mouth opens towards +z and up; approximate (bounding box of the horn)"
+ },
+ "pivot": "centre of the cabinet walls on y=0 (the boardwalk / ground record are NOT in the model: the lab / world supplies the round My Record)",
+ "budget": {
+  "tris": 4253,
+  "draws": 1
+ }
+}

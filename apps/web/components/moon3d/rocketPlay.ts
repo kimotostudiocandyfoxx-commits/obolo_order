@@ -132,7 +132,7 @@ export function createRocketPlay(ctx: RocketPlayCtx) {
         if (!r.ev.includes('out')) return;
       } else {
         for (const ev of r.ev) {
-          if (ev === 'give') { const me1 = ctx.hero(), gy = ctx.bendY(me1.x, me1.z); ctx.puff(me1.x, gy + 0.35, me1.z, 1.7, true); ctx.puff(me1.x, gy + 0.7, me1.z, 1.3, false); }
+          // (no swap any more: the animal that walked out IS the controlled hero, so no cloud puff covers a hand-off)
           ctx.onArrival?.(ev);
         }
         if (arr.phase === 'done') arr = null;

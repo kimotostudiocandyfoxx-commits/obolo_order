@@ -27,6 +27,7 @@ import { useSwipeLeave } from '@/components/moon3d/useSwipeLeave';
 import { parseMicStyle } from '@/lib/moonchat/micMode';
 import { NOTE_UNAVAILABLE, micGate, noteForFault, pickMic, takeOutcome } from '@/lib/bati/micSel';
 import { Dictation, MAX_RESTARTS_IOS, speechStats, currentMicEnv, fakeRecognizer, recognizerCtor, type RecognizerCtor } from '@/lib/moonchat/speech';
+import { MADE_FAIL_NOTE, MADE_NOTE, saveMadeImage } from '@/lib/bati/makeToBluena';
 import { BluenaSheet } from '@/components/moonchat/BluenaSheet';
 import { AttachBubble } from '@/components/moonchat/AttachBubble';
 import { CardPreview, Round, WorkCardView, cardTitle, useCardPreview } from '@/components/moonchat/WorkCardView';
@@ -50,7 +51,9 @@ type Item =
   | { id: number; kind: 'me'; text: string; instant?: boolean; undo?: boolean; live?: boolean }
   | { id: number; kind: 'price'; mana: number; what: string; state: 'ask' | 'pressed' | 'ok' | 'no'; instant?: boolean }
   | { id: number; kind: 'result'; title: string; pic?: string; instant?: boolean; /** the version this result is in its creation thread (V1, V2...; one Bluena bundle per thread) */ ver?: number }
-  | { id: number; kind: 'cards'; cards: CardItem[]; instant?: boolean };
+  | { id: number; kind: 'cards'; cards: CardItem[]; instant?: boolean }
+  /** a small quiet line from the app (not Bati's voice): 「ブルーナに入れました」 */
+  | { id: number; kind: 'note'; text: string; instant?: boolean };
 
 const SAMPLE_CARDS: CardItem[] = [
   { id: 'a2', title: 'ゆめの海', kind: 'art', imageUrl: '/art/cover-ocean.jpg' },
@@ -139,6 +142,7 @@ function Mini({ it, base, preview, onRetract }: { it: Item; base: number; previe
   if (it.kind === 'me') return <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>{it.undo && <Undo onClick={() => onRetract(it.id)} />}{it.text ? <Line text={it.text} base={base} tone="me" instant /> : <span data-live style={{ fontSize: base, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>きいているよ…</span>}</div>;
   if (it.kind === 'bati') return <Line text={it.text} base={base} instant dim />;
   if (it.kind === 'price') return <div style={{ fontSize: base * 0.8, opacity: 0.8, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.mana}マナ・{it.state === 'ok' ? 'さくせい' : it.state === 'no' ? 'やめた' : 'いい？'}</div>;
+  if (it.kind === 'note') return <div data-made-note style={{ fontSize: base * 0.7, opacity: 0.8, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.text}</div>;
   if (it.kind === 'result') return <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: 0.8, color: CREAM, fontFamily: FONT, fontSize: base * 0.8 }}><CatPic size={base * 1.6} />{it.title}</div>;
   return <div style={{ textAlign: 'right' }}><AttachBubble items={it.cards} variant="bubble" side="me" seed={`b${it.id}`} maxW={210} delivery="sent" onOpen={preview} /></div>;
 }
@@ -160,6 +164,7 @@ function Inside({ items, base, onDecide, preview, onRetract, wipe }: { items: It
                 : it.kind === 'bati' ? <Line text={it.text} base={base} instant={it.instant} />
                 : it.kind === 'price' ? <PriceCard it={it} base={base} onDecide={onDecide} />
                 : it.kind === 'result' ? <ResultCard it={it} base={base} onOpen={preview} />
+                : it.kind === 'note' ? <div data-made-note role="status" style={{ fontSize: base * 0.72, color: CREAM, fontFamily: FONT, WebkitTextStroke: `3px ${NIGHT}`, paintOrder: 'stroke fill' }}>{it.text}</div>
                 : <AttachBubble items={it.cards} variant="bubble" side="me" seed={`b${it.id}`} maxW={210} delivery="sent" onOpen={preview} />}
             </BrushPlate>
           );
@@ -250,8 +255,15 @@ export default function BatiTalk({ overlay }: { overlay?: BatiOverlay } = {}) {
   const replies = useRef(0);
   const later = useCallback((f: () => void, ms: number) => { timers.current.push(window.setTimeout(f, ms)); }, []);
   const speakFor = useCallback((text: string) => { setSpeaking(true); later(() => setSpeaking(false), Math.min(3200, 600 + text.length * 120)); }, [later]);
+  // a picture Bati made goes into the member's Bluena (lib/bati/makeToBluena.ts; the generator is a fake for now); the chat says so in one quiet line
+  const madeKeys = useRef<Map<number, string>>(new Map());
+  const saveResult = (id: number, title: string) => {
+    const key = madeKeys.current.get(id) ?? `bm-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+    madeKeys.current.set(id, key);
+    void saveMadeImage({ title, key }).then((r) => { if (r.ok) { add({ kind: 'note', text: MADE_NOTE, instant: true }); window.dispatchEvent(new CustomEvent('bluenaChanged')); } else add({ kind: 'note', text: MADE_FAIL_NOTE, instant: true }); });
+  };
   type NewItem = Item extends infer T ? (T extends { id: number } ? Omit<T, 'id'> : never) : never;
-  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); babbleFor(it.text); } return id; }, [speakFor, babbleFor]);
+  const add = useCallback((it: NewItem): number => { const id = nextId.current++; setItems((l) => [...l, { ...it, id } as Item]); if (it.kind === 'bati') { speakFor(it.text); const t = spokenText(it, cleanForSpeech); if (t) vq.current?.say(BATI_VOICE_ID, t); babbleFor(it.text); } if (it.kind === 'result' && !it.instant && !scripted.current) saveResult(id, it.title); return id; }, [speakFor, babbleFor]); // eslint-disable-line react-hooks/exhaustive-deps
   const decide = useCallback((id: number, ok: boolean, fromScript = false) => {
     setItems((l) => l.map((x) => (x.id === id && x.kind === 'price' ? { ...x, state: ok ? 'ok' : 'no' } : x)));
     if (fromScript) return;

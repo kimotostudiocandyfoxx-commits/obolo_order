@@ -1,0 +1,110 @@
+{
+ "size": "820x1180",
+ "dsf": "1",
+ "q": "animal=wolf&colour=mint&look=soft&robe=midnight&rocket=0",
+ "frames": 47,
+ "stats": {
+  "draws": 13,
+  "tris": 30097,
+  "geometries": 23,
+  "textures": 25,
+  "programs": 34
+ },
+ "clips": {
+  "idle:idle": 24,
+  "walk:walk": 72,
+  "stop:walk": 12,
+  "run:turn": 1,
+  "run:walk": 10,
+  "run:run": 49,
+  "stop2:walk": 16,
+  "turn:walk": 36,
+  "stop3:walk": 12,
+  "emote:walk": 7,
+  "emote:idle": 37
+ },
+ "walkSpeed": 1.74,
+ "runSpeed": 2.674,
+ "walkV": 1.513,
+ "runV": 2.325,
+ "speedMismatchWalk": 0.000604229607250521,
+ "speedMismatchRun": 0.0007513661202184965,
+ "footSlideBySeg": {
+  "idle": {
+   "n": 46,
+   "meanPerFrame": 0.0049,
+   "max": 0.0183,
+   "travelPerStancePair": 0,
+   "slideOverTravel": null,
+   "maxReachErr": 0.0022
+  },
+  "walk": {
+   "n": 65,
+   "meanPerFrame": 0.0069,
+   "max": 0.0721,
+   "travelPerStancePair": 0.067,
+   "slideOverTravel": 0.103,
+   "maxReachErr": 0
+  },
+  "stop": {
+   "n": 12,
+   "meanPerFrame": 0.0012,
+   "max": 0.0048,
+   "travelPerStancePair": 0.0283,
+   "slideOverTravel": 0.042,
+   "maxReachErr": 0
+  },
+  "run": {
+   "n": 32,
+   "meanPerFrame": 0.0265,
+   "max": 0.1406,
+   "travelPerStancePair": 0.0934,
+   "slideOverTravel": 0.284,
+   "maxReachErr": 0
+  },
+  "stop2": {
+   "n": 15,
+   "meanPerFrame": 0.0017,
+   "max": 0.0058,
+   "travelPerStancePair": 0.0244,
+   "slideOverTravel": 0.07,
+   "maxReachErr": 0
+  },
+  "turn": {
+   "n": 32,
+   "meanPerFrame": 0.0149,
+   "max": 0.1025,
+   "travelPerStancePair": 0.0628,
+   "slideOverTravel": 0.238,
+   "maxReachErr": 0
+  },
+  "stop3": {
+   "n": 12,
+   "meanPerFrame": 0.0014,
+   "max": 0.0068,
+   "travelPerStancePair": 0.0282,
+   "slideOverTravel": 0.05,
+   "maxReachErr": 0
+  },
+  "emote": {
+   "n": 46,
+   "meanPerFrame": 0.0011,
+   "max": 0.0068,
+   "travelPerStancePair": 0.0013,
+   "slideOverTravel": 0.83,
+   "maxReachErr": 0.0007
+  }
+ },
+ "footSlideSteady": {
+  "stanceFramePairs": 83,
+  "meanPerFrame": 0.00166,
+  "maxPerFrame": 0.0093,
+  "slideOverTravel": 0.0202
+ },
+ "footSlide": {
+  "stanceFramePairs": 260,
+  "meanPerFrame": 0.008108554060575653,
+  "maxPerFrame": 0.14063517160436084,
+  "slideOverTravel": 0.2015932943437707
+ }
+}

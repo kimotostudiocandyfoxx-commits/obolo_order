@@ -1,0 +1,34 @@
+{
+ "rocketUp": {
+  "cpuMs": 4.946940185305878,
+  "intro": 1,
+  "draws": 37,
+  "tris": 73741,
+  "fps": 10.64756557932436,
+  "worstFrameMs": 100,
+  "heroReady": true,
+  "hallTris": 51837,
+  "geometries": 38,
+  "textures": 26,
+  "mode": "overhead",
+  "step": "rocket"
+ },
+ "swapWorst": {
+  "draws": 38,
+  "tris": 75037
+ },
+ "boothUp": {
+  "cpuMs": 1.6006053777511513,
+  "intro": 1,
+  "draws": 35,
+  "tris": 74109,
+  "fps": 10.477188303647953,
+  "worstFrameMs": 99.90000000000146,
+  "heroReady": true,
+  "hallTris": 51837,
+  "geometries": 44,
+  "textures": 27,
+  "mode": "overhead",
+  "step": "rocket"
+ }
+}

@@ -9,7 +9,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isServerId = (id: string): boolean => UUID.test(id);
 
 const browseItem = (i: CoreBluenaItem): BrowseItem => ({
-  id: i.id, title: i.title, kind: i.kind, imageUrl: i.imageUrl, audioUrl: i.audioUrl, author: i.author, planet: i.planet, mine: i.source === 'made', bytes: i.bytes,
+  id: i.id, title: i.title, kind: i.kind, imageUrl: i.imageUrl, audioUrl: i.audioUrl, author: i.author, planet: i.planet, mine: i.source === 'made', bytes: i.bytes, ...(i.fly ? { fly: i.fly } : {}), ...(i.authorId ? { authorId: i.authorId } : {}),
 });
 
 /** the core's shelf -> the browser's library: the two fixed rows first (bottom first), then the member's folders in the core's order */

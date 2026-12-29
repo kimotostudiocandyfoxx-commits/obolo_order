@@ -108,6 +108,8 @@ export async function purgeUser(d: PurgeDeps, userId: string): Promise<boolean> 
     await x(sql`DELETE FROM collect_folder_items WHERE work_id IN (SELECT id FROM works WHERE owner_id = ${U})`);
     await x(sql`DELETE FROM collect_folders WHERE user_id = ${U}`);
     await x(sql`DELETE FROM collect_lists WHERE user_id = ${U}`);
+    await x(sql`DELETE FROM saturn_seen WHERE user_id = ${U} OR work_id IN (SELECT id FROM works WHERE owner_id = ${U})`);
+    await x(sql`DELETE FROM saturn_oshi_genres WHERE user_id = ${U}`);
     await x(sql`DELETE FROM placements WHERE user_id = ${U}`);
     await x(sql`DELETE FROM placement_state WHERE user_id = ${U}`);
     await x(sql`UPDATE works SET deleted_at = coalesce(deleted_at, ${nowIso}::timestamptz), title = '', cover_media_id = NULL, tags = '{}'::text[], category_id = NULL, pinned = false WHERE owner_id = ${U}`);
