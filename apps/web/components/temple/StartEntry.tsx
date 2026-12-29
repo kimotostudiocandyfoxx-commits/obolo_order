@@ -40,7 +40,7 @@ function Page({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The host of the REAL start (CONSISTENCY-PLAN G16, TEMPLE-START.md section 19). It decides who is here, then runs `TempleStart` on the core:
+ * The host of the REAL start (CONSISTENCY-PLAN G16, TEMPLE-START.md section 21). It decides who is here, then runs `TempleStart` on the core:
  *   not signed in -> /login (comes back here) · profile not complete -> the story from the gate (or where this member's saved progress says) · complete + an unfinished story of this member on this device -> resume
  *   · complete + ?revisit=1 -> the fitting-room revisit (the story starts overhead at the rocket with the avatar the profile has; 「きがえる」 opens the room; the progress is not stored)
  *   · complete, nothing to resume -> /enter (the app).

@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * The temple start as the REAL entry (/temple/start, design/spec/moon-core/TEMPLE-START.md section 19) on a STUBBED core: the page's own requests to the core are answered by `page.route`
+ * The temple start as the REAL entry (/temple/start, design/spec/moon-core/TEMPLE-START.md section 21) on a STUBBED core: the page's own requests to the core are answered by `page.route`
  * (a stateful GET / PUT /v1/me/profile + GET /v1/profile/options), so the two PUTs, the resume, the revisit and the routing can be checked without a core process.
  *   NEXT_PUBLIC_CORE_URL=http://127.0.0.1:8081 pnpm dev   (any build that has the core URL)
  *   E2E_BASE=http://localhost:3881 E2E_CORE_URL=http://127.0.0.1:8081 PW_CHROMIUM=/path/to/chrome pnpm exec playwright test e2e/start-entry.spec.ts --workers=1

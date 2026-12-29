@@ -26,7 +26,8 @@ export interface BluenaCtx {
 type CollectRow = typeof collects.$inferSelect;
 type WorkRow = typeof works.$inferSelect;
 type MediaRow = typeof media.$inferSelect;
-const RELEASED: WorkKind[] = ['art', 'song'];
+/** the kinds a member can keep (voice joins with Saturn: a voice can only exist once Saturn is open, so this list is safe to keep ahead of the flag) */
+const RELEASED: WorkKind[] = ['art', 'song', 'voice'];
 
 // ---- reading the shelf -------------------------------------------------------------------------------------------------------------
 
@@ -60,7 +61,7 @@ async function workBits(db: Db, rows: WorkRow[]): Promise<Map<string, WorkBits>>
   const mm = await mediaMap(db, ids);
   for (const r of rows) {
     const refs = byKey.get(`${r.id}:${r.currentVersion}`)?.mediaRefs ?? [];
-    const mainRole = r.kind === 'song' ? 'audio' : 'main';
+    const mainRole = r.kind === 'song' || r.kind === 'voice' ? 'audio' : 'main';
     const main = refs.find((x) => x.role === mainRole);
     const cov = r.coverMediaId ?? refs.find((x) => x.role === 'cover')?.mediaId;
     const mainRow = main ? mm.get(main.mediaId) : undefined;
@@ -73,13 +74,14 @@ async function workBits(db: Db, rows: WorkRow[]): Promise<Map<string, WorkBits>>
 
 function workItem(base: string, w: WorkRow, bits: WorkBits | undefined, o: { id: string; source: 'made' | 'collected'; author: string; at: Date; fromMessage: string | null }): BluenaItemDto | null {
   if (!bits?.main) return null;
-  const kind = w.kind as 'art' | 'song';
+  const kind = w.kind as 'art' | 'song' | 'voice';
   const url = (m: MediaRow | undefined) => (m ? mediaUrl(base, m.storageKey) : undefined);
   return {
     id: o.id, source: o.source, kind, title: w.title,
     imageUrl: kind === 'art' ? url(bits.main) : url(bits.cover ?? undefined),
-    ...(kind === 'song' ? { audioUrl: url(bits.main) } : {}),
+    ...(kind === 'song' || kind === 'voice' ? { audioUrl: url(bits.main) } : {}),
     author: o.author, authorId: w.ownerId, planet: planetOfKind[kind], bytes: bits.bytes, at: o.at.getTime(), fromMessage: o.fromMessage,
+    ...(o.source === 'made' ? { fly: w.takenBackAt ? ('back' as const) : w.postedAt ? ('posted' as const) : ('ready' as const) } : {}),
   };
 }
 
@@ -164,7 +166,7 @@ export async function collectFromMessage(c: BluenaCtx, userId: string, messageId
   if (!m.senderId || m.senderId === userId) throw new CoreError('BAD_REQUEST', 'Only what a friend sent can be kept from a chat');
   const [again] = await c.db.select().from(collects).where(and(eq(collects.userId, userId), eq(collects.sourceMessageId, m.id))).limit(1);
   if (again) return { item: await itemOf(c, userId, again.id), already: true };
-  let spec: { workId: string | null; mediaId: string | null; kind: 'art' | 'song' | 'image'; title: string; planet: string | null };
+  let spec: { workId: string | null; mediaId: string | null; kind: 'art' | 'song' | 'voice' | 'image'; title: string; planet: string | null };
   if (m.kind === 'image' && m.mediaId) {
     const [md] = await c.db.select().from(media).where(and(eq(media.id, m.mediaId), eq(media.state, 'ready'))).limit(1);
     if (!md) throw new CoreError('BAD_REQUEST', 'The file is not available');
@@ -174,7 +176,7 @@ export async function collectFromMessage(c: BluenaCtx, userId: string, messageId
     if (!w || !RELEASED.includes(w.kind as WorkKind)) throw new CoreError('BAD_REQUEST', 'The work is not available');
     const [same] = await c.db.select().from(collects).where(and(eq(collects.userId, userId), eq(collects.workId, w.id))).limit(1);
     if (same) return { item: await itemOf(c, userId, same.id), already: true }; // kept earlier from a planet: that copy stays its own
-    spec = { workId: w.id, mediaId: null, kind: w.kind as 'art' | 'song', title: w.title, planet: planetOfKind[w.kind as WorkKind] };
+    spec = { workId: w.id, mediaId: null, kind: w.kind as 'art' | 'song' | 'voice', title: w.title, planet: planetOfKind[w.kind as WorkKind] };
   } else throw new CoreError('BAD_REQUEST', 'This message has nothing to keep');
   await assertRoom(c, userId);
   const id = uuidv7(c.clock().getTime());

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { WORK_KINDS } from './planets';
+import { SaturnGenreIdSchema } from './genres';
 
 /**
  * Money shapes shared by core and the web adapter (CORE-DESIGN §1, §5, §5a; DECISIONS #7, #8, #12, #14, #15).
@@ -144,6 +145,8 @@ export const WorkCreateBody = z.object({
   coverMediaId: z.guid().optional(),
   tags: z.array(z.string().min(1).max(40)).max(12).default([]),
   categoryId: z.string().max(64).optional(),
+  /** voice only: the genre id picked when posting (default 'murmur'); any other kind refuses it */
+  genre: SaturnGenreIdSchema.optional(),
   /** song: seconds and highlight; defaults from the probe */
   payload: z
     .object({
