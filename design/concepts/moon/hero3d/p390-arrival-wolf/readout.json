@@ -1,0 +1,152 @@
+{
+ "size": "390x844",
+ "dsf": "3",
+ "q": "animal=wolf&colour=mint&look=soft&robe=ombre",
+ "phases": [
+  {
+   "at": 0,
+   "phase": "descend",
+   "t": 0.041666666666666685,
+   "shown": false,
+   "kind": "animal",
+   "clip": "idle",
+   "v": 0,
+   "x": -3.1245177496641774,
+   "z": 3.0083277342330055,
+   "yaw": 3.141592653589793,
+   "scale": 0.000030291521990740768,
+   "door": 0
+  },
+  {
+   "at": 5.17,
+   "phase": "land",
+   "t": 5.2083333333333375,
+   "shown": false,
+   "kind": "animal",
+   "clip": "idle",
+   "v": 0,
+   "x": -3.1245177496641774,
+   "z": 3.0083277342330055,
+   "yaw": 3.141592653589793,
+   "scale": 0.001,
+   "door": 0
+  },
+  {
+   "at": 6.17,
+   "phase": "out",
+   "t": 0,
+   "shown": false,
+   "kind": "animal",
+   "clip": "idle",
+   "v": 0,
+   "x": -3.1245177496641774,
+   "z": 3.0083277342330055,
+   "yaw": 3.141592653589793,
+   "scale": 0.0009000000000000001,
+   "door": 0.21208847736625647
+  },
+  {
+   "at": 8.38,
+   "phase": "give",
+   "t": 0,
+   "shown": true,
+   "kind": "animal",
+   "clip": "walk",
+   "v": 0.13813186286971987,
+   "x": -4.216183046142856,
+   "z": 1.195926720164807,
+   "yaw": 3.683625919610117,
+   "scale": 1,
+   "door": 0.00008573388203025889
+  },
+  {
+   "at": 8.83,
+   "phase": null,
+   "t": 0,
+   "shown": true,
+   "kind": "animal",
+   "clip": "idle",
+   "v": 0.021077316862469306,
+   "x": -4.231709944902049,
+   "z": 1.170148702720019,
+   "yaw": 3.683625919610117,
+   "scale": 1,
+   "door": 0
+  }
+ ],
+ "shownAtPhase": {
+  "descend": false,
+  "land": false,
+  "out": true,
+  "give": true,
+  "null": true
+ },
+ "handoff": {
+  "phase": null,
+  "t": 0,
+  "shown": true,
+  "kind": "animal",
+  "clip": "idle",
+  "v": 7.41815649653829e-7,
+  "x": -4.234505682941326,
+  "z": 1.1655071715897414,
+  "yaw": 3.683625919610117,
+  "scale": 1,
+  "door": 0
+ },
+ "afterWalk": {
+  "phase": null,
+  "t": 0,
+  "shown": true,
+  "kind": "animal",
+  "clip": "walk",
+  "v": 1.5132288007227739,
+  "x": -6.577072692354697,
+  "z": 1.1655070589742365,
+  "yaw": 4.712373039424307,
+  "scale": 1,
+  "door": 0
+ },
+ "heroInside": {
+  "phase": null,
+  "t": 0,
+  "shown": false,
+  "kind": "animal",
+  "clip": "idle",
+  "v": 0,
+  "x": -3.1245177496641774,
+  "z": 3.0083277342330055,
+  "yaw": 0.5015310713626353,
+  "scale": 0.0009000000000000001,
+  "door": 0
+ },
+ "stages": [
+  "walkTo",
+  "opening",
+  "goIn",
+  "closing",
+  "inside",
+  "openingOut",
+  "goOut",
+  "closingOut",
+  "idle"
+ ],
+ "end": {
+  "phase": null,
+  "t": 0,
+  "shown": true,
+  "kind": "animal",
+  "clip": "idle",
+  "v": 0.04175578121135949,
+  "x": -4.228967015348906,
+  "z": 1.1747025603169143,
+  "yaw": -2.5988979061029154,
+  "scale": 1,
+  "door": 0
+ },
+ "peak": {
+  "draws": 19,
+  "tris": 33749
+ },
+ "frames": 125
+}

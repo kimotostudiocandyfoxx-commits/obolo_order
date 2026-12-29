@@ -679,3 +679,20 @@
 - 2026-12-29T07:02 saturn: saturnI: image ok ¥7.55 (cost field 0.048732) 1536x1024, 408082 bytes (ledger ¥101.25)
 - 2026-12-29T07:03 saturn: saturnN: image ok ¥9.32 (cost field 0.060146) 1024x1536, 446736 bytes (ledger ¥110.57)
 - 2026-12-29T07:03 saturn: run done: ¥46.5; ledger ¥110.57 of ¥400
+- 2026-12-29T07:22 saturn: 3 job(s) to make: saturnJ, saturnK, saturnM; estimate ¥25.8; run cap ¥100; ledger ¥110.57; total cap ¥400
+- 2026-12-29T07:23 saturn: saturnJ: image ok ¥7.58 (cost field 0.048882) 1536x1024, 204784 bytes (ledger ¥118.15)
+- 2026-12-29T07:23 saturn: saturnK: image ok ¥8.42 (cost field 0.054309) 1536x1024, 263096 bytes (ledger ¥126.57)
+- 2026-12-29T07:24 saturn: saturnM: image ok ¥7.46 (cost field 0.048147) 1024x1536, 307892 bytes (ledger ¥134.03)
+- 2026-12-29T07:24 saturn: run done: ¥23.5; ledger ¥134.03 of ¥400
+- 2026-12-29T07:35 saturn: 1 job(s) to make: saturnH4; estimate ¥8.6; run cap ¥150; ledger ¥134.03; total cap ¥400
+- 2026-12-29T07:35 saturn: saturnH4: image ok ¥7.51 (cost field 0.048427) 1536x1024, 145618 bytes (ledger ¥141.54)
+- 2026-12-29T07:35 saturn: run done: ¥7.5; ledger ¥141.54 of ¥400
+- 2026-12-29T07:36 saturn: 1 job(s) to make: saturnT2; estimate ¥46.5; run cap ¥150; ledger ¥141.54; total cap ¥400
+- 2026-12-29T07:37 saturn: saturnT2: tripo ok 1345872 bytes, cost $0.3 = ¥46.5 (ledger ¥188.04)
+- 2026-12-29T07:37 saturn: run done: ¥46.5; ledger ¥188.04 of ¥400
+- 2026-12-29T07:38 saturn: 1 job(s) to make: saturnT1; estimate ¥46.5; run cap ¥150; ledger ¥188.04; total cap ¥400
+- 2026-12-29T07:39 saturn: saturnT1: tripo ok 717552 bytes, cost $0.3 = ¥46.5 (ledger ¥234.54)
+- 2026-12-29T07:39 saturn: run done: ¥46.5; ledger ¥234.54 of ¥400
+- 2026-12-29T07:40 saturn: 1 job(s) to make: saturnT3; estimate ¥46.5; run cap ¥150; ledger ¥234.54; total cap ¥400
+- 2026-12-29T07:42 saturn: saturnT3: tripo ok 1383596 bytes, cost $0.3 = ¥46.5 (ledger ¥281.04)
+- 2026-12-29T07:42 saturn: run done: ¥46.5; ledger ¥281.04 of ¥400

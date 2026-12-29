@@ -33,6 +33,10 @@ import { sofaVariantFrom } from '@/lib/moon3d/sofaGlb';
 import { loadCoreHeads, useFigBody } from '@/lib/core/coreHeads';
 import { buildCoreMoonWorld, coreSignedIn, coreMeId } from '@/lib/core/chat/coreMoonWorld';
 import { memberLookOf, pendingLook } from '@/lib/core/memberLook';
+import { avatarSpecOf, type AvatarSpec } from '@/lib/avatar/spec';
+import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
+import { LOOK_IDS } from '@/lib/profile/looksOverlay';
 import { warmLookArt } from '@/lib/core/warmLook';
 import { setStandInPool, KIT_MEMBERS, realStandInKit } from '@/lib/moon3d/friendSource';
 import { DEFAULT_ROBE_STYLE } from '@/lib/memberColor/robeRecolour';
@@ -111,6 +115,12 @@ const sameRing = (a: ChatRingFriend[], b: ChatRingFriend[]) => a.length === b.le
 /** the seated dome's planet view chosen last (kept for the session) */
 let lastDomePlanet = 'moon';
 /** lab hook (no core needed): ?head3d=<url of a head GLB>&fit=s,dy,dx,yaw wears that head on the hero with that fit (the stills of the stage-3B heads); absent = nothing changes */
+/** the lab's animal friends (?animals=1): 8 animals x 8 colours x 3 looks x 5 robe patterns, spread by the id so the crowd shows every kind */
+const LAB_ROBES = ['classic', 'whitish', 'ombre', 'deep', 'midnight'] as const;
+function labAnimalOf(id: string): AvatarSpec | null {
+  let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return avatarSpecOf({ animal: PROFILE_ANIMAL_IDS[h % PROFILE_ANIMAL_IDS.length], colour: MEMBER_COLOR_IDS[(h >> 3) % MEMBER_COLOR_IDS.length], look: LOOK_IDS[(h >> 6) % LOOK_IDS.length], robe: LAB_ROBES[(h >> 9) % LAB_ROBES.length] });
+}
 function labHead(q: URLSearchParams): string | null {
   const url = q.get('head3d');
   if (!url || !/^(\/|https:\/\/)/.test(url)) return null;
@@ -509,6 +519,10 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
       crater: craterFrom(params.get('crater')),
       friendSource: friendSourceFrom(params.get('friends')),
       member: params.get('member') ?? (coreOn && meId ? KIT_MEMBERS[realStandInKit(meId)] : 'p2'),
+      // the unified 3D ANIMAL hero + friends (Moon hero lane): the member's own spec (core), ?animal= ?colour= ?look= ?robe= (the lab); ?hero=moon|moonBody|avatar keeps the old figures; ?animals=1 (lab) dresses every friend as an animal
+      ...(params.get('hero') ? {} : { heroAnimal: params.get('animal') ? { animal: params.get('animal'), colour: params.get('colour') ?? 'sakura', look: params.get('look'), robe: params.get('robe') } : coreOn ? (() => { const sp = (heads.meLook ?? memberLookOf(meId ?? 'me', {}, true)).spec; return sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null; })() : null }),
+      friendAnimals: params.get('animals') === '0' ? undefined : coreOn ? (id: string) => memberLookOf(id, friendsRef.current.find((f) => f.userId === id) ?? {}).spec : params.get('animals') ? labAnimalOf : undefined,
+      liveAnimals: params.get('live') != null ? Math.max(0, Number(params.get('live')) || 0) : undefined,
       heroHead: heads.me?.m ?? labHead(params),
       heroRobe: heads.me?.mc ?? heads.meLook?.mc ?? (coreOn ? { color: memberColorOf(meId ?? 'me'), style: DEFAULT_ROBE_STYLE } : mcFromQuery(params)),
       ...(figBody ? { bodyProfile: FIG_BODY, friendRobes: robes } : {}),
