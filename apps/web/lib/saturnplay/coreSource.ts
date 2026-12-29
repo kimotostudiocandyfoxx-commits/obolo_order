@@ -8,12 +8,12 @@ import { SATURN_GENRES_LOCAL, type GenreId } from './config';
 import type { HeardResult, Orb, OrbPage, SaturnSource, SeenAction } from './types';
 
 const GENRES = new Set<string>(SATURN_GENRES_LOCAL.map((g) => g.id));
-type RawOrb = { workId: string; source: Orb['source']; author: { userId: string; displayName: string; avatarSpec: Record<string, unknown> | null }; genre: string; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string };
+type RawOrb = { workId: string; source: Orb['source']; author: { userId: string; displayName: string; avatarSpec: Record<string, unknown> | null }; genre: string; text?: string | null; caption?: string | null; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string };
 export type CoreOrbFeed = { rows: { rowId: string; orbs: RawOrb[] }[]; cursor: string | null };
 
 /** pure: the DTO to the scene's shapes (unknown genre -> dropped, an avatar spec the web cannot draw -> null = the silhouette) */
 export function mapFeed(f: CoreOrbFeed): OrbPage {
-  return { cursor: f.cursor, rows: f.rows.map((r) => ({ rowId: r.rowId, orbs: r.orbs.filter((o) => GENRES.has(o.genre)).map((o) => ({ workId: o.workId, source: o.source, author: { userId: o.author.userId, displayName: o.author.displayName, avatarSpec: o.author.avatarSpec ? avatarSpecOf(o.author.avatarSpec as Parameters<typeof avatarSpecOf>[0]) : null }, genre: o.genre as GenreId, durationSec: o.durationSec, postedAt: o.postedAt, flyUntil: o.flyUntil, sizeClass: o.sizeClass, mediaUrl: o.mediaUrl })) })).filter((r) => r.orbs.length > 0) };
+  return { cursor: f.cursor, rows: f.rows.map((r) => ({ rowId: r.rowId, orbs: r.orbs.filter((o) => GENRES.has(o.genre)).map((o) => ({ workId: o.workId, source: o.source, author: { userId: o.author.userId, displayName: o.author.displayName, avatarSpec: o.author.avatarSpec ? avatarSpecOf(o.author.avatarSpec as Parameters<typeof avatarSpecOf>[0]) : null }, genre: o.genre as GenreId, text: o.text ?? o.caption ?? null, durationSec: o.durationSec, postedAt: o.postedAt, flyUntil: o.flyUntil, sizeClass: o.sizeClass, mediaUrl: o.mediaUrl })) })).filter((r) => r.orbs.length > 0) };
 }
 /** what the app tells the core about an orb: finished maps to the existing `heard` (mark-only) until the core lane's `picked` / `finished` lands */
 export const seenBody = (a: SeenAction): { action: string } => ({ action: a === 'finished' ? 'heard' : a });

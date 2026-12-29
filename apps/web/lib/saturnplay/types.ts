@@ -6,7 +6,7 @@ export type OrbSource = 'friend' | 'oshi' | 'recent';
 export type Orb = {
   workId: string; source: OrbSource;
   author: { userId: string; displayName: string; avatarSpec: AvatarSpec | null };
-  genre: GenreId; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string;
+  genre: GenreId; /** the voice's own text (caption / transcript line): shown WITH the voice, always (owner 2026-12-29); null = the calm placeholder of its genre */ text?: string | null; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string;
 };
 export type OrbRow = { rowId: string; orbs: Orb[] };
 export type OrbPage = { rows: OrbRow[]; cursor: string | null };

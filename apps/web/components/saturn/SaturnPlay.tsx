@@ -8,40 +8,54 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLORS, type MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { ALL_PLATES, CAM, MY_PLATE, OSHI_PLATES, PLAY, START_POS, TRIKE_LEN, genreOf, type GenreId, type Plate } from '@/lib/saturnplay/config';
-import { createDrive, driveTo, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
+import { createDrive, driveTo, driveToHouse, jump, leave, nudgeLane, setLane, updateDrive } from '@/lib/saturnplay/drive';
 import { createCamera, stepCamera } from '@/lib/saturnplay/cameraDirector';
 import { afterCard, createPlan, pushRows, queuedFor, returnOrb, updatePlan } from '@/lib/saturnplay/orbPlan';
 import { audioPlaying, canCollect, cardAlpha, collectResult, createVoice, endVoice, failVoice, openVoice, progressOf, skipVoice, takeFx, tapCollect, tickVoice } from '@/lib/saturnplay/voiceFlow';
 import { fakeAudioUrl } from '@/lib/saturnplay/fakeFeed';
-import { swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
+import { swipeJump, swipeLaneStep, tapLaneStep } from '@/lib/saturnplay/lanes';
 import type { Orb, SaturnSource } from '@/lib/saturnplay/types';
-import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
+import { BluenaButton } from '@/components/moon/Bluena';
+import { createBluenaFollower } from '@/components/moon3d/bluenaModel';
+import { BLUENA_PICK_PX } from '@/lib/moon3d/bluena';
+import { openBluena } from '@/lib/bluena/api';
+import { followersOn } from '@/lib/follower/placement';
+import { coreActive, coreDevUser } from '@/lib/core/flag';
+import { coreSession } from '@/lib/core/session';
+import { voiceText } from '@/lib/saturnplay/voiceText';
 import { BEND, bendY } from '@/components/meadow/look';
+import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
+import { bend } from '@/components/meadow/look';
 import { createWorld, PLATE_TOP } from './world';
+/** where the Moon furniture group sits in the My Saturn world: slot (-5, 5) * (1.7 / 2.9) = (-2.9, 2.9) + this = (-4.0, 19.7): left of the road (wall at x -2), right of nothing else, the tonearm is on the other side */
+const FURN_SHIFT = { x: -1.1, z: 16.8 };
 import { createOrbField } from './orbField';
 import { loadTrikeRider } from './trike';
 
 export type SaturnPlayProps = { source: SaturnSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; mood?: 'day' | 'evening'; reducedMotion?: boolean; onExit?: () => void; skyUrl?: string; maxDpr?: number; /** QA: skip the rider load */ noRider?: boolean; /** lab / tests: show Bati + Bluena without the core (also ?followers=1) */ followers?: boolean };
-type Ui = { onPlate: boolean; plateId: string | null; mode: 'parked' | 'roam' | 'plate'; phase: string; orb: Orb | null; progress: number; elapsed: number; canCollect: boolean; alpha: number; toast: string | null; sheet: GenreId | null; dry: boolean; closed: boolean; reduced: boolean; veil: number; hint: boolean };
-const T = { run: 'はしる', leave: 'おりる', next: 'つぎへ', put: 'いれる', done: 'ブルーナに入れました', full: 'ブルーナがいっぱいです', fail: 'あとで もういちど', dry: 'いまは ぜんぶ きいたよ', calm: 'ゆったり', go: 'そこへいく', follow: '推しにする', unfollow: '推しをやめる', closed: 'まだ ひらいていないよ' };
-export type SaturnApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
+type Ui = { onPlate: boolean; plateId: string | null; mode: 'parked' | 'roam' | 'plate'; phase: string; orb: Orb | null; progress: number; elapsed: number; canCollect: boolean; alpha: number; toast: string | null; sheet: GenreId | null; dry: boolean; closed: boolean; reduced: boolean; veil: number; hint: boolean; at: 'house' | null; houseSheet: boolean };
+const T = { run: 'はしる', leave: 'おりる', next: 'つぎへ', put: 'いれる', done: 'ブルーナに入れました', full: 'ブルーナがいっぱいです', fail: 'あとで もういちど', dry: 'いまは ぜんぶ きいたよ', calm: 'ゆったり', go: 'そこへいく', follow: '推しにする', unfollow: '推しをやめる', closed: 'まだ ひらいていないよ', house: 'いえ', houseTitle: 'つぶやきの てんじ', houseSoon: 'じゅんびちゅう', back: 'もどる' };
+export type SaturnApi = { jump(): boolean; house(): void; step(sec: number, hz?: number): void; state(): Record<string, unknown>; run(): void; leave(): void; lane(d: -1 | 1): void; setLaneTo(u: -1 | 0 | 1): void; hold(b: boolean): void; tapCard(): void; skip(): void; openSheet(g: GenreId): void; goOshi(g: GenreId): void; setReduced(b: boolean): void; stats(): Record<string, unknown>; log(): unknown; flush(): Promise<void> };
 
 export function SaturnPlay(p: SaturnPlayProps) {
   const host = useRef<HTMLDivElement>(null); const cardIcon = useRef<HTMLCanvasElement>(null);
-  const [ui, setUi] = useState<Ui>({ onPlate: false, plateId: null, mode: 'parked', phase: 'closed', orb: null, progress: 0, elapsed: 0, canCollect: false, alpha: 1, toast: null, sheet: null, dry: false, closed: false, reduced: !!p.reducedMotion, veil: 0, hint: false });
+  const [ui, setUi] = useState<Ui>({ onPlate: false, plateId: null, mode: 'parked', phase: 'closed', orb: null, progress: 0, elapsed: 0, canCollect: false, alpha: 1, toast: null, sheet: null, dry: false, closed: false, reduced: !!p.reducedMotion, veil: 0, hint: false, at: null, houseSheet: false });
   const api = useRef<{ press: (k: string, a?: unknown) => void; icon: () => void } | null>(null);
-  const [oshi, setOshi] = useState<GenreId[]>([]);
+  const [oshi, setOshi] = useState<GenreId[]>([]); const [showBluena, setShowBluena] = useState(false); const voiceEl = useRef<HTMLDivElement>(null);
   /** where the rider is on screen (CSS px, h = its height): the follower layer (Bati chip at the trike's flank, Bluena over the shoulder) trails it */
-  const anchorRef = useRef<{ x: number; y: number; h: number } | null>(null);
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.RepeatWrapping;
     const world = createWorld(skyTex); if (p.mood === 'evening') world.setMood('evening'); void world.useGlb();
+    // the member's Moon furniture linked to Saturn stands left of My Record's entrance (decoration only; follows the Moon's layout). The slot is in plaza units (hero 2.9): drawn at 1.7/2.9 here.
+    const furn = mountPlanetFurniture({ scene: world.scene, planet: 'saturn', released: () => true, material: () => bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'furn') }); furn.group.scale.setScalar(TRIKE_LEN / 2.9); furn.group.position.set(FURN_SHIFT.x, 0, FURN_SHIFT.z); // PLANET_SLOTS.saturn stays (-5, 5) (its own rules keep slots near the origin); this scene shifts the whole group so the piece stands left of the entrance road, just outside the record's rim
     const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
     const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(tr.root);
+    const bluena = createBluenaFollower({ light: false }); world.scene.add(bluena.group); // the Moon's own 3D Bluena (a cloud with the moonstone), following the rider; Bati is the ride, so no Bati follower here
     const drive = createDrive(START_POS, Math.PI); const cam = createCamera(); const plan = createPlan(); const voice = createVoice();
-    const G = { drive, cam, plan, voice, time: 0, hold: false, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastPlate: null as Plate | null, y: 0, lean: 0, cursor: null as string | null, feedDone: false, feedBusy: false, toast: null as null | { text: string; until: number }, sheet: null as GenreId | null, hint: true, audio: null as HTMLAudioElement | null, audioOn: false, uiAt: 0, lastOut: null as ReturnType<typeof stepCamera> | null, closed: false, oshi: [] as GenreId[] };
+    const G = { drive, cam, plan, voice, time: 0, hold: false, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastPlate: null as Plate | null, y: 0, lean: 0, cursor: null as string | null, feedDone: false, feedBusy: false, toast: null as null | { text: string; until: number }, sheet: null as GenreId | null, hint: true, houseSheet: false, atSeen: false, audio: null as HTMLAudioElement | null, audioOn: false, uiAt: 0, lastOut: null as ReturnType<typeof stepCamera> | null, closed: false, oshi: [] as GenreId[], followers: false };
+    G.followers = !!p.followers || followersOn({ core: coreActive(), signedIn: !!coreSession.get() || !!coreDevUser(), query: new URLSearchParams(window.location.search).get('followers') }); bluena.group.visible = G.followers; setShowBluena(G.followers);
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 };
     const byId = (id: string | null) => ALL_PLATES.find((x) => x.id === id) ?? null;
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
@@ -63,26 +77,29 @@ export function SaturnPlay(p: SaturnPlayProps) {
         else if (f.kind === 'closed') afterCard(plan); else if (f.kind === 'returned') returnOrb(plan, f.orb);
       }
     };
-    const v3 = new THREE.Vector3(); let lastUi = '';
+    const v3 = new THREE.Vector3(); let lastUi = ''; let bluenaScreen: { x: number; y: number } | null = null;
     const pushUi = (dry: boolean) => {
-      const d = G.drive; const u: Ui = { onPlate: d.mode === 'plate' && !d.leaving, plateId: d.plateId, mode: d.mode, phase: voice.phase, orb: voice.orb, progress: progressOf(voice), elapsed: voice.elapsed, canCollect: canCollect(voice), alpha: cardAlpha(voice), toast: G.toast?.text ?? null, sheet: G.sheet, dry: dry && G.feedDone && d.mode === 'plate' && voice.phase === 'closed', closed: G.closed, reduced: G.reduced, veil: G.lastOut?.veil ?? 0, hint: G.hint && d.mode === 'plate' };
-      const key = JSON.stringify([u.onPlate, u.plateId, u.mode, u.phase, u.orb?.workId, Math.round(u.progress * 50), u.canCollect, Math.round(u.alpha * 20), u.toast, u.sheet, u.dry, u.closed, u.reduced, Math.round(u.veil * 20), u.hint]); if (key !== lastUi) { lastUi = key; setUi(u); }
+      const d = G.drive; const u: Ui = { onPlate: d.mode === 'plate' && !d.leaving, plateId: d.plateId, mode: d.mode, phase: voice.phase, orb: voice.orb, progress: progressOf(voice), elapsed: voice.elapsed, canCollect: canCollect(voice), alpha: cardAlpha(voice), toast: G.toast?.text ?? null, sheet: G.sheet, dry: dry && G.feedDone && d.mode === 'plate' && voice.phase === 'closed', closed: G.closed, reduced: G.reduced, veil: G.lastOut?.veil ?? 0, hint: G.hint && d.mode === 'plate', at: d.at, houseSheet: G.houseSheet };
+      const key = JSON.stringify([u.onPlate, u.plateId, u.mode, u.phase, u.orb?.workId, Math.round(u.progress * 50), u.canCollect, Math.round(u.alpha * 20), u.toast, u.sheet, u.dry, u.closed, u.reduced, Math.round(u.veil * 20), u.hint, u.at, u.houseSheet]); if (key !== lastUi) { lastUi = key; setUi(u); }
     };
     const icon = () => { if (cardIcon.current && voice.orb) { const g = cardIcon.current.getContext('2d')!; g.clearRect(0, 0, 128, 128); g.drawImage(orbs.iconOf(voice.orb), 0, 0); } };
+    const placeVoice = () => { if (!voiceEl.current) return; const d = G.drive; const hd = new THREE.Vector3(d.x, G.y + bendY(d.x, d.z) + 3.1, d.z).project(camera); const r = el.getBoundingClientRect(); const sx = Math.max(150, Math.min(r.width - 150, (hd.x * 0.5 + 0.5) * r.width)), sy = Math.max(120, (-hd.y * 0.5 + 0.5) * r.height - 60); voiceEl.current.style.transform = `translate3d(${sx}px,${sy}px,0) translate(-50%,-100%)`; };
     const tick = (dt: number) => {
       G.time += dt; const d = G.drive; const paused = voice.phase !== 'closed';
-      updateDrive(d, dt, ALL_PLATES, { hold: G.hold, paused, reduced: G.reduced }); const onPlate = d.mode === 'plate' && !d.leaving; const plate = byId(d.plateId); if (plate) G.lastPlate = plate;
-      const ev = updatePlan(plan, { dt, plate: onPlate ? plate : null, onPlate, theta: d.theta, laneCur: d.laneCur, paused });
+      updateDrive(d, dt, ALL_PLATES, { hold: G.hold, reduced: G.reduced }); /* owner: the trike keeps its speed while a voice plays (no pause, no coast on pick) */ const onPlate = d.mode === 'plate' && !d.leaving; const plate = byId(d.plateId); if (plate) G.lastPlate = plate;
+      const ev = updatePlan(plan, { jy: d.jy, dt, plate: onPlate ? plate : null, onPlate, theta: d.theta, laneCur: d.laneCur, paused });
       if (ev.picked && voice.phase === 'closed') { openVoice(voice, ev.picked.orb); G.hint = false; }
       tickVoice(voice, dt, G.audioOn && G.audio && !G.audio.paused ? G.audio.currentTime : undefined, G.audioOn && G.audio ? G.audio.duration : undefined); runFx(); refill();
+      if (d.at === 'house' && !G.atSeen) { G.atSeen = true; G.houseSheet = true; } if (d.at !== 'house') G.atSeen = false;
       const inside = ALL_PLATES.some((q) => Math.hypot(d.x - q.cx, d.z - q.cz) < q.R); G.y += ((inside ? PLATE_TOP : 0) - G.y) * Math.min(1, dt * 10);
       const leanT = Math.max(-1, Math.min(1, -d.yawRate / 0.45)) * (8 * Math.PI / 180); G.lean += (leanT - G.lean) * Math.min(1, dt * 4);
       tr.root.position.set(d.x, G.y, d.z); tr.root.rotation.y = d.heading; tr.lean.rotation.z = G.lean; tr.update(dt, d.speed / TRIKE_LEN);
       const rr = plate ? Math.hypot(d.x - plate.cx, d.z - plate.cz) : 0; const out = stepCamera(G.cam, { dt, onPlate, plate: G.lastPlate, reduced: G.reduced, trike: { x: d.x, z: d.z, heading: d.heading, yawRate: d.yawRate, r: rr, lateral: G.lastPlate ? rr - G.lastPlate.rMid : 0 } }); G.lastOut = out;
       camera.position.set(out.pos.x, out.pos.y, out.pos.z); camera.lookAt(out.look.x, out.look.y, out.look.z); if (out.roll) camera.rotateZ(out.roll); if (Math.abs(camera.fov - out.fov) > 1e-3) { camera.fov = out.fov; camera.updateProjectionMatrix(); }
-      world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + bendY(d.x, d.z);
+      world.fog.near = out.fogNear; world.fog.far = out.fogFar; BEND.uBend.value = out.bend; BEND.uFocus.value.set(out.look.x, out.look.z); /* the trike and rider keep their own materials: the ground bend is added by hand */ tr.root.position.y = G.y + d.jy + bendY(d.x, d.z);
       const dist = camera.position.distanceTo(v3.set(d.x, 0, d.z)); world.locator.visible = out.t < 0.3 && dist > 70; world.locator.position.set(d.x, 4 + Math.sin(G.time * 3) * 0.5 + dist * 0.012, d.z); world.locator.scale.setScalar(Math.min(2.6, Math.max(1, dist / 55)));
-      { const r = el.getBoundingClientRect(); const a = new THREE.Vector3(d.x, G.y + 1.0, d.z).project(camera), b = new THREE.Vector3(d.x, G.y + 2.4, d.z).project(camera), f = new THREE.Vector3(d.x, G.y, d.z).project(camera); if (a.z < 1) { const px = (n: THREE.Vector3) => ({ x: (n.x * 0.5 + 0.5) * r.width + r.left, y: (-n.y * 0.5 + 0.5) * r.height + r.top }); const pa = px(a), pb = px(b), pf = px(f); anchorRef.current = { x: pa.x, y: pa.y, h: Math.max(30, Math.abs(pf.y - pb.y)) }; } }
+      bluena.update(dt, { x: d.x, y: G.y + d.jy * 0.6 + bendY(d.x, d.z), z: d.z, yaw: d.heading, scale: 2.0 }); bluenaScreen = (() => { const c = bluena.centre(); const v = new THREE.Vector3(c.x, c.y, c.z).project(camera); const r = el.getBoundingClientRect(); return v.z < 1 ? { x: (v.x * 0.5 + 0.5) * r.width, y: (-v.y * 0.5 + 0.5) * r.height } : null; })();
+      placeVoice();
       world.update(G.time, camera, { laneCur: d.laneCur, onPlate, plate, t: out.t }); orbs.update(plan, G.time);
       if (G.toast && G.time > G.toast.until) G.toast = null;
       icon();
@@ -97,31 +114,35 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const rect = () => el.getBoundingClientRect();
     const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -rc.ray.origin.y / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
     const onDown = (e: PointerEvent) => { unlock(); if ((e.target as HTMLElement).closest('[data-ui]')) return; down = { x: e.clientX, y: e.clientY }; window.clearTimeout(holdTimer); holdTimer = window.setTimeout(() => { if (down && G.drive.mode === 'plate') G.hold = true; }, 300); };
+    const onMove = (e: PointerEvent) => { if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 14) { window.clearTimeout(holdTimer); G.hold = false; moved = true; } }; let moved = false;
     const onUp = (e: PointerEvent) => {
-      window.clearTimeout(holdTimer); const wasHold = G.hold; G.hold = false; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
+      window.clearTimeout(holdTimer); const wasHold = G.hold && !moved; G.hold = false; const wasMoved = moved; moved = false; void wasMoved; if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = null; if (wasHold || G.sheet) return; const r = rect();
+      if (bluenaScreen && Math.hypot(e.clientX - r.left - bluenaScreen.x, e.clientY - r.top - bluenaScreen.y) < BLUENA_PICK_PX * 1.4 && Math.hypot(dx, dy) < 12) { if (G.followers) openBluena(); return; }
+      if (swipeJump(dx, dy)) { jump(G.drive, G.reduced); return; }
       const sw = swipeLaneStep(dx, dy); if (sw) { nudgeLane(G.drive, sw); return; } if (Math.hypot(dx, dy) > 12 || voice.phase !== 'closed') return;
       if (G.drive.mode === 'plate' && !G.drive.leaving) { const hit = orbs.pick(camera, e.clientX - r.left, e.clientY - r.top, r.width, r.height, 44); if (hit) { setLane(G.drive, hit.lane as -1 | 0 | 1); return; } nudgeLane(G.drive, tapLaneStep(e.clientX - r.left, e.clientY - r.top, r.width, r.height)); return; }
-      const gp = groundAt(e.clientX, e.clientY); if (!gp) return; for (const q of OSHI_PLATES) if (Math.hypot(gp.x - q.cx, gp.z - q.cz) < q.R + 4) { G.sheet = q.genre; pushUi(false); return; } if (Math.hypot(gp.x, gp.z) < MY_PLATE.R + 3) driveTo(G.drive, MY_PLATE);
+      const gp = groundAt(e.clientX, e.clientY); if (!gp) return; for (const q of OSHI_PLATES) if (Math.hypot(gp.x - q.cx, gp.z - q.cz) < q.R + 4) { G.sheet = q.genre; pushUi(false); return; } if (Math.hypot(gp.x, gp.z) < 7.5 || (Math.abs(gp.x) < 2.6 && gp.z > 7 && gp.z < 27)) { driveToHouse(G.drive); return; } if (Math.hypot(gp.x, gp.z) < MY_PLATE.R + 3) driveTo(G.drive, MY_PLATE);
     };
     const onCancel = () => { down = null; G.hold = false; };
-    el.addEventListener('pointerdown', onDown); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
+    const noScroll = (e: TouchEvent) => { if (!(e.target as HTMLElement).closest('[data-scroll]')) e.preventDefault(); }; el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
+    el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); window.addEventListener('pointercancel', onCancel);
     const press = (k: string, a?: unknown) => {
-      if (k === 'run') { G.sheet = null; driveTo(G.drive, MY_PLATE); } else if (k === 'leave') leave(G.drive); else if (k === 'collect') { if (tapCollect(voice)) runFx(); } else if (k === 'skip') { skipVoice(voice); runFx(); }
+      if (k === 'run') { G.sheet = null; G.houseSheet = false; driveTo(G.drive, MY_PLATE); } else if (k === 'house') { G.sheet = null; G.houseSheet = false; driveToHouse(G.drive); } else if (k === 'closeHouse') { G.houseSheet = false; } else if (k === 'leave') leave(G.drive); else if (k === 'collect') { if (tapCollect(voice)) runFx(); } else if (k === 'skip') { skipVoice(voice); runFx(); }
       else if (k === 'closeSheet') G.sheet = null; else if (k === 'goOshi') { const q = byId('oshi-' + (a as string)); if (q) { G.sheet = null; driveTo(G.drive, q); } }
       else if (k === 'reduced') G.reduced = !!a; else if (k === 'oshi') { const g = a as GenreId; const next = G.oshi.includes(g) ? G.oshi.filter((x) => x !== g) : [...G.oshi, g]; G.oshi = next; setOshi(next); void p.source.putOshi(next).then((r) => { G.oshi = r; setOshi(r); }).catch(() => undefined); }
       pushUi(false);
     };
-    api.current = { press, icon };
+    api.current = { press, icon: () => { icon(); placeVoice(); } };
     const w = window as unknown as { __saturn?: SaturnApi };
     w.__saturn = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(false); },
-      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
-      run: () => press('run'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
+      state: () => ({ mode: G.drive.mode, plateId: G.drive.plateId, theta: G.drive.theta, r: G.drive.r, speed: G.drive.speed, jy: G.drive.jy, pickedAir: plan.picked?.po.air ?? null, air: (() => { const r = plan.rows.find((x) => x.orbs.some((o) => o.air && o.state === 'idle')); if (!r || !plan.plate) return null; const o = r.orbs.find((q) => q.air)!; const a = Math.atan2(Math.sin(r.alpha - G.drive.theta), Math.cos(r.alpha - G.drive.theta)); return { d: a * plan.plate.rMid, lane: o.lane }; })(), yawRate: G.drive.yawRate, lane: G.drive.lane, laneCur: G.drive.laneCur, x: G.drive.x, z: G.drive.z, heading: G.drive.heading, camT: G.lastOut?.t ?? 0, camY: G.lastOut?.pos.y ?? 0, camX: G.lastOut?.pos.x ?? 0, camZ: G.lastOut?.pos.z ?? 0, lookX: G.lastOut?.look.x ?? 0, lookZ: G.lastOut?.look.z ?? 0, camYaw: G.cam.yaw, fov: G.lastOut?.fov ?? 0, roll: G.lastOut?.roll ?? 0, veil: G.lastOut?.veil ?? 0, phase: voice.phase, orb: voice.orb?.workId ?? null, elapsed: voice.elapsed, duration: voice.duration, canCollect: canCollect(voice), result: voice.result, rows: plan.rows.length, queue: plan.queue.length, feedDone: G.feedDone, toast: G.toast?.text ?? null, reduced: G.reduced, oshi: G.oshi, time: G.time, riderReady: !!tr.rider, furniture: furn.theme(), at: G.drive.at, houseSheet: G.houseSheet, bluena: true, bluenaScreen, trike: tr.kind(), house: world.glb(), icons: orbs.stats(), sheet: G.sheet }),
+      run: () => press('run'), house: () => press('house'), leave: () => press('leave'), lane: (d) => { nudgeLane(G.drive, d); }, jump: () => jump(G.drive, G.reduced), setLaneTo: (u) => setLane(G.drive, u), hold: (b) => { G.hold = b; }, tapCard: () => press('collect'), skip: () => press('skip'), openSheet: (g) => { G.sheet = g; pushUi(false); }, goOshi: (g) => press('goOshi', g), setReduced: (b) => press('reduced', b),
       stats: () => ({ ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null,
       flush: () => new Promise((r) => setTimeout(r, 30)),
     };
-    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); tr.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
+    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); furn.dispose(); bluena.dispose(); tr.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);
@@ -135,25 +156,25 @@ export function SaturnPlay(p: SaturnPlayProps) {
       {p.onExit && <button data-ui className={`${btn} absolute left-3 !px-4 !py-2 text-[15px]`} style={{ ...pill, top: 'max(12px, env(safe-area-inset-top))' }} onClick={p.onExit} aria-label="もどる">‹</button>}
       <div className="pointer-events-none absolute right-3 flex gap-2" style={{ top: 'max(12px, env(safe-area-inset-top))' }}>
         {!ui.onPlate && <button data-ui data-testid="calm" className={`${btn} !px-4 !py-2 !text-[14px]`} style={{ ...pill, opacity: ui.reduced ? 1 : 0.7 }} onClick={() => P('reduced', !ui.reduced)} aria-pressed={ui.reduced}>{T.calm}{ui.reduced ? ' ✓' : ''}</button>}
-        {ui.onPlate && ui.phase === 'closed' && <button data-ui data-testid="leave" className={`${btn} !px-5 !py-2 !text-[15px]`} style={pill} onClick={() => P('leave')}>{T.leave}</button>}
-      </div>
+        </div>
+      {ui.onPlate && ui.phase === 'closed' && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(24px, env(safe-area-inset-bottom))' }}><button data-ui data-testid="leave" className={`${btn} !px-6 !py-2 !text-[15px]`} style={pill} onClick={() => P('leave')}>{T.leave}</button></div>}
       {ui.closed && <div className="absolute inset-x-6 top-1/3 rounded-3xl p-5 text-center text-[16px]" style={pill} data-testid="closed">{T.closed}</div>}
-      {!ui.onPlate && ui.mode !== 'roam' && !ui.sheet && !ui.closed && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(28px, env(safe-area-inset-bottom))' }}><button data-ui data-testid="run" className={btn} style={{ background: '#f4a6c0', color: '#fff', border: '3px solid #fff4e0' }} onClick={() => P('run')}>{T.run}</button></div>}
+      {!ui.onPlate && ui.mode !== 'roam' && !ui.sheet && !ui.closed && !ui.houseSheet && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(28px, env(safe-area-inset-bottom))' }}><div className="flex gap-3"><button data-ui data-testid="run" className={btn} style={{ background: '#f4a6c0', color: '#fff', border: '3px solid #fff4e0' }} onClick={() => P('run')}>{T.run}</button><button data-ui data-testid="house" className={btn} style={pill} onClick={() => P('house')}>{T.house}</button></div></div>}
       {ui.hint && ui.onPlate && ui.phase === 'closed' && <div className="pointer-events-none absolute inset-x-0 flex justify-between px-6 text-[34px]" style={{ bottom: '16%', color: 'rgba(255,248,230,0.75)', textShadow: '0 2px 8px rgba(90,60,120,0.4)' }} aria-hidden><span>‹</span><span>›</span></div>}
       {ui.dry && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '18%' }}><div className="rounded-2xl px-5 py-2 text-[15px]" style={pill} data-testid="dry">{T.dry}</div></div>}
       {orb && ui.phase !== 'closed' && (
-        <div data-ui data-testid="voice-card" className="absolute inset-x-0 flex justify-center" style={{ bottom: 'max(22px, env(safe-area-inset-bottom))', opacity: ui.alpha }}
+        <div ref={voiceEl} data-ui data-testid="voice-card" style={{ position: 'absolute', left: 0, top: 0, opacity: ui.alpha, willChange: 'transform', pointerEvents: 'auto', touchAction: 'none' }}
           onPointerDown={(e) => { const t = e.currentTarget as HTMLElement; t.dataset.sx = String(e.clientX); t.dataset.sy = String(e.clientY); }}
-          onPointerUp={(e) => { const t = e.currentTarget as HTMLElement; const dx = e.clientX - Number(t.dataset.sx ?? e.clientX), dy = e.clientY - Number(t.dataset.sy ?? e.clientY); if (Math.abs(dx) > 50 || dy > 50) P('skip'); else P('collect'); }}>
-          <div className="relative flex w-[344px] max-w-[92vw] items-center gap-3 rounded-[28px] px-4 py-3" style={{ background: 'rgba(255,250,236,0.96)', border: '2px solid #e8d3a0', boxShadow: '0 10px 28px rgba(90,60,120,0.3)', color: '#6a5384' }}>
-            <div className="shrink-0 rounded-full p-1" style={{ background: `radial-gradient(circle at 35% 30%, #fff, ${mem}55 70%)`, border: `3px solid ${og?.hex ?? '#e8d3a0'}`, width: 76, height: 76 }}><canvas ref={cardIcon} width={128} height={128} style={{ width: 66, height: 66, display: 'block' }} /></div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2"><span className="truncate text-[17px] font-bold" data-testid="card-name">{orb.author.displayName}</span><span className="shrink-0 rounded-full px-2 py-[1px] text-[12px]" style={{ background: og?.hex ?? '#eee' }}>{og?.label}</span></div>
-              <div className="mt-2 h-[5px] w-full overflow-hidden rounded-full" style={{ background: '#eadfc6' }}><div data-testid="card-bar" style={{ width: `${ui.progress * 100}%`, height: '100%', background: '#c9a85a' }} /></div>
-              <div className="mt-1 flex h-[24px] items-center justify-between text-[13px]"><span>{Math.floor(ui.elapsed / 60)}:{String(Math.floor(ui.elapsed % 60)).padStart(2, '0')}</span>
-                {ui.toast ? <span data-testid="toast" className="font-bold" style={{ color: '#5d8a58' }}>{ui.toast}</span> : ui.canCollect ? <span data-testid="put" className="rounded-full px-3 py-[2px] font-bold" style={{ background: '#f4a6c0', color: '#fff' }}>{T.put}</span> : <span />}</div>
+          onPointerUp={(e) => { const t = e.currentTarget as HTMLElement; const dx = e.clientX - Number(t.dataset.sx ?? e.clientX), dy = e.clientY - Number(t.dataset.sy ?? e.clientY); if (Math.abs(dx) > 50 || Math.abs(dy) > 50) P('skip'); else P('collect'); }}>
+          {/* a round face above the bike, speaking (a gentle pulse + bob, no glow), the voice's text beside it (always) */}
+          <div className="flex items-center gap-2" style={{ maxWidth: 330 }}>
+            <div className="shrink-0 rounded-full p-[3px]" style={{ background: `radial-gradient(circle at 35% 30%, #fff, ${mem}66 75%)`, border: `3px solid ${og?.hex ?? '#e8d3a0'}`, width: 62, height: 62, animation: ui.phase === 'playing' && !ui.reduced ? 'satspeak 0.85s ease-in-out infinite' : undefined }}><canvas ref={cardIcon} width={128} height={128} style={{ width: 50, height: 50, display: 'block' }} /></div>
+            <div className="min-w-0 rounded-2xl px-3 py-2" style={{ background: 'rgba(255,250,236,0.94)', border: '2px solid #e8d3a0', color: '#6a5384', boxShadow: '0 4px 14px rgba(90,60,120,0.22)' }}>
+              <div className="flex items-center gap-2 text-[12px]"><span className="truncate font-bold" data-testid="card-name">{orb.author.displayName}</span><span className="shrink-0 rounded-full px-2" style={{ background: og?.hex ?? '#eee' }}>{og?.label}</span></div>
+              <div className="mt-1 text-[14px] leading-snug" data-testid="voice-text" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{voiceText(orb)}</div>
+              <div className="mt-1 flex h-[20px] items-center gap-2"><div className="h-[3px] flex-1 overflow-hidden rounded-full" style={{ background: '#eadfc6' }}><div data-testid="card-bar" style={{ width: `${ui.progress * 100}%`, height: '100%', background: '#c9a85a' }} /></div>
+                {ui.toast ? <span data-testid="toast" className="text-[12px] font-bold" style={{ color: '#5d8a58' }}>{ui.toast}</span> : ui.canCollect ? <span data-testid="put" className="rounded-full px-2 text-[12px] font-bold" style={{ background: '#f4a6c0', color: '#fff' }}>{T.put}</span> : null}</div>
             </div>
-            <button data-testid="skip" className="absolute right-3 top-2 text-[12px] opacity-60" onPointerUp={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); P('skip'); }}>{T.next}</button>
           </div>
         </div>)}
       {!orb && ui.toast && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(40px, env(safe-area-inset-bottom))' }}><div className="rounded-full px-5 py-2 text-[15px] font-bold" style={pill} data-testid="toast">{ui.toast}</div></div>}
@@ -167,7 +188,15 @@ export function SaturnPlay(p: SaturnPlayProps) {
             </div>
           </div>
         </div>)}
-      <PlanetFollowers scene="saturn" anchor={() => anchorRef.current} hidden={ui.phase !== 'closed' || !!ui.sheet} force={p.followers} />
+      {showBluena && <BluenaButton shared hideButton />}
+      <style>{`@keyframes satspeak { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }`}</style>
+      {ui.houseSheet && (
+        <div data-ui data-testid="house-sheet" className="absolute inset-x-0 bottom-0 flex justify-center" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
+          <div className="w-[344px] max-w-[94vw] rounded-[28px] p-4 text-center" style={{ background: 'rgba(255,250,236,0.97)', border: '3px solid #e8d3a0', color: '#6a5384', boxShadow: '0 10px 28px rgba(90,60,120,0.3)' }}>
+            <div className="text-[18px] font-bold">{T.houseTitle}</div><div className="mt-1 text-[14px] opacity-80">{T.houseSoon}</div>
+            <button data-testid="house-back" className={`${btn} mt-3 !px-6 !py-2 !text-[15px]`} style={pill} onClick={() => P('closeHouse')}>{T.back}</button>
+          </div>
+        </div>)}
     </div>
   );
 }

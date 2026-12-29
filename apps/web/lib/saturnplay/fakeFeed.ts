@@ -10,6 +10,7 @@ const NAMES = ['みどり', 'そら', 'ほのか', 'ことり', 'はる', 'ゆ�
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const hx = (x: number) => (Math.imul(x | 0, 2654435761) >>> 0).toString(16).padStart(8, '0');
 const uuid = (n: number, k: number) => `${hx(n * 7 + k)}-${hx(n + 11).slice(0, 4)}-4${hx(k + 3).slice(0, 3)}-8${hx(n + k).slice(0, 3)}-${(hx(n * 131 + k) + hx(k + 9)).slice(0, 12)}`;
+const LINES: Record<string, string[]> = { food: ['きょうのおひるは あたたかいスープ', 'あたらしい パンやさんを みつけたよ'], pet: ['うちの子が あくびしました', 'おさんぽで とりを みたよ'], vent: ['ちょっとだけ つかれた ひ', 'ねむれない よるの ひとりごと'], retire: ['あさの さんぽが たのしみ', 'はたけの トマトが あかくなったよ'], fan: ['ライブの ひかりが きれいだった', 'あたらしい グッズ かったよ'], game: ['ようやく ボスを たおした', 'ふたりで あそんだ きおく'], murmur: ['そらが きれいな ゆうがた', 'なんとなく うたいたくなった'], voiceplay: ['ちいさな ものがたりを よみます', 'ききなれた ことばを まねしてみた'] };
 export const FAKE_NOW = Date.UTC(2026, 11, 29, 3, 0, 0);
 
 /** a short fake clip: a little melody of sine blips, 16-bit mono WAV as a data URL (the seconds are real: the card's bar and the end event follow it) */
@@ -29,7 +30,7 @@ export function fakeOrb(n: number, k: number, oshi: readonly GenreId[] = []): Or
   const genre = (oshi.length && r() < 0.45 ? oshi[Math.floor(r() * oshi.length)] : SATURN_GENRES_LOCAL[Math.floor(r() * 8)].id) as GenreId;
   const dur = [2.6, 4.2, 6.4][Math.floor(r() * 3)]; // short on purpose in the lab
   const source = (['friend', 'oshi', 'recent'] as const)[(k + n) % 3];
-  return { workId: uuid(n, k), source, author: { userId: uuid(n + 100, k), displayName: NAMES[Math.floor(r() * NAMES.length)], avatarSpec: avatarSpecOf({ animal, colour, look: 'normal' }) }, genre, durationSec: dur, postedAt: FAKE_NOW - Math.floor(r() * 80 * 3600e3), flyUntil: FAKE_NOW + 8 * 3600e3, sizeClass: dur < 3 ? 1 : dur < 5 ? 2 : 3, mediaUrl: 'fake:' + Math.floor(dur * 10) + ':' + ((n + k) % 7) };
+  return { workId: uuid(n, k), source, author: { userId: uuid(n + 100, k), displayName: NAMES[Math.floor(r() * NAMES.length)], avatarSpec: avatarSpecOf({ animal, colour, look: 'normal' }) }, genre, text: LINES[genre][Math.floor(r() * LINES[genre].length)], durationSec: dur, postedAt: FAKE_NOW - Math.floor(r() * 80 * 3600e3), flyUntil: FAKE_NOW + 8 * 3600e3, sizeClass: dur < 3 ? 1 : dur < 5 ? 2 : 3, mediaUrl: 'fake:' + Math.floor(dur * 10) + ':' + ((n + k) % 7) };
 }
 export const fakeAudioUrl = (o: Orb) => { const [, d, s] = o.mediaUrl.split(':'); return toneWavUrl(+s, +d / 10); };
 

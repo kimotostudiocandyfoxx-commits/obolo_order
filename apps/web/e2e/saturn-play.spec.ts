@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const LAB = process.env.SATURN_LAB ?? '/lab/saturn';
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] } });
-type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number; yawRate: number };
+type S = { mode: string; camT: number; phase: string; orb: string | null; canCollect: boolean; rows: number; queue: number; lane: number; laneCur: number; speed: number; r: number; veil: number; reduced: boolean; oshi: string[]; toast: string | null; plateId: string | null; sheet: string | null; elapsed: number; duration: number; fov: number; roll: number; yawRate: number; jy: number; pickedAir: boolean | null; air: { d: number; lane: number } | null };
 const st = (p: Page) => p.evaluate(() => (window as unknown as { __saturn: { state(): unknown } }).__saturn.state()) as Promise<S>;
 const call = (p: Page, fn: string, ...a: unknown[]) => p.evaluate(([f, args]) => (window as unknown as Record<string, Record<string, (...x: unknown[]) => unknown>>).__saturn[f as string](...(args as unknown[])), [fn, a] as const);
 const step = (p: Page, sec: number) => call(p, 'step', sec);
@@ -64,7 +64,8 @@ test('lanes: tap the left / right third of the lower half and swipe; the middle 
   const vp = page.viewportSize()!; const y = vp.height * 0.8; expect((await st(page)).lane).toBe(-1); // the default lane is the OUTERMOST (gentlest turn)
   await page.mouse.click(vp.width * 0.85, y); expect((await st(page)).lane).toBe(0); await page.mouse.click(vp.width * 0.85, y); expect((await st(page)).lane).toBe(1); await page.mouse.click(vp.width * 0.5, y); expect((await st(page)).lane).toBe(1);
   await page.mouse.click(vp.width * 0.1, y); await page.mouse.click(vp.width * 0.1, y); expect((await st(page)).lane).toBe(-1); await page.mouse.click(vp.width * 0.1, y); expect((await st(page)).lane).toBe(-1); // clamped
-  await page.mouse.click(vp.width * 0.9, vp.height * 0.2); expect((await st(page)).lane).toBe(-1); // upper half = stay
+  await page.mouse.click(vp.width * 0.5, vp.height * 0.2); expect((await st(page)).lane).toBe(-1); // upper middle = stay
+  await page.mouse.click(vp.width * 0.92, vp.height * 0.3); expect((await st(page)).lane).toBe(0); await page.mouse.click(vp.width * 0.06, vp.height * 0.3); expect((await st(page)).lane).toBe(-1); // the screen edges work at any height
   await step(page, 1.5); const s = await st(page); expect(s.laneCur).toBeCloseTo(-1, 1); expect(Math.abs(s.yawRate)).toBeLessThanOrEqual(0.41);
 });
 
@@ -84,7 +85,40 @@ test('budgets in race mode with orbs: <= 45 draws, <= 80k triangles', async ({ p
   await open(page); await toCard(page); const st2 = (await call(page, 'stats')) as { draws: number; tris: number }; expect(st2.draws).toBeLessThanOrEqual(45); expect(st2.tris).toBeLessThanOrEqual(80_000);
 });
 
-test('Bati + Bluena follow the rider (owner rule: no Bluena button anywhere; the pair is the entry), hidden while a voice card is open', async ({ page }) => {
-  await open(page, '&followers=1'); await step(page, 0.3); const pair = page.locator('[data-follower-pair]'); await expect(pair).toHaveAttribute('data-scene', 'saturn'); await expect(pair).toHaveAttribute('data-mode', 'mount');
-  await toCard(page); await step(page, 0.3); await expect(page.locator('[data-follower-pair]')).toHaveCount(0);
+test('Bluena (the Moon\'s 3D one) follows the rider; there is NO Bati follower (the ride is Bati); tapping Bluena is the only way in; no Bluena button', async ({ page }) => {
+  await open(page, '&followers=1'); await step(page, 0.5); await expect(page.locator('[data-follower="bati"]')).toHaveCount(0); await expect(page.locator('[data-follower-pair]')).toHaveCount(0); await expect(page.locator('[data-follower="bluena"]')).toHaveCount(0);
+  const s = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(s.bluenaScreen).not.toBeNull();
+});
+
+test('picking an orb never slows the trike; the round face + the TEXT show above the bike (no bottom card)', async ({ page }) => {
+  await open(page); await call(page, 'run'); let cruise = 0; for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) { await step(page, 0.25); cruise = (await st(page)).speed; }
+  const s = await st(page); expect(s.phase).not.toBe('closed'); await step(page, 0.5); const s2 = await st(page); expect(s2.speed).toBeGreaterThanOrEqual(cruise - 0.05); // no drop on pick
+  const vp = page.viewportSize()!; const b = (await page.getByTestId('voice-card').boundingBox())!; expect(b.y + b.height).toBeLessThan(vp.height * 0.62); // above the bike, the bottom of the screen is free
+  await expect(page.getByTestId('voice-text')).not.toHaveText(''); expect((await page.getByTestId('voice-text').innerText()).length).toBeGreaterThan(2);
+});
+
+test('the road: いえ rides up the walled road to the door (never off the road), then the enter hook shows; back to the record works', async ({ page }) => {
+  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
+  const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-sheet')).toBeVisible();
+  await page.getByTestId('house-back').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
+});
+
+test('swipe up = jump: a fixed arc, the speed is unchanged, it lands; no jump on the house road', async ({ page }) => {
+  await open(page); await call(page, 'run'); for (let i = 0; i < 60 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); await step(page, 2.5);
+  const vp = page.viewportSize()!; const v0 = (await st(page)).speed; await page.mouse.move(vp.width * 0.3, vp.height * 0.7); await page.mouse.down(); await page.mouse.move(vp.width * 0.3, vp.height * 0.45, { steps: 4 }); await page.mouse.up();
+  let peak = 0, vmin = 99; for (let i = 0; i < 24; i++) { await step(page, 0.05); const s = await st(page); peak = Math.max(peak, s.jy); vmin = Math.min(vmin, s.speed); }
+  expect(peak).toBeGreaterThan(2); expect(peak).toBeLessThan(2.4); expect(vmin).toBeGreaterThanOrEqual(v0 - 0.05); await step(page, 0.4); expect((await st(page)).jy).toBe(0);
+  await call(page, 'house'); for (let i = 0; i < 100 && (await st(page)).mode === 'plate'; i++) await step(page, 0.2); await step(page, 0.3); expect(await call(page, 'jump')).toBe(false);
+});
+
+test('air orbs: a few orbs float in the air and are picked only by a jump (the row always gives a ground pick too)', async ({ page }) => {
+  await open(page); await call(page, 'run'); for (let i = 0; i < 60 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25);
+  let tried = false, gotAir = false;
+  for (let i = 0; i < 60 * 70 && !gotAir; i++) {
+    await call(page, 'step', 1 / 30, 30); const s = await st(page);
+    if (s.phase !== 'closed') { if (s.pickedAir) gotAir = true; else { await call(page, 'skip'); } continue; }
+    if (s.air && !tried) { await call(page, 'setLaneTo', s.air.lane); if (s.air.d < 2.6 && s.air.d > 1.2) { await call(page, 'jump'); tried = true; } }
+    if (!s.air) tried = false;
+  }
+  expect(gotAir).toBe(true);
 });

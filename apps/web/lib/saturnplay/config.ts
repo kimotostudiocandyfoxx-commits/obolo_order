@@ -33,15 +33,17 @@ export const PLAY = {
   driftSecs: 1.3, pickSecs: 0.4,
   /** Mario-Kart-item style (owner): the voice plays at once on pick; a tap on the card stores it in Bluena (while playing or in this window after the end); no tap = it fades away by itself */ collectWindow: 5,
   confirmSecs: 1.8,
+  /** jump (owner 2026-12-29: swipe up): a fixed auto-landing arc, no fail, the speed is unchanged; reduced motion = shorter and softer */ jump: { secs: 0.95, height: 2.3, secsReduced: 0.6, heightReduced: 1.2 },
+  /** an air orb floats this high above the lane; it can only be picked while the trike is in the air (jump height >= airMin), a ground orb only while it is not (< groundMax) */ airOrbY: 2.4, airMin: 1.0, groundMax: 0.8,
   maxVoiceSecs: 60,
   orbSizes: { 1: 1.2, 2: 1.5, 3: 1.8 } as Record<1 | 2 | 3, number>,
 } as const;
 
 export const CAM = {
   /** owner 2026-12-29: the normal camera is Jupiter's (components/meadow/MeadowCanvas.tsx: FOV 38, pitch 33 deg, dist 30 for a ~1.2 u figure, focus 8.6 u ahead of the hero, bend 0.011) scaled to our 1.7 u rider: dist 42, ahead 12, bend 0.0056 (same curvature in figure heights) */
-  sky: { fov: 38, dist: 42, pitchDeg: 33, ahead: 12, lag: 0.25 },
+  sky: { fov: 38, dist: 42, pitchDeg: 33, ahead: 13.5, lag: 0.25 },
   /** the b8 starting offsets (2.2 / 5.5) were for a ~1 u trike: this trike is drawn 1.7 u long, so height 3.0 / behind 6.4 keeps the middle lane's orbs clear of the rider's head (tune on a real phone) */
-  chase: { fov: 62, height: 3.0, behind: 6.4, ahead: 6, lookY: 0.9, laneFollow: 0.6 },
+  chase: { fov: 62, height: 3.0, behind: 6.4, ahead: 9.5, lookY: 1.4, laneFollow: 0.6 },
   /** critically damped omega for t: 4.6 / seconds (down 1.4 s, up 1.2 s) */ omegaDown: 4.6 / 1.4, omegaUp: 4.6 / 1.2,
   maxBankDeg: 3, bankLag: 0.5,
   /** the camera heading follows the trike's with a long lag (it leads into the curve less than the trike turns: the trike is seen a little turned in, the world rotates slowly), and sits outside the lane */ yawLag: 0.55, outward: 1.6,
@@ -65,3 +67,8 @@ export const OSHI_PLATES: Plate[] = SATURN_GENRES_LOCAL.map((g, i) => {
 export const ALL_PLATES: Plate[] = [MY_PLATE, ...OSHI_PLATES];
 /** the trike starts parked on the sand south of My Record (z+ is toward the camera of the sky view) */
 export const START_POS = { x: 0, z: 27 };
+
+/** the entrance road (owner 2026-12-29): a boardwalk from the sand south of My Record, over the record's lanes, to the gramophone house's door (+z side). Low walls on both sides; a tonearm + needle at the rim. The trike follows its centre line (route), so it cannot fall onto the record. */
+export const ROAD = { x: 0, zStart: 26, zRim: MY_PLATE.R + 1.6, zDoor: 5.6, width: 3.4, wall: 0.55, door: { x: 0, z: 4.6 } } as const;
+/** the waypoints of the way to the door, starting from a point on the sand (see routeToHouse) */
+export const HOUSE_ROUTE: readonly { x: number; z: number }[] = [{ x: ROAD.x, z: ROAD.zStart }, { x: ROAD.x, z: ROAD.zDoor }];
