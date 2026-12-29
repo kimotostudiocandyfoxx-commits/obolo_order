@@ -427,3 +427,5 @@ Tests: `lib/follower/placement.test.ts` (on screen / apart / lag / sizes at 360,
 Not verified on screen: Moon plaza with the new sofa link (needs the GLB assets and a core), rooms and temple (same layer, rest position). The Bati talk in the pictures lacks its Bati figure (assets not checked out in the lane).
 
 **Update 2026-12-29 (owner): decoration placement == furniture, now ONE system.** Furniture is always on (`?place=1` no longer disables it), pieces turn in 45 degree steps and swap designs of the same planet, and a piece can only stand on its own planet's spot (`lib/moon3d/furnitureLayout.ts`, persisted). See `FURNITURE-LAUNCH.md` §11.
+
+**Update 2026-12-29 (owner): the Moon furniture also stands left of each planet's My ~ entrance** (Jupiter My Tree, Mercury My Island; Saturn slot defined, provisional) in the design chosen on the Moon, synced live; `FURNITURE-LAUNCH.md` §12.
