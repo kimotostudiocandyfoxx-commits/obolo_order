@@ -1,0 +1,10 @@
+ROUND 11 owner poses, holes/flippedpx
+dog      holes/flippedpx rest:2/0 tpose:0/104 armup:0/0 cheer:0/0 up22:0/0
+cat      holes/flippedpx rest:83/0 tpose:148/0 armup:117/27 cheer:121/0 up22:196/34
+rabbit   holes/flippedpx rest:1/0 tpose:2/7 armup:0/0 cheer:2/0 up22:2/1
+wolf     holes/flippedpx rest:25/0 tpose:52/15 armup:32/18 cheer:25/0 up22:42/0
+deer     holes/flippedpx rest:56/0 tpose:83/60 armup:56/6 cheer:62/0 up22:88/17
+hamster  holes/flippedpx rest:10/0 tpose:101/3 armup:10/0 cheer:72/0 up22:173/0
+koala    holes/flippedpx rest:14/0 tpose:38/64 armup:54/126 cheer:55/0 up22:206/90
+fox      holes/flippedpx rest:66/0 tpose:66/0 armup:66/0 cheer:66/0 up22:66/0
+TOTAL enclosed-hole px 2258 flipped px 572
