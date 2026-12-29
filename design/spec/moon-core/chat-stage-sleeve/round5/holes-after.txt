@@ -1,0 +1,10 @@
+AFTER (round 5)
+dog      holes/flippedpx rest:2/0 cheer:0/0 wave:0/0 emote:0/0 fwd1.3:0/11 up2.2:0/26 side1.2:0/0
+cat      holes/flippedpx rest:1/0 cheer:1/0 wave:0/0 emote:0/0 fwd1.3:1/0 up2.2:1/0 side1.2:1/0
+rabbit   holes/flippedpx rest:17/0 cheer:4/0 wave:6/0 emote:0/0 fwd1.3:20/0 up2.2:20/0 side1.2:177/0
+wolf     holes/flippedpx rest:0/0 cheer:0/0 wave:0/0 emote:0/0 fwd1.3:0/0 up2.2:0/23 side1.2:0/0
+deer     holes/flippedpx rest:319/0 cheer:4/0 wave:52/0 emote:11/0 fwd1.3:173/0 up2.2:329/0 side1.2:246/0
+hamster  holes/flippedpx rest:68/0 cheer:26/0 wave:57/0 emote:28/0 fwd1.3:68/0 up2.2:167/0 side1.2:153/0
+koala    holes/flippedpx rest:47/0 cheer:0/0 wave:0/0 emote:0/0 fwd1.3:0/0 up2.2:44/0 side1.2:481/0
+fox      holes/flippedpx rest:88/0 cheer:88/0 wave:88/0 emote:88/0 fwd1.3:88/0 up2.2:94/0 side1.2:21/0
+TOTAL enclosed-hole px 3079 flipped px 60

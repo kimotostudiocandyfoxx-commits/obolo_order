@@ -1,0 +1,8 @@
+// horizontal cross-sections of the rest mesh by group: node qa/slice.mjs <out.png> <animal> <y,y,..> [src=build]  (x right = animal's left, z up = front)
+process.env.NO_MAIN = '1'; const { loadModel } = await import('./cpurender.mjs'); import { sharp as getSharp0 } from '../mesh.mjs';
+const [out, an, ys = '0.6,0.55,0.5,0.45', src = 'build'] = process.argv.slice(2); const M = await loadModel(an, src); const sharp = getSharp0();
+const COL = ['#888', '#e33', '#e82', '#36e', '#3cd', '#3d5']; const S = 700, SC = 1500; const P = M.m.position, I = M.m.index; let svg = '';
+const Y = ys.split(',').map(Number); const W = S * Y.length;
+Y.forEach((y, k) => { const ox = k * S + S / 2, oy = S / 2; svg += `<text x="${k * S + 10}" y="20" font-size="18">y=${y}</text><line x1="${ox - 400}" y1="${oy}" x2="${ox + 400}" y2="${oy}" stroke="#ccc"/><line x1="${ox}" y1="${oy - 330}" x2="${ox}" y2="${oy + 330}" stroke="#ccc"/>`;
+  for (let t = 0; t < I.length; t += 3) { const g = M.grp[t / 3]; const pts = []; for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3]; const ya = P[a * 3 + 1] - y, yb = P[b * 3 + 1] - y; if ((ya < 0) !== (yb < 0)) { const f = ya / (ya - yb); pts.push([P[a * 3] + (P[b * 3] - P[a * 3]) * f, P[a * 3 + 2] + (P[b * 3 + 2] - P[a * 3 + 2]) * f]); } } if (pts.length === 2) svg += `<line x1="${ox - pts[0][0] * SC}" y1="${oy - pts[0][1] * SC}" x2="${ox - pts[1][0] * SC}" y2="${oy - pts[1][1] * SC}" stroke="${COL[g]}" stroke-width="2"/>`; } });
+await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${S}"><rect width="100%" height="100%" fill="#fff"/>${svg}</svg>`)).png().toFile(out);

@@ -21,7 +21,7 @@ export const MOUNT_TUNE: Record<RideForm, MountTune> = {
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };
 
-const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses') return true; return false; };
+const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 /** build the mount (createBati, solo) and measure its body: the seat node is a child of the animated carrier group so the mount's own bob / squash moves it */
 export async function createMount(form: RideForm, tune: MountTune = MOUNT_TUNE[form]): Promise<Mount> {

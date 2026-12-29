@@ -1,0 +1,4 @@
+process.env.NO_MAIN='1'; const { loadModel } = await import('./cpurender.mjs'); import { regionLabels } from '../mesh.mjs';
+const an=process.argv[2]??'rabbit'; const M=await loadModel(an,'build'); const P=M.m.position,I=M.m.index; const labs=await regionLabels(an,M.m.uv); const used=new Set(); for(let t=0;t<I.length/3;t++) if(M.grp[t]===0) for(let k=0;k<3;k++) used.add(I[t*3+k]);
+const bands={}; for(const i of used){ if(labs[i]!==1&&labs[i]!==2) continue; const y=P[i*3+1]; if(y<0.3||y>0.66) continue; const b=Math.round(y/0.04); (bands[b]??=[]).push([Math.abs(P[i*3]-M.fit.x0),P[i*3+2]]); }
+for(const b of Object.keys(bands).sort()){ const a=bands[b]; const xs=a.map(q=>q[0]).sort((x,y)=>x-y); const zf=Math.max(...a.map(q=>q[1])), zb=Math.min(...a.map(q=>q[1])); console.log((b*0.04).toFixed(2),'n',a.length,'x p50',xs[xs.length>>1].toFixed(3),'p90',xs[Math.floor(xs.length*.9)].toFixed(3),'max',xs[xs.length-1].toFixed(3),'z',zb.toFixed(3),zf.toFixed(3)); }
