@@ -13,7 +13,7 @@ const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a)
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; const len = (a) => Math.hypot(a[0], a[1], a[2]);
 
 /** closest point on a polyline: { d, s (arc length), p, seg } */
-function onPoly(poly, p) {
+export function onPoly(poly, p) {
   let best = { d: 1e9, s: 0, q: null }; let acc = 0;
   for (let i = 0; i + 1 < poly.length; i++) {
     const a = poly[i], b = poly[i + 1]; const ab = sub(b, a); const L = len(ab) || 1e-9; const t = Math.min(1, Math.max(0, dot(sub(p, a), ab) / (L * L))); const q = [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]; const d = len(sub(p, q));
@@ -21,7 +21,7 @@ function onPoly(poly, p) {
   }
   return best;
 }
-const arcs = (poly) => { const out = [0]; for (let i = 0; i + 1 < poly.length; i++) out.push(out[i] + len(sub(poly[i + 1], poly[i]))); return out; };
+export const arcs = (poly) => { const out = [0]; for (let i = 0; i + 1 < poly.length; i++) out.push(out[i] + len(sub(poly[i + 1], poly[i]))); return out; };
 
 /** per-animal limb radii (model units); the default fits the template, deltas are tuned from the weight QA sheets */
 export const RADII = { arm: 0.085, leg: 0.075, foot: 0.085, tail: 0.06, ear: 0.1 };
