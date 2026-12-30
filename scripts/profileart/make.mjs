@@ -62,6 +62,7 @@ const sheet = async (items, cols, T, outFile, bg) => {
 
 if (TASK === 'gate') { await import('./gate.mjs'); process.exit(0); } // gate-front showpiece assets: scripts/profileart/gate.mjs + gate-jobs.json (ANIMALS = job ids)
 if (TASK === 'saturn') { await import('./saturn.mjs'); process.exit(0); } // SATURN concept images (6): scripts/profileart/saturn.mjs + saturn-jobs.json (ANIMALS = job ids required, ledger spent-saturn.json, total cap 80, needs "approved": true)
+if (TASK === 'venus') { await import('./venus.mjs'); process.exit(0); } // VENUS world concept images: scripts/profileart/venus.mjs + venus-jobs.json (ANIMALS = job ids required, ledger spent-venus.json, total cap 200, needs "approved": true)
 if (TASK === 'a3d') { await import('./a3d.mjs'); process.exit(0); } // Phase C animal 3D: scripts/profileart/a3d.mjs + a3d-jobs.json (ANIMALS = job ids, ledger spent-a3d.json, total cap 800)
 if (TASK === 'h3d') { await import('./h3d.mjs'); process.exit(0); } // HUMAN 3D spike: scripts/profileart/h3d.mjs + h3d-jobs.json (ANIMALS = job ids required, ledger spent-h3d.json, hard cap 150, needs "approved": true)
 if (TASK === 'human') { await import('./human.mjs'); process.exit(0); } // EXPERIMENT profile look on synthetic people: scripts/profileart/human.mjs + human-jobs.json (ANIMALS = job ids, STAGE=1|2|3, ledger spent-human.json, needs "approved": true)
