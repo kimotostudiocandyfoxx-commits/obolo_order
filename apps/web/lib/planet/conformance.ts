@@ -174,7 +174,7 @@ export const CHECKS: Check[] = [
     if (e.scene !== 'none' && !e.entry.route.startsWith('/')) return 'a scene needs an entry route';
     return true;
   } },
-  { id: 'reg.rocket', area: 'registry', title: 'rocket destinations == the planets the registry lists; a listed planet is available and has a scene; departure planets are available', rule: 'owner 2026-12-30 (Mercury available = reachable by rocket), PLANET-AUDIT-V2 P1-6', run: (p) => {
+  { id: 'reg.rocket', area: 'registry', title: 'rocket destinations == the planets the registry lists; a listed planet is available and has a scene; the sky / departure lists agree', rule: 'owner 2026-12-30 (Mercury available = reachable by rocket), PLANET-AUDIT-V2 P1-6', run: (p) => {
     const e = registryOf(p.id)!;
     const dest = destinations().some((d) => d.kind === 'planet' && d.id === p.id);
     const listed = rocketListed(p.id);
@@ -184,7 +184,6 @@ export const CHECKS: Check[] = [
     if (sky && skyReleased().some((s) => s.id === p.id) !== listed) return 'sky released flag differs from the registry rule';
     if (listed && (!e.available || e.scene === 'none')) return 'listed as a destination but not available / no scene';
     if (ROCKET_DEPART_PLANETS.includes(p.id) !== e.rocket.departure) return 'departure list differs from the registry';
-    if (e.rocket.departure && !e.rocket.landing) return 'a departure without a landing';
     return true;
   } },
   { id: 'reg.decisions', area: 'registry', title: 'every available planet has a furniture slot, a follower mode and a rocket decision', rule: 'PLANET-RECIPE-V2 section 3, FURNITURE-LAUNCH section 12', run: (p) => {

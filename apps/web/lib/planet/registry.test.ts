@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { REGISTRY, REGISTRY_IDS, corePlanetIds, departurePlanetIds, landingPlanetIds, registryOf, rocketListed, sceneLive, skyPlanetIds } from './registry';
 import { PLANETS, PLANET_IDS } from './planets';
 import { CORE_PLANETS } from '@/lib/core/corePlazaProvider';
-import { PLANETS as SKY, buildSkyPlanets, releasedPlanets } from '@/lib/moon3d/planets';
+import { PLANETS as SKY, releasedPlanets } from '@/lib/moon3d/planets';
 import { destinations } from '@/lib/moon3d/destinations';
 import { ROCKET_DEPART_PLANETS } from '@/lib/moon3d/departure';
 import { PLANET_SLOTS } from '@/lib/moon3d/planetFurniture';
@@ -38,24 +38,25 @@ describe('planet registry', () => {
     expect([...CORE_PLANETS]).toEqual(corePlanetIds());
     expect([...VISIT_PLANETS]).toEqual(corePlanetIds());
   });
-  it('the sky list and the rocket destinations derive from it; today only Jupiter is listed (nothing changed by default)', () => {
+  it('the sky list and the rocket destinations derive from it: Jupiter, Mercury, Earth (owner 2026-12-30)', () => {
     expect(SKY.map((p) => p.id)).toEqual(skyPlanetIds());
-    expect(releasedPlanets().map((p) => p.id)).toEqual(['jupiter']);
-    expect(destinations().map((d) => d.id)).toEqual(['jupiter', 'earth']);
+    expect(releasedPlanets().map((p) => p.id)).toEqual(['jupiter', 'mercury']);
+    expect(destinations().map((d) => d.id)).toEqual(['jupiter', 'mercury', 'earth']);
+    expect(destinations(undefined, 'jupiter').map((d) => d.id)).toEqual(['moon', 'mercury', 'earth']);
+    expect(destinations(undefined, 'mercury').map((d) => d.id)).toEqual(['moon', 'jupiter', 'earth']);
   });
-  it('Mercury (available) is reachable by rocket as soon as its area is on, in the data order, with its own route', () => {
-    expect(rocketListed('mercury')).toBe(false);
-    expect(rocketListed('mercury', (a) => a === 'mercuryReef')).toBe(true);
-    const on = buildSkyPlanets((a) => a === 'mercuryReef');
-    expect(destinations(on).map((d) => d.id)).toEqual(['jupiter', 'mercury', 'earth']);
-    expect(destinations(on, 'mercury').map((d) => d.id)).toEqual(['moon', 'jupiter', 'earth']);
-    expect(on.find((p) => p.id === 'mercury')!.route).toBe('/lab/planet/mercury');
+  it('Mercury: a destination whatever the cutover area says; the area only decides the production route; its target is the 3D reef lab page', () => {
+    expect(rocketListed('mercury')).toBe(true);
+    expect(rocketListed('mercury', () => false)).toBe(true);
+    expect(SKY.find((p) => p.id === 'mercury')!.route).toBe('/lab/planet/mercury');
+    expect(REGISTRY.mercury.entry).toEqual({ route: '/mercury', area: 'mercuryReef' });
+    expect(sceneLive('mercury')).toBe(false); // /mercury is still the old world
     expect(rocketListed('saturn', () => true)).toBe(false); // no sky entry, never a destination yet
     expect(rocketListed('venus', () => true)).toBe(false);
   });
-  it('rocket flags: departure list from the registry; a departure needs a landing; landing is Jupiter only today', () => {
+  it('rocket flags: departure list from the registry (Jupiter + Mercury); landing is Jupiter only today (the guard in MeadowCanvas)', () => {
     expect([...ROCKET_DEPART_PLANETS]).toEqual(departurePlanetIds());
-    expect(departurePlanetIds()).toEqual(['jupiter']);
+    expect(departurePlanetIds()).toEqual(['jupiter', 'mercury']);
     expect(landingPlanetIds()).toEqual(['jupiter']);
   });
   it('furniture slot and follower scene agree with their own modules', () => {
