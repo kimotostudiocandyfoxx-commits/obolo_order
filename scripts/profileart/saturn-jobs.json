@@ -1,8 +1,8 @@
 {
- "approved": true,
- "totalCapYen": 500,
+ "approved": false,
+ "totalCapYen": 550,
  "perRunCapYen": 150,
- "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record).",
+ "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved.",
  "jobs": [
   {
    "id": "saturnA",
@@ -477,6 +477,227 @@
    ],
    "estYen": 8.6,
    "note": "plan view + side cut-away of the helix, door, parked trike, newest at the front"
+  },
+  {
+   "id": "saturnEX1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE wide landscape concept painting of the SKY above Saturn seen from the pilot's view of a winged pink Bati-trike, high above golden dunes. Many vinyl record courses: each is a giant record stretched into a long ribbon and bent into a winding closed loop like a Mario-Kart circuit (wide curves, a hairpin, an S-bend, a gentle crossing bridge), soft dusty-plum vinyl with fine lilac groove lines, honey-brass rails and little brass posts along the edges, a round cream label in the middle of the loop, floating in the sky at different heights and distances, each course tinted by a different genre colour (blush pink, powder mint, butter yellow, lilac, peach, sky blue), small round pastel voice orbs lined up three across on some of them. On the near horizon a long take-off ramp of vinyl with brass rails ends in the sky. Huge soft Saturn rings arc overhead in cream and lilac bands, two small moons. In the lower corner only the front tip of a pink jelly scooter with a small brass flower horn and the edge of one soft pink wing are visible. The FIRST reference picture shows the expedition course look, the SECOND the world and style, the THIRD the sky style. Gentle, adventurous, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "scripts/profileart/saturn-refs/refM.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore: sky overview with many winding record courses and a take-off ramp"
+  },
+  {
+   "id": "saturnEX2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE landscape concept painting: the TAKE-OFF of the winged Bati-trike. Side three-quarter view. The pink jelly scooter trike (keep exactly the approved body of the FIRST reference picture: long low glossy pink jelly shell, slanted face on the front, curl tuft, cream seat with cream edge band, pearl side badge, one small front wheel and two rear wheels that are little vinyl records with pearly labels, a small brass gramophone-flower horn and pearl headlamp on the handlebar) is lifting off the end of a long vinyl ramp with brass rails, front wheel just leaving the ground. Two soft pink feathery WINGS sprout from both sides of the body behind the face, opened wide, each wing with a soft rose-pink rim and cream inner feathers, painted softly with NO black outline. The rider is the plush white fox with blue-tipped ears and tails, round gold-rimmed sunglasses, soft blue hooded robe with cream lattice trim and white boots (the SECOND reference picture), sitting happily with both paws on the handlebar. Soft cream sound-ripple curves behind the trike, small pastel dust puffs on the ramp. Behind: golden dunes, the round gramophone house far away, a lilac sky with Saturn's rings. Joyful, gentle mood. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refH8.jpg",
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "scripts/profileart/saturn-refs/refN.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore: winged Bati take-off from a ramp (fox rider)"
+  },
+  {
+   "id": "saturnEX3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE landscape close-up concept painting of a WINDING COURSE in the sky of Saturn, low three-quarter view along the road at the start. The road is a giant vinyl record stretched into a ribbon: THREE lane bands separated by thin cream lines, soft dusty-plum vinyl with fine lilac groove lines, low honey-brass rails and little brass posts with cream pennant strings on both edges. In the foreground a START GATE: a round honey-brass arch whose crossbar is a slim curved tonearm with a small pearly needle head, no writing. The road curves away round a big round cream-and-pastel genre label lying in the infield (the middle of the loop), with a small friendly microphone-shaped cottage on it. Voice orbs (pearly glass bubbles on short brass stands with a tiny cute animal face inside, as in the SECOND reference picture) stand in rows of three across the lanes at even spacing. Pale lavender sky, Saturn's rings, golden dunes far below. The FIRST reference picture shows the course style. Cosy, bright, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "scripts/profileart/saturn-refs/refI.jpg",
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore: winding course close-up: 3 lanes, start gate with tonearm, genre label, orbs rows of 3"
+  },
+  {
+   "id": "saturnVQsky1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE wide panoramic painted sky strip for a pastel desert planet, lilac at the top fading to soft peach and cream toward a clean low haze band at the bottom, a huge soft Saturn ring arc in cream and lilac bands, two small pastel moons, a few soft hand-painted clouds, tiny stars near the top, NO mesas, NO ground, NO horizon objects, nothing in the lowest 15 percent but a smooth haze. This is panel 1 of 3 of a continuous strip that will be joined side by side: keep the sky colour smooth and similar at the far left and far right edges, with no important object within 8 percent of the left or right edge. Use the FIRST reference picture for the style and the SECOND for the ring and colours. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refM.jpg",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sky panel 1"
+  },
+  {
+   "id": "saturnVQsky2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE wide panoramic painted sky strip for a pastel desert planet, lilac at the top fading to soft peach and cream toward a clean low haze band at the bottom, a huge soft Saturn ring arc in cream and lilac bands, two small pastel moons, a few soft hand-painted clouds, tiny stars near the top, NO mesas, NO ground, NO horizon objects, nothing in the lowest 15 percent but a smooth haze. This is panel 2 of 3: it must CONTINUE the FIRST reference picture (panel 1): the sky colours, haze band height and brightness at the LEFT edge must match the RIGHT edge of panel 1, and the ring arc continues across. Use the SECOND reference picture for style. No important object within 8 percent of the left or right edge. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQsky1.webp",
+    "scripts/profileart/saturn-refs/refM.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sky panel 2 (needs sky1 made and committed first)"
+  },
+  {
+   "id": "saturnVQsky3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE wide panoramic painted sky strip for a pastel desert planet, lilac at the top fading to soft peach and cream toward a clean low haze band at the bottom, a huge soft Saturn ring arc in cream and lilac bands, two small pastel moons, a few soft hand-painted clouds, tiny stars near the top, NO mesas, NO ground, NO horizon objects, nothing in the lowest 15 percent but a smooth haze. This is panel 3 of 3: it must CONTINUE the FIRST reference picture (panel 2) at its LEFT edge, and its RIGHT edge must return to the colours of the SECOND reference picture's LEFT edge (panel 1) so the strip wraps round: the ring arc fades out gently and the colours go back to panel 1's. No important object within 8 percent of the left or right edge. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQsky2.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQsky1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sky panel 3 (needs sky2 first)"
+  },
+  {
+   "id": "saturnVQsky4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE wide panoramic painted sky strip for a pastel desert planet, lilac at the top fading to soft peach and cream toward a clean low haze band at the bottom, a huge soft Saturn ring arc in cream and lilac bands, two small pastel moons, a few soft hand-painted clouds, tiny stars near the top, NO mesas, NO ground, NO horizon objects, nothing in the lowest 15 percent but a smooth haze. This is a SEAM-FIX bridge panel: its LEFT edge must match the RIGHT edge of the FIRST reference picture (panel 3) and its RIGHT edge must match the LEFT edge of the SECOND reference picture (panel 1), with soft clouds and the end of the ring arc in between. No important object within 8 percent of the left or right edge. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQsky3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQsky1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sky seam-fix panel (needs sky3 first)"
+  },
+  {
+   "id": "saturnVQsand1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE top-down flat TEXTURE for a 3D game ground, seen exactly from above, perfectly even soft light, no horizon, no shadows of big objects, no big focal object, no visible repeat pattern, of soft golden sand with broad gentle wind-ripple waves and large soft patches of slightly warmer apricot and cooler cream sand (a MACRO variation layer, low contrast), a few faint lilac-grey shadow dips. The reference picture shows the colours and painting style (use only the sand look). NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sand macro tile (then saturn-tile.mjs tile)"
+  },
+  {
+   "id": "saturnVQsand2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE top-down flat TEXTURE for a 3D game ground, seen exactly from above, perfectly even soft light, no horizon, no shadows of big objects, no big focal object, no visible repeat pattern, of fine golden sand detail: tiny wind ripples, fine grain specks, a few tiny pebbles and a few small lilac-brown pebbles, medium-low contrast, evenly spread. The reference picture shows the colours (use only the sand look). NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A sand detail tile (then saturn-tile.mjs tile)"
+  },
+  {
+   "id": "saturnVQrec1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE perfectly circular top-down TEXTURE of the giant 'My Record' vinyl plate, seen exactly from above and filling the square, centred: soft dusty-plum vinyl with many fine concentric lilac groove rings in several slightly different widths, a few broad smooth cream-lilac ring bands (like track gaps), and a wide round cream centre label ring with a small brass spindle in the exact middle, plain corners in flat cream. No shadows, even light, no characters. The FIRST reference picture shows the house on the record, the SECOND the vinyl look. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A My Record top albedo"
+  },
+  {
+   "id": "saturnVQrec2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE texture ATLAS on plain cream paper: LEFT half one seamless-looking square swatch of soft dusty-plum vinyl groove texture (fine concentric-looking parallel lilac groove lines running horizontally, top-down, even light); RIGHT half a 2 by 2 set of four round record centre LABELS, each a flat top-down circle with a small brass spindle hole: pastel lilac, powder mint, blush pink and butter yellow, each with a different simple abstract pattern (rings, tiny stars, a soft wave, little dots), no text. Evenly spaced, wide gaps, flat even light. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A vinyl groove tile + 4 centre labels atlas"
+  },
+  {
+   "id": "saturnVQrock1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE texture ATLAS on plain cream paper: a 3 by 2 grid of six flat square SWATCHES (no objects, no perspective), each a hand-painted sandstone strata texture for desert mesas: horizontal layered bands in terracotta, apricot, rose, sand cream and a little lilac, with soft chipped edges between bands, different band widths per swatch, two swatches lighter, two warmer, two with fine vertical erosion streaks. Even flat light, wide cream gaps between swatches. The reference picture shows the mesa colours. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A mesa strata atlas"
+  },
+  {
+   "id": "saturnVQbush1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE sprite SHEET on plain flat cream background: a 3 by 2 grid of six separate small plants, each complete, centred in its cell, seen from the front at the same eye level, soft rounded storybook shapes: three tall slender CYPRESS trees (dark sage green, olive, blue-green) and three round BUSHES (mint, sage, with a few tiny blush-pink flower dots). No ground, only a faint soft contact shadow under each. Wide cream gaps. The reference picture shows the painting style and plant look. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A cypress/bush atlas"
+  },
+  {
+   "id": "saturnVQwood1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE texture ATLAS on plain cream paper: a 3 by 2 grid of six flat square SWATCHES (no objects, no perspective, even light): honey wood planks with soft grain and tiny dark nail dots, darker cocoa wood grain, matte butter-gold brass with a soft brushed look, cream stone with tiny speckles, lilac-and-cream stripe paint, weathered pale wood post grain. Hand-painted, wide cream gaps. The reference picture shows the house wood and brass colours. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Tier A wood/brass/stone atlas"
   }
  ]
 }
