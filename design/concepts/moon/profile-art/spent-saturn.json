@@ -1,5 +1,5 @@
 {
- "yen": 411.59,
+ "yen": 478.3,
  "totalCapYen": 550,
  "perRunCapYen": 150,
  "entries": [
@@ -176,6 +176,54 @@
    "kind": "image",
    "yen": 9.33,
    "usd": 0.060186
+  },
+  {
+   "id": "saturnVQsky1",
+   "kind": "image",
+   "yen": 8.36,
+   "usd": 0.053939
+  },
+  {
+   "id": "saturnVQsand1",
+   "kind": "image",
+   "yen": 9.23,
+   "usd": 0.059517
+  },
+  {
+   "id": "saturnVQsand2",
+   "kind": "image",
+   "yen": 9.22,
+   "usd": 0.059492
+  },
+  {
+   "id": "saturnVQrec1",
+   "kind": "image",
+   "yen": 10.11,
+   "usd": 0.065254
+  },
+  {
+   "id": "saturnVQrec2",
+   "kind": "image",
+   "yen": 7.45,
+   "usd": 0.048092
+  },
+  {
+   "id": "saturnVQrock1",
+   "kind": "image",
+   "yen": 7.45,
+   "usd": 0.048037
+  },
+  {
+   "id": "saturnVQbush1",
+   "kind": "image",
+   "yen": 7.45,
+   "usd": 0.048042
+  },
+  {
+   "id": "saturnVQwood1",
+   "kind": "image",
+   "yen": 7.44,
+   "usd": 0.047997
   }
  ]
 }
