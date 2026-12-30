@@ -8,6 +8,9 @@ import { genreOf, type GenreId } from '@/lib/saturnplay/config';
 import { COURSE, type Course } from '@/lib/saturnplay/course/generate';
 import { nearestS, normalAt, posAt, sampleAt, tangentAt } from '@/lib/saturnplay/course/frame';
 import { createSky, updateSky } from './world';
+import { createHall, type Hall } from './hallWorld';
+import { HALL, type HallStage } from '@/lib/saturnplay/explore/hall';
+import { accessGap, inGap, plazaPlan, type PlazaPlan } from '@/lib/saturnplay/course/plazaDrive';
 import { LABEL_OF_GENRE, cellRect, type SaturnTextures } from './saturnTextures';
 
 const ROAD_Y = 0.3;
@@ -52,24 +55,25 @@ const sandTex = (): THREE.CanvasTexture => { const [c, g] = mk(256); const r = r
 
 /** a strip along the course: for every sample (closed ring unless `ends`), the profile points (d right-positive, y above the road top) become vertices; consecutive samples and profile points make quads */
 export type Prof = { d: number; y: number; hex?: string }[];
-export function ribbon(c: Course, prof: Prof, o: { uv?: boolean; tile?: number; yOff?: number; flip?: boolean } = {}): THREE.BufferGeometry {
+export function ribbon(c: Course, prof: Prof, o: { uv?: boolean; tile?: number; yOff?: number; flip?: boolean; /** leave out the segments for which this is true (the rim opening) */ skip?: (seg: number) => boolean } = {}): THREE.BufferGeometry {
   const n = c.n, P = prof.length, rows = o.uv ? n + 1 : n, pos = new Float32Array(rows * P * 3), col = new Float32Array(rows * P * 3), uv = new Float32Array(rows * P * 2), idx: number[] = [];
   const cc = prof.map((p) => new THREE.Color(p.hex ?? '#ffffff'));
   for (let i = 0; i < rows; i++) {
     const ii = i % n, s = ii * c.ds, p = posAt(c, s, 0), nx = -Math.cos(p.h), nz = Math.sin(p.h);
     for (let j = 0; j < P; j++) { const k = (i * P + j) * 3; pos[k] = p.x + nx * prof[j].d; pos[k + 1] = p.y + (o.yOff ?? ROAD_Y) + prof[j].y; pos[k + 2] = p.z + nz * prof[j].d; col[k] = cc[j].r; col[k + 1] = cc[j].g; col[k + 2] = cc[j].b; const u = (i * P + j) * 2; uv[u] = (prof[j].d + 3.9) / 7.8; uv[u + 1] = (i * c.ds) / (o.tile ?? 12); }
   }
-  const segs = o.uv ? n : n; for (let i = 0; i < segs; i++) { const a = i, b = o.uv ? i + 1 : (i + 1) % n; for (let j = 0; j < P - 1; j++) { const q0 = a * P + j, q1 = a * P + j + 1, q2 = b * P + j + 1, q3 = b * P + j; if (o.flip) idx.push(q0, q2, q1, q0, q3, q2); else idx.push(q0, q1, q2, q0, q2, q3); } }
+  const segs = o.uv ? n : n; for (let i = 0; i < segs; i++) { if (o.skip?.(i)) continue; const a = i, b = o.uv ? i + 1 : (i + 1) % n; for (let j = 0; j < P - 1; j++) { const q0 = a * P + j, q1 = a * P + j + 1, q2 = b * P + j + 1, q3 = b * P + j; if (o.flip) idx.push(q0, q2, q1, q0, q3, q2); else idx.push(q0, q1, q2, q0, q2, q3); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 
 export type CourseWorld = {
   scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; course: Course; group: THREE.Group;
   /** the tonearm gate: dip it when the trike passes (t 0..1 = the dip animation) */ gate: THREE.Group;
+  /** the plaza: how to get in (lib/saturnplay/course/plazaDrive.ts) and the hall that grows with the works */ plan: PlazaPlan; hall: Hall; setHallStage(s: HallStage): void;
   update(time: number, cam: THREE.PerspectiveCamera, focus: { x: number; z: number }): void; dipGate(): void; dispose(): void;
 };
 
-export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTextures | null): CourseWorld {
+export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTextures | null, hallStage: HallStage = 0): CourseWorld {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf6d6bf, 45, 230); scene.fog = fog; scene.background = new THREE.Color(0xf6d6bf);
   scene.add(new THREE.HemisphereLight(0xfff3e6, 0xe9c9a6, 1.9)); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(sun);
   const sky = createSky(tx ? tx.sky : null, !!tx); scene.add(sky); // the Tier A sky strip through the shared module (saturnTextures.ts)
@@ -81,16 +85,22 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
   const roadTex = own(roadTexture(tint, c.seed % 97)); roadTex.wrapT = THREE.RepeatWrapping; roadTex.wrapS = THREE.ClampToEdgeWrapping;
   const roadMesh = new THREE.Mesh(road, own(bend(new THREE.MeshLambertMaterial({ map: roadTex, side: THREE.DoubleSide }), 'road'))); roadMesh.name = 'road'; roadMesh.frustumCulled = false; group.add(roadMesh);
   // the rim (a bevelled cream lip 0.8 u high) and the skirt down to the ground, both sides; one merged vertex-coloured mesh
-  const cream = '#f4e6c1', creamTop = '#fbf1d6', honey = '#e2b968';
+  const cream = '#f4e6c1', creamTop = '#fbf1d6', honey = '#e2b968', brassHexC = '#d9ad4b';
   const rimL: Prof = [{ d: -3.9, y: 0, hex: cream }, { d: -4.0, y: 0.82, hex: creamTop }, { d: -4.3, y: 0.82, hex: creamTop }, { d: -4.45, y: 0, hex: cream }, { d: -4.45, y: -ROAD_Y, hex: honey }];
   const rimR: Prof = [{ d: 3.9, y: 0, hex: cream }, { d: 4.0, y: 0.82, hex: creamTop }, { d: 4.3, y: 0.82, hex: creamTop }, { d: 4.45, y: 0, hex: cream }, { d: 4.45, y: -ROAD_Y, hex: honey }];
   const underL: Prof = [{ d: -3.9, y: -ROAD_Y, hex: honey }, { d: -3.9, y: 0, hex: honey }]; const underR: Prof = [{ d: 3.9, y: 0, hex: honey }, { d: 3.9, y: -ROAD_Y, hex: honey }];
-  const rim = mergeGeometries([ribbon(c, rimL, { flip: true }), ribbon(c, rimR), ribbon(c, underL), ribbon(c, underR)].map(plain))!;
+  // the plaza (hiroba) in the infield: its access (an opening in the inner rim + a short strip to the plaza floor), the curb ring with an opening, the parking ring; the rim, posts and rail are left out at the opening
+  const plan = plazaPlan(c), gap = accessGap(c, plan), gapSeg = (i: number) => inGap(c, gap, i * c.ds), PZ = c.plaza; const ex: THREE.BufferGeometry[] = [], exBrass: THREE.BufferGeometry[] = [];
+  { const gapHalf = Math.asin(Math.min(0.9, 2.4 / PZ.r)), phiA = Math.atan2(-plan.u.z, -plan.u.x); const curb = new THREE.TorusGeometry(PZ.r, 0.22, 6, 56, Math.PI * 2 - 2 * gapHalf); curb.rotateX(Math.PI / 2); curb.rotateY(-(phiA + gapHalf)); curb.translate(PZ.cx, ROAD_Y + 0.12, PZ.cz); ex.push(colorGeo(curb, creamTop));
+    const e0 = posAt(c, plan.accessS, plan.lane * 3.9), Lg = Math.max(0.6, Math.hypot(PZ.cx - e0.x, PZ.cz - e0.z) - PZ.r + 0.4), nx = -plan.u.z, nz = plan.u.x, y = e0.y + ROAD_Y + 0.025, w = 2.2; const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute([e0.x - nx * w, y, e0.z - nz * w, e0.x + nx * w, y, e0.z + nz * w, e0.x + plan.u.x * Lg + nx * w, y, e0.z + plan.u.z * Lg + nz * w, e0.x + plan.u.x * Lg - nx * w, y, e0.z + plan.u.z * Lg - nz * w], 3)); sg.setIndex([0, 2, 1, 0, 3, 2]); sg.computeVertexNormals(); ex.push(colorGeo(sg, '#8a80b4'));
+    const ringM = new THREE.TorusGeometry(1.25, 0.06, 5, 24).rotateX(Math.PI / 2).translate(plan.ring.x, ROAD_Y + 0.09, plan.ring.z); exBrass.push(colorGeo(ringM, brassHexC)); }
+  const rim = mergeGeometries([ribbon(c, rimL, { flip: true, skip: plan.lane < 0 ? gapSeg : undefined }), ribbon(c, rimR, { skip: plan.lane > 0 ? gapSeg : undefined }), ribbon(c, underL, { skip: plan.lane < 0 ? gapSeg : undefined }), ribbon(c, underR, { skip: plan.lane > 0 ? gapSeg : undefined }), ...ex].map(plain))!;
   const rimMesh = new THREE.Mesh(rim, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'rim'))); rimMesh.name = 'rim'; rimMesh.frustumCulled = false; group.add(rimMesh);
   // honey-brass posts every 12 u on both sides + a thin rail, and pennant strings between the posts (the genre pastel and cream)
   const brass: THREE.BufferGeometry[] = [], flags: THREE.BufferGeometry[] = []; const brassHex = '#d9ad4b', brass2 = '#f0cf7a'; const step = Math.max(1, Math.round(12 / c.ds)); const np = Math.floor(c.n / step); const pc = [tint, '#fff4e0', '#f9c6d6', '#fff4e0'];
   for (const side of [-1, 1]) {
     for (let i = 0; i < np; i++) {
+      if (side === plan.lane && (inGap(c, gap, i * step * c.ds) || inGap(c, gap, (i + 1) * step * c.ds))) continue; // the opening: no post, no pennants
       const s = i * step * c.ds, p = posAt(c, s, side * 4.2), q = posAt(c, s + step * c.ds, side * 4.2), top = p.y + ROAD_Y + 2.0;
       brass.push(colorGeo(new THREE.CylinderGeometry(0.1, 0.16, 1.9, 6).translate(p.x, top - 1.0, p.z), brassHex), colorGeo(new THREE.SphereGeometry(0.26, 8, 6).translate(p.x, top + 0.1, p.z), brass2));
       // pennants: 3 little triangles hanging from the string between this post and the next
@@ -98,9 +108,9 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
         const sag = (t: number) => top - 0.1 - 0.35 * Math.sin(t * Math.PI); const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([a.x, sag(t0), a.z, b.x, sag(t1), b.z, m.x, sag(tm) - 0.55, m.z], 3)); tri.setIndex([0, 1, 2]); tri.computeVertexNormals(); flags.push(colorGeo(tri, pc[(i + k) % pc.length])); }
     }
     // the rail: a thin ribbon along the posts at ~1.7 u, brass
-    brass.push(colorGeo(ribbon(c, [{ d: side * 4.2 - 0.07, y: 1.7 }, { d: side * 4.2 + 0.07, y: 1.7 }], { flip: side > 0 }), brass2));
+    brass.push(colorGeo(ribbon(c, [{ d: side * 4.2 - 0.07, y: 1.7 }, { d: side * 4.2 + 0.07, y: 1.7 }], { flip: side > 0, skip: side === plan.lane ? gapSeg : undefined }), brass2));
   }
-  const brassMesh = new THREE.Mesh(mergeGeometries(brass.map(plain))!, own(bend(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533, side: THREE.DoubleSide }), 'brass'))); brassMesh.name = 'brass'; brassMesh.frustumCulled = false; group.add(brassMesh);
+  brass.push(...exBrass); const brassMesh = new THREE.Mesh(mergeGeometries(brass.map(plain))!, own(bend(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533, side: THREE.DoubleSide }), 'brass'))); brassMesh.name = 'brass'; brassMesh.frustumCulled = false; group.add(brassMesh);
   const flagMesh = new THREE.Mesh(mergeGeometries(flags.map(plain))!, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'flags'))); flagMesh.name = 'pennants'; flagMesh.frustumCulled = false; group.add(flagMesh);
   // the start strip (checkered) on the road at s = 0, and the tonearm gate
   const p0 = sampleAt(c, 0); const strip = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 1.5).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(checkerTexture()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'strip'))); strip.name = 'strip'; strip.position.set(p0.x, p0.y + ROAD_Y + 0.02, p0.z); strip.rotation.y = p0.h; strip.frustumCulled = false; group.add(strip);
@@ -116,12 +126,11 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
     const pivot = new THREE.Group(); pivot.position.set(px, 0, 0); m.position.set(-px, 0, 0); pivot.add(m); gate.add(pivot); gate.userData.pivot = pivot; gate.scale.x = 1;
   }
   // the label in the infield
-  if (c.label.mode === 'infield') {
-    // the label: the Tier A label disc (atlas cell by genre, alpha-cut) under a smaller canvas plate with the genre word + glyph
-    const lg = new THREE.CircleGeometry(c.label.r, 48).rotateX(-Math.PI / 2); if (tx) { const [u0, v0, du, dv] = cellRect(2, 2, LABEL_OF_GENRE[genre ?? 'food']), uv = lg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv); }
-    const lm = new THREE.Mesh(lg, own(bend(new THREE.MeshLambertMaterial(tx ? { map: tx.labels, alphaTest: 0.5, transparent: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 } : { map: own(labelTexture(genre)) }), 'label'))); lm.position.set(c.label.cx, ROAD_Y + 0.05, c.label.cz); lm.name = 'label'; lm.frustumCulled = false; group.add(lm);
-    if (tx) { const pm = new THREE.Mesh(new THREE.CircleGeometry(c.label.r * 0.62, 40).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(labelTexture(genre)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'labelplate'))); pm.position.set(c.label.cx, ROAD_Y + 0.07, c.label.cz); pm.name = 'labelPlate'; pm.frustumCulled = false; group.add(pm); }
-  }
+  // the plaza floor: the Tier A label disc inlaid (the genre's medallion), the genre name plate between the hall and the parking ring, and the HALL at the middle (grows with the works; stage 0 = the foundation only)
+  { const lg = new THREE.CircleGeometry(PZ.r, 48).rotateX(-Math.PI / 2); if (tx) { const [u0, v0, du, dv] = cellRect(2, 2, LABEL_OF_GENRE[genre ?? 'food']), uv = lg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv); }
+    const lm = new THREE.Mesh(lg, own(bend(new THREE.MeshLambertMaterial(tx ? { map: tx.labels, alphaTest: 0.5, transparent: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 } : { map: own(labelTexture(genre)) }), 'label'))); lm.position.set(PZ.cx, ROAD_Y + 0.05, PZ.cz); lm.name = 'plazaFloor'; lm.frustumCulled = false; group.add(lm);
+    const pm = new THREE.Mesh(new THREE.CircleGeometry(HALL.plateSize, 36).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(labelTexture(genre)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'labelplate'))); pm.position.set(PZ.cx - plan.u.x * HALL.plateR, ROAD_Y + 0.07, PZ.cz - plan.u.z * HALL.plateR); pm.rotation.y = Math.atan2(-plan.u.x, -plan.u.z); pm.name = 'namePlate'; pm.frustumCulled = false; group.add(pm); }
+  const hall = createHall(hallStage); hall.group.position.set(PZ.cx, ROAD_Y + 0.05, PZ.cz); hall.group.rotation.y = Math.atan2(-plan.u.x, -plan.u.z); group.add(hall.group);
   // the ground (sand dunes, flat near the road) and a few mesas well away from it
   const gN = 64, gS = 700; const gg = new THREE.PlaneGeometry(gS, gS, gN, gN); gg.rotateX(-Math.PI / 2); const gp = gg.attributes.position; const gc = new Float32Array(gp.count * 3), k = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), dd = new THREE.Color('#e3c9dd');
   for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i); const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 90) / 180)); k.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.03 + z * 0.02)).lerp(dd, far * 0.5); gc[i * 3] = k.r; gc[i * 3 + 1] = k.g; gc[i * 3 + 2] = k.b; gp.setY(i, -0.02); }
@@ -133,10 +142,10 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
   spots.forEach((s, i) => { const h = 10 + s.s * 16, w = 10 + s.s * 8; mm.compose(new THREE.Vector3(s.x, -1, s.z), q.setFromEuler(new THREE.Euler(0, rr() * 6, 0)), new THREE.Vector3(w, h, w)); rocks.setMatrixAt(i, mm); cc.set(rr() < 0.5 ? '#d8946c' : '#e2a981').offsetHSL(0, 0, (rr() - 0.5) * 0.06); rocks.setColorAt(i, cc); }); rocks.count = spots.length; rocks.name = 'mesas'; rocks.frustumCulled = false; scene.add(rocks);
   let dip = 0; let gateT = 0;
   return {
-    scene, sky, fog, course: c, group, gate,
+    scene, sky, fog, course: c, group, gate, plan, hall, setHallStage: (st) => hall.setStage(st),
     dipGate() { dip = 1; gateT = 0; },
     update(time, cam, focus) { updateSky(sky, cam); BEND.uFocus.value.set(focus.x, focus.z); if (dip > 0) { gateT += 1 / 60; dip = Math.max(0, 1 - gateT / 0.5); const a = Math.sin(Math.min(1, gateT / 0.5) * Math.PI) * (2 * Math.PI / 180); (gate.userData.pivot as THREE.Group).rotation.z = a; } void time; },
-    dispose() { for (const d of disposables) d.dispose(); for (const o of [roadMesh, rimMesh, brassMesh, flagMesh, strip, gate]) o.traverse((x) => { const mm2 = x as THREE.Mesh; if (mm2.isMesh) { mm2.geometry.dispose(); const m2 = mm2.material as THREE.Material; if (m2 !== roadMesh.material) m2.dispose(); } }); ground.geometry.dispose(); (sky.material as THREE.Material).dispose(); sky.geometry.dispose(); },
+    dispose() { hall.dispose(); for (const d of disposables) d.dispose(); for (const o of [roadMesh, rimMesh, brassMesh, flagMesh, strip, gate]) o.traverse((x) => { const mm2 = x as THREE.Mesh; if (mm2.isMesh) { mm2.geometry.dispose(); const m2 = mm2.material as THREE.Material; if (m2 !== roadMesh.material) m2.dispose(); } }); ground.geometry.dispose(); (sky.material as THREE.Material).dispose(); sky.geometry.dispose(); },
   };
 }
 export { ROAD_Y, tangentAt, normalAt, COURSE };

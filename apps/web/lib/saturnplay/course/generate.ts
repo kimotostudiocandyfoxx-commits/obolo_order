@@ -7,7 +7,7 @@
 
 export const COURSE = {
   laneW: 2.2, /** the drivable half width = 3 lanes + shoulders */ half: 3.3, shoulder: 0.6, /** the guard wall (rim) centre line distance from the centre line */ wall: 4.1,
-  rMin: 9, kMax: 1 / 9, lenMin: 260, lenMax: 420,
+  rMin: 9, kMax: 1 / 9, lenMin: 260, lenMax: 420, /** the infield must hold a plaza (hiroba) with a hall: the pole of inaccessibility is at least this far from the centre line (plaza radius = inscribed - 5 >= 8) */ minInfield: 13,
   /** self-clearance: samples further apart than this in s must be at least `clearDist` apart in space */ clearS: 25, clearDist: 12.5,
   /** a hairpin: more than this much net turning inside `hairpinWin` u; at most `maxHairpins` runs per lap */ hairpinAngle: (120 * Math.PI) / 180, hairpinWin: 25, maxHairpins: 2,
   maxTurn: 3 * 2 * Math.PI, attempts: 12, archetypes: 6,
@@ -21,7 +21,8 @@ export type Course = {
   /** samples, s = i * ds, s = 0 is the start gate */ x: number[]; z: number[]; /** heading of the tangent at the sample (forward = (sin h, cos h)), unwrapped so h[n-1] -> h[0] + winding * 2 pi */ h: number[];
   /** smoothed signed curvature (> 0 = left) */ k: number[]; y: number[];
   /** +1 = a left-turning lap (anticlockwise seen from above with z toward the viewer: heading increases), -1 = right */ winding: 1 | -1;
-  /** the label spot in the infield: mode 'gate' = no room (the label sits on the start line only) */ label: { cx: number; cz: number; r: number; mode: 'infield' | 'gate'; inscribed: number };
+  /** the infield plaza (hiroba): its middle and radius (the genre hall stands in the middle; the genre label is inlaid in its floor). Always mode 'infield' since `minInfield` is validated. */ label: { cx: number; cz: number; r: number; mode: 'infield' | 'gate'; inscribed: number };
+  /** how a trike gets in: the opening in the rim is at arc length `accessS` on the `side` (+1 right / -1 left of travel) facing the plaza; `dist` = the middle's distance from the centre line there */ plaza: { cx: number; cz: number; r: number; accessS: number; side: 1 | -1; dist: number };
   /** which attempt made it (0 = the first); `fallback` = the stadium */ attempt: number; fallback: boolean; hash: string;
 };
 export type CourseSpec = { seed: number; archetype: number };
@@ -136,11 +137,12 @@ function repair(P: Pt[], Ltarget: number): Pt[] {
 
 export type Check = { ok: boolean; reasons: string[]; maxK: number; hairpins: number; totalTurn: number; minClear: number };
 /** the full validation of a built course (also used by the tests as the single source of the invariants) */
-export function validateCourse(c: Pick<Course, 'x' | 'z' | 'h' | 'k' | 'n' | 'ds' | 'length' | 'winding'>): Check {
+export function validateCourse(c: Pick<Course, 'x' | 'z' | 'h' | 'k' | 'n' | 'ds' | 'length' | 'winding'> & { label?: Course['label'] }): Check {
   const reasons: string[] = []; const n = c.n;
   const maxK = c.k.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
   if (c.length < COURSE.lenMin || c.length > COURSE.lenMax) reasons.push('length');
   if (maxK > COURSE.kMax * 1.001) reasons.push('curvature');
+  if (c.label && (c.label.mode !== 'infield' || c.label.inscribed < COURSE.minInfield)) reasons.push('infield');
   // the 5-sample chord measure sees kinks that the smoothed value hides
   let chordK = 0; for (let i = 0; i < n; i++) { const p = (i + n - 2) % n, q = (i + 2) % n; const h1 = Math.atan2(c.x[i] - c.x[p], c.z[i] - c.z[p]), h2 = Math.atan2(c.x[q] - c.x[i], c.z[q] - c.z[i]); chordK = Math.max(chordK, Math.abs(wrapPi(h2 - h1)) / (2 * c.ds)); }
   if (chordK > COURSE.kMax * 1.1) reasons.push('kink');
@@ -174,7 +176,7 @@ function labelSpot(x: number[], z: number[]): Course['label'] {
     if (!inside(gx, gz)) continue; let dmin = Infinity; for (let i = 0; i < n; i++) { const d = (gx - x[i]) ** 2 + (gz - z[i]) ** 2; if (d < dmin) dmin = d; if (dmin < best.d * best.d) break; }
     const d = Math.sqrt(dmin); if (d > best.d) best = { cx: gx, cz: gz, d };
   }
-  const inscribed = Math.max(0, best.d - step * 0.35), r = Math.min(16, inscribed - 5);
+  const inscribed = Math.max(0, best.d - step * 0.35), r = Math.min(22, inscribed - 5);
   return r >= 8 ? { cx: best.cx, cz: best.cz, r, mode: 'infield', inscribed } : { cx: best.cx, cz: best.cz, r: Math.max(0, Math.min(6, r)), mode: 'gate', inscribed };
 }
 
@@ -209,9 +211,12 @@ function assemble(P0: Pt[], spec: CourseSpec, attempt: number, fallback: boolean
   // centre the lap on the origin
   const cx = P.reduce((s, p) => s + p.x, 0) / n, cz = P.reduce((s, p) => s + p.z, 0) / n; const x = P.map((p) => p.x - cx), z = P.map((p) => p.z - cz);
   const base = { x, z, h: f.h, k: f.k, n, ds, length, winding };
-  const chk = validateCourse(base); if (!chk.ok) return null;
+  const label = labelSpot(x, z); const chk = validateCourse({ ...base, label }); if (!chk.ok) return null;
   void rnd;
-  return { seed: spec.seed, archetype: spec.archetype, name: ARCHETYPES[spec.archetype], length, n, ds, closed: true, x, z, h: f.h, k: f.k, y: new Array<number>(n).fill(0), winding, label: labelSpot(x, z), attempt, fallback, hash: geoHash(x, z) };
+  // the access: the sample nearest to the plaza middle, on the side facing it
+  let bi = 0, bd = Infinity; for (let i = 0; i < n; i++) { const d = (x[i] - label.cx) ** 2 + (z[i] - label.cz) ** 2; if (d < bd) { bd = d; bi = i; } }
+  const nx = -Math.cos(f.h[bi]), nz = Math.sin(f.h[bi]); const side: 1 | -1 = (label.cx - x[bi]) * nx + (label.cz - z[bi]) * nz > 0 ? 1 : -1;
+  return { seed: spec.seed, archetype: spec.archetype, name: ARCHETYPES[spec.archetype], length, n, ds, closed: true, x, z, h: f.h, k: f.k, y: new Array<number>(n).fill(0), winding, label, plaza: { cx: label.cx, cz: label.cz, r: label.r, accessS: bi * ds, side, dist: Math.sqrt(bd) }, attempt, fallback, hash: geoHash(x, z) };
 }
 
 const cache = new Map<string, Course>();

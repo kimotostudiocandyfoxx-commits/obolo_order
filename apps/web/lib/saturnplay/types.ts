@@ -15,7 +15,7 @@ export type HeardResult = { collected: boolean; already: boolean; reason?: 'BAG_
 export type SeenAction = 'picked' | 'finished' | 'skipped';
 
 export type ExploreArgs = { /** a public genre course (never 'vent') */ genre?: GenreId; /** a friend's course (mutual ダチ only) */ host?: string; /** the course instance id: seeds the shuffle only */ course: string; cursor: string | null; rows: number };
-export type CourseAwake = { genre: GenreId; awake: boolean };
+export type CourseAwake = { genre: GenreId; awake: boolean; /** the genre hall's growth stage 0..8 (a coarse size class of the works behind the course; never a count; absent = unknown) */ stage?: number };
 /** where the scene gets its voices: the core (real) or a deterministic fake (the lab) */
 export interface SaturnSource {
   mode: 'fake' | 'real';
