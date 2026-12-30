@@ -818,3 +818,10 @@
 - 2026-12-30T06:48 venus: venusX14: image ok ¥8.52 (cost field 0.054978) 1536x1024, 243578 bytes (ledger ¥318.81)
 - 2026-12-30T06:48 venus: venusX15: image ok ¥8.48 (cost field 0.054738) 1536x1024, 412030 bytes (ledger ¥327.29)
 - 2026-12-30T06:48 venus: run done: ¥24.5; ledger ¥327.29 of ¥1000
+- 2026-12-30T06:49 venus: 5 job(s) to make: venusD3, venusM2, venusM5, venusX4, venusX5; estimate ¥43.0; run cap ¥60; ledger ¥327.29; total cap ¥1000
+- 2026-12-30T06:50 venus: venusD3: image ok ¥9.39 (cost field 0.060595) 1536x1024, 493028 bytes (ledger ¥336.68)
+- 2026-12-30T06:50 venus: venusM2: image ok ¥8.58 (cost field 0.055363) 1536x1024, 310046 bytes (ledger ¥345.26)
+- 2026-12-30T06:51 venus: venusM5: image ok ¥8.66 (cost field 0.055883) 1536x1024, 248004 bytes (ledger ¥353.92)
+- 2026-12-30T06:51 venus: venusX4: image ok ¥8.53 (cost field 0.055003) 1536x1024, 510322 bytes (ledger ¥362.45)
+- 2026-12-30T06:52 venus: venusX5: image ok ¥8.49 (cost field 0.054763) 1536x1024, 518030 bytes (ledger ¥370.94)
+- 2026-12-30T06:52 venus: run done: ¥43.6; ledger ¥370.94 of ¥1000
