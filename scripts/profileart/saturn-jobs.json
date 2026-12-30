@@ -712,8 +712,44 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 2: mesa butte 3-view for Tripo saturnT4 (instanced, scaled / tinted variants)",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnVQmesaS1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded, plump and friendly with no sharp edges. Draw ONE design sheet of FOUR different SOFT ROUNDED desert mesa / butte variants for a 3D modeller, like cute pastel desserts: (1) a pudding-shaped butte with a smooth rounded shoulder and a caramel-cream top, (2) a cake-layer butte of five pastel strata bands (cream, apricot, blush, lilac, mint) with gentle rounded terraces, (3) a wide low two-step terraced butte with softly rounded corners, (4) a plump tall-ish rounded butte whose strata bend slightly like a stacked cushion. Tiny soft grass tufts and one or two small pebbles on the flat tops, a small rounded rubble skirt at the base. Smooth cute silhouettes, each about as wide as tall. Plain flat warm cream background, no scenery, only a faint soft contact shadow under each object, flat even soft light, all four designs at the SAME scale and eye level, seen from a slightly raised three-quarter FRONT view in the same way as a character turnaround front view, laid out in a 2 by 2 grid with wide empty cream margins, each design complete and fully inside its cell. Every design is ONE solid watertight shape, no thin loose parts, no floating pieces, NO thin spires, NO arches with holes, NO overhangs. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQrock1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B mesa softness variants A: 4 pudding / cake-layer buttes (owner asked for softer, cuter options)",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnVQmesaS2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded, plump and friendly with no sharp edges. Draw ONE design sheet of FOUR different SOFT ideas for rounded rock hills, each clearly different from a plain butte: (1) a mochi-like rounded rock, a plump smooth dome with a faint rice-cake dusting, (2) a stack of pancake terraces, five fat round discs getting smaller toward the top with soft butter-gold and cream edges, (3) a striped candy-sand hill with smooth rounded sides and lilac, peach and cream swirled stripes, (4) a friendly round-topped rock with a tiny arched wooden door and one small round window at its foot. Palette leans lilac, peach and cream with small mint and butter-gold touches. Cute, smooth, kind silhouettes, each about as wide as tall. Plain flat warm cream background, no scenery, only a faint soft contact shadow under each object, flat even soft light, all four designs at the SAME scale and eye level, seen from a slightly raised three-quarter FRONT view in the same way as a character turnaround front view, laid out in a 2 by 2 grid with wide empty cream margins, each design complete and fully inside its cell. Every design is ONE solid watertight shape, no thin loose parts, no floating pieces, NO thin spires, NO arches with holes, NO overhangs. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQrock1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B mesa softness variants B: mochi / pancake terraces / candy-sand hill / rock with a little door (owner asked for softer, cuter options)",
    "tier": "B",
    "phase": 2
   },
@@ -746,7 +782,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 2: cypress 3-view for Tripo saturnT5 (<= 600 tris, 3 colour variants in code)",
    "tier": "B",
    "phase": 2
@@ -780,7 +816,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 3: growth-stage atlas (G1: plinth tiers, flower beds, bunting, lanterns, brass), also used for the course hall",
    "tier": "B",
    "phase": 3
@@ -798,7 +834,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 3: house v2 3-view (porch ramp + posts + pots fixed; door stays on +z, anchors unchanged) for Tripo saturnT6",
    "tier": "B",
    "phase": 3
@@ -832,7 +868,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 3: growth prop kit 3-view for Tripo saturnT7 (split by anchors in code)",
    "tier": "B",
    "phase": 3
@@ -866,7 +902,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 4: genre mark atlas (frozen once: used by cottages, pedestals, signs, UI chips)",
    "tier": "B",
    "phase": 4
@@ -883,7 +919,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 4: cottage roof atlas (one cottage model + per-genre roof, 8 swatches)",
    "tier": "B",
    "phase": 4
@@ -901,7 +937,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 5: interior wall strip (width = 2*PI*wallR, same repeat count)",
    "tier": "B",
    "phase": 5
@@ -919,7 +955,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 5: interior floor + helix lane tiles",
    "tier": "B",
    "phase": 5
@@ -937,7 +973,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 5: interior prop / lamp / plant atlas (alpha-cut sprites)",
    "tier": "B",
    "phase": 5
@@ -955,7 +991,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 5: interior gramophone prop 3-view for Tripo saturnT8",
    "tier": "B",
    "phase": 5
@@ -989,7 +1025,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 5 (optional): orb rim / sheen atlas",
    "tier": "B",
    "phase": 5
@@ -1007,7 +1043,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 6: wings 3-view for Tripo saturnT9 (mirrored in code)",
    "tier": "B",
    "phase": 6
@@ -1041,7 +1077,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 6: start gate 3-view for Tripo saturnT10",
    "tier": "B",
    "phase": 6
@@ -1075,7 +1111,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 6: course hall 3-view for Tripo saturnT11 (growth stages via the growth kit + atlas; sign disc tinted per genre in code) | needs saturnVQhouse3v made and committed first (it is a reference)",
    "tier": "B",
    "phase": 6
@@ -1109,7 +1145,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 6: explore course ribbon + start strip",
    "tier": "B",
    "phase": 6
@@ -1127,7 +1163,7 @@
     1536,
     1024
    ],
-   "estYen": 11.0,
+   "estYen": 11,
    "note": "Tier B phase 6: course signboard atlas",
    "tier": "B",
    "phase": 6
