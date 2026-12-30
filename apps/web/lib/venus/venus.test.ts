@@ -171,3 +171,50 @@ describe('plaza crowd', () => {
     for (const w of createCrowd(orbs, 12)) for (let t = 0; t < 200; t += 3) { const p = walkerPos(w, t); expect(hallAt(p.x, p.z, 0)).toBeNull(); const h = ALL_HALLS.find((x) => x.id === w.hall)!; expect(Math.hypot(p.x - h.cx, p.z - h.cz)).toBeLessThan(h.R + 6); }
   });
 });
+import { HOUSE, HOUSE_AT, HOUSE_PIECES, houseHasDoor, ARCHIVE } from './config';
+import { HOUSE_PAD_Y } from './bowl';
+import { goDoor, standAtDoor } from './ride';
+import { clampFocus, createScroller, dateLabel, dragScroll, frontIndex, slotOfIndex, stepScroll, windowOf } from './archive';
+import { fakePast } from './fakeFeed';
+describe('house mushroom', () => {
+  it('growth is additive, one piece per stage; the door exists from stage 2', () => {
+    expect(HOUSE_AT).toHaveLength(9); for (let s = 1; s < 9; s++) for (const p of HOUSE_AT[s - 1]) expect(HOUSE_AT[s]).toContain(p); expect([...HOUSE_AT[8]]).toEqual([...HOUSE_PIECES]);
+    expect([0, 1, 2, 8].map(houseHasDoor)).toEqual([false, false, true, true]);
+  });
+  it('stands on a flat terrace inside My Hall, behind the booth, clear of the lying band and the booth', () => {
+    expect(HOUSE.z).toBeLessThan(-8); expect(hallAt(HOUSE.x, HOUSE.z, 0)?.id).toBe('my');
+    expect(Math.abs(groundHeight(HOUSE.x, HOUSE.z) - HOUSE_PAD_Y)).toBeLessThan(1e-9); expect(Math.abs(groundHeight(HOUSE.x + 3, HOUSE.z - 2) - HOUSE_PAD_Y)).toBeLessThan(1e-9);
+    expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(MY_BOWL.pedestalR + 2.5);
+    let worst = 0; for (let x = -9; x <= 9; x += 0.5) for (let z = -22; z <= -3; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.55);
+  });
+  it('riding to the door dismounts at the rim, walks to the door and enters; no door before stage 2', () => {
+    const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 1)).toBe(false);
+    expect(goDoor(a, 2)).toBe(true); let sawWalk = false; for (let i = 0; i < 60 * 20 && !a.doorDone; i++) { stepRide(a, 1 / 60); sawWalk ||= a.mode === 'walk'; }
+    expect(sawWalk && a.doorDone && a.mode === 'enter').toBe(true); expect(Math.hypot(a.x - HOUSE.doorStand.x, a.z - HOUSE.doorStand.z)).toBeLessThan(0.5);
+  });
+  it('from lying: gets up first, then walks to the door; back from the house it stands at the door and can ride again', () => {
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 4); run(r, 15); expect(r.mode).toBe('lie');
+    expect(goDoor(r, 8)).toBe(true); expect(r.mode).toBe('rise'); run(r, 12); expect(r.doorDone).toBe(true);
+    standAtDoor(r); expect(r.mode).toBe('stand'); expect(r.doorDone).toBe(false); expect(standUp(r)).toBe(true); run(r, 4); expect(r.mode).toBe('ride');
+  });
+});
+describe('archive inside the house', () => {
+  it('newest at the bottom by the door, 8 per turn, a spiral that rises; 88 items fit in about 11 turns', () => {
+    const a = slotOfIndex(0), b = slotOfIndex(ARCHIVE.perTurn), c = slotOfIndex(87); expect(a.y).toBe(0); expect(b.y).toBeCloseTo(ARCHIVE.rise, 9); expect(b.x).toBeCloseTo(a.x, 6); expect(c.y).toBeCloseTo((87 / 8) * ARCHIVE.rise, 9); expect(Math.hypot(c.x, c.z)).toBeCloseTo(ARCHIVE.radius, 6);
+  });
+  it('dragging up goes to older items, clamped at both ends, momentum decays, reduced motion has none; the window is bounded', () => {
+    const s = createScroller(); dragScroll(s, -200, 24); expect(s.focus).toBeGreaterThan(2); dragScroll(s, 99999, 24); expect(s.focus).toBe(0); dragScroll(s, -99999, 24); expect(s.focus).toBe(23);
+    const t = createScroller(); dragScroll(t, -70, 24); const f0 = t.focus; for (let i = 0; i < 120; i++) stepScroll(t, 1 / 60, 24); expect(t.focus).toBeGreaterThanOrEqual(f0); expect(t.v).toBe(0);
+    const u = createScroller(); dragScroll(u, -70, 24); stepScroll(u, 0.5, 24, true); expect(u.v).toBe(0);
+    expect(windowOf(0, 88)).toEqual({ from: 0, to: 10 }); expect(windowOf(87, 88).to).toBe(87); expect(clampFocus(-3, 5)).toBe(0); expect(frontIndex(3.6, 10)).toBe(4);
+  });
+  it('fake past works: newest first, at most 88 shown by the caller, dates in Japan time', () => {
+    const p = fakePast(30); expect(p).toHaveLength(30); expect(p[0].postedAt).toBeGreaterThan(p[29].postedAt); expect(dateLabel(Date.UTC(2026, 11, 30, 16, 0, 0))).toBe('12月31日');
+  });
+});
+import { doorPath } from './ride';
+describe('door path', () => {
+  it('goes round the booth (radius >= 6 from the centre, never through it) and ends at the door stand', () => {
+    for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { const p = doorPath(x, z); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }
+  });
+});

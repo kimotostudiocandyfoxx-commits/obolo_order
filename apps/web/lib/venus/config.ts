@@ -53,4 +53,16 @@ export const GROWTH_PIECES = ['tiny', 'mainCap', 'turntables', 'micArm', 'speake
 export type GrowthPiece = (typeof GROWTH_PIECES)[number];
 /** which pieces exist at a stage 0..8 */
 export const PIECES_AT: readonly (readonly GrowthPiece[])[] = GROWTH_PIECES.map((_, i) => GROWTH_PIECES.slice(0, i + 1));
+/**
+ * The HALL MUSHROOM HOUSE (owner 2026-12-30: the mushroom must have a door, be enterable and show the past works inside; it grows with the stages; it stands BEHIND the booth): an enterable house mushroom on a small terrace on the bowl's
+ * far (north, -z) slope, its arched door facing the booth (+z). Growth is additive, one piece per stage, with the same thresholds as the booth.
+ */
+export const HOUSE = { x: 0, z: -12.5, /** the flat terrace under it (world units): flat inside padR, blends to the slope over blend */ padR: 4.2, blend: 6.5, /** the stem radius where the door stands */ stemR: 2.0, door: { x: 0, z: -10.5 }, doorStand: { x: 0, z: -9.3 }, doorR: 1.6 } as const;
+export const HOUSE_PIECES = ['bud', 'cap', 'door', 'windows', 'wideCap', 'annexL', 'annexR', 'antenna', 'balcony'] as const;
+export type HousePiece = (typeof HOUSE_PIECES)[number];
+export const HOUSE_AT: readonly (readonly HousePiece[])[] = HOUSE_PIECES.map((_, i) => HOUSE_PIECES.slice(0, i + 1));
+/** the door is usable from stage 2 on (a bud and a small cap have no door yet) */
+export const houseHasDoor = (stage: number): boolean => stage >= 2;
+/** the inside (the archive of past programmes): a spiral shelf under the cap, newest at the bottom by the door */
+export const ARCHIVE = { perTurn: 8, rise: 2.2, radius: 4.4, cap: 88, window: [3, 10] as const, roomR: 6.2 } as const;
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);

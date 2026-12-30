@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { ALL_HALLS, MY_HALL, OSHI_HALLS, OSHI_RING_R, VENUS_GENRES } from '@/lib/venus/config';
+import { ALL_HALLS, HOUSE, MY_HALL, OSHI_HALLS, OSHI_RING_R, VENUS_GENRES } from '@/lib/venus/config';
 import { bowlDepthAt, groundHeight } from '@/lib/venus/bowl';
 import { buildBooth, buildSmallBooths, type Booth } from './booth';
+import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
 
@@ -13,7 +14,7 @@ import { venusSettings, venusTier } from '@/lib/venus/tier';
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const C = { cream: new THREE.Color('#fbeedb'), apricot: new THREE.Color('#f7cfa6'), peach: new THREE.Color('#f6c6b2'), rose: new THREE.Color('#f3b0a6'), shade: new THREE.Color('#efc6b4') };
 export type VenusWorld = {
-  scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; booth: Booth | null; stage: number; tier: QualityTier;
+  scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; booth: Booth | null; house: House | null; stage: number; tier: QualityTier;
   setStage(n: number): void; update(t: number, camera: THREE.Camera): void; tris(): number; dispose(): void;
 };
 
@@ -122,16 +123,18 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
   const flags = wordFlags(); scene.add(flags.mesh);
   const w: VenusWorld = {
-    scene, fog, sky, booth: null, stage: -1, tier,
+    scene, fog, sky, booth: null, house: null, stage: -1, tier,
     setStage(n) {
       const st = Math.max(0, Math.min(8, Math.round(n))); if (st === w.stage) return; w.stage = st;
       if (w.booth) { scene.remove(w.booth.group); w.booth.dispose(); }
+      if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
+      w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); scene.add(w.house.group);
       w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); scene.add(w.booth.group);
     },
     update(_t, camera) { sky.position.copy(camera.position); },
     tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
     dispose() {
-      w.booth?.dispose(); smalls.dispose(); flags.tex.dispose();
+      w.booth?.dispose(); w.house?.dispose(); smalls.dispose(); flags.tex.dispose();
       scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); const mt = m.material; if (Array.isArray(mt)) mt.forEach((q) => q.dispose()); else mt.dispose(); } });
     },
   };

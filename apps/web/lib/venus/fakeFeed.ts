@@ -1,5 +1,5 @@
 import { VENUS_GENRES, type VenusGenreId } from './config';
-import type { RadioOrb, VenusSource } from './types';
+import type { PastWork, RadioOrb, VenusSource } from './types';
 
 /** the lab's fake radio feed: deterministic, no network, no audio. Titles are working words only (no real people). */
 const NAMES = ['みどり', 'ひなた', 'そら', 'ことり', 'あおい', 'もも', 'はる', 'ゆき'];
@@ -19,10 +19,12 @@ export function fakeOrb(genre: VenusGenreId, i: number, now = 1_700_000_000_000)
   const h = hash(`${genre}:${i}`); const g = VENUS_GENRES.findIndex((x) => x.id === genre);
   return { workId: `fake-${genre}-${i}`, genre, title: TITLES[genre][i % 3], author: { userId: `fake-u-${h % 8}`, displayName: NAMES[(h >> 3) % 8], colour: COLOURS[(h >> 6) % 8] }, durationSec: 12 + (h % 20), postedAt: now - (h % 80) * 3600_000, source: i % 2 ? 'oshi' : g % 2 ? 'friend' : 'genre' };
 }
-export function fakeSource(o: { empty?: boolean } = {}): VenusSource & { kept: string[]; log: string[] } {
+export function fakePast(n: number, now = 1_700_000_000_000): PastWork[] { return Array.from({ length: n }, (_, i) => { const g = VENUS_GENRES[(i * 3 + 1) % 8].id; const w = fakeOrb(g, 100 + i, now); return { workId: `own-${i}`, genre: g, title: w.title, durationSec: 300 + ((i * 97) % 1500), postedAt: now - (i + 1) * 31 * 3600_000 }; }); }
+export function fakeSource(o: { empty?: boolean; past?: number } = {}): VenusSource & { kept: string[]; log: string[] } {
   const counters = new Map<string, number>(); const kept: string[] = []; const log: string[] = [];
   return {
     mode: 'fake', kept, log,
+    async ownPast() { return fakePast(o.past ?? 24); },
     async next(genre, n) {
       if (o.empty) return [];
       const out: RadioOrb[] = []; const key = genre ?? 'mix';
