@@ -377,3 +377,15 @@ Run order (est ¥; room left ≈ ¥594 of 1150):
 | P3a..P6d | unchanged ids and MAX_YEN (see Tier B run plan above), prompts now candy-aligned | | |
 
 Engine stand-in (cost 0): `rockGeo()` in `components/saturn/world.ts` is now a smooth lathe with pastel bands baked in vertex colours (`SOFT_MESA`, `SOFT_MESA_PROFILE`, `softMesaTris()`), same footprint rules (`scatterPlan`). The GLB (saturnT4) replaces it when it exists.
+
+### Genre hall from saturnVQmesa3vD (owner 2026-12-30: "very cute", use it as the sky-course genre hall)
+
+Run list change: `saturnVQhall3v` is superseded (optional, do not run). P6a' images = `saturnVQwing3v,saturnVQgate3v,saturnVQribbon1,saturnVQsign1` (MAX_YEN 52, est 44; no longer needs house3v made first). `saturnT11` now uses `views/mesaD-*.jpg` (split done and committed), faceLimit 2500, MAX_YEN 50, est 46.5, no ordering dependency.
+
+Path: split + one Tripo body is right (a tall rounded gumdrop with a baked arched door and round window has a clean solid silhouette; the small details live in the texture, so 2.5k tris is plenty). The door faces +z (the hall frame in `hallWorld.ts`); orient the GLB so the sheet's FRONT view is +z.
+
+Growth against explore's additive kit (`HALL_PIECES` = cottage, door, balcony-horn, annex-left, annex-right, turntable-roof, lamp-posts, spire; stage k = first k pieces, thresholds 1-3-6-11-20-33-55-88):
+- stage 0 foundation: cream round pad + 3 small striped boulder domes + grass tufts (procedural, replaces the honey plinth colours).
+- 1 `cottage`: the Tripo body (door and window are baked, so they show from stage 1; the explore `door` piece becomes the stone arch frame + 2 steps + knob/doormat added at stage 2). The body also scales 0.72 -> 1.0 over stages 1-8 (size tells, no counts shown).
+- 3 `balcony-horn`: a small scalloped flower-horn bloom beside the grass crown. 4/5 `annex-left/right`: two striped half-dome boulders with their own round windows, built with the engine's soft-mesa lathe + vertex colours (no extra paid art). 6 `turntable-roof`: a small striped disc on the crown. 7 `lamp-posts`: two pastel lantern posts. 8 `spire`: a ribbon pennant finial.
+- Engine work after the GLB lands: swap the cottage piece in `hallWorld.ts` for the GLB (fallback = the procedural gumdrop lathe now), recolour the other pieces candy, keep 2 draws and < 4k triangles, keep the existing hall tests.
