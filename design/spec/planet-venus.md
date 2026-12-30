@@ -1,3 +1,5 @@
+> **Superseded 2026-12-30 by `moon-core/VENUS-DESIGN-V2.md`** (the My Hall bowl, cloud skateboard, DJ booth). Kept as history; names マイドーム / 推しドーム and the roofed dome are replaced.
+
 # 金星 Venus: design (radio) — draft 2026-12-19, design only, no code
 
 Owner table: ラジオ radio / ラジオ魔法 / マイドーム (centre; was マイホール, owner 12/19) / 推しドーム (x8), plaza = マイビーナス, **consumedAt 'later'** (the tap card
