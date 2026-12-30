@@ -91,7 +91,8 @@ export type CoreOshiPeople = { items: CoreOshiPerson[]; max: number; nextCursor:
 /** one ボイス玉 of GET /v1/planets/saturn/orbs (Saturn, Phase 1). `text` is ALWAYS present: the poster's text or the genre's calm default */
 export type CoreSaturnOrb = {
   workId: string;
-  source: 'friend' | 'oshi' | 'recent';
+  /** home: friend / oshi / recent; explore: genre (a public genre course) or host (a friend's course), friend / oshi inside a genre course */
+  source: 'friend' | 'oshi' | 'recent' | 'genre' | 'host';
   author: { userId: string; displayName: string; avatarSpec: unknown | null };
   genre: NonNullable<CoreWork['genre']>;
   text: string;
@@ -101,4 +102,10 @@ export type CoreSaturnOrb = {
   sizeClass: 1 | 2 | 3;
   mediaUrl: string;
 };
-export type CoreSaturnFeed = { rows: { rowId: string; orbs: CoreSaturnOrb[] }[]; cursor: string | null };
+export type CoreSaturnFeed = { rows: { rowId: string; orbs: CoreSaturnOrb[] }[]; cursor: string | null; course?: CoreSaturnExploreCourse };
+/** Saturn explore (mode=explore): the stable shape of the course the feed belongs to. `shape` 0-2 picks one of the 3 fixed shapes; `seed` is hash32 of "<genre>:<course>" or "host:<hostUserId>" (FNV-1a, 32-bit unsigned) */
+export type CoreSaturnExploreCourse = { kind: 'genre' | 'host'; genre?: CoreSaturnOrb['genre']; host?: string; shape: 0 | 1 | 2; seed: number };
+/** GET /v1/planets/saturn/explore/courses: booleans only, 7 public genres (no ぐち) in the fixed genre order, never a count */
+export type CoreSaturnExploreCourses = { genres: { genre: CoreSaturnOrb['genre']; awake: boolean }[] };
+/** the query of GET /v1/planets/saturn/orbs in explore mode: exactly one of genre (+ optional course instance id) or host; 403 NOT_FRIEND for a non-mutual host, 400 for genre=vent */
+export type CoreSaturnExploreQuery = { mode: 'explore'; genre?: CoreSaturnOrb['genre']; course?: string; host?: string; cursor?: string; rows?: number };

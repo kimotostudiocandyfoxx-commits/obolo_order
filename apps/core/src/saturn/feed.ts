@@ -67,10 +67,13 @@ const Cursor = z.object({
   ex: z.array(z.guid()).max(CURSOR_MAX_IDS),
   /** the authors of the last two rows served */
   pa: z.array(z.array(z.guid()).max(3)).max(2),
+  /** the mode this cursor belongs to ('home' when absent: cursors of the first release) and its key (genre + course, or the host), so a cursor cannot be replayed across modes */
+  m: z.enum(['home', 'genre', 'host']).optional(),
+  k: z.string().max(120).optional(),
 });
-type CursorState = z.infer<typeof Cursor>;
-const packCursor = (c: CursorState): string => Buffer.from(JSON.stringify(c), 'utf8').toString('base64url');
-function unpackCursor(raw: string): CursorState {
+export type CursorState = z.infer<typeof Cursor>;
+export const packCursor = (c: CursorState): string => Buffer.from(JSON.stringify(c), 'utf8').toString('base64url');
+export function unpackCursor(raw: string): CursorState {
   try {
     return Cursor.parse(JSON.parse(Buffer.from(raw, 'base64url').toString('utf8')));
   } catch {
@@ -80,13 +83,13 @@ function unpackCursor(raw: string): CursorState {
 
 // ---- loading the candidates -------------------------------------------------------------------------------------------------------------
 
-interface Loaded {
+export interface Loaded {
   candidates: OrbCandidate[];
   info: Map<string, Omit<OrbDto, 'source'>>;
 }
 
 /** the three recency bands of the 88 h window as [from, to) ages in ms (kept next to the SQL that uses them) */
-const BAND_EDGES: readonly [number, number][] = [[0, 8 * 3600_000], [8 * 3600_000, 40 * 3600_000], [40 * 3600_000, FLY_MS]];
+export const BAND_EDGES: readonly [number, number][] = [[0, 8 * 3600_000], [8 * 3600_000, 40 * 3600_000], [40 * 3600_000, FLY_MS]];
 
 /**
  * Who may be offered: voices posted within 88 h (`posted_at > now - 88 h`), not taken back / deleted / held by the check, whose author is an active member, not the viewer, not
@@ -121,6 +124,12 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
     const hi = new Date(now.getTime() - from).toISOString();
     await add(sql`${select} AND w.posted_at > ${lo}::timestamptz AND w.posted_at <= ${hi}::timestamptz AND w.genre NOT IN (${sql.join(hidden, sql`, `)}) ${hashed} LIMIT ${PER_BAND_LIMIT}`);
   }
+  return hydrate(c, viewerId, ids, now);
+}
+
+/** turns voice ids into candidates + orb info: the author's plaza rule (`mayEnter`) for strangers, friend / person-oshi flags, audio file ready */
+export async function hydrate(c: SaturnCtx, viewerId: string, ids: Set<string>, now: Date): Promise<Loaded> {
+  const V = uid(viewerId);
   if (!ids.size) return { candidates: [], info: new Map() };
 
   const wrows = await c.db.select().from(works).where(inArray(works.id, [...ids]));
@@ -166,6 +175,7 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
 export async function orbFeed(c: SaturnCtx, viewerId: string, o: { cursor?: string; rows: number }): Promise<OrbFeedDto> {
   const now = c.clock();
   const st: CursorState = o.cursor ? unpackCursor(o.cursor) : { b: Math.floor(now.getTime() / SEED_BUCKET_MS), r: 0, ex: [], pa: [] };
+  if (st.m && st.m !== 'home') throw new CoreError('BAD_REQUEST', 'The cursor belongs to another mode', undefined, { field: 'cursor', reason: 'cursor_mode' });
   const oshi = await getOshiGenres(c.db, viewerId);
   const seed = `${viewerId}:${st.b}`;
   const { candidates, info } = await loadCandidates(c, viewerId, oshi, now, seed);
