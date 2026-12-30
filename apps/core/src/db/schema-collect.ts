@@ -111,5 +111,5 @@ export const memberOshi = pgTable(
     test: boolean('test').notNull().default(false),
     createdAt: ts('created_at').notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.oshiId] }), index('member_oshi_oshi_idx').on(t.oshiId)],
+  (t) => [primaryKey({ columns: [t.userId, t.oshiId] }), index('member_oshi_oshi_idx').on(t.oshiId), index('member_oshi_user_new_idx').on(t.userId, t.createdAt.desc(), t.oshiId.desc())],
 );

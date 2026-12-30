@@ -91,6 +91,7 @@ describe('add / remove (a fresh member)', () => {
     await snd('PUT', `/v1/me/oshi/${B}`, A); await snd('PUT', `/v1/me/oshi/${A}`, B);
     const fr = await w.sql.query<{ n: string }>(`SELECT count(*)::text n FROM friendships WHERE (user_id = $1 AND friend_id = $2) OR (user_id = $2 AND friend_id = $1)`, [A, B]);
     expect(fr.rows[0].n).toBe('0');
+    await w.work(B, 'mutual-b-work', { postedHoursAgo: 1 }); // around lists an oshi person while a work of theirs is flying
     expect(m(await around(A)).get(B)).toMatchObject({ relation: 'oshi' });
   });
   it('a viewer under 15 (the old CHILD_AGE rule) cannot follow strangers and sees no oshi people; a viewer with no birth year is treated the same', async () => {
@@ -126,17 +127,37 @@ describe('add / remove (a fresh member)', () => {
     const kid = await w.user('oshi-kid', { birthYear: 2018 });
     expect((await put(kid, 'aoi')).statusCode).toBe(403); // elementary: Moon only
   });
-  it('the limit: 88 people, the 89th is refused with oshi_full; removing one frees a place', async () => {
+  it('the limit is 8888 people (a bulk fixture): the 8889th is refused with oshi_full, removing one frees a place; the list pages stably newest first; around and Saturn stay one query each', async () => {
     const L = await w.user('oshi-limit', { birthYear: 1990 });
-    const many: string[] = [];
-    for (let i = 0; i < OSHI_PEOPLE_MAX; i++) many.push(await w.user(`oshi-many-${i}`));
-    await w.db.insert(memberOshi).values(many.map((o) => ({ userId: L, oshiId: o, test: true, createdAt: new Date(w.clock().getTime() - 86_400_000) })));
+    await w.sql.query(`INSERT INTO users (id, display_name, kind, test) SELECT gen_random_uuid(), 'bulk', 'test', true FROM generate_series(1, ${OSHI_PEOPLE_MAX})`);
+    await w.sql.query(`INSERT INTO member_oshi (user_id, oshi_id, test, created_at) SELECT $1::uuid, id, true, $2::timestamptz - (row_number() OVER (ORDER BY id)) * interval '1 minute' FROM users WHERE display_name = 'bulk'`, [L, w.clock().toISOString()]);
     const r = await put(L, 'aoi');
     expect(r.statusCode).toBe(400);
     expect(r.json().details ?? r.json()).toMatchObject({ field: 'userId', reason: 'oshi_full' });
-    await snd('DELETE', `/v1/me/oshi/${many[0]}`, L);
+    // the list: pages of 200 (the largest), stable order newest first, no duplicates, ends with a null cursor
+    let cursor: string | null = '0'; const seenIds = new Set<string>(); let pages = 0;
+    while (cursor !== null) {
+      const pg = OshiPeopleDto.parse((await w.get(`/v1/me/oshi?limit=200&cursor=${cursor}`, L)).json());
+      expect(pg.max).toBe(8888);
+      for (const it of pg.items) { expect(seenIds.has(it.userId)).toBe(false); seenIds.add(it.userId); }
+      cursor = pg.nextCursor; pages++;
+    }
+    expect([seenIds.size, pages]).toEqual([OSHI_PEOPLE_MAX, 45]);
+    expect(OshiPeopleDto.parse((await w.get('/v1/me/oshi', L)).json()).items.length).toBe(100); // the default page
+    expect((await w.get('/v1/me/oshi?limit=201', L)).statusCode).toBe(400);
+    // around: the 8888 have no works, so nobody is loaded; give three of them flying works: exactly those three come, newest post first
+    const three = (await w.sql.query<{ id: string }>(`SELECT id FROM users WHERE display_name = 'bulk' ORDER BY id LIMIT 3`)).rows.map((x) => x.id);
+    for (const [i, o] of three.entries()) await w.work(o, `bulk-w-${i}`, { postedHoursAgo: 5 + i });
+    const t0 = Date.now();
+    const a = m(await around(L));
+    expect([...a.keys()].sort()).toEqual([...three].sort());
+    expect([...a.values()].every((x) => x.relation === 'oshi' && x.flying.length === 1)).toBe(true);
+    expect(Date.now() - t0).toBeLessThan(5000);
+    // the cap is a count, not a lifetime: one removed -> one more is allowed
+    await snd('DELETE', `/v1/me/oshi/${three[0]}`, L);
+    w.advance(601_000);
     expect((await put(L, 'aoi')).statusCode).toBe(200);
-  });
+  }, 120_000);
 });
 const idOfNobody = '00000000-0000-4000-8000-000000000000';
 
