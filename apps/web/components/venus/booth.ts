@@ -74,15 +74,31 @@ export function buildBooth(stage: number): Booth {
   return { group, stage: st, tris: geo.attributes.position.count / 3 + (dialGeo ? 28 : 0), draws, dispose() { geo.dispose(); mat.dispose(); dialTex?.dispose(); dialGeo?.dispose(); dialMat?.dispose(); } };
 }
 
-/** the 8 small booths of the favourite halls in ONE mesh: a puff, a radio body in the genre's colour with a cloth band and a dial disc, an antenna with a ball. Positions are the halls' pedestal centres (world). */
+/**
+ * the 8 small booths of the favourite halls in ONE mesh, after the venusH4 sheet: every hall has a DIFFERENT tube-radio body in its genre's colour (box, round, tall, cube, portable with a handle ...), a turntable on top,
+ * a cloth band, a dial disc, a telescopic antenna, three brass posts round the front, two little flower planters and a cushion. Positions are the halls' pedestal centres (world).
+ */
 export function buildSmallBooths(at: readonly { x: number; y: number; z: number; hex: string; face: number }[]): { mesh: THREE.Mesh; tris: number; dispose(): void } {
-  const parts: Part[] = []; const C = BOOTH_COLOURS;
-  for (const p of at) {
-    put(parts, sphere(1, 12, 8), C.cloud, p.x, p.y + 0.05, p.z, { sx: 1.7, sy: 0.35, sz: 1.5 });
-    put(parts, box(1.5, 1.05, 0.7), p.hex, p.x, p.y + 0.8, p.z, { ry: p.face }); put(parts, box(1.1, 0.5, 0.05), C.cloth, p.x + Math.sin(p.face) * 0.37, p.y + 0.62, p.z + Math.cos(p.face) * 0.37, { ry: p.face });
-    put(parts, cyl(0.2, 0.2, 0.05, 14), C.dial, p.x + Math.sin(p.face) * 0.37 + Math.cos(p.face) * 0.38, p.y + 1.05, p.z + Math.cos(p.face) * 0.37 - Math.sin(p.face) * 0.38, { rx: Math.PI / 2, ry: p.face });
-    put(parts, cyl(0.03, 0.04, 1.6, 6), C.brass, p.x - 0.4, p.y + 1.9, p.z, { rz: 0.14 }); put(parts, sphere(0.08, 8, 6), C.roseDk, p.x - 0.4 - 0.11, p.y + 2.7, p.z);
-  }
+  const parts: Part[] = []; const C = BOOTH_COLOURS; const leaf = '#8fbf86', bloom = '#fffaf0';
+  at.forEach((p, i) => {
+    const kind = i % 8; const x = p.x, y = p.y, z = p.z;
+    put(parts, sphere(1, 12, 8), C.cloud, x, y + 0.05, z, { sx: 1.9, sy: 0.35, sz: 1.7 });
+    // the radio body (a different shape per hall)
+    let top = 1.45;
+    if (kind === 1) { put(parts, sphere(1, 14, 10), p.hex, x, y + 0.95, z, { sx: 0.8, sy: 0.7, sz: 0.55 }); top = 1.5; }
+    else if (kind === 2) { put(parts, box(0.95, 1.9, 0.6), p.hex, x, y + 1.0, z); top = 1.98; }
+    else if (kind === 7) { put(parts, box(1.15, 1.15, 0.9), p.hex, x, y + 0.7, z); top = 1.3; }
+    else if (kind === 4 || kind === 5) { put(parts, box(1.55, 1.0, 0.65), p.hex, x, y + 0.65, z); put(parts, new THREE.TorusGeometry(0.42, 0.06, 6, 14, Math.PI), C.brass, x, y + 1.15, z); top = 1.2; }
+    else { put(parts, box(1.55, 1.05, 0.7), p.hex, x, y + 0.7, z); top = 1.25; }
+    put(parts, box(1.1, 0.42, 0.05), C.cloth, x - 0.15, y + 0.55, z + 0.33); put(parts, cyl(0.2, 0.2, 0.05, 14), C.dial, x + 0.42, y + 0.95, z + 0.33, { rx: Math.PI / 2 });
+    // the turntable on top: a dark disc with a pink label and a thin arm
+    put(parts, box(1.0, 0.08, 0.7), C.cloth, x, y + top + 0.02, z); put(parts, cyl(0.28, 0.28, 0.04, 16), '#6e5a58', x - 0.12, y + top + 0.1, z); put(parts, cyl(0.09, 0.09, 0.05, 10), '#f2b6c2', x - 0.12, y + top + 0.13, z); put(parts, cyl(0.015, 0.015, 0.42, 4), C.brass, x + 0.3, y + top + 0.14, z - 0.05, { rz: 1.4 });
+    put(parts, cyl(0.03, 0.04, 1.5, 6), C.brass, x - 0.4, y + top + 0.9, z - 0.15, { rz: 0.12 }); put(parts, sphere(0.08, 8, 6), C.roseDk, x - 0.51, y + top + 1.62, z - 0.15);
+    // three brass posts round the front, two flower planters, a cushion
+    for (const a of [-0.9, 0, 0.9]) put(parts, cyl(0.07, 0.08, 1.0, 6), C.brass, x + Math.sin(a) * 2.6, y + 0.5, z + Math.cos(a) * 2.6 + 0.2), put(parts, sphere(0.12, 8, 6), C.brass, x + Math.sin(a) * 2.6, y + 1.05, z + Math.cos(a) * 2.6 + 0.2);
+    for (const sx of [-1.35, 1.35]) { put(parts, box(0.6, 0.32, 0.45), '#d9b48a', x + sx, y + 0.2, z + 0.5); put(parts, sphere(1, 8, 6), leaf, x + sx, y + 0.55, z + 0.5, { sx: 0.34, sy: 0.26, sz: 0.28 }); for (let k = 0; k < 3; k++) put(parts, sphere(0.06, 6, 5), bloom, x + sx + (k - 1) * 0.16, y + 0.72, z + 0.52 + (k % 2) * 0.06); }
+    put(parts, sphere(1, 10, 7), p.hex, x + (kind % 2 ? 0.5 : -0.5), y + 0.22, z + 1.35, { sx: 0.5, sy: 0.2, sz: 0.45 });
+  });
   const geo = merge(parts); const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const mesh = new THREE.Mesh(geo, mat); mesh.name = 'smallBooths';
   return { mesh, tris: geo.attributes.position.count / 3, dispose() { geo.dispose(); mat.dispose(); } };
 }
