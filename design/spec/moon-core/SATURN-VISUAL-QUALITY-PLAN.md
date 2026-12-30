@@ -339,3 +339,25 @@ Do these before any paid art; each is small and testable in the lab (`/lab/satur
 
 ## Status note 2026-12-30 (sofa / tonearm resolved, built by the Showtime lane)
 The sofa-vs-tonearm conflict (0a) is resolved by the owner's record-player idea: the tonearm is KEPT (pivot post at (7.6, 24.2) on the sand, ramp foot now z 25.6), the sofa stands beside the pivot at (10.8, 21.6) facing the needle, the arm is raised until the member sits, then it lowers onto the outer lane ring (r 13) and the plate turns slowly while the home-feed orbs play at the needle. Both are procedural (`seatPiece.ts`, the arm in `world.ts`, `showRing.ts`, `lib/saturnplay/showplayer.ts`); details in SATURN-DESIGN.md section (g). For art: the sofa and the arm stay procedural (no paid model); texture variants only (honey wood / cream cushion / brass from the wood1 atlas). Frozen numbers that must not change: pivot, needle ring radius 13, the ramp foot (the seat route and camera depend on them).
+
+## Tier B run plan (prepared 2026-12-30; owner approved Tier B, total cap ¥1,150; NOTHING is paid until the coordinator flips `approved` per run)
+Ledger now ¥517.86 (`design/concepts/moon/profile-art/spent-saturn.json`); remaining ¥632.14. Jobs are in `scripts/profileart/saturn-jobs.json` (`tier:'B'`, `phase`, in run order). `estYen`: images **11.0** (the old 8.6 made chained runs skip: real cost so far 7.4-10.95, mean 9.0), Tripo **46.5** (4 of 4 exact). The run cap is the workflow env `MAX_YEN`: use the numbers below (>= ¥12 per image, ¥50 per Tripo). All 8 Tripo jobs need the 3-view split first: `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-<sheetId>.webp scripts/profileart/saturn-refs/views/<prefix> row3 front,side,back`, then commit the 3 jpg (the Tripo job reads them). One Tripo job per run.
+
+| Run | ANIMALS | MAX_YEN | est ¥ | Needs before it | Integration work after it |
+|---|---|---|---|---|---|
+| P2a images | saturnVQmesa3v,saturnVQcyp3v | 28 | 22 | none | judge the 3-views on the owner's phone; split into views/mesa, views/cypress |
+| P2b | saturnT4 | 50 | 46.5 | split of saturnVQmesa3v (prefix `mesa`) | unpack GLB (a3d-unpack), cleanup <= 1.3k tris / 1 material / 1 JPEG, instance it in `scatter()` (3 scales / tints) replacing the cylinder mesas; saturnAssets GLB tests |
+| P2c | saturnT5 | 50 | 46.5 | split of saturnVQcyp3v (prefix `cypress`) | replace the sprite cypress by the instanced model for the NEAR ring only (<= 600 tris), keep sprites far |
+| P3a images | saturnVQgrow1,saturnVQhouse3v,saturnVQkit3v | 40 | 33 | none | growth atlas wired into plinth tiers / beds / bunting (G1 stages 0-8 via `?mystage`), split house2 + kit |
+| P3b | saturnT6 | 50 | 46.5 | split of saturnVQhouse3v (prefix `house2`) | swap `my-record-house.glb` (keep anchors json, door +z), horn animation anchor, tests |
+| P3c | saturnT7 | 50 | 46.5 | split of saturnVQkit3v (prefix `kit`) | split by anchors into lantern / pole / pots instances per growth stage |
+| P4 images | saturnVQmarks1,saturnVQcot1 | 28 | 22 | none | genre marks on cottage signs, interior pedestals, UI chips (one atlas); cottage roof tint from `cot1`; freeze the mark set |
+| P5a images | saturnVQin1,saturnVQin2,saturnVQin3,saturnVQgramo3v,saturnVQorb1 | 64 | 55 | none | interior wall / floor / lane / props swap into `interiorWorld.ts` (same repeat count), lamps + plants as real meshes, orb sheen; split gramo |
+| P5b | saturnT8 | 50 | 46.5 | split of saturnVQgramo3v (prefix `gramo`) | gramophone prop in the room (<= 3k tris), interior stats test |
+| P6a images | saturnVQwing3v,saturnVQgate3v,saturnVQhall3v,saturnVQribbon1,saturnVQsign1 | 64 | 55 | saturnVQhouse3v made and committed (reference of the hall) | split wing / gate / hall; ribbon + signs into `courseWorld.ts` |
+| P6b | saturnT9 | 50 | 46.5 | split of saturnVQwing3v (prefix `wing`) | mirror in code, attach to the trike anchors in `explore/wingsMesh.ts` (replaces the procedural wings) |
+| P6c | saturnT10 | 50 | 46.5 | split of saturnVQgate3v (prefix `gate`) | start gate in `courseWorld.ts` (instanced per course), tonearm bracket |
+| P6d | saturnT11 | 50 | 46.5 | split of saturnVQhall3v (prefix `hall`) | course hall at the infield centre (pole of inaccessibility), growth stages from the kit + atlas, sign disc tinted per genre |
+| **Total** | 17 images + 8 models | | **559** (expected real ~ ¥525) | | ledger would reach ~¥1,043-1,077 of 1,150; ~¥70-105 stays for retries |
+
+Value order inside the table: P2 (most pixels) > P3 (the hero house) > P4 (cheap, all 8 cottages) > P5 (interior) > P6 (explore, after the design is final). Re-roll rule: look at the images of a run before paying for its Tripo job; a failed 3-view costs ¥11, a failed model ¥46.5, so never chain a Tripo job behind an unseen sheet.
