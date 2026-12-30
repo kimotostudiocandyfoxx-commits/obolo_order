@@ -60,11 +60,12 @@ export const REGISTRY = {
     furnitureSlot: 'provisional', followers: { mode: 'scene3d', scene: 'saturn' }, ride: 'trike', glReport: false,
   },
   mercury: {
-    // owner 2026-12-30: reachable by rocket. Behind the area flag until the 3D reef route exists (the production /mercury is still the old world), so today's defaults stay as they were.
+    // owner 2026-12-30: a rocket destination NOW (route = the 3D reef lab page); the cutover area `mercuryReef` only decides the PRODUCTION route /mercury (still the old world until its cutover).
+    // Departure from Mercury uses the shared rocket card (data only; the landing needs the Jupiter guard in MeadowCanvas.tsx lifted: still open).
     available: true, scene: 'reef', server: 'released', coreProvider: true,
     entry: { route: '/mercury', area: 'mercuryReef' },
     sky: { nameJa: 'マーキュリー', icon: '/ui/planets/wc/mercury-256.webp', az: -0.25, el: -110, size: 26, route: '/lab/planet/mercury' },
-    rocket: { destination: 'mercuryReef', landing: false, departure: false },
+    rocket: { destination: 'always', landing: false, departure: true },
     furnitureSlot: 'defined', followers: { mode: 'dom', scene: 'mercury' }, ride: 'mercury', glReport: false,
   },
   venus: { available: false, scene: 'none', ...closed },

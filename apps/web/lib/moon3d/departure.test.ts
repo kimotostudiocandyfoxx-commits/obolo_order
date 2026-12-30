@@ -12,5 +12,5 @@ describe('where the departing rocket appears', () => {
 });
 
 describe('which skies open the rocket card', () => {
-  it('Jupiter yes (unless ?rocketdepart=0), the others keep the carousel for now', () => { expect(rocketDepartOn('jupiter', '')).toBe(true); expect(rocketDepartOn('jupiter', '?rocketdepart=0')).toBe(false); expect(rocketDepartOn('mercury', '')).toBe(false); });
+  it('Jupiter and Mercury yes (unless ?rocketdepart=0), the others keep the carousel for now', () => { expect(rocketDepartOn('jupiter', '')).toBe(true); expect(rocketDepartOn('jupiter', '?rocketdepart=0')).toBe(false); expect(rocketDepartOn('mercury', '')).toBe(true); expect(rocketDepartOn('mercury', '?rocketdepart=0')).toBe(false); expect(rocketDepartOn('saturn', '')).toBe(false); });
 });

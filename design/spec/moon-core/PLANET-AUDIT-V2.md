@@ -139,3 +139,5 @@ Suggested order: P1-2 and P1-1 first (safety net, then the table), then P1-3, P1
 3. `mercuryReef` after P1-8 (landing, departure, furniture, followers, 88 h) and the 3D reef route; opened with the final release.
 4. `saturnScene` after SATURN_ENABLED + migrations 0023/0024, house interior, make-a-voice flow; the old dunes pack is retired in the same step.
 5. `oldScreensRetired` after a trial period with none of the above rolled back.
+
+**Update 2026-12-30 (Mercury in the rocket list, owner decision):** done: Mercury is a destination by default; `/lab/planet/<id>` mounts `BrushArrival`; Mercury departure uses the shared card (`ROCKET_DEPART_PLANETS` = registry). **Still open (P1-6):** Mercury landing (needs the `currentPlanet().id === 'jupiter'` guard in `MeadowCanvas.tsx` ~1729 replaced by `registryOf(id).rocket.landing`, a landing spot in config, and a check that the spot clears the conch / My Island and the furniture slot at (-3.6, 8.0)); the departure clamp in `MeadowCanvas` (`clamp`: "keep clear of My Tree (0,0), d >= 9") was written for My Tree, check it against the larger conch on screen; Saturn is not a destination (no sky entry, no landing).
