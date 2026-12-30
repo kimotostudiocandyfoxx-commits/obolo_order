@@ -790,6 +790,42 @@
    "phase": 2
   },
   {
+   "id": "saturnVQmix1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE design sheet of FOUR different variants of a small storybook HOUSE for a 3D modeller, as a 2 by 2 grid, each house seen from a slightly raised three-quarter FRONT view at the SAME scale, wide empty cream margins, each house complete and fully inside its cell. The idea is a BLEND of the two reference pictures: the first reference is the current honey-wood cottage (keep its honey-wood arched plank door with a round brass knob, its round windows with a cross-bar, its ribbed honey-brass gramophone-horn dome roof, its small pastel bunting pennants, tufts of grass or shrubs at the base, a low round cream plinth); the second reference is the candy-stripe rock house (keep its plump smooth rounded gumdrop body painted with soft diagonal pastel stripes in peach, cream, mint, lilac and blush, its grass crown and small striped boulders). Each house = the candy-stripe rounded body + the honey-wood door and round cross-bar windows + the ribbed gramophone-horn dome as its crown. The four variants share the same size class and differ in the details: (1) the candy body with the horn dome sitting directly on top like a hat, (2) the horn dome slightly tilted like a leaning bloom with the grass crown beside it, (3) a tiny round porch with two steps and two ball-top posts, (4) the same with a small pennant garland strung from the dome to the door. Every house is ONE solid watertight shape that a modeller can build, a simple rounded silhouette, small friendly features, nothing thin or spiky, the door faces the viewer, a faint soft contact shadow under each. Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/cottage-current.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B mix A: candy-stripe body of mesa3vD + the current cottage's door, windows and horn dome (owner wants to see the blend); serves the 8 favourite cottages (small) and the genre hall",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnVQmix2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE design sheet of FOUR different variants of a small storybook HOUSE for a 3D modeller, as a 2 by 2 grid, each house seen from a slightly raised three-quarter FRONT view at the SAME scale, wide empty cream margins, each house complete and fully inside its cell. The idea is a BLEND of the two reference pictures: the first reference is the current honey-wood cottage (keep its honey-wood arched plank door with a round brass knob, its round windows with a cross-bar, its ribbed honey-brass gramophone-horn dome roof, its small pastel bunting pennants, tufts of grass or shrubs at the base, a low round cream plinth); the second reference is the candy-stripe rock house (keep its plump smooth rounded gumdrop body painted with soft diagonal pastel stripes in peach, cream, mint, lilac and blush, its grass crown and small striped boulders). Each house = the candy-stripe rounded body + the honey-wood door and round cross-bar windows + the ribbed gramophone-horn dome as its crown. The four variants differ in PROPORTION: (1) taller and slimmer, about 1.6 times taller than wide, (2) wider and lower, about as tall as wide, (3) with two small striped half-dome annex rooms with round windows at its sides, (4) with a small round balcony with a short rail under the horn dome. These are the growth ideas of one hall: show how it could grow bigger. Every house is ONE solid watertight shape that a modeller can build, a simple rounded silhouette, small friendly features, nothing thin or spiky, the door faces the viewer, a faint soft contact shadow under each. Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/cottage-current.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B mix B: proportion variants (taller / wider / side annex domes / balcony) of the candy + cottage blend; growth stages of the genre hall",
+   "tier": "B",
+   "phase": 2
+  },
+  {
    "id": "saturnVQcyp3vC",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
