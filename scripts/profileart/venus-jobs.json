@@ -1,0 +1,135 @@
+{
+ "approved": true,
+ "totalCapYen": 200,
+ "perRunCapYen": 150,
+ "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run.",
+ "jobs": [
+  {
+   "id": "venusW1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE wide landscape concept painting of the world of Venus, the radio planet: a TOWN of soft apricot clouds at evening, seen from a high three-quarter angle. Radio antenna masts with paper pennants and thin wire bunting rise from the clouds, a large soft FM dial arc (a curved band with tiny blank tick marks) spans the lilac-apricot sky, many round cloud bowls (a gentle bowl-shaped depression in a big soft cloud (a circular cloud basin with smooth gentle slopes and a fluffy rim, NOT a roofed dome, open to the sky) with a cute little pastel DJ booth standing at its centre) dotted across the cloud town connected by soft cloud paths, a small rider on a cloud skateboard gliding along a cloud path, tiny pearl radio orbs floating up in the sky. The FIRST reference picture is the old Venus board (use only its colours, clouds and antennas, ignore all its text, labels, panels and little people); the SECOND is a plaza painting for the same planet. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardA.jpg",
+    "scripts/profileart/venus-refs/boardB.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "world overview: cloud town, antennas, FM dial sky, bowls, skateboard rider"
+  },
+  {
+   "id": "venusW2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE landscape concept painting of MY HALL (マイホール), the player's home on Venus, seen from above and the side: a gentle bowl-shaped depression in a big soft cloud (a circular cloud basin with smooth gentle slopes and a fluffy rim, NOT a roofed dome, open to the sky) with a cute little pastel DJ booth standing at its centre. Inside the bowl the slopes are smooth soft cloud you could lie on, a little darker apricot at the bottom and cream at the rim; the booth is a cute pastel DJ booth made of cloud and soft brass: a rounded cream cabinet with a small turntable with a pale record, a tiny round broadcast dial with blank tick marks, a short antenna with a little paper pennant, a small round microphone and a pair of headphones, standing on a small cloud pedestal; a soft path of cloud steps leads down from the rim, a cloud skateboard parked at the rim outside. Around the bowl: a few antennas with pennants and cloud puffs, a lilac-apricot evening sky. Use the reference only for style and colours (ignore its text and dome buildings). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardB.jpg",
+    "scripts/profileart/venus-refs/boardA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall bowl from above-side with DJ booth at the centre"
+  },
+  {
+   "id": "venusW3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE portrait concept painting for a phone screen: a FIRST-PERSON view of lying on your back on the soft cloud slope of the bowl, looking up at the sky. At the bottom edge of the picture the soft cloud slope and the tip of two cosy sock-covered feet or just the fluffy cloud, around the view the fluffy rim of the bowl curving like a frame, and in the apricot-lilac evening sky above many RADIO ORBS: round pearl-glass orbs with a pastel rim, each with a tiny cute animal-face avatar (round sunglasses) inside and a small antenna and tiny dial mark on the top, softly bobbing in the sky bobbing at different heights and distances, a few thin radio antennas with pennants peeking over the rim, a huge soft FM dial arc in the sky. Calm, dreamy, cosy, kind mood. Use the reference for style and colours only. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardB.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "lying-down first-person view: orbs bobbing in the sky, bowl rim (portrait)"
+  },
+  {
+   "id": "venusW4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE landscape concept painting of the CLOUD SKATEBOARD with its rider, side three-quarter view, gliding along a soft cloud path through the cloud town at evening: CLOUD SKATEBOARD: Bati, the pink jelly mascot of the reference picture (round soft face with two big dark eyes, tiny cat-mouth smile, rosy cheeks, small curl tuft), shaped like a small fluffy cloud that is ridden standing like a skateboard, no wings, no wheels, with a soft cream-pink cloud puff underside. The rider is the plush white fox of the FIRST reference picture (blue-tipped ears and tails, round gold-rimmed sunglasses, soft blue hooded robe with cream lattice trim, white boots; keep it exactly), standing on the cloud skateboard with knees slightly bent and arms out for balance. Soft cream cloud puffs trail behind, antennas with pennants far behind, apricot-lilac sky. The SECOND reference picture is the original Bati for the face and jelly look; the THIRD for the evening cloud-town style. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "apps/web/public/lab/moon/bati-original.webp",
+    "scripts/profileart/venus-refs/boardA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "cloud skateboard Bati with fox rider"
+  },
+  {
+   "id": "venusW5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE wide landscape concept painting, aerial three-quarter view of FAVOURITE HALLS (推しホール): one big cloud bowl hall with a booth in the middle and EIGHT smaller cloud bowls arranged in a ring around it on the clouds, each small bowl with its own tiny cute booth and a different theme made only from shapes and colours, no writing: a crescent-moon lamp and tiny stars (late night), a little heart-shaped pennant string (love talk), a small round teapot and a cushion (advice), a pair of little chairs (chat), a tiny star and a ribbon (favourite person), a small lantern with a ghostly soft cloud wisp (spooky, cute and gentle), a tiny stack of books (study), a sleeping pillow and a nightcap-shaped cloud (good night). Each bowl has a different pastel tint, antennas with paper pennants, cloud paths between them, the big hall at the centre. Apricot-lilac evening. Use the references for style and colours only (ignore text and domes). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardB.jpg",
+    "scripts/profileart/venus-refs/boardA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "8 small favourite cloud bowls around the big hall, aerial"
+  },
+  {
+   "id": "venusW6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE DESIGN SHEET on plain warm cream paper, no scenery. TOP ROW: six RADIO ORB variants side by side, each a round pearl-glass orb about the same size, with a different pastel rim and a different construction: (1) pearl orb with a small antenna on top, (2) orb ringed by a thin brass tuning-dial ring with blank ticks, (3) orb with a soft speaker-grill pattern on its lower half, (4) orb with two small round knobs like a little radio, (5) orb with a tiny pennant antenna, (6) plain pearl orb with a small sound-wave mark; each has a tiny cute animal face (dog, cat, rabbit, sheep, wolf, fox) with round sunglasses inside. BOTTOM ROW: EIGHT small round GENRE MARK icons on flat pastel discs, abstract simple shapes only: a crescent moon with a star, a small heart with a ribbon, a teacup, two speech-bubble outlines (empty), a star with a ribbon, a soft ghost-cloud wisp, an open book, a sleeping moon-pillow. Same scale and spacing, flat even light. The reference is only for the colours and style. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "radio orb design sheet (6 variants) + 8 genre mark icons"
+  },
+  {
+   "id": "venusW7",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE landscape close-up concept painting of the DJ BOOTH in the middle of My Hall: a cute pastel DJ booth made of cloud and soft brass: a rounded cream cabinet with a small turntable with a pale record, a tiny round broadcast dial with blank tick marks, a short antenna with a little paper pennant, a small round microphone and a pair of headphones, sitting on a soft cloud pedestal at the bottom of the cloud bowl; the cloud slope of the bowl rises behind it like a soft wall, a few pearl radio orbs and wire bunting with paper pennants above, a little antenna. Everything is rounded, soft and cute: cream, soft pink and apricot cabinet, matte pale-gold brass details, a tiny dial with blank ticks. Evening apricot light, no glow. The FIRST reference picture is the old Venus board (use only its radio-cabinet look and colours, ignore text and people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/boardA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "DJ booth close-up on cloud pedestal"
+  },
+  {
+   "id": "venusW8",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, warm cocoa brown for small details. Draw ONE STORYBOARD in a 2 by 2 grid of four equal painted panels with thin cream gaps between them, showing the entry sequence into My Hall with the plush white fox rider of the FIRST reference picture (blue-tipped ears and tails, round gold-rimmed sunglasses, soft blue hooded robe with cream lattice trim, white boots; keep it exactly) and the cloud skateboard Bati (a fluffy cloud-shaped jelly skateboard with Bati's round face, no wings, see the SECOND reference picture): panel 1 riding the cloud skateboard toward the fluffy rim of the cloud bowl; panel 2 stepping off the skateboard at the rim, the skateboard staying parked; panel 3 walking down the soft slope toward the DJ booth at the centre of the bowl; panel 4 lying on the soft cloud slope on its back, hands behind its head, looking up at pearl radio orbs floating in the apricot-lilac sky. Same style and evening light in every panel, no text, no numbers. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "apps/web/public/lab/moon/bati-original.webp",
+    "scripts/profileart/venus-refs/boardB.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "entering sequence storyboard 4 panels"
+  }
+ ]
+}

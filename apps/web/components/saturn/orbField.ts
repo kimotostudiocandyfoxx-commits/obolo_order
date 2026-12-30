@@ -11,7 +11,8 @@ import { BEND, bend, bendY } from '@/components/meadow/look';
 import { blobTexture, drawSilhouette } from './paint';
 
 const CELL = 128, GRID = 4, MAXO = 16;
-export type OrbField = { group: THREE.Group; update(plan: OrbPlan, time: number): void; /** screen-space hit: nearest orb (workId) within px of (sx, sy) */ pick(cam: THREE.Camera, sx: number, sy: number, w: number, h: number, px: number): { workId: string; lane: number } | null; iconOf(orb: Orb): HTMLCanvasElement; stats(): { visible: number; baked: number; pending: number }; dispose(): void };
+export type OrbItem = { orb: Orb; lane: number; state: string; w: { x: number; y: number; z: number; scale: number; alpha: number } };
+export type OrbField = { group: THREE.Group; update(plan: OrbPlan, time: number): void; /** the course race feeds its own placed orbs (world positions from lib/saturnplay/course/orbPlan) */ updateItems(items: OrbItem[]): void; /** screen-space hit: nearest orb (workId) within px of (sx, sy) */ pick(cam: THREE.Camera, sx: number, sy: number, w: number, h: number, px: number): { workId: string; lane: number } | null; iconOf(orb: Orb): HTMLCanvasElement; stats(): { visible: number; baked: number; pending: number }; dispose(): void };
 
 export function createOrbField(): OrbField {
   const group = new THREE.Group(); group.name = 'orbField';
@@ -49,23 +50,28 @@ export function createOrbField(): OrbField {
   group.add(blobs, stands, icon, shells);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3(), col = new THREE.Color();
   let hits: { workId: string; lane: number; x: number; y: number; z: number }[] = [];
+  const render = (items: OrbItem[]) => {
+    frame++; let n = 0; hits = [];
+    for (const it of items) {
+      if (it.state === 'gone' || n >= MAXO) continue; const w = it.w; if (w.alpha <= 0.01) continue;
+      const cell = claim(it.orb); const tint = genreOf(it.orb.genre)?.tint ?? '#ffffff';
+      const size = w.scale; pos.set(w.x, w.y, w.z); sc.set(size, size, size); m.compose(pos, q, sc); shells.setMatrixAt(n, m); col.set(tint); shells.setColorAt(n, col);
+      sc.set(size * 0.78, size * 0.78, size * 0.78); m.compose(pos, q, sc); icon.setMatrixAt(n, m); aCell.setX(n, cell); aAlpha.setX(n, Math.min(1, w.alpha * 1.1));
+      const k = Math.max(0.01, w.alpha); sc.set(k, k, k); pos.set(w.x, 0.3, w.z); m.compose(pos, q, sc); stands.setMatrixAt(n, m);
+      sc.set(size * 1.2 * k, 1, size * 1.2 * k); m.compose(new THREE.Vector3(w.x, 0.32, w.z), q, sc); blobs.setMatrixAt(n, m);
+      if (it.state === 'idle') hits.push({ workId: it.orb.workId, lane: it.lane, x: w.x, y: w.y + bendY(w.x, w.z), z: w.z });
+      n++;
+    }
+    shells.count = icon.count = stands.count = blobs.count = n;
+    shells.instanceMatrix.needsUpdate = icon.instanceMatrix.needsUpdate = stands.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; aCell.needsUpdate = aAlpha.needsUpdate = true;
+  };
   return {
     group,
     update(plan, time) {
-      frame++; let n = 0; hits = [];
-      if (plan.plate) for (const r of plan.rows) for (const o of r.orbs) {
-        if (o.state === 'gone' || n >= MAXO) continue; const w = orbWorld(plan, r, o, time); if (w.alpha <= 0.01) continue;
-        const cell = claim(o.orb); const tint = genreOf(o.orb.genre)?.tint ?? '#ffffff';
-        const size = w.scale; pos.set(w.x, w.y, w.z); sc.set(size, size, size); m.compose(pos, q, sc); shells.setMatrixAt(n, m); col.set(tint); shells.setColorAt(n, col);
-        sc.set(size * 0.78, size * 0.78, size * 0.78); m.compose(pos, q, sc); icon.setMatrixAt(n, m); aCell.setX(n, cell); aAlpha.setX(n, Math.min(1, w.alpha * 1.1));
-        const k = Math.max(0.01, w.alpha); sc.set(k, k, k); pos.set(w.x, 0.3, w.z); m.compose(pos, q, sc); stands.setMatrixAt(n, m);
-        sc.set(size * 1.2 * k, 1, size * 1.2 * k); m.compose(new THREE.Vector3(w.x, 0.32, w.z), q, sc); blobs.setMatrixAt(n, m);
-        if (o.state === 'idle') hits.push({ workId: o.orb.workId, lane: o.lane, x: w.x, y: w.y + bendY(w.x, w.z), z: w.z });
-        n++;
-      }
-      shells.count = icon.count = stands.count = blobs.count = n;
-      shells.instanceMatrix.needsUpdate = icon.instanceMatrix.needsUpdate = stands.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; aCell.needsUpdate = aAlpha.needsUpdate = true;
+      const items: OrbItem[] = []; if (plan.plate) for (const r of plan.rows) for (const o of r.orbs) { if (o.state === 'gone') continue; items.push({ orb: o.orb, lane: o.lane, state: o.state, w: orbWorld(plan, r, o, time) }); }
+      render(items);
     },
+    updateItems(items) { render(items); },
     pick(cam, sx, sy, w, h, px) { let best: { workId: string; lane: number } | null = null, bd = px * px; const v = new THREE.Vector3(); for (const o of hits) { v.set(o.x, o.y, o.z).project(cam); if (v.z > 1) continue; const dx = (v.x * 0.5 + 0.5) * w - sx, dy = (-v.y * 0.5 + 0.5) * h - sy; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = { workId: o.workId, lane: o.lane }; } } return best; },
     iconOf(orb) { claim(orb); return icons.get(orb.workId)!; },
     stats: () => ({ visible: shells.count, baked, pending }),

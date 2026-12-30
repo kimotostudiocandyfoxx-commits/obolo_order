@@ -5,7 +5,7 @@
 import { coreRequest } from '@/lib/core/request';
 import { avatarSpecOf } from '@/lib/avatar/spec';
 import { SATURN_GENRES_LOCAL, type GenreId } from './config';
-import type { HeardResult, Orb, OrbPage, SaturnSource, SeenAction } from './types';
+import type { CourseAwake, ExploreArgs, HeardResult, Orb, OrbPage, SaturnSource, SeenAction } from './types';
 
 const GENRES = new Set<string>(SATURN_GENRES_LOCAL.map((g) => g.id));
 type RawOrb = { workId: string; source: Orb['source']; author: { userId: string; displayName: string; avatarSpec: Record<string, unknown> | null }; genre: string; text?: string | null; caption?: string | null; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string };
@@ -30,6 +30,17 @@ export function coreSource(o: CoreSourceOpts = {}): SaturnSource {
       const r = await coreRequest<CoreOrbFeed>('GET', `/v1/planets/saturn/orbs?${q}`, undefined, opt);
       if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
       return mapFeed(r.value);
+    },
+    async exploreRows(a: ExploreArgs) {
+      const q = new URLSearchParams({ mode: 'explore', rows: String(Math.max(1, Math.min(6, a.rows))), course: a.course.slice(0, 64) }); if (a.genre) q.set('genre', a.genre); else if (a.host) q.set('host', a.host); if (a.cursor) q.set('cursor', a.cursor);
+      const r = await coreRequest<CoreOrbFeed>('GET', `/v1/planets/saturn/orbs?${q}`, undefined, opt);
+      if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
+      return mapFeed(r.value);
+    },
+    async exploreCourses(): Promise<CourseAwake[]> {
+      const r = await coreRequest<{ genres: { genre: string; awake: boolean }[] }>('GET', '/v1/planets/saturn/explore/courses', undefined, opt);
+      if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
+      return r.value.genres.filter((g) => GENRES.has(g.genre)).map((g) => ({ genre: g.genre as GenreId, awake: !!g.awake }));
     },
     async seen(id, action) { const q = seenRequest(id, action); await coreRequest('POST', q.path, q.body ?? {}, opt); },
     async collect(id): Promise<HeardResult> {

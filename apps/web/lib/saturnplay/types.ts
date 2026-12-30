@@ -2,7 +2,7 @@
 import type { AvatarSpec } from '@/lib/avatar/spec';
 import type { GenreId } from './config';
 
-export type OrbSource = 'friend' | 'oshi' | 'recent';
+export type OrbSource = 'friend' | 'oshi' | 'recent' | 'genre' | 'host';
 export type Orb = {
   workId: string; source: OrbSource;
   author: { userId: string; displayName: string; avatarSpec: AvatarSpec | null };
@@ -14,10 +14,16 @@ export type HeardResult = { collected: boolean; already: boolean; reason?: 'BAG_
 /** picked = the orb was driven into (play starts); finished = the voice reached its end; skipped = swiped away */
 export type SeenAction = 'picked' | 'finished' | 'skipped';
 
+export type ExploreArgs = { /** a public genre course (never 'vent') */ genre?: GenreId; /** a friend's course (mutual ダチ only) */ host?: string; /** the course instance id: seeds the shuffle only */ course: string; cursor: string | null; rows: number };
+export type CourseAwake = { genre: GenreId; awake: boolean };
 /** where the scene gets its voices: the core (real) or a deterministic fake (the lab) */
 export interface SaturnSource {
   mode: 'fake' | 'real';
   nextRows(cursor: string | null, rows: number): Promise<OrbPage>;
+  /** EXPLORE (SATURN-EXPLORE-DESIGN 5.1): the rows of a genre course or of a friend's course */
+  exploreRows(args: ExploreArgs): Promise<OrbPage>;
+  /** EXPLORE (5.2): which of the 7 public genre courses are awake (booleans only, never counts) */
+  exploreCourses(): Promise<CourseAwake[]>;
   /** remember only (picked / finished / skipped): never collects */
   seen(workId: string, action: SeenAction): Promise<void>;
   /** the explicit second tap (valid from pick on): put it into Bluena (POST …/orbs/:workId/collect) */

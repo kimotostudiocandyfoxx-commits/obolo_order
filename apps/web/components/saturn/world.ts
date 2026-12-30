@@ -3,7 +3,7 @@
 // The house / cottages are swapped for the GLBs of the asset lane (public/saturn/*.glb) when they exist (same anchors), see loadGlbSwap. Draws: sky 1, ground 1, mesas 1, trees 1, records 2, house 2, cottages 1, posts 1, pennants 1, flags 8, lane bands 3.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALL_PLATES, BRIDGES, MY_PLATE, OSHI_PLATES, PLATE_TOP, SATURN_GENRES_LOCAL, deckYAt, halfWAt, type BridgeSpec, type Plate } from '@/lib/saturnplay/config';
+import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, MY_PLATE, OSHI_PLATES, PLATE_TOP, SATURN_GENRES_LOCAL, deckYAt, halfWAt, type BridgeSpec, type Plate } from '@/lib/saturnplay/config';
 import { laneRadius } from '@/lib/saturnplay/lanes';
 import { recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
@@ -105,23 +105,27 @@ function bridgeParts(p: Plate, b: BridgeSpec, main: THREE.BufferGeometry[], ramp
   const trim = new THREE.TorusGeometry(foot - 0.5, 0.1, 5, my ? 40 : 20); trim.rotateX(Math.PI / 2); trim.translate(0, b.plinthTop + 0.04, 0); main.push(T(col(trim, '#c9a24a')));
 }
 export type BridgePieces = { plateId: string; cx: number; cz: number; deck: THREE.Mesh; ramp: THREE.Mesh };
-export function buildBridges(): { pieces: BridgePieces[]; rampMat: THREE.MeshLambertMaterial; arm: THREE.Mesh } {
+export function buildBridges(): { pieces: BridgePieces[]; rampMat: THREE.MeshLambertMaterial; arm: THREE.Group; armPivot: THREE.Group } {
   const deckMat = lamb({ side: THREE.DoubleSide }), rampMat = lamb({ side: THREE.DoubleSide, transparent: true }); const pieces: BridgePieces[] = [];
   for (const p of ALL_PLATES) { const main: THREE.BufferGeometry[] = [], ramp: THREE.BufferGeometry[] = []; bridgeParts(p, BRIDGES[p.id], main, ramp); const deck = new THREE.Mesh(merge(main), deckMat); deck.name = 'bridge-' + p.id; deck.frustumCulled = false; const rm = new THREE.Mesh(merge(ramp), rampMat); rm.name = 'ramp-' + p.id; rm.frustumCulled = false; pieces.push({ plateId: p.id, cx: p.cx, cz: p.cz, deck, ramp: rm }); }
   // My Record's tonearm + needle: a brass pivot post on the sand right of the ramp, an arm curving over the ramp's side, a headshell with a needle pointing at the record's rim
-  const my = BRIDGES.my; const brass = '#d9ad4b', brass2 = '#f0cf7a', arm: THREE.BufferGeometry[] = []; const px = 7.6, pz = my.zFoot - 1.4, hx = 5.0, hz = MY_PLATE.R - 0.4;
-  arm.push(col(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 14).translate(px, 0.25, pz), brass)); arm.push(col(new THREE.CylinderGeometry(0.34, 0.4, 1.7, 12).translate(px, 1.3, pz), brass2)); arm.push(col(new THREE.SphereGeometry(0.5, 12, 8).translate(px, 2.3, pz), brass));
-  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(px, 2.3, pz), new THREE.Vector3(px - 1.0, 2.7, pz - 1.8), new THREE.Vector3(hx + 1.0, 2.6, hz + 2.0), new THREE.Vector3(hx, 2.1, hz)]); arm.push(col(new THREE.TubeGeometry(curve, 24, 0.14, 8), brass2));
-  arm.push(col(new THREE.SphereGeometry(0.35, 10, 8).translate(px + 0.9, 2.45, pz + 1.5), brass));
-  arm.push(col(new THREE.BoxGeometry(0.55, 0.22, 0.9).translate(hx, 2.0, hz), '#fff1d6')); arm.push(col(new THREE.ConeGeometry(0.09, 0.8, 8).rotateX(Math.PI).translate(hx, 1.5, hz + 0.1), '#9a7a3a'));
-  const armMesh = new THREE.Mesh(merge(arm), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533 })); armMesh.name = 'tonearm';
-  return { pieces, rampMat, arm: armMesh };
+  // My Record's TONEARM (Showtime = a record player, owner 2026-12-30): a brass pivot post on the sand beside the sofa (static) and the ARM in a pivot group that swings and lowers: RAISED normally, the needle drops onto the outer lane
+  // ring when the member sits (lib/saturnplay/showplayer.ts armPose). The arm is modelled along +z from the pivot, its head ARM_LEN away, the needle tip touching the plate top when lowered.
+  const brass = '#d9ad4b', brass2 = '#f0cf7a'; const base: THREE.BufferGeometry[] = [], arm: THREE.BufferGeometry[] = []; const L = ARM_LEN, hy = NEEDLE.y - ARM.py;
+  base.push(col(new THREE.CylinderGeometry(0.7, 0.85, 0.5, 14).translate(ARM.px, 0.25, ARM.pz), brass)); base.push(col(new THREE.CylinderGeometry(0.34, 0.4, ARM.py - 0.5, 12).translate(ARM.px, 0.5 + (ARM.py - 0.5) / 2, ARM.pz), brass2)); base.push(col(new THREE.SphereGeometry(0.5, 12, 8).translate(ARM.px, ARM.py, ARM.pz), brass));
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.1, 0.2), new THREE.Vector3(0, 0.5, 2.2), new THREE.Vector3(0, 0.45, L - 3.2), new THREE.Vector3(0, hy + 1.35, L - 0.2)]); arm.push(col(new THREE.TubeGeometry(curve, 28, 0.14, 8), brass2));
+  arm.push(col(new THREE.SphereGeometry(0.36, 10, 8).translate(0, 0.2, -1.4), brass)); arm.push(col(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6).rotateX(Math.PI / 2).translate(0, 0.15, -0.7), brass));
+  arm.push(col(new THREE.BoxGeometry(0.55, 0.22, 0.95).translate(0, hy + 1.2, L), '#fff1d6')); arm.push(col(new THREE.ConeGeometry(0.09, 0.9, 8).rotateX(Math.PI).translate(0, hy + 0.5, L + 0.05), '#9a7a3a'));
+  const phong = () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533 });
+  const baseMesh = new THREE.Mesh(merge(base), phong()); baseMesh.name = 'tonearm-base'; const armMesh = new THREE.Mesh(merge(arm), phong()); armMesh.name = 'tonearm';
+  const pivot = new THREE.Group(); pivot.name = 'tonearm-pivot'; pivot.rotation.order = 'YXZ'; pivot.position.set(ARM.px, ARM.py, ARM.pz); pivot.add(armMesh); const armGroup = new THREE.Group(); armGroup.name = 'tonearm-group'; armGroup.add(baseMesh, pivot);
+  return { pieces, rampMat, arm: armGroup, armPivot: pivot };
 }
 /** is a scatter point (mesa / cypress) on or near a bridge corridor? */
 const nearBridge = (x: number, z: number, pad = 0): boolean => ALL_PLATES.some((p) => { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; return lz > -2 && lz < b.zFoot + 10 + pad && Math.abs(lx) < 8 + pad * 0.5; });
 
 export type World = {
-  scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
+  scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; /** the tonearm's pivot group: rotation.y / .x are set by armPose */ armPivot: THREE.Group; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
   update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number; focus?: { x: number; z: number } }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
 };
 export function createWorld(skyTex: THREE.Texture | null): World {
@@ -175,7 +179,7 @@ export function createWorld(skyTex: THREE.Texture | null): World {
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   const world: World = {
-    scene, sky, fog, plates, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
+    scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
       { const sm = o.t * o.t * (3 - 2 * o.t); const m = rd.rampMat; m.opacity = 1 - 0.82 * sm; m.depthWrite = m.opacity > 0.99; }
       if (o.focus) { cullCottages(o.focus.x, o.focus.z, o.t > 0.5); cullBridges(o.focus.x, o.focus.z, o.t > 0.5); } updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
