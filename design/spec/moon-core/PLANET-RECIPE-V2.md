@@ -198,10 +198,10 @@ Rule while aligning: one feature at a time, per planet before/after capture (iPh
 
 ---
 
-## 8. Open questions for the owner (recommended answers in brackets)
+## 8. Owner decisions and open questions (2026-12-30)
 
-1. Should Venus be a **plaza** (like Jupiter/Mercury, cheap, data + style pack) or an **own scene** (like Saturn)? [Plaza with the cloud-seat mount: the spec calls for a radio-town dome, not a race.]
-2. Is Saturn's old plaza style pack (`components/planet/dunes`, via `/lab/planet/saturn`) to be **retired** now that My Saturn exists? [Yes after the flag opens; until then keep it as the conformance target.]
-3. Should Jupiter/Mercury heroes move to the animal rider before Venus (item 7) or after? [After the owner's D1 iPad check; it does not block Venus.]
-4. Does Saturn get My-Record **growth stages** (the 88-work growth the other planets show) or is the record fixed? [Decide before the interior ramp is final; the growth rule is L1.]
-5. Mercury is `available: true` in config but `released: false` in the rocket list: which is true? [Treat as not yet reachable by rocket until the release table lands.]
+1. **Venus type: PENDING (being re-asked in plainer words).** Default: plaza type (data + style pack, cloud-seat mount).
+2. **DECIDED:** Saturn's old dunes plaza pack (`components/planet/dunes`, `/lab/planet/saturn`) is retired when My Saturn opens (backlog P2-7). Until then it stays the conformance target.
+3. **Avatar alignment of Jupiter/Mercury: PENDING (being re-asked).** Default: a separate workstream behind a flag, finished before the release, with the owner's iPad check (D1). Does not block Venus.
+4. **DECIDED:** growth stages for the My ~ place of EVERY planet, Saturn's My Record included: 8 stages by works count, thresholds 1-3-6-11-20-33-55-88 (unless the owner changes them); Jupiter's My Tree (`meadow/myTreeGrowth.ts`) is the reference. This is now an L1 contract: config `growth` + a per-planet stage visual set. Design note for later (not built): Saturn's gramophone house grows by plinth height and width, then props on it (mic stand, speaker boxes, pennants), then horn size and a brass ring; stage 0 = bare record with a small needle post. Needs an image-first owner pass.
+5. **DECIDED:** Mercury is reachable by rocket. Connect it to Jupiter's platform features now, behind flags: registry/release table, rocket landing and departure, furniture slot, followers, 88 h. Keep the production `/mercury` route unchanged until the 3D reef route is ready; open together with the final release (backlog P1-7).
