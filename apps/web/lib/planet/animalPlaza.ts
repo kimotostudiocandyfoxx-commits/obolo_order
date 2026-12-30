@@ -1,5 +1,6 @@
 import { avatarSpecOf, type AvatarSpec } from '@/lib/avatar/spec';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
+import { capsFor, tierOfIndex } from '@/lib/perf/qualityTier';
 import { memberLookOf } from '@/lib/core/memberLook';
 import type { CoreAroundMember } from '@/lib/core/types';
 import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
@@ -53,3 +54,9 @@ export const plazaSpecKey = (who: number): string => { const s = plazaSpecOf(who
 export const aroundSpecOf = (m: CoreAroundMember): AvatarSpec | null => { try { return memberLookOf(m.userId, m).spec; } catch { return null; } };
 /** register the around list: `whoOf` maps a member to the plaza's Friend.who (the provider owns the numbering) */
 export function registerAround(members: CoreAroundMember[], whoOf: (m: CoreAroundMember, i: number) => number): void { members.forEach((m, i) => registerPlazaSpec(whoOf(m, i), aroundSpecOf(m))); }
+
+/** the live-rider cap for a quality tier index (0 high / 1 mid / 2 low, the meadow's `tier`): `?live=N` wins (QA / tuning), else the shared caps table (high 3 / mid 2 / low 1) */
+export function animalCapsFor(tierIdx: number, search: string | null = typeof window !== 'undefined' ? window.location.search : null): { live: number; cards: number } {
+  const c = capsFor(tierOfIndex(tierIdx)); const v = search ? new URLSearchParams(search).get('live') : null; const n = v === null || v === '' ? NaN : Number(v);
+  return { live: Number.isFinite(n) ? Math.max(0, Math.min(ANIMAL_LIVE_MAX, Math.floor(n))) : c.live, cards: c.cards };
+}
