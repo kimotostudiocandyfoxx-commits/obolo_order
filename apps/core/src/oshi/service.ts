@@ -96,6 +96,21 @@ export async function oshiWithFlying(d: Pick<OshiDeps, 'db' | 'clock' | 'testRow
   return rs.map((r) => r.id);
 }
 
+/** around: the viewer's mutual friends (active, not blocked, no hidden test rows) who have a work flying (< 88 h) on this planet, newest post first, at most `limit`: one grouped query */
+export async function friendsWithFlying(d: Pick<OshiDeps, 'db' | 'clock' | 'testRows'>, viewerId: string, planet: PlanetId, limit: number): Promise<string[]> {
+  if (limit <= 0) return [];
+  const V = uid(viewerId);
+  const since = new Date(d.clock().getTime() - FLY_MS).toISOString();
+  const kinds = kindsOfPlanet(planet);
+  const rs = await rows<{ id: string }>(d.db, sql`SELECT w.owner_id AS id FROM works w JOIN users u ON u.id = w.owner_id
+    WHERE w.owner_id IN (SELECT f.friend_id FROM friendships f JOIN friendships g ON g.user_id = f.friend_id AND g.friend_id = f.user_id AND g.status = 'mutual' WHERE f.user_id = ${V} AND f.status = 'mutual')
+      AND u.status = 'active' ${d.testRows === false ? sql`AND NOT u.test` : sql``} AND w.owner_id <> ${V}
+      AND NOT EXISTS (SELECT 1 FROM blocks bk WHERE (bk.blocker_id = ${V} AND bk.blocked_id = u.id) OR (bk.blocker_id = u.id AND bk.blocked_id = ${V}))
+      AND w.kind IN (${sql.join(kinds.map((k) => sql`${k}`), sql`, `)}) AND w.posted_at > ${since}::timestamptz AND w.deleted_at IS NULL AND w.taken_back_at IS NULL AND w.check_state <> 'held'
+    GROUP BY w.owner_id ORDER BY max(w.posted_at) DESC, w.owner_id DESC LIMIT ${limit}`);
+  return rs.map((r) => r.id);
+}
+
 /** GET /v1/me/oshi?limit=&cursor=: the people the viewer follows, newest added first (stable: created_at, id), paged (100 by default, 200 at most); no counts; closed / blocked / hidden test members left out in SQL; `friend` marks a friend who is also followed; `open` = their plaza shows something to the viewer now */
 export async function listOshiPeople(d: OshiDeps, viewerId: string, o: { limit?: number; cursor?: string } = {}): Promise<OshiPeopleDto> {
   const now = d.clock();

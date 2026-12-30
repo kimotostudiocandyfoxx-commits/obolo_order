@@ -5,9 +5,10 @@ import { IN, TURN, angleAt, cameraFor, heightAt, lanePoint, orbCentre, roomHeigh
 import { SATURN_GENRES_LOCAL } from '@/lib/saturnplay/config';
 import { rng } from './paint';
 
-const MAXV = 18, SEG = 28, TWO_PI = Math.PI * 2;
+const MAXV = 26, SEG = 48, ORB_SC = 1.2, FLOOR_Y = -1.05, TWO_PI = Math.PI * 2;
 const C = { honey: '#d9a566', honeyD: '#bf8a4c', honeyL: '#ecc48a', brass: '#c9a24e', brassL: '#e8cd86', plum: '#8c6a8e', plumD: '#6f5273', cream: '#fff4e0' };
-export const DOOR_ANGLE = 0.35;
+/** the door is in the wall straight out from the porch (the bike starts there) */
+export const DOOR_ANGLE = IN.a0 + IN.doorS * TURN;
 const cv = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!]; };
 const tex = (c: HTMLCanvasElement, repeat = false): THREE.CanvasTexture => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 
@@ -77,7 +78,8 @@ const merge = (gs: THREE.BufferGeometry[]): THREE.BufferGeometry => { const pos:
 export type InteriorWorld = {
   scene: THREE.Scene; camera: THREE.PerspectiveCamera;
   /** one frame: scroll position (continuous), time (s), the lift 0..1 of each lifted orb, reduced motion */
-  update(f: number, t: number, lifts: ReadonlyMap<number, number>, reduced: boolean): void;
+  update(s: number, thc: number, t: number, lifts: ReadonlyMap<number, number>, reduced: boolean): void;
+  projectPoint(x: number, y: number, z: number, w: number, h: number): { x: number; y: number; ok: boolean };
   /** the orb's screen position for a viewport, and whether it is drawn / in front */
   project(i: number, w: number, h: number, lift?: number, up?: number): { x: number; y: number; ok: boolean };
   /** the plaque anchor at the lane edge */
@@ -87,23 +89,23 @@ export type InteriorWorld = {
 
 export function createInteriorWorld(voices: readonly OwnVoice[]): InteriorWorld {
   const n = voices.length, nn = Math.max(n, 7), H = roomHeight(nn) + 2;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9c690'); scene.fog = new THREE.Fog('#e3bc83', 26, 70);
-  const camera = new THREE.PerspectiveCamera(IN.fov, 0.46, 0.3, 120); const toDispose: { dispose(): void }[] = [];
+  const scene = new THREE.Scene(); scene.background = new THREE.Color('#e9c690'); scene.fog = new THREE.Fog('#e3bc83', 36, 95);
+  const camera = new THREE.PerspectiveCamera(IN.fov, 0.46, 0.3, 180); const toDispose: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T): T => { toDispose.push(x); return x; };
-  scene.add(new THREE.HemisphereLight('#fff1d8', '#a8785a', 1.25)); const sun = new THREE.DirectionalLight('#fff0d0', 1.1); sun.position.set(-4, 14, 6); scene.add(sun); const lamp = new THREE.PointLight('#ffe2a8', 24, 22, 1.6); scene.add(lamp);
+  scene.add(new THREE.HemisphereLight('#fff1d8', '#d0a07a', 1.45)); const sun = new THREE.DirectionalLight('#fff0d0', 1.1); sun.position.set(-4, 14, 6); scene.add(sun); const lamp = new THREE.PointLight('#ffe2a8', 24, 22, 1.6); scene.add(lamp);
   // wall, axle, floor, door, ceiling horn
-  const wt = keep(wallTexture()); wt.repeat.set(1, H / 20); const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(IN.wallR, IN.wallR, H + 2, 72, 1, true)), new THREE.MeshLambertMaterial({ map: wt, side: THREE.BackSide })); wall.position.y = H / 2 - 0.5; wall.name = 'wall'; scene.add(wall);
+  const wt = keep(wallTexture()); wt.repeat.set(1, H / 40); const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(IN.wallR, IN.wallR, H + 2, 96, 1, true)), new THREE.MeshLambertMaterial({ map: wt, side: THREE.BackSide })); wall.position.y = H / 2 - 0.5; wall.name = 'wall'; scene.add(wall);
   const brassM = keep(new THREE.MeshPhongMaterial({ color: C.brass, shininess: 60, specular: '#fff2c0' })); const axle = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.5, 0.58, H + 2, 20)), brassM); axle.position.y = H / 2 - 0.5; axle.name = 'axle'; scene.add(axle);
-  const floor = new THREE.Mesh(keep(new THREE.CircleGeometry(IN.wallR, 56)), new THREE.MeshLambertMaterial({ map: keep(floorTexture()) })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.3; floor.name = 'floor'; scene.add(floor);
-  const door = new THREE.Mesh(keep(new THREE.PlaneGeometry(3.0, 4.6)), new THREE.MeshBasicMaterial({ map: keep(doorTexture()), transparent: true, alphaTest: 0.05 })); door.position.set(Math.cos(DOOR_ANGLE) * (IN.wallR - 0.06), 2.0, Math.sin(DOOR_ANGLE) * (IN.wallR - 0.06)); door.lookAt(0, 2.0, 0); door.name = 'door'; scene.add(door);
+  const floor = new THREE.Mesh(keep(new THREE.CircleGeometry(IN.wallR, 56)), new THREE.MeshLambertMaterial({ map: keep(floorTexture()) })); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR_Y; floor.name = 'floor'; scene.add(floor);
+  const door = new THREE.Mesh(keep(new THREE.PlaneGeometry(4.6, 7.0)), new THREE.MeshBasicMaterial({ map: keep(doorTexture()), transparent: true, alphaTest: 0.05 })); door.position.set(Math.cos(DOOR_ANGLE) * (IN.wallR - 0.06), FLOOR_Y + 3.5, Math.sin(DOOR_ANGLE) * (IN.wallR - 0.06)); door.lookAt(0, FLOOR_Y + 3.5, 0); door.name = 'door'; scene.add(door);
   { const rings = 9, seg = 96, pos: number[] = [], idx: number[] = []; const y0 = H - 0.5, y1 = H + 4.5; for (let j = 0; j <= rings; j++) { const q = j / rings; for (let s = 0; s < seg; s++) { const a = (s / seg) * TWO_PI, rr = (IN.wallR * (1 - q * 0.88)) * (1 + 0.07 * Math.cos(a * 8) * (1 - q * 0.6)); pos.push(Math.cos(a) * rr, y0 + (y1 - y0) * Math.pow(q, 0.8), Math.sin(a) * rr); } } for (let j = 0; j < rings; j++) for (let s = 0; s < seg; s++) { const a = j * seg + s, b = j * seg + ((s + 1) % seg); idx.push(a, b, a + seg, b, b + seg, a + seg); }
     const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const horn = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: '#d8b25c', shininess: 70, specular: '#fff2c0', side: THREE.DoubleSide })); horn.name = 'horn'; scene.add(horn); }
   // helix: one chunk per turn, built when first needed (3 meshes: groove top, wood sides/underside, brass rails)
-  const lt = keep(laneTexture()); const laneM = new THREE.MeshLambertMaterial({ map: lt, side: THREE.DoubleSide }); const woodM = new THREE.MeshLambertMaterial({ color: C.honeyD, side: THREE.DoubleSide }); const railM = new THREE.MeshPhongMaterial({ color: C.brass, shininess: 55, specular: '#fff2c0', side: THREE.DoubleSide });
-  const chunks = new Map<number, THREE.Group>(); const nChunks = Math.ceil(nn / IN.perTurn) + 2; const r0 = IN.laneR - IN.laneW / 2, r1 = IN.laneR + IN.laneW / 2;
+  const lt = keep(laneTexture()); const laneM = new THREE.MeshLambertMaterial({ map: lt, side: THREE.DoubleSide }); const woodM = new THREE.MeshLambertMaterial({ color: '#e0b176', side: THREE.DoubleSide }); const railM = new THREE.MeshPhongMaterial({ color: C.brass, shininess: 55, specular: '#fff2c0', side: THREE.DoubleSide });
+  const chunks = new Map<number, THREE.Group>(); const nChunks = Math.ceil(nn / IN.perTurn) + 2; /* chunk k covers indices k*perTurn .. (k+1)*perTurn; k = -1 is the porch at the door */ const r0 = IN.laneR - IN.laneW / 2, r1 = IN.laneR + IN.laneW / 2;
   const buildChunk = (k: number): THREE.Group => {
     const at = (s: number, r: number, dy = 0) => { const i = (k * IN.perTurn) + (s / SEG) * IN.perTurn; const a = angleAt(i); return new THREE.Vector3(Math.cos(a) * r, heightAt(i) + dy, Math.sin(a) * r); };
-    const S = Array.from({ length: SEG + 1 }, (_, s) => s); const col = (r: number, dy: number) => S.map((s) => at(s, r, dy)); const v0 = k * SEG * 0.8, vs = 0.8; const T = 0.22;
+    const S = Array.from({ length: SEG + 1 }, (_, s) => s); const col = (r: number, dy: number) => S.map((s) => at(s, r, dy)); const v0 = k * SEG * 0.2, vs = 0.2; const T = 0.22;
     const top = strip(col(r0, 0), col(r1, 0), v0, vs); const wood = merge([strip(col(r0, -T), col(r1, -T), 0, 1), strip(col(r1, 0), col(r1, -T), 0, 1), strip(col(r0, 0), col(r0, -T), 0, 1)]);
     const rails = merge([strip(col(r1, 0.46), col(r1, 0), 0, 1), strip(col(r1 + 0.1, 0.46), col(r1 + 0.1, 0), 0, 1), strip(col(r1, 0.46), col(r1 + 0.1, 0.46), 0, 1), strip(col(r0, 0.3), col(r0, 0), 0, 1), strip(col(r0 - 0.08, 0.3), col(r0 - 0.08, 0), 0, 1), strip(col(r0, 0.3), col(r0 - 0.08, 0.3), 0, 1)]);
     const grp = new THREE.Group(); for (const [g, m, nm] of [[top, laneM, 'lane'], [wood, woodM, 'laneWood'], [rails, railM, 'rails']] as const) { const mesh = new THREE.Mesh(keep(g), m); mesh.name = nm; grp.add(mesh); } return grp;
@@ -118,27 +120,28 @@ export function createInteriorWorld(voices: readonly OwnVoice[]): InteriorWorld 
   for (const m of [ped, shells, icons, marks]) { m.frustumCulled = false; m.count = 0; scene.add(m); } shells.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAXV * 3), 3);
   const GI = new Map(SATURN_GENRES_LOCAL.map((g, i) => [g.id as string, i])); const tint = SATURN_GENRES_LOCAL.map((g) => new THREE.Color(g.tint)); const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), Sc = new THREE.Vector3(); const ID = new THREE.Quaternion();
   let lo = 0, hi = -1, dpr = 1; let curF = 0;
-  const update: InteriorWorld['update'] = (f, t, lifts, reduced) => {
-    curF = f; const cam = cameraFor(f); camera.position.set(cam.pos.x, cam.pos.y, cam.pos.z); camera.lookAt(cam.look.x, cam.look.y, cam.look.z); lamp.position.set(cam.pos.x * 0.5, cam.pos.y + 1.5, cam.pos.z * 0.5);
-    lt.offset.y = reduced ? 0 : -t * 0.035; // the lane turns very slowly
-    const kLo = Math.max(0, Math.floor((f - 5) / IN.perTurn)), kHi = Math.min(nChunks - 1, Math.floor((f + 13) / IN.perTurn));
+  const update: InteriorWorld["update"] = (s, thc, t, lifts, reduced) => {
+    curF = s; const cam = cameraFor(s, thc); camera.position.set(cam.pos.x, cam.pos.y, cam.pos.z); camera.lookAt(cam.look.x, cam.look.y, cam.look.z); lamp.position.set(cam.pos.x * 0.5, cam.pos.y + 1.5, cam.pos.z * 0.5);
+    lt.offset.y = reduced ? 0 : -t * 0.03; // the lane turns very slowly
+    const kLo = Math.max(-1, Math.floor((s - 8) / IN.perTurn)), kHi = Math.min(nChunks - 1, Math.floor((s + 17) / IN.perTurn));
     for (let k = kLo; k <= kHi; k++) if (!chunks.has(k)) { const g = buildChunk(k); chunks.set(k, g); scene.add(g); } for (const [k, g] of chunks) g.visible = k >= kLo && k <= kHi;
-    [lo, hi] = visibleRange(f, n); const cnt = Math.max(0, hi - lo + 1); for (const m of [ped, shells, icons, marks]) m.count = cnt;
-    for (let s = 0; s < cnt; s++) {
-      const i = lo + s, c = orbCentre(i), lift = lifts.get(i) ?? 0, bob = reduced ? 0 : Math.sin(t * 1.3 + i * 1.7) * 0.05, a = angleAt(i), sc = 1 + 0.18 * lift;
-      Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); M.compose(P.set(c.x, c.y - IN.orbY, c.z), Q, Sc.set(1, 1, 1)); ped.setMatrixAt(s, M);
-      const oy = c.y + bob + lift * 0.9; M.compose(P.set(c.x, oy, c.z), ID, Sc.set(sc, sc, sc)); shells.setMatrixAt(s, M);
-      M.compose(P.set(c.x, oy, c.z), camera.quaternion, Sc.set(1.02 * sc, 1.02 * sc, 1)); icons.setMatrixAt(s, M);
-      const ox = Math.cos(a) * 0.36, oz = Math.sin(a) * 0.36; M.compose(P.set(c.x + ox, c.y - IN.orbY + 0.38, c.z + oz), camera.quaternion, Sc.set(0.36, 0.36, 1)); marks.setMatrixAt(s, M);
-      const gi = GI.get(voices[i].genre) ?? 0; uvOff.setXY(s, (gi % 4) * 0.25, 0.5 - Math.floor(gi / 4) * 0.5); shells.setColorAt(s, tint[gi]);
+    [lo, hi] = visibleRange(s, n); const cnt = Math.max(0, hi - lo + 1); for (const m of [ped, shells, icons, marks]) m.count = cnt;
+    for (let q = 0; q < cnt; q++) {
+      const i = lo + q, c = orbCentre(i), lift = lifts.get(i) ?? 0, bob = reduced ? 0 : Math.sin(t * 1.3 + i * 1.7) * 0.05, a = angleAt(i), sc = 1 + 0.18 * lift;
+      Q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -a); M.compose(P.set(c.x, c.y - IN.orbY, c.z), Q, Sc.set(ORB_SC, ORB_SC, ORB_SC)); ped.setMatrixAt(q, M);
+      const oy = c.y + bob + lift * 1.0; M.compose(P.set(c.x, oy, c.z), ID, Sc.set(sc, sc, sc)); shells.setMatrixAt(q, M);
+      M.compose(P.set(c.x, oy, c.z), camera.quaternion, Sc.set(1.02 * sc, 1.02 * sc, 1)); icons.setMatrixAt(q, M);
+      const dx = camera.position.x - c.x, dz = camera.position.z - c.z, dl = Math.hypot(dx, dz) || 1; M.compose(P.set(c.x + (dx / dl) * 0.42, c.y - IN.orbY + 0.46, c.z + (dz / dl) * 0.42), camera.quaternion, Sc.set(0.44, 0.44, 1)); marks.setMatrixAt(q, M);
+      const gi = GI.get(voices[i].genre) ?? 0; uvOff.setXY(q, (gi % 4) * 0.25, 0.5 - Math.floor(gi / 4) * 0.5); shells.setColorAt(q, tint[gi]);
     }
     for (const m of [ped, shells, icons, marks]) m.instanceMatrix.needsUpdate = true; uvOff.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true;
   };
   const proj = (v: THREE.Vector3, w: number, h: number) => { camera.updateMatrixWorld(); const q = v.clone().project(camera); return { x: (q.x * 0.5 + 0.5) * w, y: (-q.y * 0.5 + 0.5) * h, ok: q.z < 1 && q.z > -1 }; };
   return {
     scene, camera, update,
-    project(i, w, h, lift = 0, up = 0) { const c = orbCentre(i); return proj(new THREE.Vector3(c.x, c.y + lift * 0.9 + up, c.z), w, h); },
-    projectEdge(i, w, h) { const p = lanePoint(i, r1 + 0.2); return proj(new THREE.Vector3(p.x, p.y + 0.7, p.z), w, h); },
+    project(i, w, h, lift = 0, up = 0) { const c = orbCentre(i); return proj(new THREE.Vector3(c.x, c.y + lift * 1.0 + up, c.z), w, h); },
+    projectPoint(x, y, z, w, h) { return proj(new THREE.Vector3(x, y, z), w, h); },
+    projectEdge(i, w, h) { const p = lanePoint(i, r1 + 0.1); return proj(new THREE.Vector3(p.x, p.y + 1.4, p.z), w, h); },
     setIcon(c) { const t = keep(tex(c)); iconM.map = t; iconM.needsUpdate = true; }, setIconTint(hex) { iconM.color.set(hex); },
     resize(w, h) { camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); void dpr; void curF; },
     drawn: () => [lo, hi], dispose() { for (const d of toDispose) d.dispose(); },

@@ -12,6 +12,7 @@ import type { ChatRingFriend } from '@/lib/core/chat/types';
 import { FRIEND_WORDS, friendReason, removeFriend, type FriendReason } from '@/lib/core/friends';
 import { FRIEND_NEW_PATH } from '@/lib/core/friendLink';
 import { memberLookOf } from '@/lib/core/memberLook';
+import { VisitButton } from '@/components/planet/VisitButton';
 
 /**
  * /lab/dachi (stage 4A): become ダチ and see them. Core only (NEXT_PUBLIC_CORE_URL + ?core=1 or a core login). Design: design/spec/moon-core/FRIENDS.md.
@@ -34,6 +35,7 @@ function Row({ f, seed, open, onOpen, onChat, children }: { f: ChatRingFriend; s
           <span style={{ fontWeight: 900, fontSize: 20, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.displayName}</span>
           {f.unread > 0 && <span data-unread={f.unread} style={{ flex: 'none', minWidth: 24, height: 24, borderRadius: 12, background: T.ringLine, color: T.ink, fontSize: 14, fontWeight: 900, display: 'grid', placeItems: 'center', padding: '0 6px' }}>{f.unread}</span>}
         </button>
+        <VisitButton userId={f.userId} />
         <button data-more aria-label="そのほか" aria-expanded={open} onClick={onOpen} style={{ flex: 'none', width: TAP + 4, height: TAP + 4, background: 'none', border: 0, cursor: 'pointer', display: 'grid', placeItems: 'center' }}>
           <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden><circle cx="5" cy="13" r="2.4" fill={T.plateInk} /><circle cx="13" cy="13" r="2.4" fill={T.plateInk} /><circle cx="21" cy="13" r="2.4" fill={T.plateInk} /></svg>
         </button>

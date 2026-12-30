@@ -33,7 +33,7 @@ export function updateSky(sky: THREE.Mesh, cam: THREE.PerspectiveCamera) { const
 function dunes(): THREE.Mesh {
   const N = 48, S = 440; const g = new THREE.PlaneGeometry(S, S, N, N); g.rotateX(-Math.PI / 2); const p = g.attributes.position; const cs = new Float32Array(p.count * 3); const c = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), d = new THREE.Color('#e3c9dd');
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i); let flat = 1; for (const pl of ALL_PLATES) { const r = Math.hypot(x - pl.cx, z - pl.cz); flat = Math.min(flat, Math.max(0, (r - pl.R - 1.5) / 7)); }
+    const x = p.getX(i), z = p.getZ(i); let flat = 1; for (const pl of ALL_PLATES) { const r = Math.hypot(x - pl.cx, z - pl.cz); flat = Math.min(flat, Math.max(0, (r - pl.R - 1.5) / 7)); const bb = BRIDGES[pl.id], lx = x - pl.cx, lz = z - pl.cz; if (lz > 0) flat = Math.min(flat, Math.hypot(Math.max(0, Math.abs(lx) - 12), Math.max(0, lz - (bb.zFoot + 4))) / 5); /* the ground is dead flat along every bridge so the ramp's foot is never buried by a swell (the grid is coarse: a wide corridor) */ }
     const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 70) / 140)); const sw = Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.037) * 1.5 + Math.sin(x * 0.09 + z * 0.07) * 0.6; p.setY(i, sw * flat * (0.4 + far * 1.4) - 0.02);
     c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.03 + z * 0.02) * flat).lerp(d, far * 0.5); cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b;
   }
@@ -43,12 +43,12 @@ const rockGeo = (): THREE.BufferGeometry => { const g = new THREE.CylinderGeomet
 /** mesas + cypress: instanced, scattered outside the records */
 function scatter(): THREE.Object3D {
   const grp = new THREE.Group(); const r = rng(11); const spots: { x: number; z: number; s: number }[] = [];
-  while (spots.length < 46) { const a = r() * Math.PI * 2, d = 62 + r() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 14) || nearBridge(x, z, 6)) continue; spots.push({ x, z, s: 0.6 + r() * 1.2 }); }
+  while (spots.length < 46) { const a = r() * Math.PI * 2, d = 62 + r() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.6 + r() * 1.2, base = (14 + s * 14) * 1.2; /* a mesa's foot radius is its width: keep every FOOT clear of every record, its ramp and the cottage (owner 2026-12-30: a mesa cut a favourite record like a wall) */ if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 12 + base) || nearBridge(x, z, 6 + base)) continue; spots.push({ x, z, s }); }
   const rocks = new THREE.InstancedMesh(rockGeo(), new THREE.MeshLambertMaterial({ color: 0xffffff }), spots.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
   spots.forEach((s, i) => { const h = 14 + s.s * 22, w = 14 + s.s * 14; m.compose(new THREE.Vector3(s.x, -1, s.z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(w, h, w)); rocks.setMatrixAt(i, m); c.set(r() < 0.5 ? '#d8946c' : '#e2a981').offsetHSL(0, 0, (r() - 0.5) * 0.06); rocks.setColorAt(i, c); });
   rocks.name = 'mesas'; rocks.frustumCulled = false; grp.add(rocks);
   const tree = merge([col(new THREE.ConeGeometry(1.1, 3.4, 7).translate(0, 2.1, 0), '#4c7a52'), col(new THREE.ConeGeometry(0.8, 2.4, 7).translate(0, 3.6, 0), '#5a8c5e'), col(new THREE.CylinderGeometry(0.15, 0.2, 0.6, 5).translate(0, 0.3, 0), '#7a5a3c')]);
-  const ts: { x: number; z: number; s: number }[] = []; while (ts.length < 60) { const a = r() * Math.PI * 2, d = 20 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 4) || nearBridge(x, z)) continue; ts.push({ x, z, s: 0.7 + r() * 0.9 }); }
+  const ts: { x: number; z: number; s: number }[] = []; while (ts.length < 60) { const a = r() * Math.PI * 2, d = 20 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6) || nearBridge(x, z, 2)) continue; ts.push({ x, z, s: 0.7 + r() * 0.9 }); }
   const trees = new THREE.InstancedMesh(tree, lamb(), ts.length); ts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, 0, s.z), q.identity(), new THREE.Vector3(s.s, s.s, s.s)); trees.setMatrixAt(i, m); }); trees.name = 'cypress'; trees.frustumCulled = false; grp.add(trees); return grp;
 }
 
@@ -96,6 +96,8 @@ function bridgeParts(p: Plate, b: BridgeSpec, main: THREE.BufferGeometry[], ramp
     }
   }
   for (const sx of [-1, 1]) { const zp = b.zRampTop + 2.2, hp = deckYAt(b, zp) - th; const pier = new THREE.CylinderGeometry(my ? 0.55 : 0.4, my ? 0.7 : 0.5, hp, 8); pier.translate(sx * (halfWAt(b, zp) - 0.6), hp / 2, zp); ramp.push(T(col(pier, '#e2b968'))); }
+  // the foot: the slab is buried below the sand (its underside is thick below 0), the end is closed, and a soft sand-coloured apron with a darker contact edge lies over the ground around it, so the ramp visibly starts ON the ground
+  { const wf = halfWAt(b, b.zFoot) + 0.5, zf = b.zFoot; ramp.push(quad([-wf, 0.03, zf - 0.9], [-wf - 0.2, 0.03, zf + 1.5], [wf + 0.2, 0.03, zf + 1.5], [wf, 0.03, zf - 0.9], '#d9c08a'), quad([-wf + 0.35, 0.045, zf - 0.8], [-wf, 0.045, zf + 1.0], [wf, 0.045, zf + 1.0], [wf - 0.35, 0.045, zf - 0.8], '#e6d3a1'), quad([-halfWAt(b, zf), -th, zf], [-halfWAt(b, zf), 0.04, zf], [halfWAt(b, zf), 0.04, zf], [halfWAt(b, zf), -th, zf], under)); }
   // the plinth: a cream drum from the record up to the door level; its brass band, the contact disc and the trim ring that grounds the house / cottage
   const ph = b.plinthH; const drum = new THREE.CylinderGeometry(b.zPlinth, b.zPlinth + 0.12, ph, my ? 40 : 20); drum.translate(0, PLATE_TOP + ph / 2, 0); main.push(T(col(drum, '#f1e2bb')));
   const band = new THREE.TorusGeometry(b.zPlinth, 0.12, 5, my ? 40 : 20); band.rotateX(Math.PI / 2); band.translate(0, b.plinthTop, 0); main.push(T(col(band, '#d9ad4b')));
@@ -156,7 +158,7 @@ export function createWorld(skyTex: THREE.Texture | null): World {
   // a pin over the trike in the sky view
   const locator = new THREE.Mesh(merge([col(new THREE.ConeGeometry(1.4, 2.6, 10).rotateX(Math.PI).translate(0, 0, 0), '#ff8fb4'), col(new THREE.SphereGeometry(0.9, 10, 8).translate(0, 2.0, 0), '#ffd0e0')]), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, depthTest: false, transparent: true })); locator.renderOrder = 10; locator.name = 'locator'; scene.add(locator);
   const rd = buildBridges(); for (const pc of rd.pieces) scene.add(pc.deck, pc.ramp); scene.add(rd.arm);
-  const bendAll = (root: THREE.Object3D) => root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(o as THREE.Sprite).isSprite) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (!(x as THREE.ShaderMaterial).isShaderMaterial) bend(x as THREE.Material, 'sat'); });
+  const bendAll = (root: THREE.Object3D) => root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(o as THREE.Sprite).isSprite) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (!(x as THREE.ShaderMaterial).isShaderMaterial && !x.userData.bent) { x.userData.bent = true; /* a material shared by several meshes (the 9 bridges' deck / ramp) is patched ONCE: patching twice redefines uBend and the program is invalid, nothing draws (found 2026-12-30: the ramps never rendered) */ bend(x as THREE.Material, 'sat'); } });
   bendAll(scene); sky.traverse(() => undefined);
   const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false; let cottageInst: THREE.InstancedMesh | null = null; let cottageMats: THREE.Matrix4[] = [];
   /** triangle budget: the 8 cottages (3.1k tris each) are drawn only for the records near the look-at (sorted instances, `count`) */

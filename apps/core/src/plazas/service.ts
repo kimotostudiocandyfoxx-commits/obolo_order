@@ -8,7 +8,7 @@ import { recordEvent } from '../obs/events';
 import { effectiveFriendsOnly, mayEnter, viewerRelation } from '../relation';
 import { insideCount, listFlying, listInside, type WorksDeps } from '../works/service';
 import { lookOfRow } from '../chat/look';
-import { oshiWithFlying } from '../oshi/service';
+import { friendsWithFlying, oshiWithFlying } from '../oshi/service';
 
 export interface PlazaDeps extends WorksDeps {
   db: Db;
@@ -120,15 +120,6 @@ export async function listPlazas(d: PlazaDeps, viewerId: string, planet: PlanetI
  * not part of "my" Jupiter). The room (works past 88 h) is read with GET /v1/plazas/:userId/:planet/works.
  */
 export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: PlanetId, limit = 100): Promise<AroundDto> {
-  const blockedRows = await d.db.select({ a: blocks.blockerId, b: blocks.blockedId }).from(blocks).where(or(eq(blocks.blockerId, viewerId), eq(blocks.blockedId, viewerId)));
-  const hidden = new Set(blockedRows.map((r) => (r.a === viewerId ? r.b : r.a)));
-  const guard = d.testRows === false ? eq(users.test, false) : undefined;
-  const rows = await d.db
-    .select({ u: users })
-    .from(friendships)
-    .innerJoin(users, eq(users.id, friendships.friendId))
-    .where(and(eq(friendships.userId, viewerId), eq(friendships.status, 'mutual'), eq(users.status, 'active'), guard))
-    .orderBy(asc(friendships.createdAt), asc(friendships.friendId));
   const now = d.clock();
   const items: AroundDto['members'] = [];
   const seen = new Set<string>();
@@ -139,11 +130,11 @@ export async function aroundFriends(d: PlazaDeps, viewerId: string, planet: Plan
       online: isOnline(u.lastSeenAt, now), insideCount: await insideCount(d, u.id, planet, false), flying: await listFlying(d, { ownerId: u.id, planet, self: false }),
     });
   };
-  for (const { u } of rows) {
-    if (hidden.has(u.id) || u.id === viewerId || items.length >= limit) continue;
-    // a friend whose own mutual row is missing (a half-deleted pair) is not a friend
-    if ((await viewerRelation(d.db, viewerId, u.id)) !== 'dachi') continue;
-    await push(u, 'friend');
+  // UNIFORM rule (owner 2026-12-30): a member, friend or oshi, is around only while a work of theirs is flying (posted < 88 h ago). Friends are not dropped from the friends list or from visiting: only this "who is around now" list.
+  const fids = await friendsWithFlying(d, viewerId, planet, limit);
+  if (fids.length) {
+    const byId = new Map((await d.db.select().from(users).where(inArray(users.id, fids))).map((u) => [u.id, u] as const));
+    for (const i of fids) { const u = byId.get(i); if (u) await push(u, 'friend'); }
   }
   // then the people the viewer oshi'd who have a work flying here (newest post first; one grouped query, then at most `limit` members are loaded; only while their plaza is open to the viewer; a stranger who is NOT oshi'd never gets here)
   const ids = (await oshiWithFlying(d, viewerId, planet, limit - items.length)).filter((i) => !seen.has(i));
