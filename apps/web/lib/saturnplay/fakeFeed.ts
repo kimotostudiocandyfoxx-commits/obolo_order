@@ -4,7 +4,7 @@ import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
 import { avatarSpecOf } from '@/lib/avatar/spec';
 import { SATURN_GENRES_LOCAL, type GenreId } from './config';
-import type { HeardResult, Orb, OrbPage, OrbRow, SaturnSource, SeenAction } from './types';
+import type { CourseAwake, ExploreArgs, HeardResult, Orb, OrbPage, OrbRow, SaturnSource, SeenAction } from './types';
 
 const NAMES = ['みどり', 'そら', 'ほのか', 'ことり', 'はる', 'ゆず', 'まめ', 'いろは', 'なぎ', 'りん', 'もも', 'あお'];
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -43,6 +43,17 @@ export function fakeOwnVoices(n = 24): import('./interiorLayout').OwnVoice[] {
 }
 export const fakeOwnAudioUrl = (v: { mediaUrl: string }) => { const [, d, s] = v.mediaUrl.split(':'); return toneWavUrl(+s, +d / 10); };
 
+/** the 7 public genre courses of the explore sky (no ぐち); two of them sleep in the fake (retire, murmur) to test the state */
+export const FAKE_SLEEPING: readonly GenreId[] = ['retire', 'murmur'];
+export const FAKE_FRIEND = 'fake-friend-1';
+const gHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+/** deterministic by (genre | host, course, page): the same page number always gives the same rows. A genre course serves orbs of that genre only; a friend's course all genres (the friend's own voices). */
+export function fakeExploreRows(a: ExploreArgs, pages = 6): OrbPage {
+  const n = a.cursor ? Number(a.cursor.replace('x', '')) : 0; if (n >= pages) return { rows: [], cursor: null };
+  const seed = gHash((a.genre ?? 'host:' + (a.host ?? '')) + '|' + a.course) % 100000; const out: OrbRow[] = [];
+  for (let i = 0; i < Math.min(a.rows, 3); i++) out.push({ rowId: `fx-${seed}-${n}-${i}`, orbs: [0, 1, 2].map((k) => { const o = fakeOrb(seed + n * 10 + i, k); return a.genre ? { ...o, genre: a.genre, source: 'genre' as const, text: LINES[a.genre][(n + i + k) % LINES[a.genre].length] } : { ...o, source: 'host' as const }; }) });
+  return { rows: out, cursor: n + 1 >= pages ? null : 'x' + (n + 1) };
+}
 export type FakeLog = { seen: { id: string; action: SeenAction }[]; collected: string[] };
 /** the lab's source: `pages` pages of 3 rows, then the calm end (cursor null). `bagFull` simulates a full bag on collect. */
 export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean; /** how many own voices the house interior shows (0 = the empty state) */ own?: number } = {}): SaturnSource & { log: FakeLog } {
@@ -55,6 +66,8 @@ export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: n
       const out: OrbRow[] = []; for (let i = 0; i < Math.min(rows, 3); i++) out.push({ rowId: `fr-${n}-${i}`, orbs: [0, 1, 2].map((k) => fakeOrb(n * 10 + i, k, oshi)) });
       return { rows: out, cursor: n + 1 >= pages ? null : 'p' + (n + 1) };
     },
+    async exploreRows(a: ExploreArgs): Promise<OrbPage> { await wait(); if (a.genre && FAKE_SLEEPING.includes(a.genre)) return { rows: [], cursor: null }; return fakeExploreRows(a, opts.pages ?? 6); },
+    async exploreCourses(): Promise<CourseAwake[]> { await wait(); return SATURN_GENRES_LOCAL.filter((g) => g.id !== 'vent').map((g) => ({ genre: g.id as GenreId, awake: !FAKE_SLEEPING.includes(g.id as GenreId) })); },
     async seen(id, action) { log.seen.push({ id, action }); },
     async collect(id): Promise<HeardResult> { if (opts.bagFull) return { collected: false, already: false, reason: 'BAG_FULL' }; const already = log.collected.includes(id); if (!already) log.collected.push(id); return { collected: !already, already }; },
     async ownVoices() { await wait(); return fakeOwnVoices(opts.own ?? 24); },

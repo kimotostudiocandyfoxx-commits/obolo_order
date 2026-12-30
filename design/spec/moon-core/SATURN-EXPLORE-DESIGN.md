@@ -11,7 +11,7 @@ Decisions carried over (do not re-ask): Mario-Kart style; pick an orb -> its voi
 ## 0. Summary of the key decisions
 
 1. **Same shell, own scenes.** Reuse the Jupiter / Mercury explore *logic* (flow reducer, endless chunk field, rise / sink effects, wipes, map, home token, `exploreOn()` flag, place saving). Saturn gets its **own sky canvas and course scene** because the flier is a trike and the destination is a race course, not a plaza. No edit to `SkyCanvas.tsx` (Jupiter and Mercury must not change).
-2. **Leaving = a take-off ramp** (the "long course in the far distance" of image A, D4) plus a **とびたつ** button that drives there by itself. From a course, **そらへ** lifts off in place.
+2. **Leaving = THREE permanent take-off ramps on the cliff edge** (owner 2026-12-30; replaces the single far-horizon ramp. Later optional idea, NOT now: ramps appearing with the brush effect). Originally: a take-off ramp (the "long course in the far distance" of image A, D4) plus a **とびたつ** button that drives there by itself. From a course, **そらへ** lifts off in place.
 3. **Wings only in the sky** (and during take-off / landing). The trike body stays wingless. Wings are soft pink with a soft rose rim, no black outline, same family as the Jupiter Bati wings.
 4. **Sky = the Jupiter free flight (turn-then-go) over an endless field of floating record courses**, plus tap-to-fly and a bottom row of genre chips so no genre is hard to reach.
 5. **A course is a closed spline generated from a seed** (pure function, unit-tested), 3 lanes wide, curvature limited so the speed profile keeps the **yaw rate <= 0.38 rad/s**. The race code is a **parallel copy** of the home drive (`lib/saturnplay/course/*`); My Saturn is not touched.
@@ -29,7 +29,7 @@ Decisions carried over (do not re-ask): Mario-Kart style; pick an orb -> its voi
 HOME (My Saturn, existing SaturnPlay)
   | drive up the take-off ramp, or tap とびたつ (auto-drives to the ramp)
   v
-TAKEOFF  ~2.4 s cutscene on the ramp: wings sprout -> speed up -> climb arc -> brush wipe
+TAKEOFF  ~3.3 s cutscene on the nearest of the 3 cliff ramps: wings sprout -> speed up -> climb arc -> brush wipe
   v
 SKY      free flight over the course field, wings out, courses below
   | tap 降りる over a course / tap a course (autopilot) / tap a genre chip (autopilot)
@@ -47,17 +47,20 @@ SKY (at that course's place)                                   LAND_HOME (sky ->
 - **Place saving**: the Jupiter `Place` (mode, at, x, z, 30 min TTL, validated) generalised: `mode: 'sky' | 'course'`, `at` = course instance id; reload returns to the sky/course or home.
 - **No fail state, no timer, no score**, calm end states as in b3: a dry course shows the pennant "いまは ぜんぶ きいたよ" and the user flies on.
 
-### 1.2 The exact trigger for leaving My Saturn
+### 1.2 The exact trigger for leaving My Saturn (DECIDED 2026-12-30)
 
-"Outside" has to be a place, because My Saturn is a dune field with records, not a closed plate.
+My Saturn's edge is a **CLIFF** (radius `CLIFF.edge` = 112 u from My Record; the ground beyond falls away, a cream rail with brass posts runs along it, a sea of soft clouds lies below; nobody can fall). **Three permanent take-off ramps** jut out of the cliff on the far (north, -z) side: **centre, left, right** (at -38 / 0 / +38 degrees, `RAMPS` in `W/lib/saturnplay/explore/takeoff.ts`). Each is a record-road ramp (flat 14 u over the cliff edge, then a smooth rise of 3.6 u to the end at 40 u), with the tonearm-gate arch and pennants at its start, cream rims and brass posts: the same look family as the bridges (EX2 / EX3 concept images), visible from the sky and race views. They stand outside every record rim and plinth (test: >= rim + 6 u).
 
 | Trigger | What happens | Notes |
 |---|---|---|
-| **The take-off ramp** (primary): a straight launch strip (a short stretch of the record ribbon, tonearm-gate arch at its start, pennants) standing on the far horizon of My Saturn = the "long course in the far distance" of image A (D4: the expedition entrance). Driving onto it (the normal free roaming, speed 12 u/s) | TAKEOFF starts when the trike passes the arch | Placed on the side opposite the house and the 8 favourite records so no lane / bridge route crosses it. `routeAround` already routes round record rims; the ramp is one more obstacle-free target |
-| **とびたつ button** (always visible when parked or roaming, bottom area, thumb reachable) | `driveToRamp` (same pattern as `driveToDoor`: waypoints, never leaves the road) then TAKEOFF | Same wording family as はしる / おりる |
-| Sand edge (optional, P5) | Holding outward at the world rim for 0.7 s (the Jupiter `rim.ts` rule) also starts TAKEOFF | Only if My Saturn has a clear outer edge; confirm in P2. Not needed for the first build |
+| **とびたつ button** (visible when parked or roaming, above the はしる / いえ buttons) | the trike auto-drives (route round the rims, then straight in) to the pre-arch point of the **nearest ramp**, then TAKEOFF | `nearestRamp`; the home's route machinery (`routeAround`, `routeTag 'ramp'`) |
+| **Driving into the cliff elsewhere** | the trike stops softly at `CLIFF.stop` (106 u); the button is usable there | `clampToCliff`; the way out is open only on a ramp mouth |
+| **At the ramp** | the wings sprout on the flat, the trike speeds up the rise, leaves the end and climbs (3.3 s), the veil closes -> SKY | `takeoffAt` |
+| **From a course: そらへ** | lift off in place (wings sprout, climb, veil) | as designed (4.8) |
 
-The owner phrase "going outside My Saturn" is thus honoured by both a place (ramp) and a button; the rim rule is a free extra.
+The rim rule (hold outward at the world rim) is dropped: the cliff replaces it.
+
+**Coordination with the Saturn scene agent (a9c2923afb6cad92b):** the explore pieces live in `takeoffAddon.ts` and only touch the home scene through the `explore` prop of `SaturnPlay` (5 guarded hook lines). The cliff is built from the ground (`dunes` vertices beyond 112 u are lowered; `mesas` / `cypress` instances beyond 90 u are hidden) so `world.ts` is not edited; if the scene agent moves the dunes / mesas / sand radius, tell this lane (the numbers are `CLIFF` and `RAMPS`).
 
 ### 1.3 Shared with Jupiter / Mercury vs Saturn-only
 
