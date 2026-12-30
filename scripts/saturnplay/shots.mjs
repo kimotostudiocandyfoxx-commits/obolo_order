@@ -11,6 +11,7 @@ for (const s of JSON.parse(script)) {
   if (s.wait) await page.waitForTimeout(s.wait);
   if (s.waitRider) await page.waitForFunction(() => window.__saturn.state().riderReady, null, { timeout: 120000 }).catch(() => console.log('rider timeout'));
   if (s.waitIn) await page.waitForFunction((n) => window[n].state().ready, API, { timeout: 60000 });
+  if (s.eval) console.log('eval', JSON.stringify(await page.evaluate(s.eval)));
   if (s.step) await page.evaluate(([n, a, b]) => window[n].step(a, b), [API, s.step, s.hz ?? 60]);
   if (s.call) await page.evaluate(([n, c, a]) => window[n][c](...(a ?? [])), [API, s.call, s.args]);
   if (s.shot) await page.screenshot({ path: `${out}/${s.shot}`, ...(s.shot.endsWith('.jpg') ? { type: 'jpeg', quality: 88 } : {}) });

@@ -21,7 +21,7 @@ for (const s of JSON.parse(script)) {
   if (s.drag) { const k = Math.round(s.drag.sec * +fps), x = +w / 2, y0 = s.drag.y0 ?? +h * 0.72; await page.mouse.move(x, y0); await page.mouse.down(); for (let i = 1; i <= k; i++) { await page.mouse.move(x, y0 + (s.drag.dy * i) / k); await frame(); } await page.mouse.up(); }
   if (s.label) console.log('label', s.label, 'frame', n, JSON.stringify(await st()).slice(0, 200));
   if (s.sim) for (let i = 0; i < Math.round(s.sim * +fps); i++) await frame();
-  if (s.call) await page.evaluate(([c, a]) => window.__saturn[c](...(a ?? [])), [s.call, s.args]);
+  if (s.call) await page.evaluate(([n, c, a]) => window[n][c](...(a ?? [])), [cur, s.call, s.args]);
   if (s.click) await page.getByTestId(s.click).click();
   if (s.tapCard) await page.getByTestId('voice-card').click();
   if (s.swipeCard) { const b = await page.getByTestId('voice-card').boundingBox(); await page.mouse.move(b.x + 40, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 300, b.y + b.height / 2, { steps: 4 }); await page.mouse.up(); }
