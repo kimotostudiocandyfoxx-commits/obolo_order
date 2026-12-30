@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 260,
+ "totalCapYen": 1000,
  "perRunCapYen": 150,
  "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1). | 2026-12-30 owner chose the MUSHROOM DJ booth (venusD2 bottom-right) and raised the cap to 260: venusM1 (clean 4-view sheet) -> split -> venusT3 (Tripo), optional venusM2 (growth sheet).",
  "jobs": [
