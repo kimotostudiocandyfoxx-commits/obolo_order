@@ -52,11 +52,16 @@ export const LANES = 3;
 const PLANS: readonly (readonly OrbSource[])[] = [['friend', 'oshi', 'recent'], ['oshi', 'recent', 'friend'], ['recent', 'friend', 'oshi']];
 const AUTHOR_GAP_ROWS = 3;
 
+/** FNV-1a over the text: the 32-bit unsigned hash used for seeds and course shapes (same function in the tests; the web generator may mirror it) */
+export function hash32(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193) >>> 0;
+  return h >>> 0;
+}
+
 /** a small deterministic generator (mulberry32 over an FNV-1a hash of the seed text) */
 export function seededRng(seed: string): () => number {
-  let h = 0x811c9dc5;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 0x01000193) >>> 0;
-  let a = h || 1;
+  let a = hash32(seed) || 1;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
     let t = Math.imul(a ^ (a >>> 15), 1 | a);
