@@ -3,7 +3,7 @@
 //   SKY / COURSE -(home)-> LAND_HOME -(landDone)-> HOME;  `back` from SKY or COURSE goes straight home; a friend visit = HOME -(visit)-> TAKEOFF -> COURSE (no sky stop).
 // Unknown events are ignored. Only ONE 3D scene lives at a time (the previous canvas is disposed before the next mounts: the iOS WebGL context limit): `sceneOf` says which.
 export type ExploreMode = 'HOME' | 'TAKEOFF' | 'SKY' | 'DESCEND' | 'COURSE' | 'LAND_HOME';
-export type CourseRef = { /** a public genre course (genre id + variant 0..2) or a friend's (host user id) */ kind: 'genre' | 'host'; genre?: string; variant?: number; host?: string; /** the instance id (seeds the voice shuffle only) */ id: string };
+export type CourseRef = { /** the hall's growth stage 0..8 when known */ stage?: number; /** a public genre course (genre id + variant 0..2) or a friend's (host user id) */ kind: 'genre' | 'host'; genre?: string; variant?: number; host?: string; /** the instance id (seeds the voice shuffle only) */ id: string };
 export type ExploreState = { mode: ExploreMode; /** the course being entered / raced */ course: CourseRef | null; /** a friend visit: after the take-off go straight to this course */ visit: CourseRef | null; /** the place in the sky (set when leaving a course so the sky opens there) */ skyAt: string | null };
 export type ExploreEvent =
   | { t: 'leaveHome' } | { t: 'takeoffDone' } | { t: 'descend'; course: CourseRef } | { t: 'descendDone' } | { t: 'leaveCourse' }

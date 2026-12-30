@@ -46,6 +46,8 @@ export const fakeOwnAudioUrl = (v: { mediaUrl: string }) => { const [, d, s] = v
 /** the 7 public genre courses of the explore sky (no ぐち); two of them sleep in the fake (retire, murmur) to test the state */
 export const FAKE_SLEEPING: readonly GenreId[] = ['retire', 'murmur'];
 export const FAKE_FRIEND = 'fake-friend-1';
+/** the fake halls' growth stages (sleeping genres = 0, the foundation only; the friend's own hall is FAKE_HOST_STAGE) */
+export const FAKE_STAGE: Record<string, number> = { food: 7, pet: 5, retire: 0, fan: 8, game: 3, murmur: 0, voiceplay: 4 }; export const FAKE_HOST_STAGE = 5;
 const gHash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** deterministic by (genre | host, course, page): the same page number always gives the same rows. A genre course serves orbs of that genre only; a friend's course all genres (the friend's own voices). */
 export function fakeExploreRows(a: ExploreArgs, pages = 6): OrbPage {
@@ -67,7 +69,7 @@ export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: n
       return { rows: out, cursor: n + 1 >= pages ? null : 'p' + (n + 1) };
     },
     async exploreRows(a: ExploreArgs): Promise<OrbPage> { await wait(); if (a.genre && FAKE_SLEEPING.includes(a.genre)) return { rows: [], cursor: null }; return fakeExploreRows(a, opts.pages ?? 6); },
-    async exploreCourses(): Promise<CourseAwake[]> { await wait(); return SATURN_GENRES_LOCAL.filter((g) => g.id !== 'vent').map((g) => ({ genre: g.id as GenreId, awake: !FAKE_SLEEPING.includes(g.id as GenreId) })); },
+    async exploreCourses(): Promise<CourseAwake[]> { await wait(); return SATURN_GENRES_LOCAL.filter((g) => g.id !== 'vent').map((g) => ({ genre: g.id as GenreId, awake: !FAKE_SLEEPING.includes(g.id as GenreId), stage: FAKE_STAGE[g.id] ?? 0 })); },
     async seen(id, action) { log.seen.push({ id, action }); },
     async collect(id): Promise<HeardResult> { if (opts.bagFull) return { collected: false, already: false, reason: 'BAG_FULL' }; const already = log.collected.includes(id); if (!already) log.collected.push(id); return { collected: !already, already }; },
     async ownVoices() { await wait(); return fakeOwnVoices(opts.own ?? 24); },

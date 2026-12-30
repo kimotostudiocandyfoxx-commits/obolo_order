@@ -3,11 +3,11 @@
 // The house / cottages are swapped for the GLBs of the asset lane (public/saturn/*.glb) when they exist (same anchors), see loadGlbSwap. Draws: sky 1, ground 1, mesas 1, trees 1, records 2, house 2, cottages 1, posts 1, pennants 1, flags 8, lane bands 3.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, MY_PLATE, OSHI_PLATES, PLATE_TOP, SATURN_GENRES_LOCAL, deckYAt, halfWAt, type BridgeSpec, type Plate } from '@/lib/saturnplay/config';
+import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, SEAT, MY_PLATE, OSHI_PLATES, PLATE_TOP, SATURN_GENRES_LOCAL, type GenreId, deckYAt, halfWAt, type BridgeSpec, type Plate } from '@/lib/saturnplay/config';
 import { laneRadius } from '@/lib/saturnplay/lanes';
-import { paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
+import { blobTexture, paintGrooveOverlay, paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
-import { SKY_SPAN, type SaturnTextures } from './saturnTextures';
+import { LABEL_OF_GENRE, SKY_SPAN, type SaturnTextures } from './saturnTextures';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 
 export { PLATE_TOP };
@@ -62,20 +62,29 @@ function cellPatch(mat: THREE.Material & { map: THREE.Texture | null }, key: str
   };
   bend(mat, key); mat.userData.bent = true;
 }
+/** WHERE the mesas, cypress and bushes stand (pure: tested): every mesa FOOT (its width is its foot radius) clear of every record, its ramp and the cottage, nothing big behind the house, nothing inside a bridge corridor. Seeded. */
+export type ScatterSpot = { x: number; z: number; s: number };
+export function scatterPlan(): { mesas: ScatterSpot[]; cypress: ScatterSpot[]; bushes: ScatterSpot[] } {
+  const mesas: ScatterSpot[] = [], cypress: ScatterSpot[] = [], bushes: ScatterSpot[] = [];
+  const r1 = rng(11); while (mesas.length < 46) { const a = r1() * Math.PI * 2, d = 62 + r1() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.6 + r1() * 1.2, base = (14 + s * 14) * 1.2; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 12 + base) || nearBridge(x, z, 6 + base)) continue; if (z < 0 && Math.abs(x) < -z * 0.55 && d < 140) continue; mesas.push({ x, z, s }); }
+  const r2 = rng(12); while (cypress.length < 60) { const a = r2() * Math.PI * 2, d = 20 + r2() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6) || nearBridge(x, z, 2)) continue; cypress.push({ x, z, s: 0.7 + r2() * 0.9 }); }
+  const r3 = rng(13); while (bushes.length < 56) { const a = r3() * Math.PI * 2, d = 24 + r3() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 4) || nearBridge(x, z, 3)) continue; bushes.push({ x, z, s: 0.8 + r3() * 0.8 }); }
+  return { mesas, cypress, bushes };
+}
 /** mesas + cypress: instanced, scattered outside the records */
 function scatter(tx?: SaturnTextures): THREE.Object3D {
-  const grp = new THREE.Group(); const r = rng(11); const spots: { x: number; z: number; s: number }[] = [];
-  while (spots.length < 46) { const a = r() * Math.PI * 2, d = 62 + r() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.6 + r() * 1.2, base = (14 + s * 14) * 1.2; /* a mesa's foot radius is its width: keep every FOOT clear of every record, its ramp and the cottage (owner 2026-12-30: a mesa cut a favourite record like a wall) */ if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 12 + base) || nearBridge(x, z, 6 + base)) continue; if (z < 0 && Math.abs(x) < -z * 0.55 && d < 140) continue; /* nothing big right behind the house in the default sky view: the painted sky shows there */ spots.push({ x, z, s }); }
+  const grp = new THREE.Group(); const r = rng(11); const plan = scatterPlan(); const spots: { x: number; z: number; s: number }[] = [];
+  for (const sp of plan.mesas) spots.push(sp);
   const rockMat = new THREE.MeshLambertMaterial({ color: tx ? 0xeadcd4 : 0xffffff, map: tx?.strata ?? null }); const rocks = new THREE.InstancedMesh(rockGeo(), rockMat, spots.length); if (tx) { const cs = new Float32Array(spots.length); for (let i = 0; i < cs.length; i++) cs[i] = Math.floor(r() * 6); rocks.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(cs, 1)); cellPatch(rockMat as never, 'mesa', 3, 2, 'mirror', [5.2, 3.4]); } /* painted strata (rock1, 6 swatches) instead of flat vertex colours */ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
   spots.forEach((s, i) => { const h = 14 + s.s * 22, w = 14 + s.s * 14; m.compose(new THREE.Vector3(s.x, -1, s.z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(w, h, w)); rocks.setMatrixAt(i, m); c.set(r() < 0.5 ? '#d8946c' : '#e2a981').offsetHSL(0, 0, (r() - 0.5) * 0.06); rocks.setColorAt(i, c); });
   rocks.name = 'mesas'; rocks.frustumCulled = false; grp.add(rocks);
   const tree = merge([col(new THREE.ConeGeometry(1.1, 3.4, 7).translate(0, 2.1, 0), '#4c7a52'), col(new THREE.ConeGeometry(0.8, 2.4, 7).translate(0, 3.6, 0), '#5a8c5e'), col(new THREE.CylinderGeometry(0.15, 0.2, 0.6, 5).translate(0, 0.3, 0), '#7a5a3c')]);
-  const ts: { x: number; z: number; s: number }[] = []; while (ts.length < 60) { const a = r() * Math.PI * 2, d = 20 + r() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6) || nearBridge(x, z, 2)) continue; ts.push({ x, z, s: 0.7 + r() * 0.9 }); }
+  const ts: { x: number; z: number; s: number }[] = [...plan.cypress];
   if (tx) { /* painted cypress (3 variants) and flowering bushes (3 variants) as crossed alpha-cut planes, instanced: 2 draws, ~1k triangles */
     const cross = () => merge([col(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), '#fff'), col(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateY(Math.PI / 2), '#fff')]);
     const mkSprites = (name: string, pts: { x: number; z: number; w: number; h: number; cell: number }[]) => { const mat = new THREE.MeshBasicMaterial({ map: tx.trees, side: THREE.DoubleSide, alphaTest: 0.45, transparent: false }); const g = cross(); const mesh = new THREE.InstancedMesh(g, mat, pts.length); const cs = new Float32Array(pts.length); pts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, -0.05, s.z), q.setFromEuler(new THREE.Euler(0, (i * 1.7) % 6.28, 0)), new THREE.Vector3(s.w, s.h, s.w)); mesh.setMatrixAt(i, m); cs[i] = s.cell; }); g.setAttribute('aCell', new THREE.InstancedBufferAttribute(cs, 1)); cellPatch(mat as never, 'sprites' + name, 3, 2, 'sprite'); mesh.name = name; mesh.frustumCulled = false; return mesh; };
     grp.add(mkSprites('cypress', ts.map((s, i) => ({ x: s.x, z: s.z, w: 5.6 * s.s, h: 7.4 * s.s, cell: i % 3 }))));
-    const bs: { x: number; z: number; w: number; h: number; cell: number }[] = []; while (bs.length < 56) { const a = r() * Math.PI * 2, d = 24 + r() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 4) || nearBridge(x, z, 3)) continue; const s = 0.8 + r() * 0.8; bs.push({ x, z, w: 3.4 * s, h: 2.9 * s, cell: 3 + (bs.length % 3) }); }
+    const bs = plan.bushes.map((b, i) => ({ x: b.x, z: b.z, w: 3.4 * b.s, h: 2.9 * b.s, cell: 3 + (i % 3) }));
     grp.add(mkSprites('bushes', bs)); return grp;
   }
   const trees = new THREE.InstancedMesh(tree, lamb(), ts.length); ts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, 0, s.z), q.identity(), new THREE.Vector3(s.s, s.s, s.s)); trees.setMatrixAt(i, m); }); trees.name = 'cypress'; trees.frustumCulled = false; grp.add(trees); return grp;
@@ -137,7 +146,7 @@ function bridgeParts(p: Plate, b: BridgeSpec, main: THREE.BufferGeometry[], ramp
 export type BridgePieces = { plateId: string; cx: number; cz: number; deck: THREE.Mesh; ramp: THREE.Mesh };
 export function buildBridges(): { pieces: BridgePieces[]; rampMat: THREE.MeshLambertMaterial; arm: THREE.Group; armPivot: THREE.Group } {
   const deckMat = lamb({ side: THREE.DoubleSide }), rampMat = lamb({ side: THREE.DoubleSide, transparent: true }); const pieces: BridgePieces[] = [];
-  for (const p of ALL_PLATES) { const main: THREE.BufferGeometry[] = [], ramp: THREE.BufferGeometry[] = []; bridgeParts(p, BRIDGES[p.id], main, ramp); const deck = new THREE.Mesh(merge(main), deckMat); deck.name = 'bridge-' + p.id; deck.frustumCulled = false; const rm = new THREE.Mesh(merge(ramp), rampMat); rm.name = 'ramp-' + p.id; rm.frustumCulled = false; pieces.push({ plateId: p.id, cx: p.cx, cz: p.cz, deck, ramp: rm }); }
+  for (const p of ALL_PLATES) { const main: THREE.BufferGeometry[] = [], ramp: THREE.BufferGeometry[] = []; bridgeParts(p, BRIDGES[p.id], main, ramp); const deck = new THREE.Mesh(bakeAO(merge(main), 0, 0.1, 0.5), deckMat); deck.name = 'bridge-' + p.id; deck.frustumCulled = false; const rm = new THREE.Mesh(merge(ramp), rampMat); rm.name = 'ramp-' + p.id; rm.frustumCulled = false; pieces.push({ plateId: p.id, cx: p.cx, cz: p.cz, deck, ramp: rm }); }
   // My Record's tonearm + needle: a brass pivot post on the sand right of the ramp, an arm curving over the ramp's side, a headshell with a needle pointing at the record's rim
   // My Record's TONEARM (Showtime = a record player, owner 2026-12-30): a brass pivot post on the sand beside the sofa (static) and the ARM in a pivot group that swings and lowers: RAISED normally, the needle drops onto the outer lane
   // ring when the member sits (lib/saturnplay/showplayer.ts armPose). The arm is modelled along +z from the pivot, its head ARM_LEN away, the needle tip touching the plate top when lowered.
@@ -147,20 +156,39 @@ export function buildBridges(): { pieces: BridgePieces[]; rampMat: THREE.MeshLam
   arm.push(col(new THREE.SphereGeometry(0.36, 10, 8).translate(0, 0.2, -1.4), brass)); arm.push(col(new THREE.CylinderGeometry(0.05, 0.05, 1.5, 6).rotateX(Math.PI / 2).translate(0, 0.15, -0.7), brass));
   arm.push(col(new THREE.BoxGeometry(0.55, 0.22, 0.95).translate(0, hy + 1.2, L), '#fff1d6')); arm.push(col(new THREE.ConeGeometry(0.09, 0.9, 8).rotateX(Math.PI).translate(0, hy + 0.5, L + 0.05), '#9a7a3a'));
   const phong = () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x665533 });
-  const baseMesh = new THREE.Mesh(merge(base), phong()); baseMesh.name = 'tonearm-base'; const armMesh = new THREE.Mesh(merge(arm), phong()); armMesh.name = 'tonearm';
+  const baseMesh = new THREE.Mesh(bakeAO(merge(base), 0, 0.2, 0.5), phong()); baseMesh.name = 'tonearm-base'; const armMesh = new THREE.Mesh(merge(arm), phong()); armMesh.name = 'tonearm';
   const pivot = new THREE.Group(); pivot.name = 'tonearm-pivot'; pivot.rotation.order = 'YXZ'; pivot.position.set(ARM.px, ARM.py, ARM.pz); pivot.add(armMesh); const armGroup = new THREE.Group(); armGroup.name = 'tonearm-group'; armGroup.add(baseMesh, pivot);
   return { pieces, rampMat, arm: armGroup, armPivot: pivot };
 }
 /** is a scatter point (mesa / cypress) on or near a bridge corridor? */
 const nearBridge = (x: number, z: number, pad = 0): boolean => ALL_PLATES.some((p) => { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; return lz > -2 && lz < b.zFoot + 10 + pad && Math.abs(lx) < 8 + pad * 0.5; });
 
+/** baked ambient occlusion on vertex colours: darkens vertices near the ground / the floor they stand on (k = strength at y0, h = falloff height). Used on the bridges, the cottages and the tonearm base. */
+export function bakeAO(g: THREE.BufferGeometry, y0 = 0, k = 0.14, h = 0.6): THREE.BufferGeometry { const p = g.attributes.position, c = g.attributes.color; if (!c) return g; for (let i = 0; i < p.count; i++) { const f = 1 - k * Math.exp(-Math.max(0, p.getY(i) - y0) / h); c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f); } c.needsUpdate = true; return g; }
+/** soft contact shadows: ONE instanced pass of blob planes under the house, the cottages, the tonearm post and the sofa (no shadow maps) */
+function contactShadows(): THREE.Mesh {
+  const spots: { x: number; y: number; z: number; s: number; a: number }[] = [{ x: MY_PLATE.cx, y: PLATE_TOP + 0.04, z: MY_PLATE.cz, s: 17.5, a: 0.5 }, ...OSHI_PLATES.map((p) => ({ x: p.cx, y: PLATE_TOP + 0.04, z: p.cz, s: 8.4, a: 0.45 })), { x: ARM.px, y: 0.06, z: ARM.pz, s: 3.6, a: 0.5 }, { x: SEAT.x, y: 0.06, z: SEAT.z, s: 5.4, a: 0.5 }];
+  const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const mat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); bend(mat, 'blobs'); mat.userData.bent = true;
+  const m = new THREE.InstancedMesh(g, mat, spots.length); const M = new THREE.Matrix4(); spots.forEach((s, i) => { M.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion(), new THREE.Vector3(s.s, 1, s.s)); m.setMatrixAt(i, M); }); m.name = 'contact-shadows'; m.frustumCulled = false; m.renderOrder = 1; return m;
+}
+/** genre SIGN PLATES at the favourite cottages (Tier A labels atlas on a post of the wood atlas): 8 posts + 8 discs, 2 instanced draws, beside each bridge foot, facing the viewer's side */
+function genreSigns(tx: SaturnTextures): THREE.Object3D {
+  const grp = new THREE.Group(); grp.name = 'genre-signs'; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
+  const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.13, 2.0, 7).translate(0, 1.0, 0), new THREE.MeshLambertMaterial({ map: tx.wood }), OSHI_PLATES.length);
+  const discG = new THREE.CircleGeometry(0.95, 28); const disc = new THREE.InstancedMesh(discG, new THREE.MeshBasicMaterial({ map: tx.labels, side: THREE.DoubleSide, alphaTest: 0.35 }), OSHI_PLATES.length);
+  const pc = new Float32Array(OSHI_PLATES.length), dc = new Float32Array(OSHI_PLATES.length);
+  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; M.compose(V.set(x, 0, z), Q.identity(), S); posts.setMatrixAt(i, M); Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 2.2, z + 0.1), Q, S); disc.setMatrixAt(i, M); pc[i] = 0; dc[i] = LABEL_OF_GENRE[p.genre as GenreId] ?? 3; });
+  posts.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(pc, 1)); discG.setAttribute('aCell', new THREE.InstancedBufferAttribute(dc, 1));
+  cellPatch(posts.material as never, 'signpost', 3, 2, 'mirror', [1.4, 3.0]); cellPatch(disc.material as never, 'signdisc', 2, 2, 'sprite');
+  for (const m of [posts, disc]) { m.frustumCulled = false; grp.add(m); } posts.name = 'sign-posts'; disc.name = 'sign-discs'; return grp;
+}
 export type World = {
   scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; /** the tonearm's pivot group: rotation.y / .x are set by armPose */ armPivot: THREE.Group; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
   update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number; focus?: { x: number; z: number } }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
 };
 export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): World {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xfae0b8, 500, 1200); scene.fog = fog; scene.background = new THREE.Color(0xfae0b8);
-  const hemi = new THREE.HemisphereLight(0xfff3e6, 0xe9c9a6, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
+  const hemi = new THREE.HemisphereLight(0xfff3e6, 0xefd3b0, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
   const sky = createSky(tx ? tx.sky : skyTex, !!tx); scene.add(sky);
   scene.add(dunes(tx), scatter(tx));
   // records: ONE shared disc geometry per size class; each plate has its own painted texture (the big one 1536 px, the small ones 384 px with the genre pastel)
@@ -170,14 +198,16 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     const mesh = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ color: 0x4a3a62 }), new THREE.MeshLambertMaterial({ map: myTop })]); mesh.position.set(p.cx, PLATE_TOP / 2, p.cz); mesh.name = 'plate-my'; scene.add(mesh); plates.set(p.id, mesh);
   }
   { // the 8 favourite records: ONE merged mesh, pastel by vertex colour over a shared groove tile (1 draw)
+    const favTop = recordTexture(OSHI_PLATES[0], 384, { vinyl: '#ffffff', lanes: false }); if (tx) void tx.loaded.then(() => { if ((tx.vinylGroove.image as { width?: number }).width! > 2) paintGrooveOverlay(favTop, tx.vinylGroove.image as CanvasImageSource); });
     const gs = OSHI_PLATES.map((p) => { const g = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 48, 1); const hex = new THREE.Color(SATURN_GENRES_LOCAL.find((x) => x.id === p.genre)!.hex).multiplyScalar(0.94); const side = new THREE.Color(0x4a3a62); const n = g.attributes.normal, cs = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < n.count; i++) { const c = n.getY(i) > 0.5 ? hex : side; cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.clearGroups(); g.translate(p.cx, PLATE_TOP / 2, p.cz); return g; });
-    const mesh = new THREE.Mesh(mergeGeometries(gs.map((g) => g.toNonIndexed()))!, new THREE.MeshLambertMaterial({ map: recordTexture(OSHI_PLATES[0], 384, { vinyl: '#ffffff', lanes: false }), vertexColors: true })); mesh.name = 'plates-oshi'; scene.add(mesh); for (const p of OSHI_PLATES) plates.set(p.id, mesh);
+    const mesh = new THREE.Mesh(mergeGeometries(gs.map((g) => g.toNonIndexed()))!, new THREE.MeshLambertMaterial({ map: favTop, vertexColors: true })); mesh.name = 'plates-oshi'; scene.add(mesh); for (const p of OSHI_PLATES) plates.set(p.id, mesh);
   }
   // house on My Record
   const house = gramophoneHouse(); house.position.set(MY_PLATE.cx, BRIDGES.my.plinthTop - 0.14, MY_PLATE.cz); house.scale.setScalar(0.8); scene.add(house);
   // cottages + flag poles (merged)
   const cg: THREE.BufferGeometry[] = []; OSHI_PLATES.forEach((p, i) => { const g = micCottage(i); const hexC = SATURN_GENRES_LOCAL[i].hex; g.push(col(new THREE.CylinderGeometry(p.R * 0.42, p.R * 0.46, 0.25, 20).translate(0, 0.12, 0), '#f4ecd8')); g.push(col(new THREE.TorusGeometry(p.R * 0.44, 0.12, 4, 24).rotateX(Math.PI / 2).translate(0, 0.25, 0), hexC)); const ry = Math.atan2(-p.cz, -p.cx) * -1 + Math.PI / 2; for (const x of g) cg.push(place(x, p.cx, BRIDGES[p.id].plinthTop - 0.1, p.cz, 0.7, 0.7, 0.7, 0)); void ry; });
-  const cot = new THREE.Mesh(merge(cg), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
+  const cot = new THREE.Mesh(bakeAO(merge(cg), BRIDGES[OSHI_PLATES[0].id].plinthTop - 0.1, 0.12, 0.7), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
+  scene.add(contactShadows()); if (tx) scene.add(genreSigns(tx));
   // brass posts + pennants round My Record's rim, and small bunting on the favourite records
   const post = merge([col(new THREE.CylinderGeometry(0.28, 0.34, 2.2, 8).translate(0, 1.1, 0), '#d6a94a'), col(new THREE.SphereGeometry(0.42, 8, 6).translate(0, 2.4, 0), '#e8c168')]);
   const NP = 22; const posts = new THREE.InstancedMesh(post, lamb(), NP + OSHI_PLATES.length * 8); const m4 = new THREE.Matrix4(); let pi = 0; for (let i = 0; i < NP; i++) { const a = (i / NP) * Math.PI * 2; m4.makeTranslation(Math.cos(a) * (MY_PLATE.R - 0.7), PLATE_TOP, Math.sin(a) * (MY_PLATE.R - 0.7)); m4.scale(new THREE.Vector3(0.55, 0.55, 0.55)); posts.setMatrixAt(pi++, m4); }

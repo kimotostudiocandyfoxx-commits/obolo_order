@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { isLookId, type LookId } from '@/lib/profile/looksOverlay';
-import { FAKE_FRIEND, fakeSource } from '@/lib/saturnplay/fakeFeed';
+import { FAKE_FRIEND, FAKE_HOST_STAGE, FAKE_STAGE, fakeSource } from '@/lib/saturnplay/fakeFeed';
 import { SATURN_GENRES_LOCAL, type GenreId } from '@/lib/saturnplay/config';
 import { CourseScene } from './CourseScene';
 
@@ -19,7 +19,7 @@ export default function ExploreLab() {
   const seed = q.get('seed') !== null ? Number(q.get('seed')) : undefined; const host = q.get('host') ? (q.get('host') === '1' ? FAKE_FRIEND : (q.get('host') as string)) : undefined;
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <CourseScene source={source} avatar={{ animal, colour, look }} genre={host || seed !== undefined ? undefined : genre} variant={q.get('arch') !== null && seed !== undefined ? Number(q.get('arch')) : Number(q.get('shape') ?? 0)} host={host} seed={seed} manual={q.get('manual') === '1'} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} maxDpr={q.get('dpr') ? Number(q.get('dpr')) : undefined} />
+      <CourseScene source={source} avatar={{ animal, colour, look }} genre={host || seed !== undefined ? undefined : genre} variant={q.get('arch') !== null && seed !== undefined ? Number(q.get('arch')) : Number(q.get('shape') ?? 0)} host={host} seed={seed} hallStage={q.get('stage') !== null ? Number(q.get('stage')) : host ? FAKE_HOST_STAGE : FAKE_STAGE[genre]} manual={q.get('manual') === '1'} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} maxDpr={q.get('dpr') ? Number(q.get('dpr')) : undefined} />
     </div>
   );
 }

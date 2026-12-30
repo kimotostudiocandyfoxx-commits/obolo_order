@@ -43,6 +43,10 @@ export function paintRecordFromImage(t: THREE.CanvasTexture, plate: Plate, img: 
   for (const e of [-1.5, -0.5, 0.5, 1.5]) { g.setLineDash(e === -1.5 || e === 1.5 ? [] : [0.9 * k, 0.8 * k]); g.beginPath(); g.arc(cx, cx, (plate.rMid + e * plate.laneW) * k, 0, Math.PI * 2); g.stroke(); }
   g.setLineDash([]); g.restore(); t.needsUpdate = true;
 }
+/** hand-made groove wobble: multiply the painted vinyl groove tile (saturn-saturnVQrec2) over a favourite record's canvas, clipped to the disc, softly */
+export function paintGrooveOverlay(t: THREE.CanvasTexture, img: CanvasImageSource) {
+  const c = t.image as HTMLCanvasElement, size = c.width, g = c.getContext('2d')!; g.save(); g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2); g.clip(); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.26; g.drawImage(img, 0, 0, size, size); g.restore(); t.needsUpdate = true;
+}
 /** the sand: warm butter with soft brush streaks, tiled */
 export function sandTexture(): THREE.CanvasTexture {
   const [c, g] = mk(256); const r = rng(5); g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 256, 256);
