@@ -47,7 +47,7 @@ describe('Bati glasses asset (Tripo, cleaned)', () => {
 
 describe('Mercury glasses fit (rev 5)', () => {
   it('uses larger lenses and a small push so the jelly eyes stay covered', () => {
-    const m = GLASSES_TUNE.mercury; expect(m.scale ?? 1).toBeGreaterThanOrEqual(1.2); expect(m.push ?? 1).toBeLessThanOrEqual(0.3); expect(m.tilt).toBeGreaterThan(0); expect(m.ey).toBeCloseTo(0.34, 2);
+    const m = GLASSES_TUNE.mercury; expect(m.scale ?? 1).toBeGreaterThanOrEqual(1.2); expect(m.push ?? 1).toBeLessThanOrEqual(0.3); expect(m.tilt).toBeGreaterThan(0); expect(m.ey).toBeCloseTo(0.37, 2);
     expect(GLASSES_TUNE.jupiter.scale).toBeUndefined(); expect(GLASSES_TUNE.moon.scale).toBeUndefined(); // the other forms are unchanged
   });
 });

@@ -5,23 +5,21 @@ import { buildAnimalRider } from '@/components/meadow/animalPlaza';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLOR_IDS } from '@/lib/planet/memberColor';
 const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844), DSF = +(q.get('dsf') ?? 3);
-const form = (q.get('form') ?? 'jupiter') as 'jupiter' | 'mercury', look = q.get('look') ?? 'normal';
+const form = (q.get('form') ?? 'jupiter') as 'jupiter' | 'mercury', look = q.get('look') ?? 'normal', yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180, dist = +(q.get('dist') ?? 1.5), animals = (q.get('animals') ?? '').split(',').filter(Boolean);
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setPixelRatio(DSF); renderer.setSize(W, H); renderer.setScissorTest(true);
 document.body.style.margin = '0'; document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#dfe9f5'); scene.add(new THREE.HemisphereLight(0xffffff, 0xbfe0a0, 2.2)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(1, 3, 4); scene.add(dl);
 const cols = 2, rows = 4, cw = W / cols, ch = H / rows;
 (async () => {
   for (let i = 0; i < 8; i++) {
+    if (animals.length && !animals.includes(PROFILE_ANIMAL_IDS[i])) continue;
     const spec = { v: 1 as const, kind: 'animal' as const, animal: PROFILE_ANIMAL_IDS[i], colour: MEMBER_COLOR_IDS[(i * 5 + 2) % 8], look: look as 'normal', robe: undefined };
     console.warn('building', i); const r = await buildAnimalRider(spec, form, 1);
     scene.add(r.root); for (let k = 0; k < 6; k++) r.tick(0.05); r.root.updateMatrixWorld(true);
-    let g: THREE.Object3D | null = null; r.root.traverse((o) => { if (o.name === 'batiGlasses') g = o; });
-    const gp = g ? (g as THREE.Object3D).getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 0.3, 0.3);
-    const bb = new THREE.Box3().setFromObject(r.root); const c = bb.getCenter(new THREE.Vector3());
-    // front = the direction the glasses face (the mount faces +z in its root frame, the carrier may be turned): take the glasses' own +z in world space
-    const fwd = g ? new THREE.Vector3(0, 0, 1).transformDirection((g as THREE.Object3D).matrixWorld) : new THREE.Vector3(0, 0, 1);
-    const cam = new THREE.PerspectiveCamera(30, cw / ch, 0.02, 40); const look0 = new THREE.Vector3(gp.x, gp.y + 0.26, gp.z);
-    cam.position.copy(look0).addScaledVector(fwd, 1.5).add(new THREE.Vector3(0, 0.3, 0)); cam.lookAt(look0);
+    // a fixed aim from the mount's body box (identical with and without glasses, so the two renders can be compared pixel for pixel): the middle of the face, 0.28 of the body height
+    const mb = r.rider.mount.box, mr = r.rider.mount.root; const aim = mr.localToWorld(new THREE.Vector3((mb.min.x + mb.max.x) / 2, mb.min.y + 0.28 * (mb.max.y - mb.min.y), mb.max.z));
+    const fwd = new THREE.Vector3(0, 0, 1).transformDirection(mr.matrixWorld); fwd.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+    const cam = new THREE.PerspectiveCamera(30, cw / ch, 0.02, 40); cam.position.copy(aim).addScaledVector(fwd, dist).add(new THREE.Vector3(0, 0.1, 0)); cam.lookAt(aim);
     const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
     renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch); renderer.render(scene, cam);
     scene.remove(r.root); r.dispose();
