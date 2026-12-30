@@ -1,5 +1,5 @@
 {
- "yen": 478.3,
+ "yen": 487.59,
  "totalCapYen": 550,
  "perRunCapYen": 150,
  "entries": [
@@ -224,6 +224,12 @@
    "kind": "image",
    "yen": 7.44,
    "usd": 0.047997
+  },
+  {
+   "id": "saturnEX3",
+   "kind": "image",
+   "yen": 9.29,
+   "usd": 0.059946
   }
  ]
 }

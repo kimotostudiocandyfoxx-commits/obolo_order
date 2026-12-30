@@ -735,3 +735,6 @@
 - 2026-12-30T01:55 saturn: saturnVQbush1: image ok ¥7.45 (cost field 0.048042) 1536x1024, 258170 bytes (ledger ¥470.86)
 - 2026-12-30T01:55 saturn: saturnVQwood1: image ok ¥7.44 (cost field 0.047997) 1536x1024, 499454 bytes (ledger ¥478.3)
 - 2026-12-30T01:55 saturn: run done: ¥66.7; ledger ¥478.3 of ¥550
+- 2026-12-30T01:56 saturn: 1 job(s) to make: saturnEX3; estimate ¥8.6; run cap ¥15; ledger ¥478.3; total cap ¥550
+- 2026-12-30T01:57 saturn: saturnEX3: image ok ¥9.29 (cost field 0.059946) 1536x1024, 465640 bytes (ledger ¥487.59)
+- 2026-12-30T01:57 saturn: run done: ¥9.3; ledger ¥487.59 of ¥550
