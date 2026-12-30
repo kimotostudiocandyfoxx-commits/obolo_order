@@ -1,5 +1,5 @@
 {
- "yen": 487.59,
+ "yen": 496.99,
  "totalCapYen": 550,
  "perRunCapYen": 150,
  "entries": [
@@ -230,6 +230,12 @@
    "kind": "image",
    "yen": 9.29,
    "usd": 0.059946
+  },
+  {
+   "id": "saturnVQsky2",
+   "kind": "image",
+   "yen": 9.4,
+   "usd": 0.060625
   }
  ]
 }
