@@ -341,6 +341,64 @@
    ],
    "estYen": 8.6,
    "note": "optional: growth stages 0-8 additive (reference for the procedural kit)"
+  },
+  {
+   "id": "venusM3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the HALL MUSHROOM HOUSE: a single enterable mushroom house standing behind the DJ booth: a wide soft rose-pink spotted cap (cream hexagon-ish spots) over a thick round cream stem about 4 metres wide; in the front of the stem a small ARCHED honey-orange wooden DOOR with a small brass knob and one low rounded stone step; two small round porthole windows with brass rims and warm cream light on either side of the door; a slim brass antenna with a tiny pennant on top of the cap; a small brass balcony rail ring under the cap; two small apricot and lilac mushrooms leaning against the sides as annexes; soft cushion-like cloud puffs at the base. Rounded, matte, cute, same pastel style as the reference (ignore the animal and the booth console). Four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, one compact object about as wide as tall. Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "hall mushroom HOUSE exterior with door, 4-view sheet (grid2: front, side, back, top) for optional Tripo venusT4"
+  },
+  {
+   "id": "venusM4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait INTERIOR concept picture, as seen by a visitor standing just inside the door of the hall mushroom house: a round warm room inside a thick mushroom stem, the underside of the big cap above as a soft dome with radiating cream gill ribs, a thick central column, and a gentle spiral SHELF ribbon of pale wood winding up around the wall like a spiral staircase; on the shelf rest rows of upright round vinyl-record-like discs and small glossy colourful orbs, each with a tiny blank cream date plaque below it (no text), the newest nearest the door and older ones climbing higher; warm cream light through two round portholes and the arched honey door behind the viewer; a small brass lamp; cosy, quiet, like a tiny museum of past radio programmes. Same soft pastel storybook style as the reference (ignore the animal). Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "hall mushroom house INTERIOR concept (spiral archive shelf of past programmes), portrait"
+  },
+  {
+   "id": "venusM5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET of the HALL MUSHROOM HOUSE: a single enterable mushroom house standing behind the DJ booth: a wide soft rose-pink spotted cap (cream hexagon-ish spots) over a thick round cream stem about 4 metres wide; in the front of the stem a small ARCHED honey-orange wooden DOOR with a small brass knob and one low rounded stone step; two small round porthole windows with brass rims and warm cream light on either side of the door; a slim brass antenna with a tiny pennant on top of the cap; a small brass balcony rail ring under the cap; two small apricot and lilac mushrooms leaning against the sides as annexes; soft cushion-like cloud puffs at the base. Rounded, matte, cute, same pastel style as the reference (ignore the animal and the booth console). in 9 steps (3 by 3 grid, reading order left to right, top to bottom, same scale, each step ADDS to the one before): step 0: a tiny bud-like mushroom sprout. Step 1: a small cap on a short stem. Step 2: plus the arched door and step. Step 3: plus two round porthole windows. Step 4: the cap widens into a wide spotted cap. Step 5: plus the left annex mushroom. Step 6: plus the right annex mushroom. Step 7: plus the brass antenna with a pennant. Step 8: plus the brass balcony ring, the full house. Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "hall mushroom HOUSE growth sheet 9 steps (house counterpart of venusM2, which is the booth)"
+  },
+  {
+   "id": "venusT4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/house-front.jpg",
+    "scripts/profileart/venus-refs/views/house-side.jpg",
+    "scripts/profileart/venus-refs/views/house-back.jpg"
+   ],
+   "note": "OPTIONAL house exterior 3D (stage 8 hero). Views = split of venusM3: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM3.webp scripts/profileart/venus-refs/views/house grid2 front,side,back,top (commit views first). Procedural house (2.9k tris, 9 growth pieces) already works; only worth it if the painted look beats it."
   }
  ]
 }

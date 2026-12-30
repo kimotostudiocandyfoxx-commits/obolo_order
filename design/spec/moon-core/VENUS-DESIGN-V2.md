@@ -293,3 +293,32 @@ Measured (390x844, tier mid, painted ground + sky, crowd, 8 detailed halls): 15 
 3. `venusT3` - Tripo mushroom booth (faceLimit 3000, views front / side / back): est ¥46.5. Tripo returns ONE mesh, so the pieces are not separable: the growth pieces stay procedural and T3 is the stage-8 hero.
 4. Optional `venusM2` - growth sheet 0-8 (9 steps, one image): est ¥8.6.
 Total ¥63.7 against ¥66.45 left under the new cap (actual image costs ran ¥7.8 to ¥9.9, so keep M2 for last).
+
+## 23. Hall mushroom house (enterable archive behind the booth)
+
+Owner rule: like every planet the My Hall must have a door you can walk into and see past works inside; it must grow by stage; a second, enterable house-mushroom stands BEHIND the booth mushroom.
+
+### 23.1 Placement and exterior
+- Position (hall-local units): x 0, z -12.5 (north slope, behind the booth). Flat terrace pad r 4.2 blended into the bowl over 6.5 (`HOUSE`, `groundHeight` in `lib/venus/bowl.ts`); stem r 2.0.
+- Door: arched honey-orange, with a brass knob and one low rounded step, at (0,-10.5); stand spot (0,-9.3), tap radius 1.6. Two round brass-rimmed portholes beside it.
+- Footprint at stage 8: cap about 8 wide (r 3.9), about 4.8 tall incl. antenna; about 2.9k tris, 1 merged mesh.
+- Growth (additive, same 0-8 thresholds 1-3-6-11-20-33-55-88 as the booth), `HOUSE_AT` in `config.ts`: bud, cap, door (usable from stage 2: `houseHasDoor`), windows, wideCap, annexL, annexR, antenna, balcony.
+
+### 23.2 Enter / exit flow (lib/venus state machine)
+- Tap the door or the `いえ` button: rider dismounts at the bowl rim (new mode `stand`), walks a waypoint path round the booth (`doorPath`, radius 6.4) to the door, mode `enter`, then `doorDone` fires `onHouse` and the interior scene mounts. Before stage 2 the door is shown closed and tap shows a hint.
+- Exit button `でる` returns to the hall in `stand` mode at the door; `のる` remounts the board. Reduced motion: shorter enter beat.
+- Showtime and lying run only outdoors in the bowl; the house is a separate scene, so nothing plays in the background while inside (the player overlay opened inside the house is its own explicit action).
+
+### 23.3 Interior (VenusInterior.tsx, own scene, 7 draws and about 2.6k tris with 40 items)
+- Round stem room, gill-rib dome, central column, one spiral shelf ribbon (`lib/venus/archive.ts`: 8 slots per turn, rise 2.2 per turn, radius 4.4, cap 88 items, window 3..10 drawn, room r 6.2). Past programmes are upright discs (orbs for non-disc kinds) with date plaque labels, newest nearest the door.
+- Vertical drag climbs the spiral (scroller with inertia); tapping the front disc shows title, genre, date, length and opens the radio player (`ひらく`); `でる` leaves.
+- Source: `VenusSource.ownPast()` (fake feed `fakePast(n)` now; real source: `GET /v1/me/works?state=posted`, kind radio, newest first, same 88 cap).
+
+### 23.4 推しホール (8 small bowls)
+Keep simple: no house. Each 推しホール gets an open nook (no door): a small mushroom shelf beside the pedestal showing that creator's last 8 programmes as orbs, same `ownPast` shape for the creator (`creatorPast(id)`). Optional later: a tiny door-less house mushroom if the owner wants interiors there too.
+
+### 23.5 Status and open items
+Built (lab only, closed): exterior, growth, terrace, door flow, interior, fake feed. Open: real `ownPast` core endpoint, date plaque texture (labels are canvas text now), interior art pass from venusM4, optional Tripo exterior (venusT4).
+
+### 23.6 Paid jobs prepared (not run)
+venusM3 (house 4-view sheet, est 8.6), venusM4 (interior concept, 8.6), venusM5 (house growth sheet, 8.6), venusT4 (optional Tripo house exterior, 46.5; needs the M3 views split and committed first). Ledger 248.73 of cap 260; see the hand-back report for totals.
