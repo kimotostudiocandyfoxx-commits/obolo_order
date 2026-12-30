@@ -20,6 +20,8 @@ export const PLANET_SLOTS: Partial<Record<PlanetId, PlanetSlot>> = {
   mercury: { x: -3.6, z: 8.0, yaw: faceCam(-3.6, 8.0), r: 1.25 },
   // Saturn: PROVISIONAL: My Record's entrance is not built yet; the Saturn lane checks this point on screen and edits it here (the mount is generic and already reads this table)
   saturn: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
+  // Venus: PROVISIONAL like Saturn (My Hall's entrance on the near rim is a lab scene first; components/venus shifts the group to the left of the rim path)
+  venus: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
 };
 export const slotOf = (planet: string): PlanetSlot | null => PLANET_SLOTS[planet as PlanetId] ?? null;
 

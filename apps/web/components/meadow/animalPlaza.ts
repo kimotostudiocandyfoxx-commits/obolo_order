@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { AvatarSpec } from '@/lib/avatar/spec';
-import { createMount, createRider, type Rider } from '@/lib/rider/rider';
-import { attachGlasses, glassesFromQuery } from '@/lib/rider/glasses';
+import { attachGlasses } from '@/lib/rider/glasses';
+import { createMount, createRider, MOUNT_TUNE, type Rider } from '@/lib/rider/rider';
 import { avatarThumb } from '@/lib/avatar/thumb';
 import { pickLod, type LodResult } from '@/lib/meadow/friendLod';
 import { ANIMAL_LIVE_MAX, plazaSpecKey, plazaSpecOf, type AnimalPlazaForm } from '@/lib/planet/animalPlaza';
@@ -16,12 +16,11 @@ export type AnimalRiderHandle = { root: THREE.Group; /** dt = REAL seconds since
 const glassesOff = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glasses') === '0';
 
 export async function buildAnimalRider(spec: AvatarSpec, form: AnimalPlazaForm, h: number): Promise<AnimalRiderHandle> {
-  const mount = await createMount(form);
-  // the glasses go on BEFORE the rider is added: attachGlasses fits to the box of every body mesh under the root, and with the rider in it the box grew by the animal's height, so the eye line (a fraction of that box) dropped (owner 2026-12-30: "the sunglasses look dropped")
-  const late = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glassesorder') === 'old'; // before / after switch for the evidence
-  if (!late && !glassesOff() && !glassesFromQuery()) attachGlasses(mount.root, form);
+  // the glasses are fitted INSIDE createBati, at build time, exactly as the lab-approved `?glasses=1` preview (before the mount scale, before any rider): attaching them later fitted them to a different box (owner 2026-12-30, twice: "the sunglasses look dropped" / "still too low, at the eyes")
+  const late = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glassesorder') === 'old'; // QA only: the pushed 2026-12-30 behaviour (glasses attached after the mount scale) for the before / after sheets
+  const mount = await createMount(form, MOUNT_TUNE[form], { glasses: !glassesOff() && !late });
+  if (late && !glassesOff()) attachGlasses(mount.root, form);
   const rider = await createRider(spec.animal, spec.colour, spec.look, mount, { robe: spec.robe as never });
-  if (late && !glassesOff() && !glassesFromQuery()) attachGlasses(mount.root, form);
   rider.update(0.016);
   mount.root.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(mount.root);

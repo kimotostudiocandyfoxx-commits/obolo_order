@@ -6,8 +6,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 /** eye layout per form as fractions of the body box: ex = half the eye distance / width, ey = eye height from the body bottom / height, er = lens radius / width, off = stand-off from the skin / width */
 export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number; /** the real asset is a flat frame: push it forward (lens radii) so the curved face does not cut into the lenses */ push?: number; /** asset width multiplier (1 = the lens centres +- ex x width plus the lens radius) */ scale?: number };
 export const GLASSES_TUNE: Record<string, GlassesTune> = {
-  jupiter: { ex: 0.15, ey: 0.22, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
-  mercury: { ex: 0.12, ey: 0.34, er: 0.09, off: 0.02, tilt: 0.4, push: 0.25, scale: 1.25 },
+  jupiter: { ex: 0.15, ey: 0.236, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
+  mercury: { ex: 0.12, ey: 0.37, er: 0.09, off: 0.02, tilt: 0.4, push: 0.25, scale: 1.25 },
   moon: { ex: 0.17, ey: 0.45, er: 0.115, off: 0.02, tilt: 0, push: 0.8 },
   /** Saturn trike Bati (the Tripo scooter body, public/saturn/trike-body.glb; the box = the BODY only, see the `only` argument of attachGlasses) */
   trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.45, push: 0.22 },

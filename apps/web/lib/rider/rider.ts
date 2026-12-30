@@ -29,8 +29,8 @@ export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; se
 const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 /** build the mount (createBati, solo) and measure its body: the seat node is a child of the animated carrier group so the mount's own bob / squash moves it */
-export async function createMount(form: BatiRideForm, tune: MountTune = MOUNT_TUNE[form]): Promise<Mount> {
-  const bati = await createBati(form); bati.tick(0.016);
+export async function createMount(form: BatiRideForm, tune: MountTune = MOUNT_TUNE[form], opts: { glasses?: boolean } = {}): Promise<Mount> {
+  const bati = await createBati(form, opts); bati.tick(0.016);
   if (tune.mountScale !== 1) for (const c of bati.root.children) c.scale.multiplyScalar(tune.mountScale);
   bati.root.updateMatrixWorld(true);
   const bodyMeshes: THREE.Mesh[] = []; bati.root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && isBody(m)) bodyMeshes.push(m); });

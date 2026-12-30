@@ -71,7 +71,8 @@ export function batiFormFromQuery(): BatiForm {
 export function batiSizeFromQuery(): number {
   return parseBatiSize(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('batisize') : null);
 }
-export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiCompanion> {
+export async function createBati(planet: BatiForm = 'jupiter', opts: { /** sunglasses on: default = the `?glasses=1` preview flag; the animal plaza asks for true (fitted at build time, exactly as the lab-approved preview) */ glasses?: boolean } = {}): Promise<BatiCompanion> {
+  const wantGlasses = opts.glasses ?? glassesFromQuery();
   const root = new THREE.Group();
   if (planet === 'moon') {
     // the Moon form: the owner's original Bati with small butterfly wings (Tripo GLB public/lab/moon/bati-moon.glb, components/moon3d/moonBatiGlb.ts)
@@ -84,7 +85,7 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
       const k = BATI_H / Math.max(0.01, bb.max.y - bb.min.y);
       g.root.scale.setScalar(k); g.root.position.y = -bb.min.y * k;
       root.add(g.root);
-      if (glassesFromQuery()) attachGlasses(root, 'moon'); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
+      if (wantGlasses) attachGlasses(root, 'moon'); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
       return { root, real: true, error: null, tick: (dt) => g.tick(dt), dispose: () => { root.removeFromParent(); g.dispose(); }, carries: false, present: (k) => { g.state.presented = k; }, move: (s) => { g.state.move = s; } };
     } catch (e) {
       console.warn('moon3d: the Moon Bati could not be built', e);
@@ -107,7 +108,7 @@ export async function createBati(planet: BatiForm = 'jupiter'): Promise<BatiComp
     root.add(r);
     const jt = planet === 'mercury' && !jellyTintOff() ? tintJelly(root) : null; // + the lower body (tentacles) sways gently, a little more when the mount moves // softer jelly colour with an aqua cast (owner; ?jelly=old = the old colour)
     const arms = planet === 'mercury' && armsOn() ? reshapeJelly(root) : null; // OPT-IN (?arms=1): long arms instead of the tentacles (creepy: off by default)
-    if (glassesFromQuery()) attachGlasses(root, planet); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
+    if (wantGlasses) attachGlasses(root, planet); // owner preview: ?glasses=1 (lib/rider/glasses.ts)
     return { root, real: true, error: null, tick: (dt) => { a.tick?.(dt); arms?.update(dt); jt?.update(dt); }, dispose: () => { root.removeFromParent(); a.dispose(); } };
   } catch (e) {
     console.warn('moon3d: the planet Bati could not be built', e);
