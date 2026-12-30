@@ -339,6 +339,8 @@
   "radii": {
    "ear": 0.085
   },
+  "linerFrontCut": 1.5,
+  "linerFrontY": 0.52,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -669,6 +671,7 @@
   "radii": {
    "ear": 0.105
   },
+  "wallTMax": 0,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -782,6 +785,8 @@
   "radii": {
    "ear": 0.13
   },
+  "linerFrontCut": 1.5,
+  "linerFrontY": 0.52,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -898,6 +903,8 @@
    "tail": 0.09,
    "arm": 0.06
   },
+  "linerFrontCut": 1.5,
+  "linerFrontY": 0.52,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,

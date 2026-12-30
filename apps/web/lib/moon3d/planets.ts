@@ -1,4 +1,6 @@
 import type { Phase } from './stateMachine';
+import { REGISTRY, rocketListed, skyPlanetIds, type SkyPlanetId } from '@/lib/planet/registry';
+import { newWorldArea, type AreaId } from '@/lib/core/newWorldAreas';
 
 /**
  * Planet jump from the Moon plaza: planets hang in the plaza's background sky; tapping one opens a compact picker (the planet icons in a row,
@@ -10,7 +12,7 @@ import type { Phase } from './stateMachine';
  * Real navigation: `route` is the production page (app/jupiter); the lab's warp lives at /lab/planet/<id> (lib/planet/warp.ts warpUrl). The lab default is
  * event + toast only ("ためし"); the page leaves only with ?jump=1 and only from the picker's button.
  */
-export type PlanetId = 'jupiter' | 'mercury';
+export type PlanetId = SkyPlanetId;
 export type SkyPlanet = {
   id: PlanetId;
   nameJa: string;
@@ -21,11 +23,13 @@ export type SkyPlanet = {
   released: boolean;
   route: string;
 };
-export const PLANETS: readonly SkyPlanet[] = [
-  { id: 'jupiter', nameJa: 'ジュピター', icon: '/ui/planets/wc/jupiter-256.webp', sky: { az: 0.3, el: -96, size: 34 }, released: true, route: '/jupiter' },
-  // not released yet: stays out of the sky and the picker until `released` is true
-  { id: 'mercury', nameJa: 'マーキュリー', icon: '/ui/planets/wc/mercury-256.webp', sky: { az: -0.25, el: -110, size: 26 }, released: false, route: '/lab/planet/mercury' },
-];
+/**
+ * The sky list is DERIVED from the planet registry (lib/planet/registry.ts): the planets with a `sky` entry, `released` = the registry's rocket rule (`rocketListed`: available, in the sky, and its destination
+ * rule holds; Mercury only while the `mercuryReef` cutover area is on, so today the list is Jupiter only, as before). `areaOn` is injectable for tests.
+ */
+export const buildSkyPlanets = (areaOn: (a: AreaId) => boolean = newWorldArea): SkyPlanet[] =>
+  skyPlanetIds().map((id) => { const s = REGISTRY[id].sky!; return { id: id as PlanetId, nameJa: s.nameJa, icon: s.icon, sky: { az: s.az, el: s.el, size: s.size }, released: rocketListed(id, areaOn), route: s.route }; });
+export const PLANETS: readonly SkyPlanet[] = buildSkyPlanets();
 export const releasedPlanets = (list: readonly SkyPlanet[] = PLANETS): SkyPlanet[] => list.filter((p) => p.released);
 export const planetById = (id: string, list: readonly SkyPlanet[] = PLANETS): SkyPlanet | null => list.find((p) => p.id === id) ?? null;
 

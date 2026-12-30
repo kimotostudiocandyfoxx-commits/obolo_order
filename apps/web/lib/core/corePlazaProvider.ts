@@ -1,3 +1,4 @@
+import { corePlanetIds } from '@/lib/planet/registry';
 import type { RoomState } from '@/lib/interior/model';
 import { currentPlanet } from '@/lib/planet/current';
 import type { PlazaProvider, UserPlaza } from '@/lib/planet/plazas';
@@ -7,7 +8,7 @@ import { nameOfMockKey, plazaFromCore, roomFromCore, workFromCore } from './mapp
 import type { CorePlaza, CorePlazaList, CoreWork, CoreWorksPage } from './types';
 
 /** the planets the core serves in M1; every other planet keeps the mock */
-export const CORE_PLANETS = ['jupiter', 'mercury'] as const;
+export const CORE_PLANETS: readonly string[] = corePlanetIds(); // the registry's coreProvider flag (Jupiter and Mercury)
 export const isCorePlanet = (p: string): boolean => (CORE_PLANETS as readonly string[]).includes(p);
 
 type PlanetData = {
