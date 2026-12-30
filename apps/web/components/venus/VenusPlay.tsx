@@ -86,7 +86,7 @@ export function VenusPlay(p: VenusPlayProps) {
       // camera
       const lieT = ride.lieK * ride.lieK * (3 - 2 * ride.lieK);
       const pull = ride.mode === 'ride' ? 1 : 1.18; let back = 29 * pull, up = 18 * pull; let fov = 38; let tx = ride.x, tz = ride.z;
-      if (G.camKind === 'sky') { back = 70; up = 120; tx = 0; tz = 20; fov = 42; } else if (G.camKind === 'bowl') { back = 42; up = 30; tx = 0; tz = 6; fov = 44; } else if (G.camKind === 'booth') { back = 15; up = 8; tx = 0; tz = 0; fov = 40; }
+      if (G.camKind === 'sky') { back = 70; up = 120; tx = 0; tz = 20; fov = 42; } else if (G.camKind === 'bowl') { back = 42; up = 30; tx = 0; tz = 6; fov = 44; } else if (G.camKind === 'booth') { back = 25; up = 12; tx = 0; tz = 0; fov = 40; }
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 5)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
       const tp = new THREE.Vector3(G.cx, G.cy + up, G.cz + back), tl = new THREE.Vector3(G.cx, G.cy + 1.2, G.cz - 3);
       stepLook(look, dt, G.reduced); const ld = lookDir(look, G.bodyYaw);

@@ -74,7 +74,7 @@ Same rule for every planet (thresholds 1-3-6-11-20-33-55-88 works inside, Jupite
 
 | Stage | Works | The hall gains |
 |---|---|---|
-| 0 | 0 | the bowl exists, the pedestal holds one tiny tube radio on a cloud puff |
+| 0 | 0 | the bowl exists, the pedestal holds one tiny pink mushroom on a cushion (the booth is now the MUSHROOM booth, section 22; the old tube-radio stage table below is superseded) |
 | 1 | 1 | a small desk (the DJ booth's base) with a mic |
 | 2 | 3 | the mixing deck and a first cloth speaker |
 | 3 | 6 | the second speaker, a pennant string to the rim |
@@ -279,3 +279,17 @@ Measured (390x844, tier mid, painted ground + sky, crowd, 8 detailed halls): 15 
 3. **Visits:** friends / oshi see the HOST's animal idle in the centre as the resident DJ (like the host in their plaza); visitors lie in the bowl and hear the host's flying programmes (88 h rule), the gap is closed to them (walk collider), so nothing changes for the 88 h rule or the lying camera.
 4. **Growth 0-8 adapts well and stays additive:** stage 0 a tiny radio on a cushion; stages 1 to 3 the ring grows as an arc (90, 180, 270 degrees) with desk pieces, stage 4 the tube-radio becomes the arched back with the dial, 5 to 8 tiers, speakers, lamps, antennas and the crown on the ring; about 1 day to rebuild procedurally (same draws, a little more triangles).
 5. **The Tripo booth already made (T2, ¥46.5) is not wasted:** it stays the "classic" stage-8 option, or its radio top and antenna crown are reused as the back piece of the ring (kit-bash with a procedural ring); a full donut 3D would need a new sheet and Tripo (about ¥55) only after the owner picks a variant.
+
+## 22. The MUSHROOM DJ booth (owner 2026-12-30: "the mushroom DJ booth is good, go with it"; venusD2 bottom-right) - supersedes the tube-radio booth and the donut idea
+
+**Design:** a cluster of big soft pastel mushrooms and cushions on My Hall's pedestal. In the middle a BIG pink spotted mushroom whose flat cap is the DJ console (two turntables and a brass mixer panel); left an apricot mushroom with a turntable and the brass microphone arm (an elbow reaching over the console, a dotted round mic); right a tall rose speaker mushroom with a round brass-rimmed cloth grille, a thin antenna and a string of tiny pennants; a small knob mushroom at the front right; a lavender mushroom with a turntable; pastel cushions (sage, rose, lilac, cream) and cloud puffs around the base. The animal DJ can stand behind the console (the sheet shows the fox there).
+
+**Growth 0-8 (built, additive, ONE piece per stage):** 0 one tiny mushroom on a cushion; 1 + the big console mushroom; 2 + two turntables and the mixer; 3 + the apricot mushroom with a turntable and the mic arm; 4 + the speaker mushroom; 5 + the knob mushroom; 6 + the lavender turntable mushroom; 7 + the cushions; 8 + the antenna with pennants and a ring of tiny mushrooms. `lib/venus/config.ts` `GROWTH_PIECES` / `PIECES_AT`, `components/venus/booth.ts` `buildBooth`.
+**Built numbers:** one merged draw, **7.6k triangles at stage 8** (about 6 wide, 4.3 tall, on the r 4.5 pedestal); whole frame at stage 8 with painted ground, sky, crowd and the 8 detailed halls: **14 draws, 54.5k triangles** (target <= 25 / 54k; right at the limit, so the next saving is the ground grid or the puffs). The procedural booth is the fallback and the growth kit; the Tripo model is the full-grown hero (below). The earlier tube-radio booth code and the classic Tripo booth (`venusT2`, already paid) are OUT of the scene; the T2 GLB stays in the repo as an option (its radio top could still be a kit-bash piece).
+
+**Paid jobs (`venus-jobs.json`, total cap raised to ¥260; ledger ¥193.55; dry run OK; coordinator dispatches). Run order:**
+1. `venusM1` - clean 4-view sheet of the mushroom booth alone (grid2: front, side, back, top; ref `@venusD2`; no animal): est ¥8.6.
+2. Split it: `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM1.webp scripts/profileart/venus-refs/views/mushroom grid2 front,side,back,top`, commit the views (I will do this when M1 is on origin).
+3. `venusT3` - Tripo mushroom booth (faceLimit 3000, views front / side / back): est ¥46.5. Tripo returns ONE mesh, so the pieces are not separable: the growth pieces stay procedural and T3 is the stage-8 hero.
+4. Optional `venusM2` - growth sheet 0-8 (9 steps, one image): est ¥8.6.
+Total ¥63.7 against ¥66.45 left under the new cap (actual image costs ran ¥7.8 to ¥9.9, so keep M2 for last).
