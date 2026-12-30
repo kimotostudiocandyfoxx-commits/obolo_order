@@ -256,3 +256,15 @@ Special care: the hamster and the rabbit neck (owner's watch list), the koala's 
 * **Bati glasses** mounted on the Venus Bati with the Saturn trike fit (`attachGlasses(..., 'trike')`, `?glasses=0` off). Fit not checked from the front (the lab camera shows the back).
 * Measured now (390x844, mid tier, lying + crowd): 17 draws, about 49k triangles (target <= 25 / 54k).
 * **Rocket landing / departure for Venus: NOT built, blocked** on `components/meadow/rocketLanding.ts` having the Jupiter landing spot as a constant (`LANDING_AT`) and its caller living in `MeadowCanvas.tsx` (the avatar lane is editing it). Registry `rocket` stays `never / false / false`. Needed: `landing { x, z, yaw, h }` in the registry, `createLanding` taking the site, a Venus hook in `VenusPlay`, the destination `sky` entry (icon) and the Moon side.
+
+## 20. Paid art arrived (run 52688437340, ledger about ¥122 of ¥200): what is done with it (2026-12-30)
+
+| Made | State |
+|---|---|
+| `venusG1` cloud ground, `venusG2` bowl surface | **in the scene.** Made seamless with the free script (`saturn-tile.mjs tile`, edge difference 3.6 / 3.2, limit 6) -> `apps/web/public/venus/ground.webp`, `bowl.webp` (about 48 KB each). They ride on the procedural vertex colours as detail (tile / its mean colour), the bowl tile blends in inside the bowls; tile sizes 21 and 12 world units. `?art=0` shows the procedural look. |
+| `venusS1` sky panel | **in the scene** as the sky dome texture (`public/venus/sky.webp`, mirrored 5x round the horizon, painted lilac to apricot upward); the lying view is now the painted sky. |
+| `venusH4` favourite-hall sheet | **used as the reference** for the 8 small halls: each has its own radio body (box, round, tall, cube, portable with a handle ...), a turntable on top, three brass posts, two flower planters and a cushion, in one merged draw. |
+| `venusH2` DJ booth sheet | **split into views** (`scripts/profileart/venus-refs/views/booth-front|side|back|top.jpg`, committed). **`venusT2` (Tripo DJ booth, ¥46.5) is ready to dispatch**; the sheet is clean (the same booth in all 4 views, no text). |
+| `venusH1` cloud deck sheet | **a face problem, T1 stays on hold:** the FRONT view shows a Bati face (eyes, cheeks, small mouth) and the deck reads as a cute cloud creature lying flat. The existing Bati (with its own face) stands on the deck, so a modelled deck with a second face would give two faces; the side and back views have no face. Also the three views are not strict orthographic. Recommended: re-roll the sheet as `venusH1b` (¥8.6, prompt: "deck only, NO face, NO eyes, NO creature, plain cloud puffs") before paying ¥46.5 for T1; or skip T1 and keep the procedural puff deck (it already works under the Bati). Cap needed for T1 is still >= ¥216. |
+
+Measured (390x844, tier mid, painted ground + sky, crowd, 8 detailed halls): 15 to 17 draws, about 51k to 58k triangles at the peak (target <= 25 / 54k: the peak is a little over on triangles; the grown booth is 4.4k and the 8 halls about 6k; the ground grid is 11k at tier high, tier low and mid use fewer).
