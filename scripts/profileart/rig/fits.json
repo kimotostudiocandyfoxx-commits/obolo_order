@@ -106,6 +106,10 @@
    -0.08,
    -0.11
   ],
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -225,6 +229,10 @@
    -0.08,
    -0.11
   ],
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -341,6 +349,10 @@
   },
   "linerFrontCut": 1.5,
   "linerFrontY": 0.52,
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -557,6 +569,10 @@
   "radii": {
    "tail": 0.08
   },
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -672,6 +688,10 @@
    "ear": 0.105
   },
   "wallTMax": 0,
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -682,7 +702,7 @@
   "tubeRLin": 1,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
-  "tubeCapChest": 0.2,
+  "tubeCapChest": 0.25,
   "tubeCapLen": 0.25
  },
  "hamster": {
@@ -787,6 +807,10 @@
   },
   "linerFrontCut": 1.5,
   "linerFrontY": 0.52,
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -905,6 +929,10 @@
   },
   "linerFrontCut": 1.5,
   "linerFrontY": 0.52,
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -1018,6 +1046,10 @@
   "radii": {
    "ear": 0.14
   },
+  "tubeBridge": 1,
+  "tubeBridgeScale": 0.75,
+  "tubeBridgeDY": 0.04,
+  "tubeBridgeX": 0.06,
   "keepLineY": 0.57,
   "tubeShrink": 0,
   "tubeNeckClampZ": 0.04,
@@ -1028,7 +1060,7 @@
   "tubeRLin": 1,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
-  "tubeCapChest": 0.2,
+  "tubeCapChest": 0.25,
   "tubeCapLen": 0.25
  }
 }
