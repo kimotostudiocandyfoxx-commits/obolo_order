@@ -66,20 +66,51 @@ export const OSHI_PLATES: Plate[] = SATURN_GENRES_LOCAL.map((g, i) => {
 });
 export const ALL_PLATES: Plate[] = [MY_PLATE, ...OSHI_PLATES];
 /** the trike starts parked on the sand south of My Record (z+ is toward the camera of the sky view) */
-export const START_POS = { x: 0, z: 34 };
+export const START_POS = { x: 0, z: 29 };
 
-/** the entrance BRIDGE (owner 2026-12-29, round 4): a fan-shaped deck (3.4 wide at the house, flaring to 6.2 at the foot of the ramp) with low handrails, raised OVER the record's lanes; the house stands on a plinth so the deck meets its door level. The race lanes run UNDER it (clearance >= 3.3 u over the record: rider ~1.9, chase camera 3.0), so the race never ends by climbing it. The trike takes the bridge only by the いえ route (a centre-line route, rails at both sides). */
-export const BRIDGE = { x: 0, top: 4.0, thick: 0.45, wHouse: 3.4, wRamp: 6.2, zPlinth: MY_PLATE.rLabel, zRampTop: 18.2, zFoot: 30, zDoor: 5.6, rail: 0.55, plinthH: 3.7, door: { x: 0, z: 4.6 } } as const;
-/** deck TOP height at z (the sand 0.04 at the foot, a ramp up to the flat deck, the flat deck over the lanes and the plinth) */
-export function deckY(z: number): number { if (z >= BRIDGE.zFoot) return 0.04; if (z <= BRIDGE.zRampTop) return BRIDGE.top; return BRIDGE.top - (BRIDGE.top - 0.04) * ((z - BRIDGE.zRampTop) / (BRIDGE.zFoot - BRIDGE.zRampTop)); }
-/** half width of the fan at z (narrow at the house, wide at the ramp foot) */
-export function deckHalfW(z: number): number { const k = Math.max(0, Math.min(1, (z - BRIDGE.zPlinth) / (BRIDGE.zFoot - BRIDGE.zPlinth))); return (BRIDGE.wHouse + (BRIDGE.wRamp - BRIDGE.wHouse) * k) / 2; }
-/** is the point on the bridge (deck, ramp or the plinth top in front of the door)? */
-export const onBridge = (x: number, z: number, pad = 0): boolean => z >= BRIDGE.zDoor - 1 && z <= BRIDGE.zFoot + 1 && Math.abs(x - BRIDGE.x) <= deckHalfW(z) + pad;
-/** the arc of My Record's lanes that runs under the deck / ramp (theta from +x toward +z; the bridge lies on theta = PI/2). No jump, no air orb, no leaving the record here. */
-export const BRIDGE_ZONE = { center: Math.PI / 2, half: 0.62 } as const;
-export const inBridgeZone = (theta: number, pad = 0): boolean => { let d = (theta - BRIDGE_ZONE.center) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= BRIDGE_ZONE.half + pad; };
-/** the legacy name (the same bridge's centre line and door) */
-export const ROAD = { x: BRIDGE.x, zStart: BRIDGE.zFoot - 1, zDoor: BRIDGE.zDoor, width: BRIDGE.wHouse } as const;
-/** the way to the door: from the sand at the ramp foot straight along the bridge's centre line */
-export const HOUSE_ROUTE: readonly { x: number; z: number }[] = [{ x: BRIDGE.x, z: BRIDGE.zFoot + 1 }, { x: BRIDGE.x, z: BRIDGE.zDoor }];
+/** top surface of every record plate above the sand */
+export const PLATE_TOP = 0.3;
+/**
+ * The entrance BRIDGE of a record (owner 2026-12-29, rounds 4-5), ONE parametrised piece for My Record and the 8 favourite records: a fan-shaped deck (narrow at the door, wide at the ramp foot) with low handrails, a ramp that starts just outside
+ * the rim, a flat span over the lanes, a short descent onto the house's / cottage's PLINTH. The race lanes run UNDER the span (underside >= rider 1.9 + plate 0.3 + margin), so the lane race never touches it; the trike takes it only by the door route.
+ * All numbers are LOCAL to the plate: +z = toward the camera (the entrance side), x = across. y is absolute (sand 0, plate top 0.3).
+ */
+export type BridgeSpec = { plate: Plate; /** deck top over the lanes */ top: number; thick: number; plinthH: number; /** the plinth's top surface */ plinthTop: number; /** plinth radius = the label radius */ zPlinth: number; /** the descent starts here (just inside the lanes) */ zDescent: number; /** and ends here, at the plinth top */ zLand: number; zRampTop: number; zFoot: number; zDoor: number; wHouse: number; wRamp: number; rail: number; /** half angle (rad) of the lane arc that runs under / beside the bridge */ zoneHalf: number };
+const THICK = 0.4, TOP = 2.9;
+export function bridgeSpec(p: Plate): BridgeSpec {
+  const my = p.kind === 'my';
+  const plinthH = my ? 1.6 : 2.2, zRampTop = p.R + 0.2, inner = p.rMid - p.laneW * 1.5;
+  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + (my ? 7 : 6), zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 6.2 : 3.6, rail: 0.55, zoneHalf: 0.62 };
+}
+/** the specs of every record, by plate id */
+export const BRIDGES: Record<string, BridgeSpec> = Object.fromEntries(ALL_PLATES.map((p) => [p.id, bridgeSpec(p)]));
+/** deck TOP height at local z (sand 0.04 at the foot, the ramp, the flat span, the descent, the plinth top at the door) */
+export function deckYAt(b: BridgeSpec, z: number): number {
+  if (z >= b.zFoot) return 0.04; if (z >= b.zRampTop) return b.top - (b.top - 0.04) * ((z - b.zRampTop) / (b.zFoot - b.zRampTop));
+  if (z >= b.zDescent) return b.top; if (z > b.zLand) return b.plinthTop + (b.top - b.plinthTop) * ((z - b.zLand) / (b.zDescent - b.zLand)); return b.plinthTop;
+}
+export function halfWAt(b: BridgeSpec, z: number): number { const k = Math.max(0, Math.min(1, (z - b.zPlinth) / (b.zFoot - b.zPlinth))); return (b.wHouse + (b.wRamp - b.wHouse) * k) / 2; }
+/** is the LOCAL point on the bridge (deck, ramp, or the plinth top in front of the door)? */
+export const onBridgeAt = (b: BridgeSpec, lx: number, lz: number, pad = 0): boolean => lz >= b.zDoor - 1 && lz <= b.zFoot + 1 && Math.abs(lx) <= halfWAt(b, lz) + pad;
+/** the bridge a world point is on (any record), with its local coordinates */
+export function bridgeAt(x: number, z: number, pad = 0): { b: BridgeSpec; lx: number; lz: number } | null { for (const p of ALL_PLATES) { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; if (onBridgeAt(b, lx, lz, pad)) return { b, lx, lz }; } return null; }
+/** the ground height the trike stands on when it is NOT racing: the deck on a bridge, else 0 (the caller adds the plate top) */
+export const deckHeightAt = (x: number, z: number, pad = 0.4): number | null => { const h = bridgeAt(x, z, pad); return h ? deckYAt(h.b, h.lz) : null; };
+/** the arc of a record's lanes that runs under / beside its bridge (theta from +x toward +z; the bridge lies on theta = PI/2). No jump, no air orb, no leaving the record here. */
+export const bridgeZoneOf = (plateId: string) => ({ center: Math.PI / 2, half: BRIDGES[plateId]?.zoneHalf ?? 0.62 });
+export const inZoneOf = (plateId: string, theta: number, pad = 0): boolean => { const z = bridgeZoneOf(plateId); let d = (theta - z.center) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= z.half + pad; };
+/** the way to a record's door: a leading point on the sand 4 u beyond the ramp foot on the centre line, then straight along the centre line up the bridge to the door */
+export const doorRoute = (plateId: string): { x: number; z: number }[] => { const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId]; return [{ x: p.cx, z: p.cz + b.zFoot + 4 }, { x: p.cx, z: p.cz + b.zDoor }]; };
+/** the ceiling the chase camera must stay under while it is under / beside a deck (underside minus a margin); Infinity elsewhere */
+export function cameraCeiling(x: number, z: number): number { for (const p of ALL_PLATES) { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; if (lz >= b.zDescent - 0.5 && lz <= b.zRampTop + 2.5 && Math.abs(lx) <= halfWAt(b, lz) + 8) return b.top - b.thick - 0.25; /* the camera at the deck's own height would see its top edge-on as a wall: it ducks below the underside from 8 u before the deck */ } return Infinity; }
+
+// ---- My Record's bridge under the names the rest of the code already uses ----
+const MYB = BRIDGES.my;
+export const BRIDGE = { x: 0, top: MYB.top, thick: MYB.thick, wHouse: MYB.wHouse, wRamp: MYB.wRamp, zPlinth: MYB.zPlinth, zRampTop: MYB.zRampTop, zFoot: MYB.zFoot, zDoor: MYB.zDoor, rail: MYB.rail, plinthH: MYB.plinthH, door: { x: 0, z: 4.6 } } as const;
+export const deckY = (z: number): number => deckYAt(MYB, z);
+export const deckHalfW = (z: number): number => halfWAt(MYB, z);
+export const onBridge = (x: number, z: number, pad = 0): boolean => onBridgeAt(MYB, x, z, pad);
+export const BRIDGE_ZONE = bridgeZoneOf('my');
+export const inBridgeZone = (theta: number, pad = 0): boolean => inZoneOf('my', theta, pad);
+export const ROAD = { x: 0, zStart: MYB.zFoot - 1, zDoor: MYB.zDoor, width: MYB.wHouse } as const;
+export const HOUSE_ROUTE: readonly { x: number; z: number }[] = doorRoute('my');

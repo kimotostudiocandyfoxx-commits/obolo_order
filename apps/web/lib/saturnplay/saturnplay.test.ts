@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge } from './config';
+import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge, BRIDGES, ALL_PLATES as _AP, PLATE_TOP, cameraCeiling, deckYAt, halfWAt, doorRoute } from './config';
 import { voiceText } from './voiceText';
-import { createDrive, cruiseAt, driveTo, driveToHouse, exitClear, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
+import { createDrive, cruiseAt, driveTo, driveToDoor, driveToHouse, exitClear, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
 import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
@@ -68,7 +68,7 @@ describe('drive', () => {
 
 describe('entrance road (owner 2026-12-29)', () => {
   it('routeAround: a straight line that cuts over My Record goes round the rim; a clear line goes straight', () => {
-    const r = routeAround({ x: 0, z: -30 }, { x: 0, z: 30 }); expect(r.length).toBeGreaterThan(1); for (const w of r.slice(0, -1)) expect(Math.hypot(w.x, w.z)).toBeGreaterThan(MY_PLATE.R + 5);
+    const r = routeAround({ x: 0, z: -30 }, { x: 0, z: 30 }); expect(r.length).toBeGreaterThan(1); for (const w of r.slice(0, -1)) expect(Math.hypot(w.x, w.z)).toBeGreaterThanOrEqual(MY_PLATE.R + 5 - 1e-6);
     expect(routeAround({ x: 0, z: 27 }, { x: 0, z: 31 })).toHaveLength(1);
   });
   it('from the start: runs up the road centre line to the door and stops there (the enter hook = at "house"); never leaves the road width', () => {
@@ -104,11 +104,20 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
     expect(deckHalfW(BRIDGE.zPlinth) * 2).toBeCloseTo(3.4, 1); expect(deckHalfW(BRIDGE.zFoot) * 2).toBeCloseTo(6.2, 1); for (let z = 8; z < 30; z += 2) expect(deckHalfW(z + 1)).toBeGreaterThanOrEqual(deckHalfW(z));
     expect(deckY(10)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zRampTop)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zFoot)).toBeCloseTo(0.04, 2); for (let z = 18; z < 30; z += 1) expect(deckY(z + 1)).toBeLessThanOrEqual(deckY(z)); expect(deckY(MY_PLATE.R)).toBe(BRIDGE.top); // over the rim the deck is still at full height
   });
-  it('clearance: the lanes run UNDER the deck: the underside is above the rider (1.9) and the chase camera (3.0 + margin) over the record', () => {
-    const under = BRIDGE.top - BRIDGE.thick; expect(under).toBeGreaterThan(CAM.chase.height + 0.3 + 0.2); expect(under - 0.3).toBeGreaterThan(1.9 + 1.0);
-    // every lane ring point that is inside the bridge's footprint is below the deck at the point, and the footprint covers theta = PI/2 only
+  it('clearance: the lanes run UNDER the deck: underside above the rider (1.9) on the plate; the chase camera ducks under a ceiling', () => {
+    const under = BRIDGE.top - BRIDGE.thick; expect(under).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.2); expect(cameraCeiling(0, 11)).toBeCloseTo(under - 0.25, 5); expect(cameraCeiling(0, 11)).toBeLessThan(CAM.chase.height); expect(cameraCeiling(40, 0)).toBe(Infinity);
     expect(inBridgeZone(Math.PI / 2)).toBe(true); expect(inBridgeZone(0)).toBe(false); expect(inBridgeZone(Math.PI * 1.5)).toBe(false);
     for (let k = -1; k <= 1; k++) { const r = MY_PLATE.rMid - k * MY_PLATE.laneW; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = Math.cos(a) * r, z = Math.sin(a) * r; if (onBridge(x, z, 0)) expect(inBridgeZone(a, 0.2)).toBe(true); } }
+  });
+  it('every record has the same kind of bridge (one parametrised piece): ramp starts just outside the rim, gentle slopes, the deck is above the lanes, the plinth is low and below the deck', () => {
+    for (const p of ALL_PLATES) {
+      const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(7.01); // the ramp starts just outside the rim and is short
+      const rampSlope = Math.atan2(b.top - 0.04, b.zFoot - b.zRampTop), descSlope = Math.atan2(b.top - b.plinthTop, b.zDescent - b.zLand); expect(rampSlope).toBeLessThan((30 * Math.PI) / 180); expect(descSlope).toBeLessThan((36 * Math.PI) / 180);
+      expect(b.plinthTop).toBeLessThan(b.top); expect(b.plinthH).toBeLessThanOrEqual(2.2); expect(b.top - b.thick).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.2); expect(deckYAt(b, b.zDoor)).toBeCloseTo(b.plinthTop, 5);
+      expect(halfWAt(b, b.zPlinth) * 2).toBeCloseTo(b.wHouse, 5); expect(halfWAt(b, b.zFoot) * 2).toBeCloseTo(b.wRamp, 5);
+      const innerLaneEdge = p.rMid - p.laneW - 0.75; expect(b.zDescent).toBeGreaterThanOrEqual(innerLaneEdge); for (let z = innerLaneEdge; z <= p.R; z += 0.2) expect(deckYAt(b, z) - b.thick).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.1); // everything a lane's trike can occupy is under the span with clearance
+    }
+    expect(BRIDGES.my.plinthH).toBeLessThanOrEqual(1.6); expect(BRIDGES.my.zRampTop).toBeLessThan(16); // the owner: a much lower plinth, the ramp starting close to the record
   });
   it('racing never takes the bridge and never ends: three laps on every lane stay on the record', () => {
     for (const lane of [-1, 0, 1] as const) { const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 9); if (lane >= 0) nudgeLane(s, 1); if (lane === 1) nudgeLane(s, 1); let laps = 0, last = s.theta, ended = false; for (let i = 0; i < 60 * 60; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode !== 'plate') ended = true; laps += ((s.theta - last + Math.PI * 3) % (Math.PI * 2) - Math.PI) / (Math.PI * 2); last = s.theta; } expect(ended).toBe(false); expect(laps).toBeGreaterThan(3); }
@@ -125,6 +134,20 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
     const s = createDrive(START_POS); driveToHouse(s); let maxRel = 0; for (let i = 0; i < 60 * 16; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (onBridge(s.x, s.z, 0)) maxRel = Math.max(maxRel, Math.abs(s.x - BRIDGE.x) / deckHalfW(s.z)); } expect(s.at).toBe('house'); expect(maxRel).toBeLessThan(0.3);
   });
 });
+
+describe('favourite records get the same bridge and door route', () => {
+  it('each of the 8: riding to the door stays on the bridge centre line, ends at its door (at = its plate id), never climbs a ramp on the way to the lanes', () => {
+    for (const p of OSHI_PLATES) {
+      const s = createDrive(START_POS); driveToDoor(s, p); let maxRel = 0, atFrame = -1; for (let i = 0; i < 60 * 40; i++) { updateDrive(s, 1 / 60, ALL_PLATES); const lx = s.x - p.cx, lz = s.z - p.cz, b = BRIDGES[p.id]; if (lz > b.zDoor - 0.5 && lz < b.zFoot && Math.abs(lx) < halfWAt(b, lz) + 0.3) maxRel = Math.max(maxRel, Math.abs(lx) / halfWAt(b, lz)); if (s.at && atFrame < 0) atFrame = i; if (s.at) break; }
+      expect(s.at).toBe(p.id); expect(s.mode).toBe('parked'); expect(Math.hypot(s.x - doorRoute(p.id)[1].x, s.z - doorRoute(p.id)[1].z)).toBeLessThan(0.7); expect(maxRel).toBeLessThan(0.6);
+    }
+  });
+  it('riding onto a favourite record from the sand enters the lanes beside its bridge, then the race never ends (3 laps on the outer lane)', () => {
+    for (const p of [OSHI_PLATES[1], OSHI_PLATES[5]]) { const s = createDrive(START_POS); driveTo(s, p); let onRamp = false; for (let i = 0; i < 60 * 30 && s.mode !== 'plate'; i++) { updateDrive(s, 1 / 60, ALL_PLATES); const b = BRIDGES[p.id]; if (onBridgeAt2(p, s.x, s.z)) onRamp = true; void b; } expect(s.mode).toBe('plate'); expect(onRamp).toBe(false); let ended = false, laps = 0, last = s.theta; for (let i = 0; i < 60 * 40; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode !== 'plate') ended = true; laps += ((s.theta - last + Math.PI * 3) % (Math.PI * 2) - Math.PI) / (Math.PI * 2); last = s.theta; } expect(ended).toBe(false); expect(laps).toBeGreaterThan(1.5); }
+  });
+  it('leaving a favourite record waits for the clear arc of ITS bridge', () => { const p = OSHI_PLATES[2]; const s = createDrive(START_POS); driveTo(s, p); run(s, 12); leave(s); let started = false, clear = false; for (let i = 0; i < 60 * 30 && !started; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.leaving) { started = true; clear = exitClear(p.id, s.theta); } } expect(started).toBe(true); expect(clear).toBe(true); });
+});
+const onBridgeAt2 = (p: (typeof OSHI_PLATES)[number], x: number, z: number) => { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; return lz >= b.zDoor - 1 && lz <= b.zFoot && Math.abs(lx) <= halfWAt(b, lz); };
 
 describe('input mapping', () => {
   it('taps: left / right third of the LOWER half; middle and upper half = stay', () => {

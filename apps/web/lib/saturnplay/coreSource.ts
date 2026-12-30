@@ -37,6 +37,15 @@ export function coreSource(o: CoreSourceOpts = {}): SaturnSource {
       if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
       return r.value;
     },
+    async ownVoices() { // GET /v1/me/works?state=posted (limit 88, cursor): the voices only; up to 3 pages
+      const out: import('./interiorLayout').OwnVoice[] = []; let cursor: string | null = null;
+      for (let page = 0; page < 3; page++) {
+        const r: Awaited<ReturnType<typeof coreRequest<{ items: { id: string; kind: string; genre?: string; publishedAt: number | null; media: { t: string; src?: string; sec?: number; text?: string } }[]; nextCursor: string | null }>>> = await coreRequest('GET', `/v1/me/works?state=posted&limit=88${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`, undefined, opt);
+        if (!r.ok) break;
+        for (const w of r.value.items) if (w.kind === 'voice' && w.publishedAt && w.media?.t === 'voice' && w.media.src && w.genre && GENRES.has(w.genre)) out.push({ id: w.id, genre: w.genre as GenreId, text: w.media.text ?? null, durationSec: w.media.sec ?? 0, postedAt: w.publishedAt, mediaUrl: w.media.src });
+        cursor = r.value.nextCursor; if (!cursor) break;
+      } return out;
+    },
     async getOshi() { const r = await coreRequest<{ genres: GenreId[] }>('GET', '/v1/me/saturn/oshi-genres', undefined, opt); return r.ok ? r.value.genres : []; },
     async putOshi(ids) { const r = await coreRequest<{ genres: GenreId[] }>('PUT', '/v1/me/saturn/oshi-genres', { genres: ids }, opt); if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code }); return r.value.genres; },
   };

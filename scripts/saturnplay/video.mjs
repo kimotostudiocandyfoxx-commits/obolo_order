@@ -4,7 +4,7 @@
 import { createRequire } from 'node:module'; import { mkdirSync, rmSync } from 'node:fs'; import { spawn, execFileSync } from 'node:child_process';
 const require = createRequire('/opt/node-tools/'); const { chromium } = require('playwright-core');
 const [w, h, dsf, fps, out, url, script] = process.argv.slice(2); const dir = out.replace(/\.[a-z0-9]+$/, '') + '-frames'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
-let holder = null; // the lock is an fd held by ONE process that execs sleep: killing that pid releases it (a `flock cmd` wrapper would leave its child holding the lock)
+let cur = '__saturn'; let holder = null; // the lock is an fd held by ONE process that execs sleep: killing that pid releases it (a `flock cmd` wrapper would leave its child holding the lock)
 const lock = () => new Promise((res) => { holder = spawn('bash', ['-c', 'exec 9>/tmp/claude-0/heavy.lock; flock -w 3000 9 && echo got && exec sleep 100000'], { stdio: ['ignore', 'pipe', 'ignore'] }); holder.stdout.once('data', () => res()); });
 const unlock = () => { if (holder) { holder.kill('SIGKILL'); holder = null; } };
 process.on('exit', () => holder && holder.kill('SIGKILL')); process.on('uncaughtException', (e) => { console.log('CRASH', e.message.slice(0, 200)); holder && holder.kill('SIGKILL'); process.exit(1); });
@@ -12,10 +12,13 @@ await lock();
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: +w, height: +h }, deviceScaleFactor: +dsf, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300)));
-await page.goto(url); await page.waitForFunction(() => window.__saturn, null, { timeout: 120000 }); await page.waitForFunction(() => window.__saturn.state().riderReady, null, { timeout: 180000 }).catch(() => console.log('rider timeout'));
-let n = 0; const dt = 1 / +fps; const st = () => page.evaluate(() => window.__saturn.state());
-const frame = async () => { await page.evaluate((d) => window.__saturn.step(d, 60), dt); await page.screenshot({ path: `${dir}/f${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 86 }); if (n % 24 === 0) { unlock(); await lock(); } };
+const inside = url.includes('inside=1'); if (inside) cur = '__saturnIn'; await page.goto(url); await page.waitForFunction((c) => window[c], cur, { timeout: 120000 }); if (!inside) await page.waitForFunction(() => window.__saturn.state().riderReady, null, { timeout: 180000 }).catch(() => console.log('rider timeout'));
+let n = 0; const dt = 1 / +fps; const st = () => page.evaluate((c) => window[c].state(), cur); /* cur = which scene's clock drives the frames: __saturn (outdoors) or __saturnIn (the house interior) */
+const frame = async () => { await page.evaluate(([c, d]) => window[c].step(d, 60), [cur, dt]); await page.screenshot({ path: `${dir}/f${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 86 }); if (n % 24 === 0) { unlock(); await lock(); } };
 for (const s of JSON.parse(script)) {
+  if (s.api) { cur = s.api; await page.waitForFunction((c) => window[c]?.state().ready !== false && window[c], cur, { timeout: 60000 }); if (cur === '__saturnIn') await page.waitForFunction(() => window.__saturnIn.state().ready, null, { timeout: 60000 }); }
+  if (s.tapOrb !== undefined) await page.evaluate((i) => window.__saturnIn.tap(i), s.tapOrb);
+  if (s.drag) { const k = Math.round(s.drag.sec * +fps), x = +w / 2, y0 = s.drag.y0 ?? +h * 0.72; await page.mouse.move(x, y0); await page.mouse.down(); for (let i = 1; i <= k; i++) { await page.mouse.move(x, y0 + (s.drag.dy * i) / k); await frame(); } await page.mouse.up(); }
   if (s.label) console.log('label', s.label, 'frame', n, JSON.stringify(await st()).slice(0, 200));
   if (s.sim) for (let i = 0; i < Math.round(s.sim * +fps); i++) await frame();
   if (s.call) await page.evaluate(([c, a]) => window.__saturn[c](...(a ?? [])), [s.call, s.args]);
