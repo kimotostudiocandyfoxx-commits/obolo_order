@@ -785,7 +785,7 @@
     1024
    ],
    "estYen": 11,
-   "note": "Tier B phase 2 OPTIONAL: taller gumdrop sibling of the candy hill (a second silhouette; only worth a Tripo job if the owner wants it)",
+   "note": "Tier B phase 2: tall candy rock with arched door + round window = the sky-course GENRE HALL body (feeds saturnT11); owner loved it",
    "tier": "B",
    "phase": 2
   },
@@ -818,7 +818,7 @@
    ],
    "faceLimit": 1200,
    "estYen": 46.5,
-   "note": "soft candy mesa, <= 1.2k tris, 1 material, smooth rounded, stripes baked in the texture | needs the split of saturnVQmesa3vC first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQmesa3vC.webp scripts/profileart/saturn-refs/views/mesaC row3 front,side,back (commit the 3 jpg before the paid run)",
+   "note": "soft candy mesa, <= 1.2k tris, 1 material, smooth rounded, stripes baked in the texture | split DONE (views committed), ready to dispatch",
    "tier": "B",
    "phase": 2,
    "needsSplit": "saturnVQmesa3vC"
@@ -852,7 +852,7 @@
    ],
    "faceLimit": 500,
    "estYen": 46.5,
-   "note": "soft gumdrop tree, <= 500 tris, 1 material | needs the split of saturnVQcyp3vC first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcyp3vC.webp scripts/profileart/saturn-refs/views/cypressC row3 front,side,back (commit the 3 jpg before the paid run)",
+   "note": "soft gumdrop tree, <= 500 tris, 1 material | split DONE (views committed), ready to dispatch",
    "tier": "B",
    "phase": 2,
    "needsSplit": "saturnVQcyp3vC"
@@ -1179,7 +1179,7 @@
     1024
    ],
    "estYen": 11,
-   "note": "Tier B phase 6: course hall 3-view for Tripo saturnT11 (growth stages via the growth kit + atlas; sign disc tinted per genre in code) | needs saturnVQhouse3v made and committed first (it is a reference) | candy-pastel realigned",
+   "note": "Tier B phase 6: course hall 3-view for Tripo saturnT11 (growth stages via the growth kit + atlas; sign disc tinted per genre in code) | needs saturnVQhouse3v made and committed first (it is a reference) | candy-pastel realigned | SUPERSEDED by saturnVQmesa3vD (owner picks the candy rock as the genre hall); optional, do not run",
    "tier": "B",
    "phase": 6
   },
@@ -1188,16 +1188,16 @@
    "kind": "tripo",
    "model": "tripo:v3.1@0",
    "images": [
-    "scripts/profileart/saturn-refs/views/hall-front.jpg",
-    "scripts/profileart/saturn-refs/views/hall-side.jpg",
-    "scripts/profileart/saturn-refs/views/hall-back.jpg"
+    "scripts/profileart/saturn-refs/views/mesaD-front.jpg",
+    "scripts/profileart/saturn-refs/views/mesaD-side.jpg",
+    "scripts/profileart/saturn-refs/views/mesaD-back.jpg"
    ],
-   "faceLimit": 5000,
+   "faceLimit": 2500,
    "estYen": 46.5,
-   "note": "course hall, <= 5k tris, 1 material + sign disc slot | needs the split of saturnVQhall3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQhall3v.webp scripts/profileart/saturn-refs/views/hall row3 front,side,back (commit the 3 jpg before the paid run)",
+   "note": "genre HALL body from the candy rock saturnVQmesa3vD (door + round window baked on the front, grass crown, base boulders), <= 2.5k tris, 1 material | split DONE (views/mesaD-*.jpg committed) | growth: stage 0 foundation + procedural pieces, see SATURN-VISUAL-QUALITY-PLAN.md 'Genre hall from mesa3vD'",
    "tier": "B",
    "phase": 6,
-   "needsSplit": "saturnVQhall3v"
+   "needsSplit": "saturnVQmesa3vD"
   },
   {
    "id": "saturnVQribbon1",
