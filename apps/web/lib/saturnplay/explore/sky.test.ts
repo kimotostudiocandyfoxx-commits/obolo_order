@@ -52,3 +52,13 @@ describe('free flight (turn, then go)', () => {
     const a = createFlight(0, 0, 0), b = createFlight(0, 0, 0); for (let t = 0; t < 0.5; t += 1 / 60) { updateFlight(a, 1 / 60, { x: 1, z: 0 }); updateFlight(b, 1 / 60, { x: 1, z: 0 }, true); } expect(Math.abs(b.heading)).toBeLessThan(Math.abs(a.heading));
   });
 });
+
+import { withOshi } from './skyField';
+describe('推し weighting', () => {
+  it('a loved genre appears about 1.5-2.2 x as often, deterministically; without 推し nothing changes; ぐち is never produced', () => {
+    const count = (oshi?: readonly string[]) => { let n = 0, t = 0; for (let i = -25; i <= 25; i++) for (let j = -25; j <= 25; j++) { const c = withOshi(chunkCourse(i, j), oshi as never); if (c) { t++; if (c.genre === 'game') n++; } } return { n, t }; };
+    const a = count(), b = count(['game']); expect(b.n / a.n).toBeGreaterThan(1.5); expect(b.n / a.n).toBeLessThan(2.4); expect(b.t).toBe(a.t); expect(count(['game'])).toEqual(b);
+    for (let i = -10; i <= 10; i++) for (let j = -10; j <= 10; j++) { expect(withOshi(chunkCourse(i, j), undefined)).toEqual(chunkCourse(i, j)); expect(withOshi(chunkCourse(i, j), ['vent' as never])?.genre).toBe(chunkCourse(i, j)?.genre); }
+    expect(nearestOfGenre(0, 0, 'game', 14, ['game'])?.genre).toBe('game');
+  });
+});

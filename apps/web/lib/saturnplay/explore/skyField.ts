@@ -11,6 +11,11 @@ export type SkyCourse = { /** stable key `cx,cz` */ key: string; cx: number; cz:
 const rnd = (cx: number, cz: number, salt: string) => hash32(`${cx},${cz},${salt}`) / 4294967296;
 export const identityIndex = (cx: number, cz: number) => (((cx * 5 + cz * 8) % 21) + 21) % 21;
 export const identityOf = (idx: number): { genre: GenreId; variant: 0 | 1 | 2 } => ({ genre: PUBLIC_GENRES[idx % 7], variant: (Math.floor(idx / 7) % 3) as 0 | 1 | 2 });
+/** the courses of the genres a member loves (推し) appear about twice as often: a stable, deterministic swap of the course's genre (never a marking of popularity) */
+export function withOshi(c: SkyCourse | null, oshi: readonly GenreId[] | undefined): SkyCourse | null {
+  if (!c || !oshi?.length) return c; const mine = oshi.filter((g) => PUBLIC_GENRES.includes(g)); if (!mine.length || mine.includes(c.genre)) return c; if (rnd(c.cx, c.cz, 'o') >= 0.17) return c;
+  const genre = mine[Math.floor(rnd(c.cx, c.cz, 'g') * mine.length) % mine.length]; return { ...c, genre, id: `${genre}:${c.variant}@${c.key}` };
+}
 /** the course of a chunk, or null (an empty chunk; the origin chunk is always empty) */
 export function chunkCourse(cx: number, cz: number): SkyCourse | null {
   if (cx === 0 && cz === 0) return null; if (rnd(cx, cz, 'p') >= SKY.courseP) return null;
@@ -20,16 +25,16 @@ export function chunkCourse(cx: number, cz: number): SkyCourse | null {
 /** the chunk coordinates of a course id (`genre:variant@cx,cz`), for reopening the sky at the course you left */
 export function parseCourseId(id: string): { cx: number; cz: number } | null { const m = /@(-?\d+),(-?\d+)$/.exec(id); return m ? { cx: +m[1], cz: +m[2] } : null; }
 /** the courses within `range` of a point, nearest first, at most `cap` (the live cap) */
-export function coursesNear(x: number, z: number, range: number = SKY.range, cap: number = SKY.cap): SkyCourse[] {
+export function coursesNear(x: number, z: number, range: number = SKY.range, cap: number = SKY.cap, oshi?: readonly GenreId[]): SkyCourse[] {
   const r = Math.ceil(range / SKY.chunk) + 1, ccx = Math.round(x / SKY.chunk), ccz = Math.round(z / SKY.chunk), out: { c: SkyCourse; d: number }[] = [];
-  for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const c = chunkCourse(ccx + i, ccz + j); if (!c) continue; const d = Math.hypot(c.x - x, c.z - z); if (d <= range) out.push({ c, d }); }
+  for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) { const c = withOshi(chunkCourse(ccx + i, ccz + j), oshi); if (!c) continue; const d = Math.hypot(c.x - x, c.z - z); if (d <= range) out.push({ c, d }); }
   return out.sort((a, b) => a.d - b.d).slice(0, cap).map((o) => o.c);
 }
 /** the nearest course of a genre (any shape), searched ring by ring outward; the field is deterministic so every genre is reachable on a first visit */
-export function nearestOfGenre(x: number, z: number, genre: GenreId, maxRings = 14): SkyCourse | null {
+export function nearestOfGenre(x: number, z: number, genre: GenreId, maxRings = 14, oshi?: readonly GenreId[]): SkyCourse | null {
   const ccx = Math.round(x / SKY.chunk), ccz = Math.round(z / SKY.chunk); let best = null as { c: SkyCourse; d: number } | null;
   for (let ring = 0; ring <= maxRings; ring++) {
-    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue; const c = chunkCourse(ccx + i, ccz + j); if (!c || c.genre !== genre) continue; const d = Math.hypot(c.x - x, c.z - z); if (!best || d < best.d) best = { c, d }; }
+    for (let i = -ring; i <= ring; i++) for (let j = -ring; j <= ring; j++) { if (Math.max(Math.abs(i), Math.abs(j)) !== ring) continue; const c = withOshi(chunkCourse(ccx + i, ccz + j), oshi); if (!c || c.genre !== genre) continue; const d = Math.hypot(c.x - x, c.z - z); if (!best || d < best.d) best = { c, d }; }
     if (best && best.d <= (ring + 0) * SKY.chunk) break; // nothing nearer can be in a farther ring
   }
   return best?.c ?? null;

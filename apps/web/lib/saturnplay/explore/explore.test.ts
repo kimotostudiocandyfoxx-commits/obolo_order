@@ -83,3 +83,6 @@ describe('explore flow reducer', () => {
     expect(placeOf({ mode: 'home', savedAt: now }, now)).toBeNull(); expect(placeOf(null, now)).toBeNull(); expect(placeOf({ mode: 'course', x: NaN, z: 1e12, at: 'x'.repeat(200), savedAt: now }, now)).toMatchObject({ x: 0, z: 1e6, at: null }); expect(placeOf({ mode: 'sky', savedAt: now + 3e6 }, now)).toBeNull();
   });
 });
+
+import { rampForSkyX } from './takeoff';
+describe('landing ramp choice', () => { it('left of the launch point lands on the left ramp, right on the right, the middle on the centre', () => { expect(rampForSkyX(-200)).toBe('left'); expect(rampForSkyX(-41)).toBe('left'); expect(rampForSkyX(0)).toBe('centre'); expect(rampForSkyX(39)).toBe('centre'); expect(rampForSkyX(300)).toBe('right'); }); });

@@ -14,7 +14,7 @@ export default function SaturnReal() {
   if (looks.state === 'loading' || looks.state === 'off') return <div style={{ position: 'fixed', inset: 0, background: '#f6d6bf' }} />;
   const avatar = { animal: spec?.animal ?? 'dog', colour: spec?.colour ?? 'sakura', look: spec?.look ?? null };
   // SATURN EXPLORE (area `saturnExplore`, default off): the flow host runs My Saturn -> take-off -> sky -> course race -> landing on the REAL feed (coreSource.exploreRows / exploreCourses)
-  if (saturnExploreOn()) return <ExploreHost source={source} avatar={avatar} onExit={() => router.push('/moon')} />;
+  if (saturnExploreOn()) return <ExploreHost source={source} avatar={avatar} savePlace visit={new URLSearchParams(window.location.search).get('visit')} onExit={() => router.push('/moon')} />;
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
       <SaturnPlay source={source} avatar={{ animal: spec?.animal ?? 'dog', colour: spec?.colour ?? 'sakura', look: spec?.look ?? null }} onExit={() => router.push('/moon')} />

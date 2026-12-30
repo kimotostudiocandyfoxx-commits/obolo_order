@@ -23,7 +23,10 @@ await sim(1.2); await log('home'); await call('takeoff');
 await untilKind('sky', 40); await log('sky-open'); await untilKind('sky', 5); await sim(0.8);
 await page.evaluate(() => window.__saturn.stick(0.3, -1)); await sim(2.5); await page.evaluate(() => window.__saturn.stick(0, 0));
 await call('chip', ['fan']); { const t0 = n; while (n - t0 < 14 * +fps) { const s = await st(); if (s && s.arrived) break; await frame(); } } await sim(0.6); await log('near'); await call('descend'); await untilKind('course', 8); await log('course'); await untilKind('course', 3);
-await sim(7); await page.evaluate(() => window.__saturn.lane(-1)); await sim(3); await log('race'); await call('lift'); await untilKind('sky', 6); await log('sky-again'); await sim(2);
+await sim(3); await page.evaluate(() => window.__saturn.lane(-1)); await sim(1.5); await log('race');
+// the plaza: the trike goes in at the access (the wait is shown at 3x), parks at the ring, the hall's voices come out as orbs, back to the race (reverse out, 2x)
+await call('plaza'); { const t0 = n; while (n - t0 < 60 * +fps) { const s = await st(); if (s && s.plazaMode === 'parked') break; await frame(3); } } await sim(1.5); await log('parked'); await call('tapHall'); await sim(3); await call('race');
+{ const t0 = n; while (n - t0 < 40 * +fps) { const s = await st(); if (s && s.plazaMode === 'race') break; await frame(2); } } await sim(2); await call('lift'); await untilKind('sky', 6); await log('sky-again'); await sim(2);
 await call('home'); { const t0 = n; while (n - t0 < 30 * +fps) { const s = await st(); if (s && s.kind !== 'sky') break; await frame(); } } await log('landing'); await sim(4.5); await log('end');
 await frame(); unlock(); await browser.close();
 execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', `${dir}/f%05d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '26', out]); console.log('wrote', out, n, 'frames');

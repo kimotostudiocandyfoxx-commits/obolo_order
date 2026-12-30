@@ -11,6 +11,8 @@ export const CLIFF = { edge: 112, stop: 106, railH: 1.1 } as const;
 export type RampSpec = { id: 'centre' | 'left' | 'right'; at: { x: number; z: number }; dir: { x: number; z: number }; heading: number };
 const mkRamp = (id: RampSpec['id'], angDeg: number): RampSpec => { const a = (-90 + angDeg) * Math.PI / 180, dx = Math.cos(a), dz = Math.sin(a); return { id, at: { x: dx * (CLIFF.edge - RAMP.flat - 2), z: dz * (CLIFF.edge - RAMP.flat - 2) }, dir: { x: dx, z: dz }, heading: Math.atan2(dx, dz) }; };
 export const RAMPS: readonly RampSpec[] = [mkRamp('left', -38), mkRamp('centre', 0), mkRamp('right', 38)];
+/** which ramp to land on when you come back from the sky: by where you were over the field (left of the launch point, right of it, or in the middle) */
+export const rampForSkyX = (x: number): RampSpec['id'] => (x < -40 ? 'left' : x > 40 ? 'right' : 'centre');
 /** the ramp nearest to a point (the とびたつ button drives to it) */
 export const nearestRamp = (x: number, z: number): RampSpec => RAMPS.reduce((b, r) => (Math.hypot(r.at.x - x, r.at.z - z) < Math.hypot(b.at.x - x, b.at.z - z) ? r : b), RAMPS[0]);
 /** the soft stop at the cliff: the radius is held at `stop` (the trike slows to a halt there; the button is usable) */
