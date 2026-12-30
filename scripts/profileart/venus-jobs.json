@@ -1,8 +1,8 @@
 {
  "approved": true,
- "totalCapYen": 200,
+ "totalCapYen": 260,
  "perRunCapYen": 150,
- "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1).",
+ "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1). | 2026-12-30 owner chose the MUSHROOM DJ booth (venusD2 bottom-right) and raised the cap to 260: venusM1 (clean 4-view sheet) -> split -> venusT3 (Tripo), optional venusM2 (growth sheet).",
  "jobs": [
   {
    "id": "venusW1",
@@ -298,6 +298,49 @@
    ],
    "estYen": 8.6,
    "note": "optional: run after the owner picks a variant of venusD1 (needs venusD1 made and committed first)"
+  },
+  {
+   "id": "venusM1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the mushroom DJ booth alone: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN. The MUSHROOM DJ BOOTH (design of the FIRST reference picture, bottom-right variant, WITHOUT the fox): a cluster of big soft pastel mushrooms and cushions: in the middle a BIG pink mushroom with cream spots whose wide flat cap is the DJ console, carrying two small turntables with pale records and a small brass mixer panel with four knobs and a slider between them; on the left a smaller apricot mushroom with one turntable and a slim brass MICROPHONE ARM (an upright pole with an elbow reaching over the console, ending in a small round dotted microphone); on the right a tall rose-lilac SPEAKER mushroom whose cap side holds a round brass-rimmed cloth speaker grille, with a thin brass antenna and a small paper pennant; a small knob mushroom with two brass knobs at the front right; a lavender mushroom with one turntable at the right; pastel rounded cushions (sage, rose, lilac, cream) and soft cloud puffs around the base. Keep the shapes, colours and proportions of the reference exactly and show the same booth in every view, the whole cluster as ONE compact object about 1.4 times as wide as tall. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all views at the SAME scale, clean orthographic-style views (no perspective), nothing overlapping between views, ample empty space between views. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "mushroom DJ booth 4-view sheet (grid2: front, side, back, top) for Tripo venusT3"
+  },
+  {
+   "id": "venusT3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/mushroom-front.jpg",
+    "scripts/profileart/venus-refs/views/mushroom-side.jpg",
+    "scripts/profileart/venus-refs/views/mushroom-back.jpg"
+   ],
+   "note": "mushroom DJ booth 3D; views = split of venusM1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM1.webp scripts/profileart/venus-refs/views/mushroom grid2 front,side,back,top  (commit the views first). One Tripo job per run. Tripo returns ONE mesh (pieces are not separable); the 9 growth pieces stay procedural, this model is the full-grown (stage 8) hero."
+  },
+  {
+   "id": "venusM2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET of the mushroom DJ booth in 9 steps (3 by 3 grid, reading order left to right, top to bottom, same scale, plain cream background, faint contact shadows only, each step ADDS to the one before): step 0: one tiny pink mushroom on a cushion. Step 1: plus the big pink spotted console mushroom. Step 2: plus two small turntables and a brass mixer panel on its cap. Step 3: plus the apricot mushroom with a turntable and the brass microphone arm. Step 4: plus the tall rose speaker mushroom with the round cloth grille. Step 5: plus the small knob mushroom. Step 6: plus the lavender turntable mushroom. Step 7: plus pastel cushions all around. Step 8: the full cluster plus a brass antenna with a string of tiny pennants and a ring of tiny mushrooms. Everything rounded, soft, cute, matte, same pastel style as the FIRST reference picture (the full mushroom booth, ignore the animal). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "optional: growth stages 0-8 additive (reference for the procedural kit)"
   }
  ]
 }
