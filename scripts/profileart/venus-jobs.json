@@ -1,5 +1,5 @@
 {
- "approved": false,
+ "approved": true,
  "totalCapYen": 200,
  "perRunCapYen": 150,
  "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run.",
