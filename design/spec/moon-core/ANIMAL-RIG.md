@@ -172,3 +172,12 @@ Owner: fat-armed characters (dog worst) still hide the hood / badge; slim the ar
 * **Cost**: the rest silhouette is thinner than the original (error sum |px| over 15 rows, round 17 -> 18: dog 107 -> 153, deer 89 -> 132, koala 134 -> 189, hamster 82 -> 94, cat 86 -> 72, rabbit 73, fox 121 -> 111, wolf 52); holes 727 px (round 17: 624); arm sweep bad frames 4 % (1 frame) on forward for rabbit / wolf / deer / hamster / fox, salutes 0 %.
 * Real stage (iPhone 390x844 dsf 3, sakura): original | round 17 | new standing | salute 1.4 / 1.9 / 2.3 | T-pose per animal (`stage-iphone390-orig-r17-new-*.jpg`), dog hood / badge zoom `dog-hood-badge-zoom-*.jpg` (original | r17 | new standing | new salute 1.9 / 2.3). Hood trim and badge are visible in standing on all; in the salute the raised arm still crosses the neck line by pose.
 * Not done: the outer-edge straightness numbers after this change were not re-measured; "move the sleeve root outward / up" instead of thickening was not tried (no time); koala / deer standing differences remain from the flat wall texture.
+
+## Round 19: shoulder position first (dog / koala / deer), no thickening
+
+Owner: wolf, cat, hamster OK (untouched); dog, koala, deer shoulder still low / too far inside. Fix is positional only (`mkfits.mjs` SHS/SHY/SHD tables), sleeves stay slim (koala `tubeCircleK` 1.05, rest 1.0).
+- `scripts/profileart/rig/sleevecut.mjs`: scrap-drop height now uses `keepLineY` (0.57) instead of the joint height, so hood-lining triangles near the shoulders are no longer dropped (hood side edges were jagged; neck-region diff vs original drops).
+- Standing front view (iPhone portrait), outer half-width original/new at y=370/390/410 px: dog 141/140, 153/153, 164/163; koala 100/97, 112/105, 125/122; deer 89/86, 100/98, 112/112; wolf 89/90, 100/102, 111/112.
+- New shoulder joint (x, y) / elbow x: dog (0.195, 0.66) / 0.21; koala (0.19, 0.69) / 0.215; deer (0.21, 0.675) / 0.22. Raising dog to 0.69 covered the hood (neck metric 3118), so it stays at the hood line and moves outward only.
+- Neck-region diff (stand / salute 1.4): dog 1103, koala 1044, deer 1055 (r18: 1485, 3234, 2472). Silhouette error: dog 67, deer 54, koala 137. Holes ~600 total. Arm sweep: 0 flips, no bad frames except deer forward 1/25.
+Evidence: `chat-stage-sleeve/round19/overlay-stand-dog-koala-deer-wolf.jpg` (red = differs from original).
