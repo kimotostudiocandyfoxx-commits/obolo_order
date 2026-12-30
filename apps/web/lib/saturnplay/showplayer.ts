@@ -1,10 +1,10 @@
 // SHOWTIME on Saturn as a RECORD PLAYER (owner 2026-12-30). Sitting at the sofa beside the tonearm: the arm (raised until now) swings out and LOWERS, the needle drops on the outer lane ring, the plate starts to turn slowly (showtime only), the
 // voice orbs of the home feed ride the ring past the needle and the orb that touches the needle plays by itself (the plate eases to a crawl while it plays), the next orb arrives, the feed loops. Standing lifts the needle, the plate slows
 // and stops. Pure maths (no three.js): the state machine, the ring of orb slots, the contact test, the arm pose.
-import { ARM_YAW, NEEDLE } from './config';
+import { ARM_YAW, NEEDLE, SEAT_PARK } from './config';
 import type { Orb } from './types';
 
-export const PLAYER = { omega: 0.34, ringN: 8, sitSecs: 1.0, armDown: 1.4, armUp: 1.1, spinUp: 1.6, spinDown: 1.8, crawl: 0.1, contact: 0.05, orbFade: 0.6, doneFade: 0.5, reducedFade: 0.7, firstGap: 0.5, armLift: 0.17, armSwing: 0.24 } as const;
+export const PLAYER = { omega: 0.34, ringN: 8, sitSecs: 1.0, armDown: 1.4, armUp: 1.1, spinUp: 1.6, spinDown: 1.8, crawl: 0.1, contact: 0.05, orbFade: 0.6, doneFade: 0.5, reducedFade: 0.7, firstGap: 0.5, armLift: 0.42, armSwing: 0.24 } as const;
 export type PlayerPhase = 'off' | 'sit' | 'down' | 'run' | 'lift' | 'slow';
 export type Slot = { angle: number; orb: Orb | null; state: 'empty' | 'idle' | 'playing' | 'done'; /** 0..1 appear / fade opacity */ alpha: number; t: number };
 export type Player = { phase: PlayerPhase; t: number; /** 0 raised .. 1 lowered */ arm: number; omega: number; /** the plate's rotation (rad, increasing = orbs travel toward the needle) */ phi: number; slots: Slot[]; playing: number | null; played: number; reduced: boolean; pending: Orb[]; assigned: number; calm: boolean };
@@ -58,8 +58,11 @@ export function endPlay(p: Player): number | null { const k = p.playing; if (k =
 export const ringPoint = (angleWorld: number) => ({ x: Math.cos(angleWorld) * NEEDLE.r, z: Math.sin(angleWorld) * NEEDLE.r });
 /** the slow cinematic camera: from behind and above the sofa, over the rider's shoulder at the needle and the ring; a very slow sway (none when reduced) */
 export function showCamera(t: number, reduced: boolean): { pos: { x: number; y: number; z: number }; look: { x: number; y: number; z: number }; fov: number } {
-  const sw = reduced ? 0 : Math.sin(t * 0.2), sh = reduced ? 0 : Math.sin(t * 0.15 + 1);
-  return { pos: { x: 19.0 + sw * 0.6, y: 8.6 + sh * 0.18, z: 30.6 }, look: { x: 5.6, y: 0.9, z: 17.0 }, fov: 48 };
+  // FIRST PERSON (owner 2026-12-30): the eyes of the seated rider, looking over the rim at the needle and the ring close by; only a tiny head-sway (none when reduced)
+  const sx = reduced ? 0 : Math.sin(t * 0.37) * 0.035, sy = reduced ? 0 : Math.sin(t * 0.29 + 1) * 0.02, lx = reduced ? 0 : Math.sin(t * 0.23) * 0.12;
+  return { pos: { x: SEAT_PARK.x + sx, y: EYE_Y + sy, z: SEAT_PARK.z + 0.1 }, look: { x: NEEDLE.x - 0.4 + lx, y: 0.9, z: NEEDLE.z + 0.9 }, fov: 64 };
 }
+/** the rider's eye height on the sofa / trike */
+export const EYE_Y = 2.5;
 export const SHOW_BLEND = { blendIn: 1.3, blendOut: 0.9 } as const;
 export const blendStep = (w: number, on: boolean, dt: number, reduced: boolean) => (reduced ? (on ? 1 : 0) : Math.max(0, Math.min(1, w + (on ? dt / SHOW_BLEND.blendIn : -dt / SHOW_BLEND.blendOut))));

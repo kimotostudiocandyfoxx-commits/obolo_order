@@ -32,7 +32,7 @@ export function createShowRing(): ShowRing {
       let n = 0; const up = new THREE.Vector3(0, 1, 0);
       for (let k = 0; k < N; k++) {
         const s = p.slots[k]; if (!s.orb || s.state === 'empty') continue; if (bound[k] !== s.orb.workId) bind(k, s.orb);
-        const a = slotWorldAngle(p, k), q = ringPoint(a); const al = s.alpha; const playing = s.state === 'playing'; const lift = playing ? 0.35 + (reduced ? 0 : Math.sin(time * 2.2) * 0.04) : (reduced ? 0 : Math.sin(time * 1.4 + k) * 0.04); const sc = (0.45 + 0.55 * al) * (playing ? 1.14 : 1);
+        const a = slotWorldAngle(p, k), q0 = ringPoint(a); const q = { x: q0.x, z: q0.z }; if (s.state === 'playing') { /* the playing orb comes a little toward the viewer */ const dx = camera.position.x - q.x, dz = camera.position.z - q.z, dl = Math.hypot(dx, dz) || 1, mv = reduced ? 1.1 : 1.1 * Math.min(1, s.t / 0.6); q.x += (dx / dl) * mv; q.z += (dz / dl) * mv; } const al = s.alpha; const playing = s.state === 'playing'; const lift = playing ? 0.35 + (reduced ? 0 : Math.sin(time * 2.2) * 0.04) : (reduced ? 0 : Math.sin(time * 1.4 + k) * 0.04); const sc = (0.45 + 0.55 * al) * (playing ? 1.14 : 1);
         Q.setFromAxisAngle(up, -a); M.compose(P.set(q.x, PLATE_TOP, q.z), Q, Sc.set(1, 1, 1)); stand.setMatrixAt(n, M);
         const y = PLATE_TOP + OY + lift; M.compose(P.set(q.x, y, q.z), ID, Sc.set(sc, sc, sc)); shells.setMatrixAt(n, M); shells.setColorAt(n, tint[s.orb.genre] ?? tint.murmur);
         M.compose(P.set(q.x, y, q.z), camera.quaternion, Sc.set(R * 1.9 * sc, R * 1.9 * sc, 1)); iconMesh.setMatrixAt(n, M); const gi = k; uvOff.setXY(n, (gi % 4) * 0.25, 0.5 - Math.floor(gi / 4) * 0.5); n++;
