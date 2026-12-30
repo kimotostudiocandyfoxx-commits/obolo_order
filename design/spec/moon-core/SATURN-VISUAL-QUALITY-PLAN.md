@@ -361,3 +361,19 @@ Ledger now ¥517.86 (`design/concepts/moon/profile-art/spent-saturn.json`); rema
 | **Total** | 17 images + 8 models | | **559** (expected real ~ ¥525) | | ledger would reach ~¥1,043-1,077 of 1,150; ~¥70-105 stays for retries |
 
 Value order inside the table: P2 (most pixels) > P3 (the hero house) > P4 (cheap, all 8 cottages) > P5 (interior) > P6 (explore, after the design is final). Re-roll rule: look at the images of a run before paying for its Tripo job; a failed 3-view costs ¥11, a failed model ¥46.5, so never chain a Tripo job behind an unseen sheet.
+
+## Candy-pastel realignment (owner picked saturnVQmesaS2 bottom-left, striped candy-sand hill)
+
+Whole planet = one soft candy-pastel world: plump rounded forms, wide soft pastel stripes (cream, apricot, lilac, mint, blush), no spires, no black outline. Every pending Tier B prompt now carries the same "candy" clause and the S2 sheet as its last reference (`design/concepts/moon/profile-art/saturn-saturnVQmesaS2.webp`, must be committed before the run).
+
+Superseded (do NOT run / do not use): `saturnVQmesa3v`, `saturnVQcyp3v`, `saturnVQmesaS1` as a source for modelling (kept as references only). Ledger already holds their cost (~¥556 incl. S1/S2).
+
+Run order (est ¥; room left ≈ ¥594 of 1150):
+| Run | ANIMALS | MAX_YEN | est |
+|---|---|---|---|
+| P2a' images | saturnVQmesa3vC, saturnVQcyp3vC (+ optional saturnVQmesa3vD gumdrop sibling) | 40 | 22 (33 with D) |
+| P2b' | saturnT4 (split of mesa3vC, prefix `mesaC`) | 50 | 46.5 |
+| P2c' | saturnT5 (split of cyp3vC, prefix `cypressC`) | 50 | 46.5 |
+| P3a..P6d | unchanged ids and MAX_YEN (see Tier B run plan above), prompts now candy-aligned | | |
+
+Engine stand-in (cost 0): `rockGeo()` in `components/saturn/world.ts` is now a smooth lathe with pastel bands baked in vertex colours (`SOFT_MESA`, `SOFT_MESA_PROFILE`, `softMesaTris()`), same footprint rules (`scatterPlan`). The GLB (saturnT4) replaces it when it exists.

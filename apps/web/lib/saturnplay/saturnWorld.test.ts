@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PLATES, BRIDGES, MY_PLATE, SEAT, ARM } from './config';
-import { bakeAO, scatterPlan } from '../../components/saturn/world';
+import { bakeAO, scatterPlan, softMesaTris, SOFT_MESA_PROFILE } from '../../components/saturn/world';
 import * as THREE from 'three';
 
 describe('Saturn world scatter (mesas, cypress, bushes): nothing overlaps a record, a bridge or the showtime pieces', () => {
@@ -14,7 +14,7 @@ describe('Saturn world scatter (mesas, cypress, bushes): nothing overlaps a reco
     for (const t of plan.cypress) { for (const p of ALL_PLATES) expect(Math.hypot(t.x - p.cx, t.z - p.cz)).toBeGreaterThanOrEqual(p.R + 6 - 1e-6); expect(Math.hypot(t.x - SEAT.x, t.z - SEAT.z)).toBeGreaterThan(2); expect(Math.hypot(t.x - ARM.px, t.z - ARM.pz)).toBeGreaterThan(2); }
     for (const t of plan.bushes) { for (const p of ALL_PLATES) expect(Math.hypot(t.x - p.cx, t.z - p.cz)).toBeGreaterThanOrEqual(p.R + 4 - 1e-6); expect(Math.hypot(t.x - SEAT.x, t.z - SEAT.z)).toBeGreaterThan(2); }
   });
-  it('the scatter triangle cost stays small: 46 mesas x 56 + 60 cypress x 4 + 56 bushes x 4 planes <= 3.2k triangles', () => { const mesaTris = 7 * 2 * 2 + 7 * 2; expect(46 * mesaTris + 60 * 4 + 56 * 4).toBeLessThan(3200); expect(MY_PLATE.R).toBeGreaterThan(0); });
+  it('the scatter triangle cost stays small: 46 soft candy mesas + 60 cypress x 4 + 56 bushes x 4 planes <= 28k triangles, and every band edge keeps its two rows', () => { expect(46 * softMesaTris() + 60 * 4 + 56 * 4).toBeLessThan(28000); expect(SOFT_MESA_PROFILE.every((p, i, a) => i === 0 || p[1] > a[i - 1][1])).toBe(true); expect(SOFT_MESA_PROFILE[SOFT_MESA_PROFILE.length - 1][0]).toBe(0); expect(MY_PLATE.R).toBeGreaterThan(0); });
 });
 describe('baked ambient occlusion', () => {
   it('darkens vertices near the ground, leaves high vertices alone, keeps colours in range', () => {
