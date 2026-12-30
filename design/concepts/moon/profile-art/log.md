@@ -767,3 +767,6 @@
 - 2026-12-30T05:42 venus: venusH4: image ok ¥10.44 (cost field 0.067376) 1536x1024, 403670 bytes (ledger ¥119.34)
 - 2026-12-30T05:43 venus: venusH1: image ok ¥8.57 (cost field 0.055303) 1536x1024, 108936 bytes (ledger ¥127.91)
 - 2026-12-30T05:43 venus: run done: ¥57.4; ledger ¥127.91 of ¥200
+- 2026-12-30T05:48 venus: 1 job(s) to make: venusT2; estimate ¥46.5; run cap ¥60; ledger ¥127.91; total cap ¥200
+- 2026-12-30T05:50 venus: venusT2: tripo ok 1094648 bytes, cost $0.3 = ¥46.5 (ledger ¥174.41)
+- 2026-12-30T05:50 venus: run done: ¥46.5; ledger ¥174.41 of ¥200
