@@ -33,6 +33,16 @@ export function recordTexture(plate: Plate, size = 1536, o: { grooveHex?: string
   g.strokeStyle = '#efdcb0'; g.lineWidth = Math.max(3, 0.55 * k); g.beginPath(); g.arc(cx, cx, size / 2 - 0.3 * k, 0, Math.PI * 2); g.stroke();
   return tex(c);
 }
+/** paint the generated record (saturn-saturnVQrec1, the disc fills the square) onto My Record's canvas texture and lay the lane band + lane lines over it, so the lanes still read; called once the picture has loaded */
+export function paintRecordFromImage(t: THREE.CanvasTexture, plate: Plate, img: CanvasImageSource) {
+  const c = t.image as HTMLCanvasElement, size = c.width, g = c.getContext('2d')!, cx = size / 2, k = size / 2 / plate.R;
+  g.save(); g.beginPath(); g.arc(cx, cx, size / 2 - 1, 0, Math.PI * 2); g.clip(); g.drawImage(img, 0, 0, size, size);
+  const rIn = (plate.rMid - plate.laneW * 1.5) * k, rOut = (plate.rMid + plate.laneW * 1.5) * k;
+  g.strokeStyle = 'rgba(190,170,215,0.20)'; g.lineWidth = rOut - rIn; g.beginPath(); g.arc(cx, cx, (rIn + rOut) / 2, 0, Math.PI * 2); g.stroke();
+  g.strokeStyle = 'rgba(255,243,214,0.62)'; g.lineWidth = Math.max(1.5, 0.07 * k);
+  for (const e of [-1.5, -0.5, 0.5, 1.5]) { g.setLineDash(e === -1.5 || e === 1.5 ? [] : [0.9 * k, 0.8 * k]); g.beginPath(); g.arc(cx, cx, (plate.rMid + e * plate.laneW) * k, 0, Math.PI * 2); g.stroke(); }
+  g.setLineDash([]); g.restore(); t.needsUpdate = true;
+}
 /** the sand: warm butter with soft brush streaks, tiled */
 export function sandTexture(): THREE.CanvasTexture {
   const [c, g] = mk(256); const r = rng(5); g.fillStyle = '#fffaf0'; g.fillRect(0, 0, 256, 256);
