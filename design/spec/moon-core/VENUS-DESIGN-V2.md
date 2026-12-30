@@ -322,3 +322,16 @@ Built (lab only, closed): exterior, growth, terrace, door flow, interior, fake f
 
 ### 23.6 Paid jobs prepared (not run)
 venusM3 (house 4-view sheet, est 8.6), venusM4 (interior concept, 8.6), venusM5 (house growth sheet, 8.6), venusT4 (optional Tripo house exterior, 46.5; needs the M3 views split and committed first). Ledger 248.73 of cap 260; see the hand-back report for totals.
+
+## 24. Design-by-image-first exploration (owner 2026-12-30: total Venus art cap 1000 yen, no more confirmations, no procedural placeholder designs)
+
+Review of venusM3 (house 4-view sheet, run done): consistent front/side/back/top, arched honey door with step, two round brass portholes, wide spotted rose cap over a cream stem, brass balcony rail under the cap, flag on top, two annex mushrooms and cloud puffs. Good base, usable for a modeller as is; the first pass looked weak only because the in-engine house was untextured procedural. Rule from now: no new procedural house geometry until a generated design is chosen; engine work is logic and flows only.
+
+Job order (est 8.6 yen per image; MAX_YEN = 12 per image in the run; ledger 257.33 before these):
+- Run 1 house: venusX1 (6 silhouettes), venusX2 (door/window study), venusX3 (growth hint strip), venusX16 (booth+house hybrid), venusM4 (interior concept).
+- Run 2 interior and growth: venusX4 (3 interior angles), venusX5 (interior composition 2), venusM5 (house 9-step growth), venusM2 (booth 9-step growth), venusD3 (mushroom booth close-up, rewritten from the donut one).
+- Run 3 推しホール and My Hall: venusX6 (8 mushroom nooks), venusX7 (single nook scene), venusX8 (My Hall establishing).
+- Run 4 polish and ride: venusX9 (sky), venusX10 (ground), venusX11 (cloud deck no face, H1b), venusX12 (skateboard rider view).
+- Run 5 UI and extras: venusX13 (radio player mood), venusX14 (ラジオ玉 12 variants), venusX15 (rocket landing).
+- Gated Tripo (46.5 each, only after designs are approved, one per run): venusT4 (house), later nook/orb if wanted. venusT1 (deck) needs the H1b-based views first.
+Total for runs 1-5 about 172 yen estimated, so the ledger reaches about 430 of 1000, leaving about 570 for re-rolls and 3 to 6 Tripo jobs.

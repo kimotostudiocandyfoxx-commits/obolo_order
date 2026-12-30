@@ -2,7 +2,7 @@
  "approved": true,
  "totalCapYen": 1000,
  "perRunCapYen": 150,
- "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1). | 2026-12-30 owner chose the MUSHROOM DJ booth (venusD2 bottom-right) and raised the cap to 260: venusM1 (clean 4-view sheet) -> split -> venusT3 (Tripo), optional venusM2 (growth sheet).",
+ "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1). | 2026-12-30 owner chose the MUSHROOM DJ booth (venusD2 bottom-right) and raised the cap to 260: venusM1 (clean 4-view sheet) -> split -> venusT3 (Tripo), optional venusM2 (growth sheet). | 2026-12-30 owner: total Venus art cap Y1000, design by image generation first (no procedural placeholder designs), no more per-run confirmations. Run order in VENUS-DESIGN-V2.md section 24.",
  "jobs": [
   {
    "id": "venusW1",
@@ -286,18 +286,17 @@
    "id": "venusD3",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape concept painting with TWO close-up panels side by side of the DONUT-SHAPED DJ BOOTH (design of the FIRST reference picture: pick its best-looking variant and keep it exactly) in the middle of My Hall, a gentle round cloud bowl: LEFT panel: seen from the bowl's rim, standing at the top of the soft cloud slope looking down at the donut booth with the small animal DJ inside its open middle, bunting and a few pearl radio orbs above. RIGHT panel: the view from LYING on the cloud slope looking up and across: the ring console and the animal DJ small in the distance, the evening sky above with floating pearl radio orbs. Soft apricot evening light, no glow. The animal DJ is the plush white fox of the reference picture with the blue-tipped ears and tails, round gold-rimmed sunglasses and soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting in the booth, drawn at the same size in every variant. The SECOND reference picture is the fox, the THIRD the bowl and cloud style. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape concept painting with TWO close-up panels side by side of the MUSHROOM DJ BOOTH (design of the FIRST reference picture, keep it exactly) in the middle of My Hall, a gentle round cloud bowl: LEFT panel: seen from the bowl's rim looking down at the booth with a small round animal DJ (character style of the second reference picture) standing behind the console on the big pink mushroom cap, bunting and a few pearl radio orbs overhead; RIGHT panel: the same booth from the front at DJ height, the animal at the turntables, the orange-pink arched-door mushroom house visible behind. Calm matte light. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
    "refs": [
-    "@venusD1",
-    "scripts/profileart/a3d-refs/fox-front.jpg",
-    "@venusW2"
+    "@venusD2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "optional: run after the owner picks a variant of venusD1 (needs venusD1 made and committed first)"
+   "note": "mushroom booth close-up with animal DJ (rewritten: the donut version is obsolete)"
   },
   {
    "id": "venusM1",
@@ -363,7 +362,7 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait INTERIOR concept picture, as seen by a visitor standing just inside the door of the hall mushroom house: a round warm room inside a thick mushroom stem, the underside of the big cap above as a soft dome with radiating cream gill ribs, a thick central column, and a gentle spiral SHELF ribbon of pale wood winding up around the wall like a spiral staircase; on the shelf rest rows of upright round vinyl-record-like discs and small glossy colourful orbs, each with a tiny blank cream date plaque below it (no text), the newest nearest the door and older ones climbing higher; warm cream light through two round portholes and the arched honey door behind the viewer; a small brass lamp; cosy, quiet, like a tiny museum of past radio programmes. Same soft pastel storybook style as the reference (ignore the animal). Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
    "refs": [
-    "@venusD2"
+    "@venusM3"
    ],
    "size": [
     1024,
@@ -378,7 +377,7 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET of the HALL MUSHROOM HOUSE: a single enterable mushroom house standing behind the DJ booth: a wide soft rose-pink spotted cap (cream hexagon-ish spots) over a thick round cream stem about 4 metres wide; in the front of the stem a small ARCHED honey-orange wooden DOOR with a small brass knob and one low rounded stone step; two small round porthole windows with brass rims and warm cream light on either side of the door; a slim brass antenna with a tiny pennant on top of the cap; a small brass balcony rail ring under the cap; two small apricot and lilac mushrooms leaning against the sides as annexes; soft cushion-like cloud puffs at the base. Rounded, matte, cute, same pastel style as the reference (ignore the animal and the booth console). in 9 steps (3 by 3 grid, reading order left to right, top to bottom, same scale, each step ADDS to the one before): step 0: a tiny bud-like mushroom sprout. Step 1: a small cap on a short stem. Step 2: plus the arched door and step. Step 3: plus two round porthole windows. Step 4: the cap widens into a wide spotted cap. Step 5: plus the left annex mushroom. Step 6: plus the right annex mushroom. Step 7: plus the brass antenna with a pennant. Step 8: plus the brass balcony ring, the full house. Plain flat warm cream background, no scenery. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
    "refs": [
-    "@venusD2"
+    "@venusM3"
    ],
    "size": [
     1536,
@@ -398,7 +397,253 @@
     "scripts/profileart/venus-refs/views/house-side.jpg",
     "scripts/profileart/venus-refs/views/house-back.jpg"
    ],
-   "note": "OPTIONAL house exterior 3D (stage 8 hero). Views = split of venusM3: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM3.webp scripts/profileart/venus-refs/views/house grid2 front,side,back,top (commit views first). Procedural house (2.9k tris, 9 growth pieces) already works; only worth it if the painted look beats it."
+   "note": "OPTIONAL house exterior 3D (stage 8 hero). Views = split of venusM3: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM3.webp scripts/profileart/venus-refs/views/house grid2 front,side,back,top (commit views first). Procedural house (2.9k tris, 9 growth pieces) already works; only worth it if the painted look beats it. GATED: run only after the owner picks a house design from X1/X16 (re-run M3-style sheet of the chosen design first)."
+  },
+  {
+   "id": "venusX1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of six DIFFERENT designs of a mushroom HOUSE standing behind a DJ booth in a soft cloud town: round cream stem you can walk into, a wide soft spotted cap, an arched wooden DOOR with a small step, round brass-rimmed porthole windows, brass details, tiny annex mushrooms, cloud puffs at the base. Keep the soft pastel storybook feel and the cute look of the FIRST reference picture (the approved house sheet), but explore NEW silhouettes. Six variants in a 3 by 2 grid, each on its own with a plain cream ground: (1) tall slim stem with a small round cap and a spiral outside stair to the door; (2) very wide low flat-capped teahouse with a round door; (3) twin-cap house, two caps of different size joined; (4) cap with a scalloped frilly rim and a small chimney-like tube; (5) cap tilted slightly like a hat with a lantern hanging by the door; (6) a lilac-and-mint cap with a round window in the stem and a moss-like cloud roof garden. All the same scale, front three-quarter view, only the house, no animals. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3",
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "house mushroom 6 silhouette variants, 3x2"
+  },
+  {
+   "id": "venusX2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of a mushroom HOUSE standing behind a DJ booth in a soft cloud town: round cream stem you can walk into, a wide soft spotted cap, an arched wooden DOOR with a small step, round brass-rimmed porthole windows, brass details, tiny annex mushrooms, cloud puffs at the base. Keep the soft pastel storybook feel and the cute look of the FIRST reference picture (the approved house sheet), but explore NEW silhouettes. with DOOR and WINDOW study: eight close-up panels in 4 by 2 grid showing different door designs for the same mushroom house (round arched wood, round hobbit door, door with tiny awning, double door, door with a brass bell, door with a small wreath of tiny mushrooms, door under a cap-rim shelf with hanging lanterns, door with a little cloud porch), each with the stem wall and one porthole window nearby. Only objects, no animals. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "house door/window study 8 panels"
+  },
+  {
+   "id": "venusX3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of GROWTH HINTS for the hall mushroom HOUSE: how the same house looks as it grows in 4 big steps side by side in one row, the same footprint: (A) a tiny sprout bud with a closed door-shaped leaf, (B) a small young mushroom with a tiny round door, (C) a mid size house with the wide cap and two windows, (D) the full house with annex mushrooms, antenna and brass balcony ring, matching the approved house of the FIRST reference picture. Each with a faint soft cloud puff at its base, plain cream background, same scale. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "house growth 4-step hint strip (M5 is the 9-step version)"
+  },
+  {
+   "id": "venusX4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of THREE interior views of the hall mushroom house (design of the FIRST reference picture seen from outside) as three panels side by side: (1) standing at the arched door looking in at a round room with a spiral wooden shelf winding up around the inside of the stem wall, upright pearly discs and small glossy orbs on the shelf; (2) looking straight up at the underside of the big cap, a soft dome with radiating cream gill ribs, the spiral shelf curling up to it, round windows casting warm cream light; (3) high up on the spiral shelf looking down the room to the door far below, a central column in the middle. Soft, calm, cosy, no animals, no people. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "interior angles 2 and 3 plus door view (landscape)"
+  },
+  {
+   "id": "venusX5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of the INTERIOR of the hall mushroom house as a cosy little museum of past radio programmes: the spiral shelf with rows of upright round discs in many pastel colours, each with a tiny blank cream date tag, one disc tilted forward and drawn larger as if chosen, hanging brass lamps, warm cream light from two round portholes, a thick central column, soft rugs of cloud, a small round counter with a tiny brass bell near the door. Pastel storybook style, no animals, no people. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "interior second composition, landscape, with tilted-forward disc"
+  },
+  {
+   "id": "venusX6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of the EIGHT FAVOURITE HALLS (推しホール) of Venus as small cute MUSHROOM nooks, in two rows of four, each a small round soft cloud bowl with a rim, and in the middle a tiny mushroom nook of a DIFFERENT pastel colour and theme sharing the style of the mushroom DJ booth in the FIRST reference picture: (1) a lilac night-radio mushroom with a crescent shelf, (2) a rose music-box mushroom with a tiny turntable, (3) a mint garden mushroom with leaf curtains, (4) an apricot cafe mushroom with a tiny awning, (5) a coral drum mushroom with round drum-skin cap, (6) a sky-blue rain mushroom with a small umbrella cap, (7) a cream library mushroom with a small shelf of discs, (8) a violet stargazing mushroom with a brass telescope. Each nook has a small shelf of 3 to 5 pearl orbs beside it and a short brass antenna with a blank pennant, NO door (open front), each bowl about 5 times as wide as the nook, all the same scale. Soft cloud ground, no animals. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2",
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "8 oshi-hall nook designs, mushroom family (replaces tube radios of H4)"
+  },
+  {
+   "id": "venusX7",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of ONE favourite hall (推しホール) of Venus seen from its rim: a small round soft cloud bowl about 20 metres wide with a fluffy rim, in the middle a small lilac mushroom nook with an open front, a short shelf of eight small pearl orbs on a low curved rail to its side, an antenna with a blank pennant, soft cloud ground sloping in, a tiny stepping path, the big sky of cloud layers behind in apricot and rose. Calm, quiet, cute. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2",
+    "@venusM3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi-hall nook, single scene composition"
+  },
+  {
+   "id": "venusX8",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape wide establishing painting of MY HALL (マイホール) on Venus: a gentle round cloud bowl about 44 metres across dipping down softly into the cloud ground (like a shallow rice bowl, slopes very gentle), at its centre the mushroom DJ booth cluster of the second reference picture, behind it on the north slope the arched-door mushroom house of the FIRST reference picture, a ring of bunting poles around the rim, floating pearl radio orbs in the sky at three heights, eight small favourite-hall bowls in the distance around a big circle, sky of soft layered apricot, rose and lilac cloud streaks, calm matte evening light. No animals, no people. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3",
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall bowl + booth + house establishing painting; for ground/sky polish"
+  },
+  {
+   "id": "venusX9",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SQUARE painting of the SKY dome of Venus seen looking up from inside a cloud bowl: soft layered streaky clouds in apricot, rose, lilac and cream circling slowly around a brighter pale peach centre overhead (no sun disc), a few small soft round cloud puffs, calm matte light, no objects, no birds, no text. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "sky polish (replace sky.webp)"
+  },
+  {
+   "id": "venusX10",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SQUARE painting of a SEAMLESS tileable top-down texture of the Venus cloud ground with very gentle swirl and terrace folds and a few paler soft puff shapes, apricot, cream, rose, in the same hand-painted gouache look, no seams at the edges, no objects, no perspective. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusG1"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "ground polish retry (more contrast variation, still tileable)"
+  },
+  {
+   "id": "venusX11",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of a CLOUD DECK for Venus: a soft cream-pink cloud shaped like a skateboard deck (about three times as long as wide, curled nose and tail, flat top) floating over the cloud town ground in a three-quarter side view, with NO rider, NO animal, NO face, NO eyes, NO mouth on the cloud, only a gently puffy cloud shape and a small soft shadow beneath. Plain simple composition. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusH1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "cloud deck re-roll with no face (H1b)"
+  },
+  {
+   "id": "venusX12",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait painting of a round, cute, chubby small animal rider (use the animal of the reference picture as the character style) riding a CLOUD SKATEBOARD DECK (soft cream-pink cloud deck, no face on it) through a pastel cloud town, seen from behind and above like a third person game camera, the road of soft cloud ahead curving gently, pennant poles on both sides, mushroom shapes on the horizon, a little motion in the cloud puffs behind. Cute, calm, matte. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "@venusH1"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "skateboard rider view for the game camera, portrait"
+  },
+  {
+   "id": "venusX13",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait mood sheet for the RADIO PLAYER screen of a cute pastel app, as a phone screen mock: soft cream background with a big round pearl radio orb in the middle as the cover art, a slim rounded progress bar with a small round handle, rounded buttons for back, play and forward in soft pastel colours with simple icons (no letters, no numbers), a small heart button and a share button, a soft cloud shape at the bottom, a brass-trimmed mushroom decoration at one corner. Pastel gouache look, no text, no labels, matte, no glow. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "radio player UI mood, portrait"
+  },
+  {
+   "id": "venusX14",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of RADIO ORB (ラジオ玉) variants for Venus: twelve different floating orbs in a 4 by 3 grid, each about the same size: a pearl orb with a tiny brass antenna, a pastel marble with a swirl, a small radio-shaped orb with a speaker grille, an orb with soft cloud puff wings, an orb in a brass ring, an orb with a tiny pennant, a split two-tone orb, an orb with a dotted pattern, an orb with a small ribbon, a glossy lilac orb with a tiny star mark, an orb with a mini mushroom on top, an orb on a small cloud saucer. Pastel, matte, no text, no glow. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "radio orb variants 4x3"
+  },
+  {
+   "id": "venusX15",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of a ROCKET landing on Venus: a small cute pastel rocket (soft cream body, rose nose, brass fins, round porthole) coming down gently onto a round cloud landing pad on the soft cloud ground of Venus, puffs of cloud around the legs (no fire, no glow, soft cloud puffs only), the cloud town with a mushroom DJ booth and pennant poles in the distance, soft layered apricot and lilac sky. No animals, no people. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "rocket landing scene on Venus"
+  },
+  {
+   "id": "venusX16",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET mixing the approved mushroom house of the FIRST reference picture with the cute pastel DJ booth of the SECOND reference picture: three variants of a combined 'DJ booth house': the house cap carries a small console and two turntables on its top deck with a brass rail and the arched door still on the stem, with a mic arm and speaker grille at the side. Three variants side by side, same scale, plain cream ground, no animals. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusM3",
+    "@venusD2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "booth+house hybrid, 3 variants (owner mixed-pattern request)"
   }
  ]
 }
