@@ -26,6 +26,8 @@ import { openBluena } from '@/lib/bluena/api';
 import { voiceText } from '@/lib/saturnplay/voiceText';
 import { BEND, bendY } from '@/components/meadow/look';
 import { createCourseWorld, ROAD_Y } from './courseWorld';
+import { createSaturnTextures, pickTier, rememberTier } from './saturnTextures';
+import { DPR_CAP, createProbe, lowerTier, pushFrame } from '@/lib/saturnplay/perfTier';
 import { createOrbField } from './orbField';
 import { loadTrikeRider } from './trike';
 import { createWingsMesh } from './wingsMesh';
@@ -50,9 +52,9 @@ export function CourseScene(p: CourseSceneProps) {
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-    const skyTex = new THREE.TextureLoader().load(p.skyUrl ?? '/saturn/saturn-sky.webp'); skyTex.colorSpace = THREE.SRGBColorSpace; skyTex.anisotropy = 4; skyTex.wrapS = THREE.RepeatWrapping;
+    const tx = createSaturnTextures(pickTier(), { maxAnisotropy: renderer.capabilities.getMaxAnisotropy() }); // the Tier A art through the shared module
     const course = courseOf(p), prof = buildSpeedProfile(course), courseId = p.courseId ?? (p.host ? 'host:' + p.host : `${p.genre ?? 'seed'}:${p.variant ?? p.seed ?? 0}`);
-    const world = createCourseWorld(course, p.genre ?? null, skyTex); const camera = new THREE.PerspectiveCamera(CAM.chase.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
+    const world = createCourseWorld(course, p.genre ?? null, tx); const camera = new THREE.PerspectiveCamera(CAM.chase.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
     const tr = loadTrikeRider(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); tr.root.rotation.order = 'YXZ'; world.scene.add(tr.root);
     const wings = createWingsMesh(); tr.lean.add(wings.group); // the wings exist only in flight / take-off / landing: hidden at u = 0 (zero draw cost)
     const bluena = createBluenaFollower({ light: false }); world.scene.add(bluena.group); setShowBluena(true);
@@ -109,7 +111,7 @@ export function CourseScene(p: CourseSceneProps) {
       G.uiAt += dt; if (G.uiAt > 0.08 || ev.picked) { G.uiAt = 0; pushUi(ev.dry); }
     };
     const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
-    let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
+    let prev = performance.now(); const probe = createProbe(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const raw = (now - prev) / 1000, dt = Math.min(0.05, Math.max(0, raw)); prev = now; if (pushFrame(probe, raw) === 'down') { const lo = lowerTier(tx.tier); if (lo) { tx.setTier(lo); rememberTier(lo); renderer.setPixelRatio(Math.min(dpr, DPR_CAP[lo])); resize(); } } tick(dt); draw(); }; /* the FPS probe steps the texture tier and the pixel ratio DOWN on slow frames (never up) */
     if (!p.manual) raf = requestAnimationFrame(loop); else { tick(1 / 60); draw(); }
     // ---- input: tap the left / right third of the lower half or swipe = lane; up-swipe = jump; hold = coast; tap an orb = lane assist ----
     let down: { x: number; y: number } | null = null; let holdTimer = 0; let moved = false; const rect = () => el.getBoundingClientRect();
@@ -136,7 +138,7 @@ export function CourseScene(p: CourseSceneProps) {
       stats: () => ({ top: (() => { const l: [string, number][] = []; world.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; const n = (g.index ? g.index.count : g.attributes.position.count) / 3; l.push([m.name || m.type, Math.round(n * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1))]); } }); return l.sort((a, b) => b[1] - a[1]).slice(0, 14); })(), ...stats, orbs: orbs.stats(), draws: renderer.info.render.calls, tris: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, dpr }),
       log: () => (p.source as unknown as { log?: unknown }).log ?? null, flush: () => new Promise((r) => setTimeout(r, 30)),
     };
-    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); bluena.dispose(); tr.dispose(); wings.dispose(); orbs.dispose(); world.dispose(); skyTex.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
+    return () => { disposed = true; cancelAnimationFrame(raf); window.clearTimeout(holdTimer); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); window.removeEventListener('pointercancel', onCancel); stopAudio(); bluena.dispose(); tr.dispose(); wings.dispose(); orbs.dispose(); world.dispose(); tx.dispose(); renderer.dispose(); cv.remove(); delete w.__saturn; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);

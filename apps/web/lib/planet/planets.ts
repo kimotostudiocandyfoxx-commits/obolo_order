@@ -207,7 +207,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   },
   venus: {
     id: 'venus', planetColor: 'coral', nameJa: '金星', nameEn: 'Venus', kind: 'radio', consumedAt: 'later', kindJa: 'ラジオ', magic: 'ラジオ魔法',
-    home: { name: 'マイドーム', oshiName: '推しドーム' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'cloudseat', heroKeep: true },
+    home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'cloudseat', heroKeep: true },
     sample: SONG_SAMPLE,
     // placeholder words (design/spec/planet-venus.md §2, owner OK 12/19): the antenna pennants, rooms and seat Showtime read this one list
     oshiWords: ['深夜ラジオ', '恋バナ', 'お悩み相談', '雑談', '推し語り', '怖い話', '勉強ラジオ', 'おやすみ'],

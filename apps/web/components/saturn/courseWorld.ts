@@ -8,6 +8,7 @@ import { genreOf, type GenreId } from '@/lib/saturnplay/config';
 import { COURSE, type Course } from '@/lib/saturnplay/course/generate';
 import { nearestS, normalAt, posAt, sampleAt, tangentAt } from '@/lib/saturnplay/course/frame';
 import { createSky, updateSky } from './world';
+import { LABEL_OF_GENRE, cellRect, type SaturnTextures } from './saturnTextures';
 
 const ROAD_Y = 0.3;
 const mk = (w: number, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')!] as const; };
@@ -50,8 +51,8 @@ export function labelTexture(genre: GenreId | null): THREE.CanvasTexture {
 const sandTex = (): THREE.CanvasTexture => { const [c, g] = mk(256); const r = rng(5); g.fillStyle = '#fbeed0'; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 700; i++) { const x = r() * 256, y = r() * 256, l = 10 + r() * 30, a = (r() - 0.5) * 0.5; g.strokeStyle = r() < 0.5 ? 'rgba(214,170,110,0.16)' : 'rgba(255,255,255,0.35)'; g.lineWidth = 1 + r() * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); } return tex(c, [70, 70], 4); };
 
 /** a strip along the course: for every sample (closed ring unless `ends`), the profile points (d right-positive, y above the road top) become vertices; consecutive samples and profile points make quads */
-type Prof = { d: number; y: number; hex?: string }[];
-function ribbon(c: Course, prof: Prof, o: { uv?: boolean; tile?: number; yOff?: number; flip?: boolean } = {}): THREE.BufferGeometry {
+export type Prof = { d: number; y: number; hex?: string }[];
+export function ribbon(c: Course, prof: Prof, o: { uv?: boolean; tile?: number; yOff?: number; flip?: boolean } = {}): THREE.BufferGeometry {
   const n = c.n, P = prof.length, rows = o.uv ? n + 1 : n, pos = new Float32Array(rows * P * 3), col = new Float32Array(rows * P * 3), uv = new Float32Array(rows * P * 2), idx: number[] = [];
   const cc = prof.map((p) => new THREE.Color(p.hex ?? '#ffffff'));
   for (let i = 0; i < rows; i++) {
@@ -68,10 +69,10 @@ export type CourseWorld = {
   update(time: number, cam: THREE.PerspectiveCamera, focus: { x: number; z: number }): void; dipGate(): void; dispose(): void;
 };
 
-export function createCourseWorld(c: Course, genre: GenreId | null, skyTex: THREE.Texture | null): CourseWorld {
+export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTextures | null): CourseWorld {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf6d6bf, 45, 230); scene.fog = fog; scene.background = new THREE.Color(0xf6d6bf);
   scene.add(new THREE.HemisphereLight(0xfff3e6, 0xe9c9a6, 1.9)); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(sun);
-  const sky = createSky(skyTex); scene.add(sky);
+  const sky = createSky(tx ? tx.sky : null, !!tx); scene.add(sky); // the Tier A sky strip through the shared module (saturnTextures.ts)
   const group = new THREE.Group(); group.name = 'course'; scene.add(group); const tint = (genre ? genreOf(genre)?.hex : null) ?? '#cfc8e8'; const disposables: { dispose(): void }[] = [];
   const own = <T extends { dispose(): void }>(x: T): T => { disposables.push(x); return x; };
   // the ribbon: road top (textured) 7.8 wide; its tile is chosen so the texture repeats a whole number of times round the lap (no seam)
@@ -115,14 +116,20 @@ export function createCourseWorld(c: Course, genre: GenreId | null, skyTex: THRE
     const pivot = new THREE.Group(); pivot.position.set(px, 0, 0); m.position.set(-px, 0, 0); pivot.add(m); gate.add(pivot); gate.userData.pivot = pivot; gate.scale.x = 1;
   }
   // the label in the infield
-  if (c.label.mode === 'infield') { const lm = new THREE.Mesh(new THREE.CircleGeometry(c.label.r, 48).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(labelTexture(genre)), polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 'label'))); lm.position.set(c.label.cx, ROAD_Y + 0.05, c.label.cz); lm.name = 'label'; lm.frustumCulled = false; group.add(lm); }
+  if (c.label.mode === 'infield') {
+    // the label: the Tier A label disc (atlas cell by genre, alpha-cut) under a smaller canvas plate with the genre word + glyph
+    const lg = new THREE.CircleGeometry(c.label.r, 48).rotateX(-Math.PI / 2); if (tx) { const [u0, v0, du, dv] = cellRect(2, 2, LABEL_OF_GENRE[genre ?? 'food']), uv = lg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv); }
+    const lm = new THREE.Mesh(lg, own(bend(new THREE.MeshLambertMaterial(tx ? { map: tx.labels, alphaTest: 0.5, transparent: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 } : { map: own(labelTexture(genre)) }), 'label'))); lm.position.set(c.label.cx, ROAD_Y + 0.05, c.label.cz); lm.name = 'label'; lm.frustumCulled = false; group.add(lm);
+    if (tx) { const pm = new THREE.Mesh(new THREE.CircleGeometry(c.label.r * 0.62, 40).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(labelTexture(genre)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'labelplate'))); pm.position.set(c.label.cx, ROAD_Y + 0.07, c.label.cz); pm.name = 'labelPlate'; pm.frustumCulled = false; group.add(pm); }
+  }
   // the ground (sand dunes, flat near the road) and a few mesas well away from it
   const gN = 64, gS = 700; const gg = new THREE.PlaneGeometry(gS, gS, gN, gN); gg.rotateX(-Math.PI / 2); const gp = gg.attributes.position; const gc = new Float32Array(gp.count * 3), k = new THREE.Color(), a = new THREE.Color('#fbe9bd'), b = new THREE.Color('#f0cf93'), dd = new THREE.Color('#e3c9dd');
   for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i); const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 90) / 180)); k.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.03 + z * 0.02)).lerp(dd, far * 0.5); gc[i * 3] = k.r; gc[i * 3 + 1] = k.g; gc[i * 3 + 2] = k.b; gp.setY(i, -0.02); }
-  gg.setAttribute('color', new THREE.BufferAttribute(gc, 3)); const ground = new THREE.Mesh(gg, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true, map: own(sandTex()) }), 'ground'))); ground.name = 'ground'; ground.frustumCulled = false; scene.add(ground);
-  const rockG = new THREE.CylinderGeometry(0.62, 1, 1, 7, 2); { const pp = rockG.attributes.position; const r = rng(3); for (let i = 0; i < pp.count; i++) { const kk = 0.82 + r() * 0.36; pp.setX(i, pp.getX(i) * kk); pp.setZ(i, pp.getZ(i) * kk); } rockG.translate(0, 0.5, 0); }
+  gg.setAttribute('color', new THREE.BufferAttribute(gc, 3)); if (tx) tx.sandA.repeat.set(gS * 55 / 440, gS * 55 / 440); /* the home's density: 55 repeats over 440 u */
+  const ground = new THREE.Mesh(gg, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true, map: tx ? tx.sandA : own(sandTex()) }), 'ground'))); ground.name = 'ground'; ground.frustumCulled = false; scene.add(ground);
+  const rockG = new THREE.CylinderGeometry(0.62, 1, 1, 7, 2); { const pp = rockG.attributes.position; const r = rng(3); for (let i = 0; i < pp.count; i++) { const kk = 0.82 + r() * 0.36; pp.setX(i, pp.getX(i) * kk); pp.setZ(i, pp.getZ(i) * kk); } rockG.translate(0, 0.5, 0); if (tx) { const [u0, v0, du, dv] = cellRect(3, 2, 0), uv = rockG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv); } }
   const spots: { x: number; z: number; s: number }[] = []; { const r = rng(c.seed % 9973 + 11); let tries = 0; while (spots.length < 22 && tries++ < 400) { const x = (r() - 0.5) * 520, z = (r() - 0.5) * 520, s = 0.5 + r() * 0.9, rad = 10 + s * 8; if (nearestS(c, x, z).dist < 26 + rad + 8) continue; spots.push({ x, z, s }); } }
-  const rocks = new THREE.InstancedMesh(own(rockG), own(bend(new THREE.MeshLambertMaterial({ color: 0xffffff }), 'mesa')), Math.max(1, spots.length)); const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), cc = new THREE.Color(), rr = rng(7);
+  const rocks = new THREE.InstancedMesh(own(rockG), own(bend(new THREE.MeshLambertMaterial(tx ? { color: 0xeadcd4, map: tx.strata } : { color: 0xffffff }), 'mesa')), Math.max(1, spots.length)); const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), cc = new THREE.Color(), rr = rng(7);
   spots.forEach((s, i) => { const h = 10 + s.s * 16, w = 10 + s.s * 8; mm.compose(new THREE.Vector3(s.x, -1, s.z), q.setFromEuler(new THREE.Euler(0, rr() * 6, 0)), new THREE.Vector3(w, h, w)); rocks.setMatrixAt(i, mm); cc.set(rr() < 0.5 ? '#d8946c' : '#e2a981').offsetHSL(0, 0, (rr() - 0.5) * 0.06); rocks.setColorAt(i, cc); }); rocks.count = spots.length; rocks.name = 'mesas'; rocks.frustumCulled = false; scene.add(rocks);
   let dip = 0; let gateT = 0;
   return {
