@@ -80,13 +80,13 @@ const THICK = 0.4, TOP = 2.9;
 export function bridgeSpec(p: Plate): BridgeSpec {
   const my = p.kind === 'my';
   const plinthH = my ? 1.6 : 2.2, zRampTop = p.R + 0.2, inner = p.rMid - p.laneW * 1.5;
-  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + (my ? 7 : 6), zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 6.2 : 3.6, rail: 0.55, zoneHalf: 0.62 };
+  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + 10, zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 6.2 : 3.6, rail: 0.55, zoneHalf: 0.62 };
 }
 /** the specs of every record, by plate id */
 export const BRIDGES: Record<string, BridgeSpec> = Object.fromEntries(ALL_PLATES.map((p) => [p.id, bridgeSpec(p)]));
 /** deck TOP height at local z (sand 0.04 at the foot, the ramp, the flat span, the descent, the plinth top at the door) */
 export function deckYAt(b: BridgeSpec, z: number): number {
-  if (z >= b.zFoot) return 0.04; if (z >= b.zRampTop) return b.top - (b.top - 0.04) * ((z - b.zRampTop) / (b.zFoot - b.zRampTop));
+  if (z >= b.zFoot) return 0.04; if (z >= b.zRampTop) { const t = (z - b.zRampTop) / (b.zFoot - b.zRampTop); return b.top - (b.top - 0.04) * t * t * (3 - 2 * t); /* a smoothstep: flat where it meets the deck, flat where it meets the sand (owner 2026-12-30: the foot must start ON the ground) */ }
   if (z >= b.zDescent) return b.top; if (z > b.zLand) return b.plinthTop + (b.top - b.plinthTop) * ((z - b.zLand) / (b.zDescent - b.zLand)); return b.plinthTop;
 }
 export function halfWAt(b: BridgeSpec, z: number): number { const k = Math.max(0, Math.min(1, (z - b.zPlinth) / (b.zFoot - b.zPlinth))); return (b.wHouse + (b.wRamp - b.wHouse) * k) / 2; }
@@ -100,7 +100,7 @@ export const deckHeightAt = (x: number, z: number, pad = 0.4): number | null => 
 export const bridgeZoneOf = (plateId: string) => ({ center: Math.PI / 2, half: BRIDGES[plateId]?.zoneHalf ?? 0.62 });
 export const inZoneOf = (plateId: string, theta: number, pad = 0): boolean => { const z = bridgeZoneOf(plateId); let d = (theta - z.center) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return Math.abs(d) <= z.half + pad; };
 /** the way to a record's door: a leading point on the sand 4 u beyond the ramp foot on the centre line, then straight along the centre line up the bridge to the door */
-export const doorRoute = (plateId: string): { x: number; z: number }[] => { const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId]; return [{ x: p.cx, z: p.cz + b.zFoot + 4 }, { x: p.cx, z: p.cz + b.zDoor }]; };
+export const doorRoute = (plateId: string): { x: number; z: number }[] => { const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId]; return [{ x: p.cx, z: p.cz + b.zFoot + 2.5 }, { x: p.cx, z: p.cz + b.zDoor }]; };
 /** the ceiling the chase camera must stay under while it is under / beside a deck (underside minus a margin); Infinity elsewhere */
 export function cameraCeiling(x: number, z: number): number { for (const p of ALL_PLATES) { const b = BRIDGES[p.id], lx = x - p.cx, lz = z - p.cz; if (lz >= b.zDescent - 0.5 && lz <= b.zRampTop + 2.5 && Math.abs(lx) <= halfWAt(b, lz) + 8) return b.top - b.thick - 0.25; /* the camera at the deck's own height would see its top edge-on as a wall: it ducks below the underside from 8 u before the deck */ } return Infinity; }
 

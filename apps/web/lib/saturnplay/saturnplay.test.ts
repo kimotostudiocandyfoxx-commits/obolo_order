@@ -111,7 +111,7 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
   });
   it('every record has the same kind of bridge (one parametrised piece): ramp starts just outside the rim, gentle slopes, the deck is above the lanes, the plinth is low and below the deck', () => {
     for (const p of ALL_PLATES) {
-      const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(7.01); // the ramp starts just outside the rim and is short
+      const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(10.01); expect(b.zFoot - b.zRampTop).toBeGreaterThanOrEqual(9.9); /* the ramp starts just outside the rim and is long and gentle (foot on the sand, owner 2026-12-30) */
       const rampSlope = Math.atan2(b.top - 0.04, b.zFoot - b.zRampTop), descSlope = Math.atan2(b.top - b.plinthTop, b.zDescent - b.zLand); expect(rampSlope).toBeLessThan((30 * Math.PI) / 180); expect(descSlope).toBeLessThan((36 * Math.PI) / 180);
       expect(b.plinthTop).toBeLessThan(b.top); expect(b.plinthH).toBeLessThanOrEqual(2.2); expect(b.top - b.thick).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.2); expect(deckYAt(b, b.zDoor)).toBeCloseTo(b.plinthTop, 5);
       expect(halfWAt(b, b.zPlinth) * 2).toBeCloseTo(b.wHouse, 5); expect(halfWAt(b, b.zFoot) * 2).toBeCloseTo(b.wRamp, 5);
@@ -293,3 +293,14 @@ describe('flag', () => {
   });
   it('wrapPi', () => { expect(wrapPi(Math.PI * 2.5)).toBeCloseTo(Math.PI / 2, 6); expect(wrapPi(-Math.PI * 2.5)).toBeCloseTo(-Math.PI / 2, 6); });
 });
+
+describe('favourite records: the race starts from the door too (owner 2026-12-30)', () => {
+  it('parked at a favourite cottage door, driving ONTO its record starts the race (plate mode, outer lane), never off the world', () => {
+    for (const p of [OSHI_PLATES[1], OSHI_PLATES[6]]) {
+      const s = createDrive(START_POS); driveToDoor(s, p); for (let i = 0; i < 60 * 40 && !s.at; i++) updateDrive(s, 1 / 60, ALL_PLATES); expect(s.at).toBe(p.id);
+      driveTo(s, p); let maxD = 0; for (let i = 0; i < 60 * 30 && s.mode !== 'plate'; i++) { updateDrive(s, 1 / 60, ALL_PLATES); maxD = Math.max(maxD, Math.hypot(s.x - p.cx, s.z - p.cz)); } expect(s.mode).toBe('plate'); expect(s.plateId).toBe(p.id); expect(maxD).toBeLessThan(p.R + 14);
+      let ended = false; for (let i = 0; i < 60 * 20; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode !== 'plate') ended = true; } expect(ended).toBe(false);
+    }
+  });
+});
+
