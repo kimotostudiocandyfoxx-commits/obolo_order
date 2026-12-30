@@ -7,7 +7,7 @@ import { createOrbPlan, pickScreen, pushOrbs, slotPos, stepOrbPlan, stopPlaying,
 import { MAX_SEC, SKIP_SEC, createResumeStore, dialToSec, nextSpeed, resumePoint, secToDial, skip } from './radioResume';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { PLANETS } from '@/lib/planet/planets';
-import { TIER_SETTINGS, tierOf } from '@/lib/perf/qualityTier';
+import { tierOf, venusSettings } from './tier';
 
 describe('venus config', () => {
   it('the 8 words are PLANETS.venus.oshiWords in the same order; the halls follow them', () => {
@@ -100,7 +100,7 @@ describe('radio orbs', () => {
     expect(p.orbs).toHaveLength(ORBS.max); expect(p.queue).toHaveLength(5); expect(new Set(p.orbs.map((o) => o.slot)).size).toBe(9);
     for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) { const a = slotPos(i), b = slotPos(j); expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(ORBS.size * 3.2); }
   });
-  it('the tier limits the count', () => { const p = createOrbPlan(TIER_SETTINGS.low.orbs); pushOrbs(p, feed(12)); stepOrbPlan(p, 0.1); expect(p.orbs).toHaveLength(5); });
+  it('the tier limits the count', () => { const p = createOrbPlan(venusSettings('low').orbs); pushOrbs(p, feed(12)); stepOrbPlan(p, 0.1); expect(p.orbs).toHaveLength(5); });
   it('tap = plays at once; second tap = kept; nothing = not kept; a new pick stops the old one; the orb leaves after it ends', () => {
     const p = createOrbPlan(); pushOrbs(p, feed(9)); stepOrbPlan(p, 0.1); const [a, b] = p.orbs;
     expect(tapOrb(p, a.orb.workId)).toBe("picked"); expect(p.playing).toBe(a); stepOrbPlan(p, 1.3); expect(a.state).toBe('playing');
@@ -136,6 +136,6 @@ describe('fake feed and quality tier', () => {
   });
   it('the tier: ?tier forces, light mode is low, a small phone is mid, the rest high', () => {
     expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '?light=1' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(tierOf({ search: '?tier=high&light=1' })).toBe('high');
-    expect(TIER_SETTINGS.high.orbs).toBe(ORBS.max); expect(TIER_SETTINGS.low.groundStep).toBeGreaterThan(TIER_SETTINGS.high.groundStep);
+    expect(venusSettings('high').orbs).toBe(ORBS.max); expect(venusSettings('low').groundStep).toBeGreaterThan(venusSettings('high').groundStep); expect(venusSettings('low').maxDpr).toBe(1);
   });
 });

@@ -68,16 +68,16 @@ export const ALL_PLATES: Plate[] = [MY_PLATE, ...OSHI_PLATES];
 /** the trike starts parked on the sand south of My Record (z+ is toward the camera of the sky view) */
 export const START_POS = { x: 0, z: 29 };
 /** SHOWTIME on Saturn = a RECORD PLAYER (owner 2026-12-30): the sofa stands beside the tonearm's pivot on the sand at the right of My Record's bridge; normally the arm is RAISED; sitting swings it out and lowers the needle onto the outer lane ring, the plate turns slowly, and the voice orb that touches the needle plays by itself. */
-export const ARM = { /** pivot post on the sand (x, z); y of the pivot ball */ px: 7.6, pz: 24.2, py: 2.3 };
+export const ARM = { /** pivot post on the sand just outside the rim (x, z); y of the pivot ball. Owner 2026-12-30: a SHORT arm, the sofa right at the rim */ px: 14.7, pz: 9.5, py: 2.3 };
 /** the needle's landing point: the OUTER lane ring (u = -1) at this angle from the plate's centre (angle = atan2(z, x)) */
-export const NEEDLE = { angle: 1.25, r: 13, x: Math.cos(1.25) * 13, z: Math.sin(1.25) * 13, /** the tip's height when down (the plate top) */ y: 0.34 };
+export const NEEDLE = { angle: 0.3927, r: 13, x: Math.cos(0.3927) * 13, z: Math.sin(0.3927) * 13, /** the tip's height when down (the plate top) */ y: 0.34 };
 /** the arm's length on the ground plane (pivot -> needle) and its yaw (rotation.y that points the model's +z at the needle) */
 export const ARM_LEN = Math.hypot(NEEDLE.x - ARM.px, NEEDLE.z - ARM.pz);
 export const ARM_YAW = Math.atan2(NEEDLE.x - ARM.px, NEEDLE.z - ARM.pz);
 /** the sofa: right beside the pivot (on the far side from the ramp), facing the needle; the trike parks in front of it, also facing the needle */
-export const SEAT = { x: 10.8, z: 21.6, yaw: Math.atan2(-(NEEDLE.x - 10.8), -(NEEDLE.z - 21.6)) };
+export const SEAT = { x: 12.1, z: 15.3, yaw: Math.atan2(-(NEEDLE.x - 12.1), -(NEEDLE.z - 15.3)) };
 const sd = Math.hypot(NEEDLE.x - SEAT.x, NEEDLE.z - SEAT.z);
-export const SEAT_PARK = { x: SEAT.x + ((NEEDLE.x - SEAT.x) / sd) * 2.4, z: SEAT.z + ((NEEDLE.z - SEAT.z) / sd) * 2.4, heading: Math.atan2(NEEDLE.x - SEAT.x, NEEDLE.z - SEAT.z) };
+export const SEAT_PARK = { x: SEAT.x + ((NEEDLE.x - SEAT.x) / sd) * 2.2, z: SEAT.z + ((NEEDLE.z - SEAT.z) / sd) * 2.2, heading: Math.atan2(NEEDLE.x - SEAT.x, NEEDLE.z - SEAT.z) };
 
 /** top surface of every record plate above the sand */
 export const PLATE_TOP = 0.3;
@@ -126,4 +126,4 @@ export const inBridgeZone = (theta: number, pad = 0): boolean => inZoneOf('my', 
 export const ROAD = { x: 0, zStart: MYB.zFoot - 1, zDoor: MYB.zDoor, width: MYB.wHouse } as const;
 export const HOUSE_ROUTE: readonly { x: number; z: number }[] = doorRoute('my');
 /** the way to the park spot: down the sand outside the ramp apron, then north past the pivot, then in from the west (never over the ramp, never through the sofa) */
-export const SEAT_ROUTE = [{ x: 5.8, z: 28.6 }, { x: 5.8, z: 21.2 }, { x: SEAT_PARK.x, z: SEAT_PARK.z }];
+export const SEAT_ROUTE = [{ x: 6.8, z: 27.0 }, { x: 8.6, z: 18.6 }, { x: SEAT_PARK.x, z: SEAT_PARK.z }];

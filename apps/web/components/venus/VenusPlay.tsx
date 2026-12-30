@@ -12,7 +12,7 @@ import { createRide, relocate, setTarget, stepRide, standUp } from '@/lib/venus/
 import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
 import { createOrbPlan, pickScreen, pushOrbs, stepOrbPlan, stopPlaying, tapOrb } from '@/lib/venus/orbPlan';
 import type { VenusSource } from '@/lib/venus/types';
-import { tierSettings, qualityTier } from '@/lib/perf/qualityTier';
+import { venusTierSettings, venusTier } from '@/lib/venus/tier';
 import { reportGlOk } from '@/lib/gl/report';
 import { createAnimalFig } from '@/components/moon3d/animalHero';
 import { HERO_FIG_H } from '@/components/moon3d/animalHero';
@@ -38,7 +38,7 @@ export function VenusPlay(p: VenusPlayProps) {
   const [ui, setUi] = useState<Ui>({ mode: 'ride', hall: null, title: null, genre: null, phase: 'none', progress: 0, kept: false, toast: null, reduced: !!p.reducedMotion, ready: false, lieK: 0, empty: false });
   const api = useRef<{ press: (k: string, a?: unknown) => void } | null>(null);
   useEffect(() => {
-    const el = host.current!; let disposed = false; let raf = 0; const tierS = tierSettings();
+    const el = host.current!; let disposed = false; let raf = 0; const tierS = venusTierSettings();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
@@ -139,7 +139,7 @@ export function VenusPlay(p: VenusPlayProps) {
     if (p.manual) w.__venusScene = world.scene;
     const api2: VenusApi = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(); },
-      state: () => ({ mode: ride.mode, hall: ride.hall, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, boardK: ride.boardK, lieK: ride.lieK, orbs: plan.orbs.map((o) => ({ id: o.orb.workId, slot: o.slot, state: o.state, kept: o.kept })), playing: plan.playing?.orb.workId ?? null, kept: [...plan.keptIds], riderReady: !!board.rider, board: board.kind(), fig: !!fig?.loaded(), tier: qualityTier(), stage: world.stage, look: { yaw: look.yaw, pitch: look.pitch }, log: plan.log.slice(-6) }),
+      state: () => ({ mode: ride.mode, hall: ride.hall, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, boardK: ride.boardK, lieK: ride.lieK, orbs: plan.orbs.map((o) => ({ id: o.orb.workId, slot: o.slot, state: o.state, kept: o.kept })), playing: plan.playing?.orb.workId ?? null, kept: [...plan.keptIds], riderReady: !!board.rider, board: board.kind(), fig: !!fig?.loaded(), tier: venusTier(), stage: world.stage, look: { yaw: look.yaw, pitch: look.pitch }, log: plan.log.slice(-6) }),
       stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), board: board.tris(), booth: world.booth ? { tris: Math.round(world.booth.tris), draws: world.booth.draws } : null, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
       go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { ride.x = x; ride.z = z; if (h !== undefined) ride.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const h = (id ? hallById(id) : MY_HALL) as Hall; ride.x = h.cx; ride.z = h.cz + h.R + 6; ride.heading = Math.PI; ride.target = null; setTarget(ride, h.cx, h.cz); },

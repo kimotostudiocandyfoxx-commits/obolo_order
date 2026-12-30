@@ -51,3 +51,13 @@ describe('Mercury glasses fit (rev 5)', () => {
     expect(GLASSES_TUNE.jupiter.scale).toBeUndefined(); expect(GLASSES_TUNE.moon.scale).toBeUndefined(); // the other forms are unchanged
   });
 });
+
+describe('the rider is not part of the fit box', () => {
+  it('a body mesh under a node named rider is ignored (the eye line does not move when a rider is added first)', async () => {
+    const THREE = await import('three'); const { attachGlasses } = await import('./glasses');
+    const mk = (withRider: boolean) => { const root = new THREE.Group(); const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 12), new THREE.MeshBasicMaterial()); root.add(body); if (withRider) { const r = new THREE.Group(); r.name = 'rider'; const m = new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.2, 0.4), new THREE.MeshBasicMaterial()); m.position.y = 0.9; r.add(m); root.add(r); } root.updateMatrixWorld(true); return { root, g: attachGlasses(root, 'jupiter') }; };
+    const a = mk(false), b = mk(true);
+    const ya = new THREE.Box3().setFromObject(a.g!).getCenter(new THREE.Vector3()).y, yb = new THREE.Box3().setFromObject(b.g!).getCenter(new THREE.Vector3()).y;
+    expect(Math.abs(ya - yb)).toBeLessThan(1e-3);
+  });
+});

@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { ALL_HALLS, MY_HALL, OSHI_HALLS, OSHI_RING_R, VENUS_GENRES } from '@/lib/venus/config';
 import { bowlDepthAt, groundHeight } from '@/lib/venus/bowl';
 import { buildBooth, buildSmallBooths, type Booth } from './booth';
-import { qualityTier, TIER_SETTINGS, type QualityTier } from '@/lib/perf/qualityTier';
+import type { QualityTier } from '@/lib/perf/qualityTier';
+import { venusSettings, venusTier } from '@/lib/venus/tier';
 
 /**
  * The world of Venus, procedural and matte (¥0): warm sunset cloud terraces with the 8+1 bowls cut in, a low cloud skyline, a ring of antenna poles with pennant strings, the booths.
@@ -81,7 +82,7 @@ function wordFlags(): { mesh: THREE.Mesh; tex: THREE.CanvasTexture } {
 }
 
 export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): VenusWorld {
-  const tier = o.tier ?? qualityTier(); const S = TIER_SETTINGS[tier]; const scene = new THREE.Scene(); const fog = new THREE.Fog('#f8d5bc', 70, 300); scene.fog = fog;
+  const tier = o.tier ?? venusTier(); const S = venusSettings(tier); const scene = new THREE.Scene(); const fog = new THREE.Fog('#f8d5bc', 70, 300); scene.fog = fog;
   const rand = mul(20261230);
   const sky = skyDome(); scene.add(sky);
   const hemi = new THREE.HemisphereLight('#fff3e6', '#d7a891', 1.25); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff0e4', 0.95)); const sun = new THREE.DirectionalLight('#fff0d4', 3.3); sun.position.set(-70, 22, 40); scene.add(sun);

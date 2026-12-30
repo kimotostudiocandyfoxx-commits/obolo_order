@@ -11,9 +11,10 @@ import { createWings, flightPose, setWings, stepWings, type WingState } from '@/
 import { createWingsMesh } from './wingsMesh';
 import { roadTexture } from './courseWorld';
 import type { TrikeRider } from './trike';
+import { cellRect, type SaturnTextures } from './saturnTextures';
 
 export type AddonPhase = 'idle' | 'toRamp' | 'takeoff' | 'flight' | 'landing';
-export type AddonCtx = { scene: THREE.Scene; host: HTMLElement; tr: TrikeRider; drive: DriveState; camera: THREE.PerspectiveCamera; bluena: THREE.Group; reduced: () => boolean; /** the take-off ended: the host mounts the sky (P3); in the lab the flight just hovers */ onTakeoffDone?: () => void; onLanded?: () => void };
+export type AddonCtx = { /** the shared Tier A textures of the host scene (strata for the cliff wall) */ tx?: SaturnTextures; /** start with the landing cutscene on this ramp (coming back from the sky) */ landing?: 'left' | 'centre' | 'right'; scene: THREE.Scene; host: HTMLElement; tr: TrikeRider; drive: DriveState; camera: THREE.PerspectiveCamera; bluena: THREE.Group; reduced: () => boolean; /** the take-off ended: the host mounts the sky (P3); in the lab the flight just hovers */ onTakeoffDone?: () => void; onLanded?: () => void };
 const col = (g: THREE.BufferGeometry, hex: THREE.ColorRepresentation) => { const k = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = k.r; a[i * 3 + 1] = k.g; a[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
 const plain = (g: THREE.BufferGeometry) => { const n = g.index ? g.toNonIndexed() : g; if (!n.attributes.uv) n.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count * 2), 2)); return n; };
 
@@ -40,13 +41,16 @@ export function buildRamp(r: RampSpec, roadTex: THREE.Texture): THREE.Group {
   g.position.set(r.at.x, 0, r.at.z); g.rotation.y = r.heading; return g;
 }
 /** the cliff: the ground beyond the edge falls away (the dunes' vertices are pulled down), a cream rail with brass posts runs along the edge except at the three ramp mouths, a sea of soft clouds lies far below */
-function buildCliff(scene: THREE.Scene): { group: THREE.Group; dispose(): void } {
+function buildCliff(scene: THREE.Scene, tx?: SaturnTextures): { group: THREE.Group; dispose(): void } {
   const group = new THREE.Group(); group.name = 'cliff'; const own: { dispose(): void }[] = [];
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.name === 'dunes' && m.isMesh) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); if (r > CLIFF.edge) p.setY(i, p.getY(i) - Math.min(60, (r - CLIFF.edge) * 4 + 6)); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
     if ((m.name === 'mesas' || m.name === 'cypress') && (m as THREE.InstancedMesh).isInstancedMesh) { const im = m as THREE.InstancedMesh, mat = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, mat); mat.decompose(pos, q, sc); if (Math.hypot(pos.x, pos.z) > CLIFF.edge - 22) { sc.set(0, 0, 0); mat.compose(pos, q, sc); im.setMatrixAt(i, mat); } } im.instanceMatrix.needsUpdate = true; }
   });
+  // the cliff WALL: a vertical ring face (mesa strata) from the edge down into the clouds, so the drop reads as a cliff, not a stretched slope
+  { const wg = new THREE.CylinderGeometry(CLIFF.edge + 0.5, CLIFF.edge + 0.5, 40, 96, 1, true).translate(0, -20, 0); const uv = wg.attributes.uv; const [u0, v0, du, dv] = cellRect(3, 2, 1); for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + ((uv.getX(i) * 24) % 1) * du, v0 + uv.getY(i) * dv);
+    const wm = new THREE.MeshLambertMaterial({ color: tx ? 0xeadcd4 : 0xd8b48c, map: tx?.strata ?? null, side: THREE.BackSide }); const wall = new THREE.Mesh(wg, bend(wm, 'cliffwall')); wall.name = 'cliffWall'; wall.frustumCulled = false; group.add(wall); own.push(wg, wm); }
   // the rail: an arc of cream lip + brass posts, broken at the ramps
   const cream: THREE.BufferGeometry[] = [], brass: THREE.BufferGeometry[] = []; const N = 160, R = CLIFF.edge - 1.4;
   for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R; if (RAMPS.some((q) => { const dx = x - q.at.x, dz = z - q.at.z, l = dx * q.dir.x + dz * q.dir.z, lat = -dx * q.dir.z + dz * q.dir.x; return l > -20 && Math.abs(lat) < RAMP.width / 2 + 2.5; })) continue;
@@ -70,7 +74,7 @@ export type TakeoffAddon = {
 const T = { go: 'とびたつ' };
 export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
   const tex = roadTexture('#cfc8e8', 9); tex.wrapS = THREE.ClampToEdgeWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(1, 1);
-  const cliff = buildCliff(c.scene); const ramps = RAMPS.map((r) => buildRamp(r, tex)); for (const g of ramps) c.scene.add(g);
+  const cliff = buildCliff(c.scene, c.tx); const ramps = RAMPS.map((r) => buildRamp(r, tex)); for (const g of ramps) c.scene.add(g);
   const wings = createWingsMesh(); c.tr.lean.add(wings.group); const ws: WingState = createWings(false);
   let phase: AddonPhase = 'idle'; let t = 0; let ramp: RampSpec = RAMPS[1]; let flightT = 0; let pose: CutPose | null = null; let veil = 0; let hover = { x: 0, z: 0, y: 0, h: 0 }; let flap = 0; let softStop = false;
   // DOM: the とびたつ pill (above the main buttons) and the veil
@@ -79,6 +83,7 @@ export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
   const btn = document.createElement('button'); btn.dataset.ui = '1'; btn.dataset.testid = 'takeoff'; btn.setAttribute('data-testid', 'takeoff'); btn.textContent = T.go; btn.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(28px, env(safe-area-inset-bottom)) + 70px);z-index:4;pointer-events:auto;border-radius:9999px;padding:8px 22px;font:700 16px "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;background:rgba(255,250,236,0.94);color:#6a5384;border:2px solid #e8d3a0;box-shadow:0 6px 18px rgba(90,60,120,0.25)'; c.host.appendChild(btn);
   const startTakeoff = () => { if (phase !== 'idle') return; const d = c.drive; if (d.mode === 'plate') return; ramp = nearestRamp(d.x, d.z); const a = rampWorld(ramp, -30), b = rampWorld(ramp, TAKEOFF.startL); d.at = null; d.goal = null; d.goalPlate = null; d.leaveReq = false; d.routeTag = 'ramp'; d.mode = 'roam'; d.route = [...routeAround({ x: d.x, z: d.z }, a), b]; phase = 'toRamp'; };
   btn.addEventListener('click', startTakeoff);
+  if (c.landing) queueMicrotask(() => api.land(c.landing));
   const place = (p: CutPose, rr: RampSpec, reverse: boolean) => {
     const w = rampWorld(rr, p.l), y = 0.3 + p.y; BEND.uFocus.value.set(w.x, w.z); /* the ground bend is centred on the trike during the cutscenes */ const h = reverse ? rr.heading + Math.PI : rr.heading; const fp = flightPose(0, 0); void fp;
     c.tr.root.position.set(w.x, y + bendY(w.x, w.z), w.z); c.tr.root.rotation.set(reverse ? -p.pitch * -1 : p.pitch, h, 0, 'YXZ'); hover = { x: w.x, z: w.z, y, h };
@@ -88,7 +93,7 @@ export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
     const fx = Math.sin(h), fz = Math.cos(h), back = 6.4 + 9 * pull, up = 3.0 + 6 * pull; cp.position.set(w.x - fx * back, y + up + bendY(w.x, w.z), w.z - fz * back); cp.lookAt(w.x + fx * 9.5, y + 1.4 + 2.0 * pull, w.z + fz * 9.5); const fov = 62 - 10 * pull; if (Math.abs(cp.fov - fov) > 1e-3) { cp.fov = fov; cp.updateProjectionMatrix(); }
   };
   const bluenaTo = (w: { x: number; z: number }, y: number, h: number, dt: number) => { const fx = Math.sin(h), fz = Math.cos(h), rx = -Math.cos(h), rz = Math.sin(h); const tgt = new THREE.Vector3(w.x - fx * 1.9 + rx * 1.7, y + 2.6 + bendY(w.x, w.z), w.z - fz * 1.9 + rz * 1.7); c.bluena.position.lerp(tgt, 1 - Math.exp(-6 * dt)); };
-  return {
+  const api: TakeoffAddon = {
     phase: () => phase, takeoff: startTakeoff,
     land(id) { ramp = RAMPS.find((r) => r.id === id) ?? RAMPS[1]; phase = 'landing'; t = 0; const d = c.drive; d.mode = 'parked'; d.speed = 0; d.route = null; d.routeTag = null; ws.u = 1; ws.target = 1; },
     after(dt, cam) {
@@ -112,4 +117,5 @@ export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
     state: () => ({ phase, t, ramp: ramp.id, u: ws.u, veil, softStop, pose, wingsVisible: wings.group.visible, ramps: RAMPS.map((r) => r.id), landing: LANDING.secs, takeoffSecs: TAKEOFF.secs }),
     dispose() { btn.remove(); veilEl.remove(); css.remove(); c.host.removeAttribute('data-xp'); cliff.dispose(); for (const g of ramps) { c.scene.remove(g); g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); } wings.dispose(); tex.dispose(); },
   };
+  return api;
 }

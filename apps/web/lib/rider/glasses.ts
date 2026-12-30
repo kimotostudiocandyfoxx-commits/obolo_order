@@ -21,7 +21,8 @@ export const GLASSES_ASSET = '/lab/rider/bati-glasses.glb';
 let assetP: Promise<THREE.Group> | null = null;
 /** the cleaned asset (scripts/profileart/rider/glasses-clean.mjs): one mesh, 2.9 k triangles, 512 px texture, width 1.0, origin = the middle of the lens plane, +z = front, temple arms to -z */
 export const loadGlassesAsset = (url = GLASSES_ASSET) => (assetP ??= new GLTFLoader().loadAsync(url).then((g) => g.scene));
-const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap') return true; return false; };
+/** parts that are not the mount's body: the glasses / arms / cap themselves and the RIDER (a rider added before the glasses made the fit box as tall as the rider, so the eye line fell: owner 2026-12-30) */
+const underGlasses = (o: THREE.Object3D): boolean => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.name === 'batiGlasses' || p.name === 'batiArms' || p.name === 'batiCap' || p.name === 'rider') return true; return false; };
 const isBody = (m: THREE.Mesh) => !underGlasses(m) && !(m.geometry as THREE.BufferGeometry).type.includes('Plane') && (m.material as THREE.Material).side !== THREE.BackSide && m.visible;
 const GOLD = new THREE.Color('#d7a93c'), LENS = new THREE.Color('#17121a');
 
