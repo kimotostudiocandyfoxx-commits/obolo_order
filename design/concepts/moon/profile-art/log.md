@@ -720,3 +720,8 @@
 - 2026-12-29T23:47 saturn: 1 job(s) to make: saturnIN3; estimate ¥8.6; run cap ¥15; ledger ¥383.59; total cap ¥500
 - 2026-12-29T23:47 saturn: saturnIN3: image ok ¥9.35 (cost field 0.060326) 1536x1024, 478090 bytes (ledger ¥392.94)
 - 2026-12-29T23:47 saturn: run done: ¥9.4; ledger ¥392.94 of ¥500
+- 2026-12-30T01:49 saturn: 3 job(s) to make: saturnEX1, saturnEX2, saturnEX3; estimate ¥25.8; run cap ¥27; ledger ¥392.94; total cap ¥550
+- 2026-12-30T01:50 saturn: saturnEX1: image ok ¥9.32 (cost field 0.060151) 1536x1024, 521256 bytes (ledger ¥402.26)
+- 2026-12-30T01:51 saturn: saturnEX2: image ok ¥9.33 (cost field 0.060186) 1536x1024, 438914 bytes (ledger ¥411.59)
+- 2026-12-30T01:51 saturn: saturnEX3: skipped, run cap ¥27 would be exceeded (spent ¥18.7, est ¥8.6)
+- 2026-12-30T01:51 saturn: run done: ¥18.7; ledger ¥411.59 of ¥550
