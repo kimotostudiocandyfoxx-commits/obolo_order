@@ -28,6 +28,8 @@ for (const [a, d] of Object.entries(D)) out[a] = { ...T, ...d, gait: GAIT[a] ?? 
 const TUBEFIT = { wolf: { tubeCircleK: 1.0, tubeRLin: 1 }, dog: { tubeCircleK: 1.0, tubeRLin: 1 }, deer: { tubeCircleK: 1.0, tubeRLin: 1 }, koala: { tubeCircleK: 1.05, tubeRLin: 1 }, hamster: { tubeCircleK: 1.0, tubeRLin: 1 }, cat: { tubeCircleK: 1.0, tubeRLin: 1 }, rabbit: { tubeCircleK: 1.0, tubeRLin: 1 }, fox: { tubeCircleK: 1.0, tubeRLin: 1 } }; // owner: wolf is the reference (slender, straight sleeve in rest / T-pose / salute); all others follow it
 const SHX = { dog: 0.185, cat: 0.185, koala: 0.19, hamster: 0.185, rabbit: 0.16, wolf: 0.165, deer: 0.17, fox: 0.155 };
 // round 19: whole arm chain moved outward (sleeve root was 1-2 cm thin at dog / koala / deer; also frees the hood / badge)
+for (const a of ['hamster', 'rabbit', 'fox']) { out[a].linerFrontCut = 1.5; out[a].linerFrontY = 0.52; } /* round 20: liner top rows in front of the body hid the collar fur in the neck opening */
+out.deer.wallTMax = 0.0; /* round 20: rear end of the torso wall made a vertical sliver (side view hole) at the deer back armhole */
 const SHD = { dog: 0.01, koala: 0.015, deer: 0.02 }; /* elbow / wrist / tip x shift */
 const SHS = { dog: 0.01, koala: 0, deer: 0.04 }; /* shoulder x shift */
 const SHY = { dog: 0, koala: 0.03, deer: 0.015 }; /* round 19b: shoulder joint 3 cm higher (owner: dog / koala / deer shoulder still low + inside) */
