@@ -782,3 +782,6 @@
 - 2026-12-30T06:13 saturn: saturnVQmesaS1: image ok ¥9.50 (cost field 0.0613) 1536x1024, 320226 bytes (ledger ¥546.26)
 - 2026-12-30T06:13 saturn: saturnVQmesaS2: image ok ¥9.50 (cost field 0.061305) 1536x1024, 397050 bytes (ledger ¥555.76)
 - 2026-12-30T06:13 saturn: run done: ¥19.0; ledger ¥555.76 of ¥1150
+- 2026-12-30T06:18 venus: 1 job(s) to make: venusM1; estimate ¥8.6; run cap ¥14; ledger ¥193.55; total cap ¥260
+- 2026-12-30T06:18 venus: venusM1: image ok ¥8.68 (cost field 0.055968) 1536x1024, 324146 bytes (ledger ¥202.23)
+- 2026-12-30T06:18 venus: run done: ¥8.7; ledger ¥202.23 of ¥260
