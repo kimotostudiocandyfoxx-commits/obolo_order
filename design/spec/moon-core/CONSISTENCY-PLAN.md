@@ -435,3 +435,5 @@ A 28-member fictional cast with the NEW avatar, `GET /v1/me/around`, the test-ro
 
 ### 9.4 Person oshi (core done, 2026-12-29)
 Oshi includes people (ported from the old API's `follows`, comparison table in SEED-PLAN §9.2): migration `0025_member_oshi`, `/v1/me/oshi*`, `members[].relation` in `/v1/me/around`, Saturn home feed. Release list now 0020-0025. See `SEED-PLAN.md` section 9; the staging plan is section 10, the carry-over answer and the production smoke test are section 11.
+Decided 2026-12-29: scan cutoff day = today, Saturn keeps the recent-strangers lane, no oshi mark on the rider (SEED-PLAN.md, Decisions after section 11).
+Person oshi cap is 8888 (owner 2026-12-29), paged and single-query feeds: SEED-PLAN.md section 9.3.

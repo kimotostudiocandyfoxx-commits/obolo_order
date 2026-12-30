@@ -13,7 +13,7 @@ import { rows, uid } from '../chat/sql';
 import { effectiveFriendsOnly, mayEnter } from '../relation';
 import { mediaUrl } from '../works/mapping';
 import { collectWork, type BluenaCtx } from '../bluena/service';
-import { activeOshiIds } from '../oshi/service';
+import { oshiAmong, oshiVisibleSql, viewerSeesOshi } from '../oshi/service';
 import { composeRows, type OrbCandidate } from './compose';
 
 /**
@@ -95,7 +95,7 @@ const BAND_EDGES: readonly [number, number][] = [[0, 8 * 3600_000], [8 * 3600_00
  * seeded order (md5 of id + seed), so the pool is bounded AND every band is represented without any popularity input.
  */
 async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly SaturnGenreId[], now: Date, seed: string): Promise<Loaded> {
-  const oshiPeople = new Set(await activeOshiIds(c, viewerId));
+  const seesOshi = await viewerSeesOshi(c, viewerId);
   const since = new Date(now.getTime() - FLY_MS).toISOString();
   const nowIso = now.toISOString();
   const V = uid(viewerId);
@@ -110,8 +110,8 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
   const add = async (q: ReturnType<typeof sql>) => void (await rows<{ id: string }>(c.db, q)).forEach((r) => ids.add(r.id));
   // friends' voices (mutual only)
   await add(sql`${select} AND EXISTS (SELECT 1 FROM friendships f WHERE f.user_id = ${V} AND f.friend_id = w.owner_id AND f.status = 'mutual') ${hashed} LIMIT 300`);
-  // the people the viewer oshi'd (any genre: they are followed like friends); only those whose plaza the viewer may see now (activeOshiIds)
-  if (oshiPeople.size) await add(sql`${select} AND w.owner_id IN (${sql.join([...oshiPeople].map((p) => uid(p)), sql`, `)}) ${hashed} LIMIT 300`);
+  // the people the viewer oshi'd (any genre: they are followed like friends); one SQL subquery (oshiVisibleSql), never a loop over the people
+  if (seesOshi) await add(sql`${select} AND w.owner_id IN (${oshiVisibleSql(viewerId, now, c.testRows)}) ${hashed} LIMIT 300`);
   // the viewer's 推し genres, from anyone
   if (oshi.length) await add(sql`${select} AND w.genre IN (${sql.join(oshi.map((g) => sql`${g}`), sql`, `)}) ${hashed} LIMIT 300`);
   // recent strangers, per band; ぐち never comes this way
@@ -125,6 +125,7 @@ async function loadCandidates(c: SaturnCtx, viewerId: string, oshi: readonly Sat
 
   const wrows = await c.db.select().from(works).where(inArray(works.id, [...ids]));
   const owners = new Map((await c.db.select().from(users).where(inArray(users.id, [...new Set(wrows.map((w) => w.ownerId))]))).map((u) => [u.id, u]));
+  const oshiPeople = await oshiAmong(c, viewerId, [...owners.keys()]);
   const friendIds = new Set((await rows<{ friend_id: string }>(c.db, sql`SELECT friend_id FROM friendships WHERE user_id = ${V} AND status = 'mutual'`)).map((r) => r.friend_id));
   const vs = await c.db.select().from(workVersions).where(inArray(workVersions.workId, wrows.map((w) => w.id)));
   const verOf = new Map(vs.map((v) => [`${v.workId}:${v.version}`, v]));

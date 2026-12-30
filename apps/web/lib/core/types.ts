@@ -85,7 +85,8 @@ export type CoreAroundMember = {
 export type CoreAround = { planet: CorePlanet; members: CoreAroundMember[] };
 /** GET /v1/me/oshi (core-types OshiPeopleDto): the people the viewer follows, newest first (no counts; `friend` marks a friend who is also followed; `open` false = their plaza is closed to the viewer now, shown greyed). PUT / DELETE /v1/me/oshi/:userId follow / unfollow (idempotent; 403 FRIENDS_ONLY or AGE_RESTRICTED under_15 for a stranger; 429). Oshi and friends are separate: following never makes a friend. */
 export type CoreOshiPerson = Omit<CoreAroundMember, 'relation' | 'online' | 'insideCount' | 'flying'> & { open: boolean; friend: boolean };
-export type CoreOshiPeople = { items: CoreOshiPerson[]; max: number };
+/** `max` = 8888 people; `nextCursor` null = the last page (GET /v1/me/oshi?limit=100..200&cursor=) */
+export type CoreOshiPeople = { items: CoreOshiPerson[]; max: number; nextCursor: string | null };
 
 /** one ボイス玉 of GET /v1/planets/saturn/orbs (Saturn, Phase 1). `text` is ALWAYS present: the poster's text or the genre's calm default */
 export type CoreSaturnOrb = {

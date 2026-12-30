@@ -1,8 +1,8 @@
 {
  "approved": true,
- "totalCapYen": 400,
+ "totalCapYen": 500,
  "perRunCapYen": 150,
- "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run.",
+ "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record).",
  "jobs": [
   {
    "id": "saturnA",
@@ -428,6 +428,55 @@
    "faceLimit": 6000,
    "estYen": 46.5,
    "note": "scooter body with wheel wells from saturnH8; views = split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnH8.webp scripts/profileart/saturn-refs/views/trike-body5 row3 front,side,back BEFORE dispatching"
+  },
+  {
+   "id": "saturnIN1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: honey wood, butter gold brass, sand cream, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly. Draw ONE tall portrait concept painting (phone screen) looking at the inside of the gramophone house, from the floor looking up and a little across. The FIRST reference picture is the house seen from outside (shapes, wood, brass), the SECOND shows the pearl orbs with animal faces on brass stands. THE ROOM: the inside of the 'My Record' gramophone house: a tall round room with honey-wood panelled curved walls, a few round cream windows, and a high ceiling that narrows like the inside of a big brass horn (scalloped petal ribs in matte honey brass). A SPIRAL LANE (a long helix track shaped like the spiral groove of a vinyl record: a soft dusty-plum band with fine lilac groove lines and a thin brass rail on each edge) winds up around a central brass axle from the floor to the ceiling, slowly rotating like a gacha-capsule machine. VOICE ORBS: pearly clear glass orbs the size of beach balls, each with a pastel-tinted rim and a tiny cute round animal-avatar head (dog, cat, rabbit, sheep, wolf, deer, hamster, koala, fox, with round gold-rimmed sunglasses) inside, each sitting on a short round honey-brass stand, lined up one after another along the lane like capsules in a gacha machine, the newest at the bottom front. Many rows of orbs climb the spiral up the room, getting smaller toward the top, spaced evenly with their faces turned toward the viewer. Warm soft lamplight from small round brass lamps, a minimal uncluttered room, a round wooden door at the bottom. Calm, cosy, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "scripts/profileart/saturn-refs/refI.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "interior overview: tall round room, spiral helix lane of orbs (portrait)"
+  },
+  {
+   "id": "saturnIN2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: honey wood, butter gold brass, sand cream, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly. Draw ONE landscape close-up concept painting of the spiral lane inside the gramophone house. The FIRST reference picture shows the pearl orbs with animal faces on brass stands. Show a short stretch of the spiral lane (soft dusty-plum band, fine lilac groove lines, thin brass rails on each side) curving through the picture, with five or six orbs in a row along a brass groove-like track at even spacing, sizes getting smaller with distance. VOICE ORBS: pearly clear glass orbs the size of beach balls, each with a pastel-tinted rim and a tiny cute round animal-avatar head (dog, cat, rabbit, sheep, wolf, deer, hamster, koala, fox, with round gold-rimmed sunglasses) inside on short brass stands. In the foreground ONE orb is being lifted off its stand, like a gacha capsule being pulled out, by a small plush pink jelly hand-like tuft of Bati's tip (or simply floating up slightly), with a small floating round face icon beside it and, above it, an EMPTY blank rounded speech-bubble outline with nothing written inside. Honey-wood curved wall and a round cream window blurred behind. Cosy warm light, kind mood. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refI.jpg",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "close-up: orbs on brass groove track, one lifted like a gacha capsule, blank bubble"
+  },
+  {
+   "id": "saturnIN3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines, visible paper grain, calm gentle matte light. Palette: honey wood, butter gold brass, sand cream, soft lilac, powder mint, blush pink, warm cocoa brown; every form is rounded and friendly. Draw ONE landscape DESIGN-SHEET painting with TWO views side by side on plain warm cream paper: LEFT a TOP-DOWN plan view of the round room, looking straight down the central axle at the spiral lane winding outward in a big spiral with the orbs on it, a round wooden entrance door at the bottom edge of the room, and the pink Bati-trike (as in the SECOND reference picture, a chubby pink jelly trike with a brass flower horn and record-disc wheels) parked just inside the door; RIGHT a SIDE CUT-AWAY view of the same house, the front wall removed, showing the helix lane rising in turns around the central brass axle up under the brass horn ceiling, orbs along it, the entrance door at the bottom, the trike parked at the door, and a small arrow-free hint that the lane's START (newest orbs) is at the front bottom by the door, the oldest at the top. The FIRST reference picture is the house from outside. VOICE ORBS: pearly clear glass orbs the size of beach balls, each with a pastel-tinted rim and a tiny cute round animal-avatar head (dog, cat, rabbit, sheep, wolf, deer, hamster, koala, fox, with round gold-rimmed sunglasses) inside, each sitting on a short round honey-brass stand. Keep it tidy, same scale feel in both views. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "scripts/profileart/saturn-refs/refF.jpg",
+    "scripts/profileart/saturn-refs/refI.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "plan view + side cut-away of the helix, door, parked trike, newest at the front"
   }
  ]
 }

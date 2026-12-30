@@ -94,7 +94,7 @@ The old API already had it (`apps/api`, built for Jupiter and every planet). **O
 |---|---|---|---|
 | dachi | mutual follows | explicit mutual friendship (`friendships`; friend link / code / QR only) | **separate by owner decision**: following each other never makes friends (tested) |
 | 推し data | `follows` | `member_oshi` (migration 0025), `GET /v1/me/oshi`, `PUT` / `DELETE /v1/me/oshi/:userId` | fresh table, one direction only |
-| list | all follows incl. dachi (dachi first), newest first, max 500 | only the people followed, newest first (`friend` marks one who is also a friend), max 88 | friends are not mixed into the oshi list |
+| list | all follows incl. dachi (dachi first), newest first, max 500 | only the people followed, newest first, paged (`?limit=` 100 default / 200 max, `cursor`), `friend` marks one who is also a friend, max 8888 | friends are not mixed into the oshi list |
 | follow a friend | already two follows | allowed (a row is kept), around shows the person once, as `friend` | independent |
 | unfollow | 409 for a dachi | always 204 (idempotent); the friendship is untouched | separate |
 | follow a stranger | allowed (not young, not blocked) | only when their plaza is open to strangers; **ダチのみ stranger 403 `FRIENDS_ONLY`**; closed / unknown / blocked 404 | **stricter** (the ダチのみ switch exists only in the core) |
@@ -112,12 +112,13 @@ The old API already had it (`apps/api`, built for Jupiter and every planet). **O
 | notification | none | none (no message, event or count; no "who oshis me") | same |
 
 ### 9.3 The core design (as built)
+**Cap 8888 followed people (owner 2026-12-29); 60 new follows per 10 minutes unchanged.** Efficiency with up to 8888: every feed reads the followed people with ONE SQL subquery (`oshiVisibleSql`: join `member_oshi` and `users`, active / open plaza / not blocked / not a friend / viewer 15+), never one query per person. `GET /v1/me/oshi` is paged (newest first, stable `created_at, oshi_id` order, offset cursor, 100 default, 200 max) and answers the friend flag with one query per page. `GET /v1/me/around` takes the oshi people who have a work flying (< 88 h) on this planet in ONE grouped query (`oshiWithFlying`, newest post first, at most 100 members per call counting friends) and only then loads those few members; an oshi person with no flying work is not listed around (their room is visited, not shown around). Saturn: the viewer's oshi people are one `w.owner_id IN (subquery)` candidate query with the existing `LIMIT 300` and the seeded order, and the 'is this author an oshi person' flag is one query over the few loaded authors. Index `member_oshi_user_new_idx (user_id, created_at DESC, oshi_id DESC)` serves the list, the cap count and the rate count; the primary key `(user_id, oshi_id)` serves the follow lookup; `member_oshi_oshi_idx (oshi_id)` serves account deletion. (0025 was edited before any deploy to add the index.)
 Table `member_oshi (user_id, oshi_id, test, created_at, PK(user_id, oshi_id), CHECK user_id <> oshi_id)`, migration `0025_member_oshi.sql` (additive). Code: `apps/core/src/oshi/service.ts`, routes in `app.ts`, core-types `OSHI_PEOPLE_MAX = 88`, `OshiPersonDto`, `OshiPeopleDto`, `AroundMember.relation`.
 **One visibility rule for every feed** (`activeOshiIds`): a followed person counts only while they are active, not blocked either way, not a hidden test row, their plaza is open to strangers now (= what an oshi may see is exactly what any stranger may open: public posts only, never a ダチのみ plaza, never chat / Bluena / friends-only things), and the viewer is 15 or older. A friend is handled as a friend.
 
 ### 9.4 Feeds
 * `GET /v1/me/around?planet=jupiter|mercury`: friends first (order of friendship), then oshi people (newest first); each has `relation`, the flying works (< 88 h, newest first), `insideCount`. Their room (>= 88 h) = the existing `GET /v1/plazas/:userId/:planet/works` (an open plaza is readable by anyone, so no new access rule). Strangers who are neither never appear, whatever their ダチのみ.
-* Saturn home feed (`GET /v1/planets/saturn/orbs?mode=home`): an oshi person's voices are candidates in the `oshi` slot (genre oshi and person oshi share it), treated like a friend for "strangers never get ぐち"; never `recent`. **Saturn is a discovery planet by design** (3 lanes friend / oshi / recent, at most 1 stranger per row): that `recent` lane is kept (a stranger's voice, never ぐち, never a ダチのみ / under-15 author, `source: 'recent'`). One switch removes it (`maxRecentPerRow = 0`): owner question O4.
+* Saturn home feed (`GET /v1/planets/saturn/orbs?mode=home`): an oshi person's voices are candidates in the `oshi` slot (genre oshi and person oshi share it), treated like a friend for "strangers never get ぐち"; never `recent`. **Saturn is a discovery planet by design** (3 lanes friend / oshi / recent, at most 1 stranger per row): that `recent` lane is kept (a stranger's voice, never ぐち, never a ダチのみ / under-15 author, `source: 'recent'`). One switch removes it (`maxRecentPerRow = 0`): decided: kept (see Decisions).
 
 ### 9.5 Seed and tests
 Seed `VIEWER_OSHI_PEOPLE` = kuro mizu pochi (open strangers: appear as `oshi`), ibu (ダチのみ now: dormant), ban (blocked), yuu (closed); aoi mei ren oshi the VIEWER (nothing changes for the viewer); kuro <-> mizu; mio -> kuro. Tests (`oshiPeople.test.ts`, `seedAround.test.ts`): matrix friend / oshi / stranger / stranger-who-oshis-me / dormant / blocked / closed / pending / under-15 maker / under-15 viewer; the 88 h border for an oshi person; friend no-op and 409; rate; limit; refusals; quietness; Saturn (friend, oshi source, oshi ぐち, stranger only `recent`, dormant none, remove -> stranger).
@@ -189,8 +190,10 @@ Seed again (idempotent upserts refresh every time to "now", so flying works fly 
 7. Old web still works with the new core (nothing removed): login, plaza, chat open.
 8. Rollback ready: previous Cloud Run revision noted; migrations are additive so a rollback of code is safe.
 
-### Open questions (owner)
-O3. Old tester list (ids / e-mails) for the dry run. O4. Saturn: keep the "recent strangers" lane (design) or friends + oshi only? O5. Should an oshi person get a small mark on the meadow rider?
+### Decisions (owner, 2026-12-29; were open questions O3-O5)
+* **O3 cutoff day = today (2026-12-29 UTC).** It is the default of the old-tester scan's `cutoff_day` input (the owner can still change it in the form). The scan workflow is NOT written or dispatched yet; it waits for the owner's "go".
+* **O4 Saturn keeps the "recent strangers" lane as is** (`maxRecentPerRow` unchanged; never ぐち, never ダチのみ / under-15 authors).
+* **O5 no mark on the meadow rider for oshi people.** Oshi riders look like friend riders (`relation` stays in the data only).
 
 ## 12. Finding the old testers without a list (plan; code and tests exist, NOTHING was run or dispatched)
 
