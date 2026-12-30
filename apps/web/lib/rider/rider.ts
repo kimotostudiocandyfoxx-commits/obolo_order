@@ -58,8 +58,8 @@ export async function createMount(form: BatiRideForm, tune: MountTune = MOUNT_TU
 export type Rider = {
   animal: Animal3d; group: THREE.Group; mount: Mount; tune: RideTune;
   setStyle(colour: MemberColorId, look?: LookId | null, robe?: RobeId): Promise<void>;
-  /** advance by dt: mount tick, seat follow, pose */
-  update(dt: number): void; time: number;
+  /** advance by dt: mount tick, seat follow, pose. `flapDt` (default dt) = the time the mount's own flap / bob advances by (a plaza flaps faster when it moves); dt (REAL time) is what the velocity / acceleration of the pose is measured with */
+  update(dt: number, flapDt?: number): void; time: number;
   dispose(): void;
 };
 const eul = new THREE.Euler(0, 0, 0, 'YXZ');
@@ -92,8 +92,8 @@ export async function createRider(animalId: ProfileAnimalId, colour: MemberColor
   let first = true; let sp = 0;
   const r: Rider = { animal, group, mount, tune, time: 0,
     setStyle: (c, l, ro) => animal.setStyle(c, l, ro ?? DEFAULT_ROBE),
-    update(dt) {
-      dt = Math.min(0.05, Math.max(1e-4, dt)); r.time += dt; mount.bati.tick(dt); mount.root.updateMatrixWorld(true);
+    update(dt, flapDt) {
+      dt = Math.min(0.05, Math.max(1e-4, dt)); r.time += dt; mount.bati.tick(flapDt === undefined ? dt : Math.min(0.1, Math.max(0, flapDt))); mount.root.updateMatrixWorld(true);
       // seat follow: position + rotation of the seat node in the mount root's frame (the carrier's scale is dropped)
       follow();
       // the mount's motion in the rider's frame (heights = rider heights)

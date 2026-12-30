@@ -33,6 +33,7 @@ import type { Destination } from '@/lib/moon3d/destinations';
 import { arrivalArm, ARRIVE_KEY } from '@/lib/moon3d/arrival';
 import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { memberLookOf } from '@/lib/core/memberLook';
+import { avatarSpecOf } from '@/lib/avatar/spec';
 import { ARRIVE_JUPITER_KEY, arrivalTakeOnce } from '@/lib/moon3d/arrival';
 import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
@@ -43,6 +44,8 @@ import { setHandle } from '@/lib/debugHandle';
 import { cardFxOf } from '@/components/frame/FrameDeco';
 import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
+import { animalLiveMax, animalPlazaFormOf, animalPlazaOn, plazaSpecOf } from '@/lib/planet/animalPlaza';
+import { animalHeadCard, buildAnimalRider, createFriendRiders } from './animalPlaza';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { HOME_LEAF_GLSL, leafMaskOf, GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
@@ -133,6 +136,8 @@ const OFF = new Set((typeof window !== 'undefined' ? new URLSearchParams(window.
 const NO_SIMPLIFY = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('nosimplify');
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
 const HERO_H = 2.9;
+/** the animal rider (animalPlaza) is drawn this much taller than the kit hero (the seated animal + Bati read smaller than the lying kit figure at the same box height; ?ahk= to tune) */
+const ANIMAL_HERO_K = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('ahk') : null) || 1.45;
 /** a v2 friend's height in world units (a little smaller than the hero) */
 const FIG = 2.5;
 /** soft crown colours per category (pink blossom, gold, mint, lavender, peach, sky, lemon, coral, lilac, teal, rose, apple) */
@@ -153,12 +158,14 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, onSoarStart, homeStage = 7, arrive = false, homeStageFrom, homeColor = null, geki }: { /** 激推しモード (lib/gekioshi): the machine + callbacks; missing = the mode is off (default) */ geki?: GekiRuntime; /** came down from the sky onto the own plaza (seamless landing): the island arrival camera (high over the middle, swooping down) */ arrive?: boolean; /** a lift-off begins (the flier starts rising off the rim, or leans out past it): the sky can be built under the clouds meanwhile */ onSoarStart?: () => void;  /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paused = false, island, soar, onSoarStart, homeStage = 7, arrive = false, homeStageFrom, homeColor = null, geki }: { /** the member's saved avatar spec (animal plaza only; lib/planet/animalPlaza.ts): the hero's animal when no rocket spec / ?animal= overrides it */ heroSpec?: import('@/lib/avatar/spec').AvatarSpec | null; /** 激推しモード (lib/gekioshi): the machine + callbacks; missing = the mode is off (default) */ geki?: GekiRuntime; /** came down from the sky onto the own plaza (seamless landing): the island arrival camera (high over the middle, swooping down) */ arrive?: boolean; /** a lift-off begins (the flier starts rising off the rim, or leans out past it): the sky can be built under the clouds meanwhile */ onSoarStart?: () => void;  /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const soarStartCb = useRef(onSoarStart);
   soarStartCb.current = onSoarStart;
   const pausedRef = useRef(paused);
+  const heroSpecRef = useRef(heroSpec ?? null);
+  heroSpecRef.current = heroSpec ?? null;
   pausedRef.current = paused;
   const homeStageRef = useRef(homeStage);
   homeStageRef.current = homeStage;
@@ -822,7 +829,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const FRIEND_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
     const CELL = 256;
     /** friends as v2 (head + round body + leaf-arms; friendsV2.ts) everywhere but ?look=base (the R111 riders) */
-    const V2 = !BASE_LOOK;
+    // ANIMAL PLAZA (lib/planet/animalPlaza.ts, ?animalplaza=1, default off): hero + friends are the unified 3D animal on Bati / the jelly; the friends take the baked-card + live-rider path (not the kit figures)
+    const ANIMAL_FORM = !island && animalPlazaOn() ? animalPlazaFormOf(riderForm()) : null;
+    const V2 = !BASE_LOOK && !ANIMAL_FORM;
+    /** the hero's drawn height (the screen boxes: tap target, hand-off box) */
+    const HERO_DRAW_H = ANIMAL_FORM ? HERO_H * ANIMAL_HERO_K : HERO_H;
     const ROWS = V2 ? 4 : 2;
     const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
     const MAXF = 24;
@@ -996,10 +1007,48 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
     /** the hero is in the scene (the sky's scene wipe waits for it: window.__meadow.ready) */
     let heroIn = false;
+    // the animal hero (ANIMAL_FORM): the member's own spec (the landing's spec when a rocket brought them, so the SAME animal steps out of the rocket and rides on), the friends' billboards baked from the same riders
+    let animalFriends: ReturnType<typeof createFriendRiders> | null = null;
+    const animalDt = { v: 0 };
+    async function animalHero(): Promise<boolean> {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        const own = (() => { try { return memberLookOf(member, {}, true).spec; } catch { return null; } })();
+        const sp = q.get('animal') ? avatarSpecOf({ animal: q.get('animal'), colour: q.get('colour') ?? 'sakura', look: q.get('look'), robe: q.get('robe') }) : avatarSpecOf(specMemory.spec ?? {}) ?? heroSpecRef.current ?? own ?? avatarSpecOf({ animal: 'dog', colour: 'sakura' });
+        if (!sp) return false;
+        const h = await buildAnimalRider(sp, ANIMAL_FORM!, HERO_H * ANIMAL_HERO_K);
+        if (gone) { h.dispose(); return true; }
+        player.add(h.root);
+        // the loop calls mini.tick(flap time); the pose needs REAL time (velocity / acceleration of the ride): accumulate it over the frames the flap is skipped (tier >= 2), else a dt of 0 reads as an infinite speed
+        let accDt = 0;
+        mini = { tick: (flapDt) => { accDt += animalDt.v; if (flapDt <= 0) return; h.tick(accDt, flapDt); accDt = 0; }, dispose: h.dispose };
+        heroIn = true;
+        (window as unknown as { __animalPlaza?: unknown }).__animalPlaza = { hero: h.key };
+        // the friends' baked cards: the six mock cells (Friend.who % 6) as the same rider (animal + colour + look + robe) on the same mount
+        for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
+          const f = await buildAnimalRider(plazaSpecOf(i), ANIMAL_FORM!, HERO_H * ANIMAL_HERO_K * 0.92);
+          if (gone) { f.dispose(); return true; }
+          bakeScene.add(f.root); f.tick(0.3); f.tick(0.3); f.root.updateMatrixWorld(true);
+          const bb = new THREE.Box3().setFromObject(f.root), c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+          const r = Math.max(sz.x, sz.y) * 0.52, dd = r / Math.tan(THREE.MathUtils.degToRad(11));
+          bakeCam.position.set(c.x + dd * 0.55, c.y + dd * 0.3, c.z + dd * 0.78); bakeCam.lookAt(c);
+          const x0 = (i % 4) * CELL, y0 = Math.floor(i / 4) * CELL;
+          atlas.viewport.set(x0, y0, CELL, CELL); atlas.scissor.set(x0, y0, CELL, CELL); atlas.scissorTest = true;
+          renderer.setRenderTarget(atlas); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(bakeScene, bakeCam);
+          atlas.scissorTest = false; atlas.viewport.set(0, 0, CELL * 4, CELL * ROWS); renderer.setRenderTarget(null);
+          bakeScene.remove(f.root); f.dispose();
+          if (i === 0) friendMesh.visible = !OFF.has('friends');
+        }
+        animalFriends = createFriendRiders(ANIMAL_FORM!, HERO_H * ANIMAL_HERO_K * 0.92, (g) => add('friends3d', g), animalLiveMax());
+        (window as unknown as { __animalPlaza?: Record<string, unknown> }).__animalPlaza!.live = () => animalFriends?.count() ?? 0;
+        return true;
+      } catch (e) { console.warn('animalPlaza: falling back to the kit figures', e); return false; }
+    }
     const f3dPool: { g: THREE.Group; api: { tick?: (dt: number) => void; dispose: () => void }; id: number }[] = [];
     const live3d = new Set<number>();
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
+      if (ANIMAL_FORM && (await animalHero())) return;
       const a = createPlanetMini(document.createElement('canvas'), { lite: true, member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
@@ -1437,6 +1486,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const want = st.dash ? 2.8 : 0.9 + Math.min(1, sp) * 1.9;
         flapK += (want - flapK) * Math.min(1, dt * 3);
       }
+      animalDt.v = dt;
       mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * flapK * (tier >= 2 ? 2 : 1));
       setBlob(nStatic, st.x, st.z, 1.2);
       // occluder fades (trees, bushes, My Tree) every frame (smooth), LOD / culling a few times a second
@@ -1700,6 +1750,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // every frame: the pool's rigs sit on the N nearest friends (re-picked a few times a second), facing their way, animated
       t: 0,
       update(dt: number) {
+        if (animalFriends) {
+          live3d.clear();
+          animalFriends.update(st.friends, st, dt, (f, g) => { g.position.set(f.x, f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - 0.6 + bendY(f.x, f.z), f.z); const a = st.t * f.w + f.ph; g.rotation.y = Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w); });
+          for (const f of st.friends) if (animalFriends.live(f.id)) live3d.add(f.id);
+          return;
+        }
         if (!f3dPool.length) return;
         if ((this.t -= dt) <= 0) {
           this.t = 0.3;
@@ -1912,7 +1968,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (!heroIn || gone) return null;
         // the figure as the player sees it: feet to the top of the figure (HERO_H), the same projection as obstacles()
         const x = player.position.x, z = player.position.z, y0 = player.position.y - bendY(x, z);
-        const a = proj(x, y0, z), t2 = proj(x, y0 + HERO_H, z);
+        const a = proj(x, y0, z), t2 = proj(x, y0 + HERO_DRAW_H, z);
         // (x0.85: the figure seen from the camera's 33 deg pitch looks shorter than its upright height; matches the baked picture's figure)
         const h = Math.max(20, Math.abs(a.y - t2.y) * 0.85);
         return { x: a.x - h * 0.6, y: Math.min(a.y, t2.y), w: h * 1.2, h };
@@ -1925,6 +1981,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       },
       camFov: () => (dive ? dive.fov0 : cam.fov),
       headCard(who) {
+        if (ANIMAL_FORM) return animalHeadCard(who);
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
         const NEWC = cardFxOf() !== 'old'; // R131: the friend on the tap card at 2x (512 px target, 320 px sprite), framed knee-up, opaque
         const key = `${currentPlanet().id}:${k}${NEWC ? ':hd' : ''}`;
@@ -2091,7 +2148,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         return idleFrames ? idleFrames.frames().map((f) => ({ ...f, x: f.x, y: f.y })).filter((f) => f.x > -f.d && f.x < innerWidth + f.d && f.y > -f.d && f.y < innerHeight) : [];
       },
       obstacles() {
-        const a = proj(st.x, HOVER_Y + 0.6, st.z), t = proj(st.x, HOVER_Y + 0.6 + HERO_H, st.z);
+        const a = proj(st.x, HOVER_Y + 0.6, st.z), t = proj(st.x, HOVER_Y + 0.6 + HERO_DRAW_H, st.z);
         const hh = Math.max(90, Math.abs(a.y - t.y));
         const hero = { x: a.x - Math.max(100, hh * 0.95), y: a.y - hh * 1.05, w: Math.max(200, hh * 1.9), h: hh * 2 };
         const friends: { id: number; x: number; y: number; w: number; h: number }[] = [];
@@ -2165,6 +2222,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       landing?.dispose();
       mini?.dispose();
       for (const p of f3dPool) p.api.dispose();
+      animalFriends?.dispose();
       for (const d of disposables) d.dispose();
       disposeToonRamp();
       renderer.dispose();
