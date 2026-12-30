@@ -61,13 +61,22 @@ describe('course generator: invariants over 2000 seeds (independent re-computati
     let infield = 0;
     for (let i = 0; i < SEEDS; i += 2) {
       const c = get(i); const L = c.label; if (L.mode === 'gate') continue; infield++;
-      expect(L.r).toBeGreaterThanOrEqual(8); expect(L.r).toBeLessThanOrEqual(16);
+      expect(L.r).toBeGreaterThanOrEqual(8); expect(L.r).toBeLessThanOrEqual(22);
       let dmin = Infinity; for (let j = 0; j < c.n; j++) dmin = Math.min(dmin, Math.hypot(c.x[j] - L.cx, c.z[j] - L.cz));
       expect(dmin, `seed ${seedOf(i)}`).toBeGreaterThanOrEqual(L.r + COURSE.wall - 0.01);
       let inside = false; for (let a = 0, b = c.n - 1; a < c.n; b = a++) if ((c.z[a] > L.cz) !== (c.z[b] > L.cz) && L.cx < ((c.x[b] - c.x[a]) * (L.cz - c.z[a])) / (c.z[b] - c.z[a]) + c.x[a]) inside = !inside;
       expect(inside).toBe(true);
     }
     expect(infield).toBeGreaterThan(SEEDS / 2 * 0.9);
+  });
+  it('every course has a plaza: infield radius >= 13 (plaza >= 8), always in \'infield\' mode, the plaza edge is >= 5 u from the centre line, the access is the nearest sample on the side facing it', () => {
+    for (let i = 0; i < SEEDS; i += 2) {
+      const c = get(i), P = c.plaza; expect(c.label.mode).toBe('infield'); expect(c.label.inscribed).toBeGreaterThanOrEqual(COURSE.minInfield); expect(P.r).toBeGreaterThanOrEqual(8); expect(P.r).toBe(c.label.r);
+      let dmin = Infinity; for (let j = 0; j < c.n; j++) dmin = Math.min(dmin, Math.hypot(c.x[j] - P.cx, c.z[j] - P.cz)); expect(dmin - P.r, `seed ${seedOf(i)}`).toBeGreaterThanOrEqual(5 - 1e-6); expect(P.dist).toBeCloseTo(dmin, 6);
+      const k = Math.round(P.accessS / c.ds); expect(Math.hypot(c.x[k] - P.cx, c.z[k] - P.cz)).toBeCloseTo(P.dist, 6);
+      const nx = -Math.cos(c.h[k]), nz = Math.sin(c.h[k]); expect(Math.sign((P.cx - c.x[k]) * nx + (P.cz - c.z[k]) * nz)).toBe(P.side);
+      expect(validateCourse({ ...c, label: { ...c.label, inscribed: 5 } }).reasons).toContain('infield'); // the validator rejects a too-small infield
+    }
   });
   it('is deterministic: the same spec gives the same geometry hash, fresh or memoised; a different seed gives a different course', () => {
     for (let i = 0; i < 40; i++) { const a = generateCourse(specForSeed(seedOf(i)), true), b = generateCourse(specForSeed(seedOf(i)), true), m = generateCourse(specForSeed(seedOf(i))); expect(a.hash).toBe(b.hash); expect(a.x).toEqual(b.x); expect(m.hash).toBe(a.hash); }

@@ -10,7 +10,8 @@ import { ALL_HALLS, LOOK, MOVE, MY_HALL, RIDER_H, START, genreOf, hallById, type
 import { groundHeight, groundSlope } from '@/lib/venus/bowl';
 import { createRide, relocate, setTarget, stepRide, standUp } from '@/lib/venus/ride';
 import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
-import { createOrbPlan, pickScreen, pushOrbs, stepOrbPlan, stopPlaying, tapOrb } from '@/lib/venus/orbPlan';
+import { createOrbPlan, createShowtime, pickScreen, pushOrbs, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from '@/lib/venus/orbPlan';
+import { createCrowd } from '@/lib/venus/crowd';
 import type { VenusSource } from '@/lib/venus/types';
 import { venusTierSettings, venusTier } from '@/lib/venus/tier';
 import { reportGlOk } from '@/lib/gl/report';
@@ -20,22 +21,23 @@ import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
 import { createWorld } from './world';
 import { loadCloudBoard } from './board';
 import { createOrbField } from './orbField';
+import { createCrowdField } from './crowdField';
 
 export type VenusPlayProps = {
   source: VenusSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; /** My Hall growth stage 0..8 */ stage?: number;
   /** QA start: ride (outside), bowl (just inside My Hall), lie (already lying) */ start?: 'ride' | 'bowl' | 'lie'; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
   /** the rider's screen point for the follower layer */ anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 };
-type Ui = { mode: string; hall: string | null; title: string | null; genre: string | null; phase: string; progress: number; kept: boolean; toast: string | null; reduced: boolean; ready: boolean; lieK: number; empty: boolean };
-const T = { stand: 'おき上がる', calm: 'ゆったり', keepHint: 'もういちど タップで ブルーナへ', kept: 'ブルーナに入れました', empty: 'いまは ラジオ玉が ないよ', myHall: 'マイホール', back: 'もどる' };
+type Ui = { showtime: boolean; crowd: number; mode: string; hall: string | null; title: string | null; genre: string | null; phase: string; progress: number; kept: boolean; toast: string | null; reduced: boolean; ready: boolean; lieK: number; empty: boolean };
+const T = { show: 'ショータイム', showOn: 'ショータイム中', stand: 'おき上がる', calm: 'ゆったり', keepHint: 'もういちど タップで ブルーナへ', kept: 'ブルーナに入れました', empty: 'いまは ラジオ玉が ないよ', myHall: 'マイホール', back: 'もどる' };
 export type VenusApi = {
   step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; stand(): void; lookBy(dx: number, dy: number): void;
-  tapOrb(i: number): string; tapSlope(x: number, z: number): boolean; setReduced(b: boolean): void; cam(kind: 'follow' | 'sky' | 'bowl' | 'booth'): void; tapPlaying(): string; stage(n: number): void; flush(): Promise<void>;
+  tapOrb(i: number): string; tapSlope(x: number, z: number): boolean; setReduced(b: boolean): void; cam(kind: 'follow' | 'sky' | 'bowl' | 'booth'): void; tapPlaying(): string; showtime(b: boolean): void; stage(n: number): void; flush(): Promise<void>;
 };
 
 export function VenusPlay(p: VenusPlayProps) {
   const host = useRef<HTMLDivElement>(null); const labels = useRef<HTMLDivElement>(null);
-  const [ui, setUi] = useState<Ui>({ mode: 'ride', hall: null, title: null, genre: null, phase: 'none', progress: 0, kept: false, toast: null, reduced: !!p.reducedMotion, ready: false, lieK: 0, empty: false });
+  const [ui, setUi] = useState<Ui>({ showtime: false, crowd: 0, mode: 'ride', hall: null, title: null, genre: null, phase: 'none', progress: 0, kept: false, toast: null, reduced: !!p.reducedMotion, ready: false, lieK: 0, empty: false });
   const api = useRef<{ press: (k: string, a?: unknown) => void } | null>(null);
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0; const tierS = venusTierSettings();
@@ -47,7 +49,8 @@ export function VenusPlay(p: VenusPlayProps) {
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = -0.5 * RIDER_H; holder.add(fig.root); fig.root.visible = false; }
     const furn = mountPlanetFurniture({ scene: world.scene, planet: 'venus', released: () => true, material: () => new THREE.MeshLambertMaterial({ vertexColors: true }) }); furn.group.scale.setScalar(RIDER_H / 2.9); furn.group.position.set(-5.5 + 5 * (RIDER_H / 2.9), groundHeight(-5.5, 24.5), 24.5 - 5 * (RIDER_H / 2.9));
     const orbs = createOrbField(Math.min(tierS.orbs, 9)); world.scene.add(orbs.group);
-    const plan = createOrbPlan(tierS.orbs); const ride = createRide(START.x, START.z, START.heading); const look = createLook();
+    const crowd = createCrowdField(Math.min(tierS.crowd, 12)); world.scene.add(crowd.group); void p.source.next(null, 24).then((os) => { crowd.set(createCrowd(os, tierS.crowd)); }).catch(() => undefined);
+    const show = createShowtime(); const plan = createOrbPlan(tierS.orbs); const ride = createRide(START.x, START.z, START.heading); const look = createLook();
     const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, camKind: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: START.x as number, cy: 0, cz: START.z as number, feedBusy: false, feedHall: null as string | null, toast: null as null | { text: string; until: number }, uiAt: 0, lastKey: '', camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), eye: new THREE.Vector3(), bodyYaw: 0, empty: false, lastPlayId: '' };
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'bowl' || p.start === 'lie') { ride.x = 0; ride.z = 20; ride.heading = Math.PI; setTarget(ride, 0, 8); }
@@ -94,6 +97,8 @@ export function VenusPlay(p: VenusPlayProps) {
       // orbs
       const fade = Math.max(0, Math.min(1, (ride.lieK - 0.55) / 0.45)); const hall = hallById(ride.hall);
       if (ride.mode === 'lie' || ride.mode === 'rise') { const need = stepOrbPlan(plan, dt).needMore; if (need > 0 && ride.mode === 'lie') refill(); }
+      if (ride.mode === 'lie') stepShowtime(plan, show, dt); else if (show.on) { show.on = false; }
+      crowd.update(G.time, ride.lieK < 0.9);
       orbs.update(plan, { eye: G.eye, bodyYaw: G.bodyYaw, fade: ride.mode === 'rise' ? Math.min(fade, ride.lieK) : fade, t: G.time, reduced: G.reduced, ground: gy });
       // labels + card
       const pl = plan.playing; const r = el.getBoundingClientRect(); const proj = orbs.project(camera, r.width, r.height);
@@ -106,8 +111,8 @@ export function VenusPlay(p: VenusPlayProps) {
     };
     const pushUi = () => {
       const pl = plan.playing ?? plan.orbs.find((o) => (o.state === 'ended' || o.state === 'playing') ); const o = pl?.orb ?? null;
-      const u: Ui = { mode: ride.mode, hall: ride.hall, title: o?.title ?? null, genre: o ? genreOf(o.genre)?.word ?? null : null, phase: pl?.state ?? 'none', progress: pl && o ? Math.min(1, pl.t / o.durationSec) : 0, kept: !!pl?.kept, toast: G.toast?.text ?? null, reduced: G.reduced, ready: board.kind() !== 'loading' && (!!board.rider || !!p.noRider || board.kind() === 'placeholder'), lieK: Math.round(ride.lieK * 20) / 20, empty: G.empty && (ride.mode === 'lie') };
-      const key = JSON.stringify([u.mode, u.hall, u.title, u.phase, Math.round(u.progress * 40), u.kept, u.toast, u.reduced, u.ready, u.lieK, u.empty]); if (key !== G.lastKey) { G.lastKey = key; setUi(u); }
+      const u: Ui = { showtime: show.on, crowd: crowd.count(), mode: ride.mode, hall: ride.hall, title: o?.title ?? null, genre: o ? genreOf(o.genre)?.word ?? null : null, phase: pl?.state ?? 'none', progress: pl && o ? Math.min(1, pl.t / o.durationSec) : 0, kept: !!pl?.kept, toast: G.toast?.text ?? null, reduced: G.reduced, ready: board.kind() !== 'loading' && (!!board.rider || !!p.noRider || board.kind() === 'placeholder'), lieK: Math.round(ride.lieK * 20) / 20, empty: G.empty && (ride.mode === 'lie') };
+      const key = JSON.stringify([u.showtime, u.crowd, u.mode, u.hall, u.title, u.phase, Math.round(u.progress * 40), u.kept, u.toast, u.reduced, u.ready, u.lieK, u.empty]); if (key !== G.lastKey) { G.lastKey = key; setUi(u); }
     };
     const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
     let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
@@ -133,24 +138,25 @@ export function VenusPlay(p: VenusPlayProps) {
     const onUp = (e: PointerEvent) => { const d = down; down = null; if (!d || d.moved) return; doTap(e.clientX, e.clientY); };
     const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
     el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
-    api.current = { press: (k, a) => { if (k === 'stand') { stopPlaying(plan); standUp(ride); } else if (k === 'reduced') G.reduced = !!a; pushUi(); } };
+    api.current = { press: (k, a) => { if (k === 'stand') { stopPlaying(plan); show.on = false; standUp(ride); } else if (k === 'show') { show.on = !show.on; } else if (k === 'reduced') G.reduced = !!a; pushUi(); } };
     if (p.anchorRef) p.anchorRef.current = () => { const r = rect(); const q = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 0.6, ride.z).project(camera); const h = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 1.2, ride.z).project(camera); return { x: r.left + (q.x * 0.5 + 0.5) * r.width, y: r.top + (-q.y * 0.5 + 0.5) * r.height, h: Math.abs(h.y - q.y) * 0.5 * r.height * 2 }; };
     const w = window as unknown as { __venus?: VenusApi; __venusScene?: THREE.Scene };
     if (p.manual) w.__venusScene = world.scene;
     const api2: VenusApi = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(); },
-      state: () => ({ mode: ride.mode, hall: ride.hall, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, boardK: ride.boardK, lieK: ride.lieK, orbs: plan.orbs.map((o) => ({ id: o.orb.workId, slot: o.slot, state: o.state, kept: o.kept })), playing: plan.playing?.orb.workId ?? null, kept: [...plan.keptIds], riderReady: !!board.rider, board: board.kind(), fig: !!fig?.loaded(), tier: venusTier(), stage: world.stage, look: { yaw: look.yaw, pitch: look.pitch }, log: plan.log.slice(-6) }),
-      stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), board: board.tris(), booth: world.booth ? { tris: Math.round(world.booth.tris), draws: world.booth.draws } : null, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
+      state: () => ({ mode: ride.mode, hall: ride.hall, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, boardK: ride.boardK, lieK: ride.lieK, orbs: plan.orbs.map((o) => ({ id: o.orb.workId, slot: o.slot, state: o.state, kept: o.kept })), playing: plan.playing?.orb.workId ?? null, kept: [...plan.keptIds], riderReady: !!board.rider, board: board.kind(), fig: !!fig?.loaded(), tier: venusTier(), stage: world.stage, showtime: show.on, glasses: board.hasGlasses(), look: { yaw: look.yaw, pitch: look.pitch }, log: plan.log.slice(-6) }),
+      stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), board: board.tris(), crowd: crowd.count(), booth: world.booth ? { tris: Math.round(world.booth.tris), draws: world.booth.draws } : null, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
       go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { ride.x = x; ride.z = z; if (h !== undefined) ride.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const h = (id ? hallById(id) : MY_HALL) as Hall; ride.x = h.cx; ride.z = h.cz + h.R + 6; ride.heading = Math.PI; ride.target = null; setTarget(ride, h.cx, h.cz); },
       stand: () => api.current?.press('stand'), lookBy: (dx, dy) => dragLook(look, dx, dy),
       tapOrb: (i) => { const r = rect(); const pr = orbs.project(camera, r.width, r.height).sort((a, b) => a.slot - b.slot)[i]; return pr ? String(doTap(r.left + pr.x, r.top + pr.y)) : 'none'; },
       tapSlope: (x, z) => { const r = rect(); const q = new THREE.Vector3(x, groundHeight(x, z), z).project(camera); return doTap(r.left + (q.x * 0.5 + 0.5) * r.width, r.top + (-q.y * 0.5 + 0.5) * r.height) === 'none'; },
+      showtime: (b) => { show.on = b; pushUi(); },
       tapPlaying: () => (plan.playing ? tapOrb(plan, plan.playing.orb.workId) : 'none'),
       setReduced: (b) => { G.reduced = b; pushUi(); }, cam: (kind) => { G.camKind = kind; }, stage: (n) => world.setStage(n), flush: () => new Promise((r) => setTimeout(r, 30)),
     };
     w.__venus = api2; void ALL_HALLS;
-    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); board.dispose(); fig?.dispose(); furn.dispose(); orbs.dispose(); world.dispose(); renderer.dispose(); renderer.domElement.remove(); if (p.anchorRef) p.anchorRef.current = null; delete w.__venus; };
+    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); board.dispose(); fig?.dispose(); furn.dispose(); orbs.dispose(); crowd.dispose(); world.dispose(); renderer.dispose(); renderer.domElement.remove(); if (p.anchorRef) p.anchorRef.current = null; delete w.__venus; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const P = (k: string, a?: unknown) => api.current?.press(k, a);
@@ -165,7 +171,7 @@ export function VenusPlay(p: VenusPlayProps) {
       {ui.title && (ui.phase === 'coming' || ui.phase === 'playing' || ui.phase === 'ended') && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(96px, calc(env(safe-area-inset-bottom) + 84px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,248,236,0.94)', color: '#6a4a46', borderRadius: 22, padding: '10px 18px', textAlign: 'center', border: '2px solid #e8c9a0', minWidth: 220 }}><div style={{ fontWeight: 800, fontSize: 17 }}>{ui.title}</div><div style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>{ui.genre}</div><div style={{ height: 4, borderRadius: 2, background: '#efd9bd', marginTop: 8 }}><div style={{ height: 4, borderRadius: 2, width: `${ui.progress * 100}%`, background: '#e98f84' }} /></div><div style={{ fontSize: 12, marginTop: 6 }}>{ui.kept ? T.kept : T.keepHint}</div></div></div>}
       {ui.toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,248,236,0.95)', color: '#7a5a4e', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{ui.toast}</div></div>}
       {ui.empty && <div style={{ position: 'absolute', left: 0, right: 0, top: '40%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,248,236,0.92)', color: '#7a5a4e', borderRadius: 999, padding: '8px 20px' }}>{T.empty}</div></div>}
-      {(ui.mode === 'lie' || ui.mode === 'walk') && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><button data-ui data-testid="stand" style={btn} onClick={() => P('stand')}>{T.stand}</button></div>}
+      {(ui.mode === 'lie' || ui.mode === 'walk') && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>{ui.mode === 'lie' && <button data-ui data-testid="show" style={{ ...btn, padding: '12px 20px', opacity: ui.showtime ? 1 : 0.82, background: ui.showtime ? 'rgba(255,232,214,0.98)' : btn.background }} onClick={() => P('show')} aria-pressed={ui.showtime}>{ui.showtime ? T.showOn : T.show}</button>}<button data-ui data-testid="stand" style={btn} onClick={() => P('stand')}>{T.stand}</button></div>}
     </div>
   );
 }

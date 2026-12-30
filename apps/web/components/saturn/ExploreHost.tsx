@@ -9,6 +9,7 @@ import type { LookId } from '@/lib/profile/looksOverlay';
 import type { GenreId } from '@/lib/saturnplay/config';
 import type { SaturnSource } from '@/lib/saturnplay/types';
 import { initialExplore, reduceExplore, sceneOf, type ExploreEvent, type ExploreMode } from '@/lib/saturnplay/explore/flow';
+import { FAKE_HOST_STAGE } from '@/lib/saturnplay/fakeFeed';
 import { SaturnPlay } from './SaturnPlay';
 import { SaturnSky } from './SaturnSky';
 import { CourseScene } from './CourseScene';
@@ -22,7 +23,7 @@ export default function ExploreHost(p: ExploreHostProps) {
     <div style={{ position: 'fixed', inset: 0 }}>
       {scene === 'home' && <SaturnPlay key="home" {...common} mood={p.mood} explore exploreLanding={s.mode === 'LAND_HOME' ? 'centre' : undefined} onExit={p.onExit} onTakeoffDone={() => { d({ t: 'leaveHome' }); d({ t: 'takeoffDone' }); }} onLanded={() => d({ t: 'landDone' })} />}
       {scene === 'sky' && <SaturnSky key={`sky-${s.skyAt ?? 'start'}`} {...common} startAt={s.skyAt} onBack={() => d({ t: 'back' })} onHome={() => d({ t: 'home' })} onDescend={(c) => { d({ t: 'descend', course: c }); d({ t: 'descendDone' }); }} />}
-      {scene === 'course' && s.course && <CourseScene key={`course-${s.course.id}`} {...common} genre={s.course.genre as GenreId | undefined} variant={s.course.variant} host={s.course.host} courseId={s.course.id} onLeave={(to) => d({ t: to === 'home' ? 'home' : 'leaveCourse' })} />}
+      {scene === 'course' && s.course && <CourseScene key={`course-${s.course.id}`} {...common} genre={s.course.genre as GenreId | undefined} variant={s.course.variant} host={s.course.host} hallStage={s.course.stage ?? (p.source.mode === 'fake' && s.course.kind === 'host' ? FAKE_HOST_STAGE : 0)} courseId={s.course.id} onLeave={(to) => d({ t: to === 'home' ? 'home' : 'leaveCourse' })} />}
     </div>
   );
 }

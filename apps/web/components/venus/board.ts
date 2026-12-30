@@ -7,6 +7,7 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { RIDER_H } from '@/lib/venus/config';
+import { attachGlasses } from '@/lib/rider/glasses';
 
 /**
  * The CLOUD SKATEBOARD: the EXISTING Bati (the Saturn trike body, public/saturn/trike-body.glb, the same chubby Bati with its face) turned into a Venus cloud version: no wheels, no horn, no wings;
@@ -17,9 +18,10 @@ import { RIDER_H } from '@/lib/venus/config';
 export type CloudBoard = {
   root: THREE.Group; rider: Rider | null; ready: Promise<boolean>; kind(): 'glb' | 'placeholder' | 'loading';
   /** the animal is on the board (rider shown, full size) or on foot (rider hidden, the Bati a smaller companion) */
-  setRidden(on: boolean, k: number): void; lean(rad: number): void;
+  hasGlasses(): boolean; setRidden(on: boolean, k: number): void; lean(rad: number): void;
   update(dt: number, speed: number): void; tris(): number; dispose(): void;
 };
+const glassesOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glasses') !== '0';
 const cloudMaterial = (m: THREE.Material): void => {
   const mat = m as THREE.MeshLambertMaterial; if (!mat.isMeshLambertMaterial) return;
   mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n float cl = dot(diffuseColor.rgb, vec3(0.333)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.95, 0.90) * (0.62 + 0.55 * cl), 0.62);'); };
@@ -33,18 +35,20 @@ function puffDeck(): THREE.Mesh {
 }
 export function loadCloudBoard(animal: ProfileAnimalId, colour: MemberColorId, look: LookId | null, noRider = false): CloudBoard {
   const root = new THREE.Group(); root.name = 'cloudBoard'; const lean = new THREE.Group(); root.add(lean); lean.scale.setScalar(RIDER_H);
-  let kind: 'glb' | 'placeholder' | 'loading' = 'loading'; let trike: Trike | null = null; let deck: THREE.Mesh | null = null;
+  let kind: 'glb' | 'placeholder' | 'loading' = 'loading'; let trike: Trike | null = null; let deck: THREE.Mesh | null = null; let glasses: THREE.Group | null = null;
   const o: CloudBoard = {
     root, rider: null, ready: Promise.resolve(false), kind: () => kind,
     setRidden(on, kk) { if (o.rider) o.rider.group.visible = on; lean.scale.setScalar(RIDER_H * (on ? 1 : 0.55 + 0.45 * kk)); },
     lean(rad) { lean.rotation.z = rad; },
     update(dt, speed) { trike?.update(dt, speed); o.rider?.update(dt); },
+    hasGlasses: () => !!glasses,
     tris() { let n = 0; root.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3; } }); return Math.round(n); },
     dispose() { o.rider?.dispose(); trike?.dispose(); deck?.geometry.dispose(); (deck?.material as THREE.Material | undefined)?.dispose(); },
   };
   o.ready = (async () => {
     try {
       trike = await loadTrike(undefined, { parts: false }); lean.add(trike.root); cloudMaterial(trike.body.material as THREE.Material); deck = puffDeck(); trike.root.add(deck); kind = 'glb';
+      if (glassesOn()) glasses = attachGlasses(trike.root, 'trike', {}, [trike.body]); // the Bati's sunglasses (GLASSES_TUNE 'trike', the Saturn Bati fit); ?glasses=0 turns them off
     } catch (e) { console.warn('venus: the Bati GLB could not be loaded', e); kind = 'placeholder'; return false; }
     if (noRider) return false;
     try { const mount = createTrikeMount(trike); o.rider = await createRider(animal, colour, look, mount, {}); return true; } catch (e) { console.warn('venus: the rider could not be loaded', e); return false; }

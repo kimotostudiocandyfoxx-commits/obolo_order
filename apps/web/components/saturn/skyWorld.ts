@@ -20,12 +20,18 @@ const SKY_LIFT = 0.5;
 function lowCourse(c: Course): Course { const n = SAMPLES, ds = c.length / n, x: number[] = [], z: number[] = [], h: number[] = [], k: number[] = [], y: number[] = []; for (let i = 0; i < n; i++) { const p = sampleAt(c, i * ds); x.push(p.x); z.push(p.z); h.push(p.h); k.push(p.k); y.push(p.y); } return { ...c, n, ds, x, z, h, k, y }; }
 const geoCache = new Map<string, THREE.BufferGeometry>();
 /** the miniature of an identity: road (the genre tint over dusty plum), cream rim both sides, the round label disc in its infield, a small brass tonearm post at the start gate. Local units = course units; the mesh is scaled by SKY.scale. */
-export function skyCourseGeometry(genre: GenreId, variant: number): THREE.BufferGeometry {
-  const key = genre + variant; const got = geoCache.get(key); if (got) return got;
+export function skyCourseGeometry(genre: GenreId, variant: number, stage = 0): THREE.BufferGeometry {
+  const key = genre + variant + ':' + stage; const got = geoCache.get(key); if (got) return got;
   const c = generateCourse(specFor(genre, variant)), lo = lowCourse(c); const tint = new THREE.Color('#756ba8').lerp(new THREE.Color(genreOf(genre)?.hex ?? '#cfc8e8'), 0.4).getHexString(); const road = '#' + tint, cream = '#f4e6c1', creamTop = '#fbf1d6';
   const parts: THREE.BufferGeometry[] = [ribbon(lo, [{ d: -3.9, y: 0, hex: road }, { d: 3.9, y: 0, hex: road }] as Prof, { flip: false })];
   parts.push(ribbon(lo, [{ d: -3.9, y: 0, hex: cream }, { d: -4.0, y: 0.8, hex: creamTop }, { d: -4.4, y: 0.8, hex: creamTop }, { d: -4.5, y: 0, hex: cream }], { flip: true }), ribbon(lo, [{ d: 3.9, y: 0, hex: cream }, { d: 4.0, y: 0.8, hex: creamTop }, { d: 4.4, y: 0.8, hex: creamTop }, { d: 4.5, y: 0, hex: cream }]));
   if (c.label.mode === 'infield') { const d = new THREE.CircleGeometry(c.label.r, 24).rotateX(-Math.PI / 2).translate(c.label.cx, 0.6, c.label.cz); parts.push(col(d, genreOf(genre)?.hex ?? '#f3e4bd'), col(new THREE.RingGeometry(c.label.r * 0.86, c.label.r, 24).rotateX(-Math.PI / 2).translate(c.label.cx, 0.62, c.label.cz), '#efdcb0')); }
+  { // the hall's silhouette at its middle: the foundation plate, then a body that grows with the stage (cream body, honey dome, pink annexes from stage 4, a brass spire at 8)
+    const hx = c.plaza.cx, hz = c.plaza.cz; parts.push(col(new THREE.CylinderGeometry(3.6, 3.8, 0.7, 14).translate(hx, 0.35, hz), '#f3e8d2'));
+    if (stage >= 1) { const r = 1.9 + 0.1 * stage, h = 2.4 + 0.7 * stage; parts.push(col(new THREE.CylinderGeometry(r, r + 0.2, h, 12).translate(hx, 0.7 + h / 2, hz), '#f2e6d0'), col(new THREE.SphereGeometry(r + 0.1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.6, 1).translate(hx, 0.7 + h, hz), '#c9a85a')); }
+    if (stage >= 4) for (const sx of [-1, 1]) parts.push(col(new THREE.CylinderGeometry(1.0, 1.1, 2.4, 10).translate(hx + sx * 3.0, 1.9, hz), '#f6b3c9'));
+    if (stage >= 8) parts.push(col(new THREE.CylinderGeometry(0.15, 0.2, 5, 5).translate(hx, 0.7 + 2.4 + 0.7 * 8 + 3.5, hz), '#d9ad4b'));
+  }
   const p0 = sampleAt(lo, 0); parts.push(col(new THREE.CylinderGeometry(0.4, 0.5, 9, 6).translate(p0.x + Math.cos(p0.h) * 6, 4.5, p0.z - Math.sin(p0.h) * 6), '#d9ad4b'), col(new THREE.SphereGeometry(0.9, 8, 6).translate(p0.x + Math.cos(p0.h) * 6, 9.2, p0.z - Math.sin(p0.h) * 6), '#f0cf7a'));
   const g = mergeGeometries(parts.map(plain))!; geoCache.set(key, g); return g;
 }
@@ -45,7 +51,7 @@ export const plateCell = (genre: GenreId, sleeping: boolean) => Math.max(0, PUBL
 export type SkyWorld = {
   scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; group: THREE.Group;
   /** place the live courses (nearest first) and the cloud sea round the flier; `awake` says which genres sleep */
-  update(o: { time: number; cam: THREE.PerspectiveCamera; fx: number; fz: number; courses: SkyCourse[]; awake: (g: GenreId) => boolean }): void; liveCount(): number; dispose(): void;
+  update(o: { time: number; cam: THREE.PerspectiveCamera; fx: number; fz: number; courses: SkyCourse[]; awake: (g: GenreId) => boolean; /** the hall stage of a genre's courses (0 when asleep / unknown) */ stage?: (g: GenreId) => number }): void; liveCount(): number; dispose(): void;
 };
 export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf6d6bf, 160, 520); scene.fog = fog; scene.background = new THREE.Color(0xf6d6bf);
@@ -76,7 +82,7 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
       for (let i = -6; i <= 5 && pn < 90; i++) for (let j = -8; j <= 4 && pn < 90; j++) { const cx = ccx + i, cz = ccz + j; if (hh(cx, cz, 1) > 0.55) continue; const k = 4 + hh(cx, cz, 2) * 6; pos.set(cx * cell + (hh(cx, cz, 3) - 0.5) * cell * 0.8, SKY.seaY + 1.5 + hh(cx, cz, 4) * 3 + Math.sin(o.time * 0.3 + cx) * 0.4, cz * cell + (hh(cx, cz, 5) - 0.5) * cell * 0.8); sc.set(k * 1.9, k * 0.45, k); mm.compose(pos, q, sc); puffs.setMatrixAt(pn++, mm); }
       puffs.count = pn; puffs.instanceMatrix.needsUpdate = true;
       live = 0; let pc = 0; pool.forEach((m) => { m.visible = false; });
-      o.courses.slice(0, SKY.cap).forEach((c, i) => { const m = pool[i], d = Math.hypot(c.x - o.fx, c.z - o.fz), k = rangeScale(d); if (k <= 0.01) return; const awake = o.awake(c.genre); m.geometry = skyCourseGeometry(c.genre, c.variant); m.material = awake ? matAwake : matSleep; m.position.set(c.x, SKY.courseY + Math.sin(o.time * 0.5 + c.cx) * 0.5, c.z); m.rotation.set(c.tilt, c.yaw, c.tilt * 0.6, 'YXZ'); m.scale.setScalar(SKY.scale * k); m.visible = true; live++;
+      o.courses.slice(0, SKY.cap).forEach((c, i) => { const m = pool[i], d = Math.hypot(c.x - o.fx, c.z - o.fz), k = rangeScale(d); if (k <= 0.01) return; const awake = o.awake(c.genre); m.geometry = skyCourseGeometry(c.genre, c.variant, awake ? Math.max(0, Math.min(8, Math.floor(o.stage?.(c.genre) ?? 0))) : 0); m.material = awake ? matAwake : matSleep; m.position.set(c.x, SKY.courseY + Math.sin(o.time * 0.5 + c.cx) * 0.5, c.z); m.rotation.set(c.tilt, c.yaw, c.tilt * 0.6, 'YXZ'); m.scale.setScalar(SKY.scale * k); m.visible = true; live++;
         pos.set(c.x, SKY.courseY + 11 * k + Math.sin(o.time * 0.8 + c.cz) * 0.6, c.z); sc.set(10 * k, 3.7 * k, 1); mm.compose(pos, q, sc); plates.setMatrixAt(pc, mm); aCell.setX(pc, plateCell(c.genre, !awake)); aAlpha.setX(pc, k); pc++; });
       plates.count = pc; plates.instanceMatrix.needsUpdate = true; aCell.needsUpdate = aAlpha.needsUpdate = true;
     },

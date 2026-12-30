@@ -38,9 +38,9 @@ export function coreSource(o: CoreSourceOpts = {}): SaturnSource {
       return mapFeed(r.value);
     },
     async exploreCourses(): Promise<CourseAwake[]> {
-      const r = await coreRequest<{ genres: { genre: string; awake: boolean }[] }>('GET', '/v1/planets/saturn/explore/courses', undefined, opt);
+      const r = await coreRequest<{ genres: { genre: string; awake: boolean; stage?: number }[] }>('GET', '/v1/planets/saturn/explore/courses', undefined, opt);
       if (!r.ok) throw Object.assign(new Error(r.error.code), { code: r.error.code, status: r.error.status });
-      return r.value.genres.filter((g) => GENRES.has(g.genre)).map((g) => ({ genre: g.genre as GenreId, awake: !!g.awake }));
+      return r.value.genres.filter((g) => GENRES.has(g.genre)).map((g) => ({ genre: g.genre as GenreId, awake: !!g.awake, stage: typeof g.stage === 'number' ? g.stage : undefined }));
     },
     async seen(id, action) { const q = seenRequest(id, action); await coreRequest('POST', q.path, q.body ?? {}, opt); },
     async collect(id): Promise<HeardResult> {

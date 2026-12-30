@@ -62,3 +62,21 @@ export function pickScreen(points: readonly { id: string; x: number; y: number; 
   return best;
 }
 export const lookRestElevation = (): number => LOOK.pitchRest;
+
+/**
+ * SHOWTIME on Venus (design: lying in the bowl IS the showtime): hands-free, the orbs play one after another, each for at most `cap` seconds (the Showtime chorus, 15 s), with a short gap; nothing is kept
+ * (keeping stays an explicit tap). Pure: the scene calls `stepShowtime` every frame while the listener lies and the mode is on.
+ */
+export type Showtime = { on: boolean; wait: number; played: number };
+export const SHOWTIME = { gap: 1.6, cap: 15 } as const;
+export const createShowtime = (): Showtime => ({ on: false, wait: 0, played: 0 });
+export function stepShowtime(p: OrbPlan, s: Showtime, dt: number): 'picked' | null {
+  if (!s.on) { s.wait = 0; return null; }
+  const pl = p.playing;
+  if (pl && pl.state === 'playing' && pl.t >= Math.min(SHOWTIME.cap, pl.orb.durationSec)) { pl.state = 'ended'; pl.t = 0; p.playing = null; s.wait = 0; return null; }
+  if (pl) { s.wait = 0; return null; }
+  if (p.orbs.some((o) => o.state === 'coming')) return null;
+  s.wait += dt; if (s.wait < SHOWTIME.gap) return null;
+  const next = [...p.orbs].filter((o) => o.state === 'idle').sort((a, b) => a.slot - b.slot)[0]; if (!next) return null;
+  s.wait = 0; s.played++; return tapOrb(p, next.orb.workId) === 'picked' ? 'picked' : null;
+}
