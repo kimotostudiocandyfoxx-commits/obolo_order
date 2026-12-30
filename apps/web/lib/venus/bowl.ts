@@ -1,4 +1,4 @@
-import { ALL_HALLS, type BowlSpec, type Hall } from './config';
+import { ALL_HALLS, HOUSE, type BowlSpec, type Hall } from './config';
 
 /**
  * The ground of Venus as ONE height function (world y at x, z): rolling cloud terraces with the bowls cut in. A bowl is flat on its pedestal, then rises along a cosine to the rim where the slope is zero
@@ -23,10 +23,17 @@ function terrace(x: number, z: number): number {
   for (const h of ALL_HALLS) near = Math.min(near, Math.hypot(x - h.cx, z - h.cz) - h.R);
   return Math.max(0, 0.45 + 0.3 * a) * smooth((near - 3) / 12);
 }
-export function groundHeight(x: number, z: number): number {
+/** the world height of the flat terrace the house mushroom stands on (the bowl's height at its centre) */
+export const HOUSE_PAD_Y = ((): number => { const d = Math.hypot(HOUSE.x, HOUSE.z); return -bowlDepthAt(ALL_HALLS[0], d); })();
+function bowlGround(x: number, z: number): number {
   let depth = 0;
   for (const h of ALL_HALLS) { const d = bowlDepthAt(h, Math.hypot(x - h.cx, z - h.cz)); if (d > depth) depth = d; }
   return terrace(x, z) - depth;
+}
+export function groundHeight(x: number, z: number): number {
+  const base = bowlGround(x, z); const d = Math.hypot(x - HOUSE.x, z - HOUSE.z);
+  if (d >= HOUSE.padR + HOUSE.blend) return base;
+  return base + (HOUSE_PAD_Y - base) * (1 - smooth((d - HOUSE.padR) / HOUSE.blend));
 }
 /** the ground normal-ish slope: (dy/dx, dy/dz) by central differences */
 export function groundSlope(x: number, z: number, e = 0.25): { sx: number; sz: number } {

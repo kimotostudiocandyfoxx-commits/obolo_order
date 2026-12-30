@@ -8,18 +8,18 @@ import { PIECES_AT, VENUS_GENRES, type GrowthPiece } from '@/lib/venus/config';
  * Frame: the booth stands on the pedestal centre (0, 0, 0), its front (the desk side) faces +z (the entrance), 1 unit = 1 world unit; the full booth is about 5 wide, 4.6 tall.
  */
 export const BOOTH_COLOURS = { cloud: '#fbefe0', cloud2: '#f4dcc4', rose: '#e98f84', roseDk: '#cf6f68', cloth: '#e7b88f', clothDk: '#c98f68', brass: '#d9ad4b', ink: '#6b5a52', dial: '#fff5e4', sky: '#9fc7e6' } as const;
-type Part = { g: THREE.BufferGeometry };
-const col = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-const put = (parts: Part[], g: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, o: { sx?: number; sy?: number; sz?: number; ry?: number; rx?: number; rz?: number } = {}) => {
+export type Part = { g: THREE.BufferGeometry };
+export const col = (g: THREE.BufferGeometry, hex: string) => { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
+export const put = (parts: Part[], g: THREE.BufferGeometry, hex: string, x: number, y: number, z: number, o: { sx?: number; sy?: number; sz?: number; ry?: number; rx?: number; rz?: number } = {}) => {
   const q = g.index ? g.toNonIndexed() : g; if (q !== g) g.dispose();
   q.deleteAttribute('uv'); col(q, hex);
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx ?? 0, o.ry ?? 0, o.rz ?? 0)), new THREE.Vector3(o.sx ?? 1, o.sy ?? 1, o.sz ?? 1));
   q.applyMatrix4(m); parts.push({ g: q });
 };
-const merge = (parts: Part[]): THREE.BufferGeometry => { const geo = mergeGeometries(parts.map((p) => { const g = p.g; g.deleteAttribute('normal'); g.computeVertexNormals(); return g; }), false)!; geo.computeVertexNormals(); return geo; };
-const sphere = (r = 1, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
-const cyl = (rt: number, rb: number, h: number, s = 18) => new THREE.CylinderGeometry(rt, rb, h, s);
-const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
+export const merge = (parts: Part[]): THREE.BufferGeometry => { const geo = mergeGeometries(parts.map((p) => { const g = p.g; g.deleteAttribute('normal'); g.computeVertexNormals(); return g; }), false)!; geo.computeVertexNormals(); return geo; };
+export const sphere = (r = 1, w = 14, h = 10) => new THREE.SphereGeometry(r, w, h);
+export const cyl = (rt: number, rb: number, h: number, s = 18) => new THREE.CylinderGeometry(rt, rb, h, s);
+export const box = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
 
 /** the round dial window of the radio top (a small textured disc, 1 draw): cream face, tick marks, a rose needle; no text, no glow */
 export function dialTexture(angle = -0.5): THREE.CanvasTexture {
@@ -33,10 +33,10 @@ export function dialTexture(angle = -0.5): THREE.CanvasTexture {
 }
 
 export type Booth = { group: THREE.Group; stage: number; tris: number; draws: number; dispose(): void };
-const MUSH = { pink: '#efb0a8', pinkDk: '#d98f8c', apricot: '#f4c5a2', rose: '#e6aeb8', lilac: '#c8b2e6', sage: '#b9cfb0', stem: '#fbf0e0', gill: '#f0dcc4', spot: '#fff4e6', cocoa: '#8a6a50', pale: '#f3e4d2' } as const;
+export const MUSH = { pink: '#efb0a8', pinkDk: '#d98f8c', apricot: '#f4c5a2', rose: '#e6aeb8', lilac: '#c8b2e6', sage: '#b9cfb0', stem: '#fbf0e0', gill: '#f0dcc4', spot: '#fff4e6', cocoa: '#8a6a50', pale: '#f3e4d2' } as const;
 
 /** one soft mushroom: a tapering cream stem, a gill disc and a half-ball cap with cream spots (all baked into the shared vertex-coloured mesh) */
-function mushroom(parts: Part[], x: number, z: number, o: { capR: number; capH: number; stemR: number; stemH: number; cap: string; spots?: number; y?: number; seed?: number }): { top: number } {
+export function mushroom(parts: Part[], x: number, z: number, o: { capR: number; capH: number; stemR: number; stemH: number; cap: string; spots?: number; y?: number; seed?: number }): { top: number } {
   const y0 = o.y ?? 0; const topY = y0 + o.stemH + o.capH;
   put(parts, cyl(o.stemR * 0.78, o.stemR, o.stemH, 10), MUSH.stem, x, y0 + o.stemH / 2, z);
   put(parts, cyl(o.capR * 0.96, o.capR * 0.96, 0.07, 16), MUSH.gill, x, y0 + o.stemH, z);
