@@ -3,8 +3,8 @@ import { ALL_HALLS, GROWTH_PIECES, LOOK, MOVE, MY_BOWL, MY_HALL, OSHI_BOWL, OSHI
 import { bowlDepthAt, bowlMaxSlope, groundHeight, groundSlope, hallAt, lieSpotOf } from './bowl';
 import { createRide, relocate, setTarget, standUp, stepRide, type Ride } from './ride';
 import { createLook, dragLook, lookDir, stepLook } from './lookCam';
-import { createOrbPlan, pickScreen, pushOrbs, slotPos, stepOrbPlan, stopPlaying, tapOrb } from './orbPlan';
-import { MAX_SEC, SKIP_SEC, createResumeStore, dialToSec, nextSpeed, resumePoint, secToDial, skip } from './radioResume';
+import { SHOWTIME, createOrbPlan, createShowtime, pickScreen, pushOrbs, slotPos, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from './orbPlan';
+import { DIAL_SWEEP, MAX_SEC, SKIP_SEC, angleOfPoint, createFakeEngine, createResumeStore, dialToSec, formatTime, nextSpeed, resumePoint, secToDial, skip } from './radioResume';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { PLANETS } from '@/lib/planet/planets';
 import { tierOf, venusSettings } from './tier';
@@ -137,5 +137,37 @@ describe('fake feed and quality tier', () => {
   it('the tier: ?tier forces, light mode is low, a small phone is mid, the rest high', () => {
     expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '?light=1' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(tierOf({ search: '?tier=high&light=1' })).toBe('high');
     expect(venusSettings('high').orbs).toBe(ORBS.max); expect(venusSettings('low').groundStep).toBeGreaterThan(venusSettings('high').groundStep); expect(venusSettings('low').maxDpr).toBe(1);
+  });
+});
+
+describe('showtime (lying = hands-free)', () => {
+  const run = (p: ReturnType<typeof createOrbPlan>, st: ReturnType<typeof createShowtime>, sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) { stepOrbPlan(p, 0.05); stepShowtime(p, st, 0.05); } };
+  it('off = nothing happens; on = it picks the first orb after the gap, plays at most 15 s, then the next one; nothing is kept', () => {
+    const p = createOrbPlan(); pushOrbs(p, Array.from({ length: 5 }, (_, i) => ({ ...fakeOrb('chat', i), durationSec: 40 }))); stepOrbPlan(p, 0.1); const st = createShowtime();
+    run(p, st, 5); expect(p.playing).toBeNull();
+    st.on = true; run(p, st, SHOWTIME.gap + 0.3); expect(p.playing?.orb.workId).toBe('fake-chat-0');
+    run(p, st, 1.3 + SHOWTIME.cap + SHOWTIME.gap + 0.6); expect(p.playing?.orb.workId).not.toBe("fake-chat-0"); expect(st.played).toBeGreaterThanOrEqual(2);
+    expect(p.keptIds).toEqual([]);
+  });
+  it('a short programme is not cut at 15 s; turning it off lets the current one finish', () => {
+    const p = createOrbPlan(); pushOrbs(p, [{ ...fakeOrb('chat', 0), durationSec: 6 }, { ...fakeOrb('chat', 1), durationSec: 6 }]); stepOrbPlan(p, 0.1); const st = createShowtime(); st.on = true;
+    run(p, st, SHOWTIME.gap + 1.3 + 0.5); expect(p.playing?.orb.durationSec).toBe(6); st.on = false; const id = p.playing!.orb.workId; run(p, st, 1); expect(p.playing?.orb.workId).toBe(id);
+  });
+});
+describe('radio player helpers', () => {
+  it('format, pointer angle (clamped to the sweep) and the fake engine', () => {
+    expect(formatTime(0)).toBe('0:00'); expect(formatTime(75.9)).toBe('1:15'); expect(formatTime(3725)).toBe('1:02:05'); expect(formatTime(-3)).toBe('0:00');
+    expect(angleOfPoint(100, 100, 100, 0)).toBeCloseTo(0, 9); expect(angleOfPoint(100, 100, 200, 100)).toBeCloseTo(Math.PI / 2, 9); expect(angleOfPoint(100, 100, 100, 200)).toBeCloseTo(DIAL_SWEEP / 2, 6); expect(angleOfPoint(100, 100, 0, 100)).toBeCloseTo(-Math.PI / 2, 9);
+    const e = createFakeEngine(120); e.play(); e.setRate(1.5); e.step!(10); expect(e.position()).toBeCloseTo(15, 9); e.seek(500); expect(e.position()).toBe(120); e.step!(5); expect(e.playing()).toBe(false);
+  });
+});
+import { createCrowd, walkerPos } from './crowd';
+describe('plaza crowd', () => {
+  const orbs = Array.from({ length: 40 }, (_, i) => fakeOrb(VENUS_GENRES[i % 8].id, i));
+  it('one rider per author, capped by the tier, deterministic', () => {
+    const c = createCrowd(orbs, 12); expect(c.length).toBeLessThanOrEqual(12); expect(new Set(c.map((w) => w.id)).size).toBe(c.length); expect(createCrowd(orbs, 12)).toEqual(c); expect(createCrowd(orbs, 4)).toHaveLength(4); expect(createCrowd([], 8)).toEqual([]);
+  });
+  it('riders circle just outside their hall: never inside any bowl, always near their own rim', () => {
+    for (const w of createCrowd(orbs, 12)) for (let t = 0; t < 200; t += 3) { const p = walkerPos(w, t); expect(hallAt(p.x, p.z, 0)).toBeNull(); const h = ALL_HALLS.find((x) => x.id === w.hall)!; expect(Math.hypot(p.x - h.cx, p.z - h.cz)).toBeLessThan(h.R + 6); }
   });
 });

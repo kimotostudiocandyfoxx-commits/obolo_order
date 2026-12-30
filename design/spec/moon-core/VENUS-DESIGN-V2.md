@@ -202,3 +202,57 @@ Closed everywhere: `available: false`, server `closed` (no `VENUS_ENABLED` yet),
 **Measured** (software GL, 390x844, tier mid, ride + bowl): **12 to 14 draws, 36k to 43k triangles** (target <= 25 / 54k, ceiling 45 / 80k); the grown booth is 4.4k triangles in 2 draws. Real-device frame time is NOT measured.
 **Evidence:** `/dev/shm/venus-media/` (iPhone 390x844 dsf 3 stills, a 22 s video of ride -> bowl -> dismount -> lie -> orb -> keep -> stand -> ride out, growth stages 0-8, iPad 820x1180, 360x780 calm).
 **Not done yet (next):** standing skateboard stance and a real lying pose (pose lab with the rig lane); the Bati glasses fit; the Venus cloud variant of the Bati as a proper asset (now a tint + puffs); the radio player UI (dial ring, +-15 s, speed) using the pure rules; hall feed on the core (needs `kindRules.radio`, genre, text, resume table, `VENUS_ENABLED`); rocket landing / departure; Showtime (lying = seat); rooms; the followers DOM layer is wired in the Next lab page only (`app/lab/venus/page.tsx`), not seen on screen; real audio; crowd of friends on boards; sky `icon` for the Moon; painted ground texture and world art (paid, only after the owner's go; the W1-W8 images are the reference).
+
+## 16. Paid art: prepared jobs (owner approved paid art for Venus incl. 3-view sheets, 2026-12-30). NOTHING is spent: `approved: false` in the file, the coordinator dispatches
+
+File `scripts/profileart/venus-jobs.json` (dry run OK: `DRY=1 ANIMALS=... node scripts/profileart/venus.mjs <out>`). Ledger now **¥70.53 of ¥200** (W1-W8 made); remaining **¥129.47**; per-run cap ¥150. Images are measured at ¥7.8 to ¥9.9 each (est 8.6); a Tripo model is est ¥46.5. Tripo jobs need their 3 views committed first (one Tripo job per run).
+
+| Prio | Job id | What | Est ¥ | Needs |
+|---|---|---|---|---|
+| P1 | `venusG1` | seamless **cloud-terrace ground tile** (1024 sq) | 8.6 | then `scripts/profileart/saturn-tile.mjs tile` |
+| P1 | `venusG2` | seamless **bowl slope surface tile** (1024 sq) | 8.6 | same |
+| P1 | `venusH2` | **DJ booth 3-view sheet** (grid2: front, side, back, top) | 8.6 | then `saturn-split.mjs ... venus-refs/views/booth grid2 front,side,back,top`, commit the views |
+| P1 | `venusT2` | **DJ booth 3D** (Tripo, 6000 faces) | 46.5 | the 3 views |
+| P2 | `venusS1` | **sky panel** for the lying view (portrait, low contrast) | 8.6 | |
+| P2 | `venusH4` | **favourite-hall details sheet** (8 small bowls, 8 radios; reference for procedural, no 3D) | 8.6 | |
+| P3 | `venusH1` | **cloud skateboard deck 3-view sheet** (row3; deck only, the existing Bati stands on it) | 8.6 | then split `... venus-refs/views/deck row3 front,side,back` |
+| P3 | `venusT1` | **cloud deck 3D** (Tripo, 4000 faces) | 46.5 | the 3 views |
+
+Not 3D on purpose (best value): the radio orbs (a sphere + face card, procedural), the 8 small booths (procedural, `venusH4` is only a look reference), the growth pieces (procedural kit; only stage 8 comes from the Tripo booth), poles, pennants, puffs. **Totals:** P1 = **¥72.3**; P1 + P2 = **¥89.5**; all = **¥144.6**. Fits the remaining ¥129.47 up to P1 + P2 (¥89.5, leaves ¥40 for two re-rolls of a sheet). **The cap must be raised for the two Tripo models together with everything else:** ¥70.53 + ¥144.6 = ¥215.1, so the minimum is ¥216; **proposed total cap ¥240** (room for one extra re-roll sheet or a Tripo re-roll is ¥46.5 more: ¥262 if you want one Tripo re-roll). Without a raise, run P1 + P2 and decide the cloud deck (P3) later.
+
+## 17. Core design: radio feed and flag (design only; nothing in `apps/core` or `packages/` is changed yet)
+
+Everything below mirrors how Saturn's voice was built (SATURN-DESIGN d1) and uses the shared pieces listed in the recipe; reads go through the ONE flying-work query (audit P1-5).
+
+| Need | Design | Where | Migration |
+|---|---|---|---|
+| planet gate | `VENUS_ENABLED` (default false), `FLAGGED_PLANETS` += `venus`, `openPlanetsOf`; all Venus routes answer `PLANET_NOT_OPEN` while off | `C/config.ts`, `C/planets/open.ts`, `T/planets.ts` | none |
+| kind `radio` | `kindRules.radio = { mainMedia: 'audio', role: 'audio', maxSeconds: 3600, maxBytes: 45_000_000, mimes: as voice }` (60 min mono 64 kbps is about 29 MB); `MAIN_MEDIA.radio`; core validates, never converts | `T/planets.ts`, `C/works/create.ts` | none |
+| genre (the 8 halls) | reuse `works.genre` (0023): ids `late love advice chat fan scary study sleep`, words as `PLANETS.venus.oshiWords`; new `T/venusGenres.ts` (ids, words, colours), a test keeps web `lib/venus/config.ts`, the planet config and core equal (like `saturn.test.ts`); `PATCH /v1/works/:id/genre` accepts the kind's ids (generalise `isSaturnGenreId` to `genreIdsOf(kind)`) | `T`, `C/works/create.ts` | none |
+| text (title / one line) | the voice `text` field generalised to `workTextOf(kind)` (never empty, shown on the orb) | `T`, `C/works/mapping.ts` | none |
+| resume position | table `radio_positions (user_id, work_id, seconds real, updated_at, primary key (user_id, work_id))`, `ON DELETE CASCADE`; `GET /v1/me/radio/:workId/position`, `PUT` `{ seconds }` (clamped 0..duration; only for works the user may hear: own, collected, or visible flying / inside); purged in `purgeUser` | `C/radio/*` | **0026_radio_positions.sql** |
+| hall feed | `GET /v1/planets/venus/orbs?hall=my|<genreId>&cursor=&limit=`: My Hall = friends + oshi with a programme flying (< 88 h), newest first (owner question 2 decides strangers); a favourite hall = that genre among the same people (or any public author if the owner wants Saturn's rule); each orb `{ workId, genre, title, author { userId, displayName, avatarSpec }, durationSec, postedAt, source }` | `C/venus/feed.ts` on the shared flying query | none |
+| picked / heard / skipped / keep | `POST .../orbs/:id/picked` (plays at once, never collects), `/heard`, `/seen {skipped}`, `/collect` (the explicit second tap, through `collectWork`); seen rows so a heard programme is not offered again for 88 h | `C/venus/routes.ts` | **0026** also adds `radio_seen (user_id, work_id, action, at)` (or reuse `saturn_seen` generalised: owner / lane decision) |
+| crowd | the authors of the same feed (flying only), capped by the tier | web only | none |
+| making / posting | unchanged: the Moon furniture flies an own `radio` work (`POST /v1/works/:id/post`); the maker (ラジオ魔法, Bati make) is a separate lane | | none |
+
+**Release list:** add `0026_radio_positions.sql` (positions + seen) after `0025`; the avatar proposals still hold `0022`. **Tests to write with it:** `kindRules` + genre equality, routes closed (`PLANET_NOT_OPEN`), 87:59 / 88:00 boundary through the shared query, resume clamp + ownership, purge. Web: swap `fakeSource` for a `coreSource` (same interface `VenusSource`).
+
+## 18. Brief for the rig lane: the standing board stance and the lying pose
+
+The rider is the user's animal (27-bone rig, `ANIMAL-RIG.md`; clips today: idle, walk, run, turn, emotes; no seated or lying pose; the Venus lab uses a seated pose on the Bati and a tilted idle as stand-ins). Needed, for all 8 animals, no skin changes:
+
+1. **Board stance ("ride-board")**: standing on the cloud deck, feet 0.28 of the body height apart, one slightly ahead, knees bent 20 to 25 degrees, pelvis low and over the deck centre, torso leaning 6 degrees forward, arms out 25 degrees for balance, head level; tail low and free. Procedural (`ridePose.ts`-style absolute angles + lag channels): lean into a turn (roll up to 10 degrees, pelvis counter-lean), a small knee bob with speed, ear / tail lag. Feet planted by IK on the deck height field (`buildHeightField`). `clipCheck` budget as for the other rides (hem flips <= 10 %).
+2. **Dismount** (0.8 s): the weight shifts, one foot steps off, the board folds into the Bati; blends into the normal walk.
+3. **Lie down** (1.2 s) and **lying idle**: on the back on a slope of up to 20 degrees, head uphill, legs slightly bent and relaxed, hands behind the head or on the chest, tail out to the side, ears relaxed; a slow breathing idle (pelvis +- 1 cm, chest +- 2 cm); the head may turn with the look camera (yaw +- 25 degrees). The pelvis follows the ground normal (a pitch from the slope, supplied by the scene).
+4. **Stand up** (1.0 s): sit-up, push to stand, then the walk.
+Special care: the hamster and the rabbit neck (owner's watch list), the koala's thick arms, hoods and hems on the back; no clipping of the hood into the cloud. Deliver as functions of (pose params, slope pitch) like `ridePose`, plus a lab like `/lab/rider` with the 4 states.
+
+## 19. Status update (2026-12-30, later): built since section 15
+
+* **Radio player UI** on the pure rules: `components/venus/RadioPlayer.tsx` (dial ring with a drag needle, play / pause, -15 / +15, 1x / 1.25x / 1.5x, resume "つづきから"), lab `/lab/venus?player=1` with a fake engine (`window.__radio`); helpers `angleOfPoint`, `formatTime`, `createFakeEngine`. Checked: play, +-15, speed, flush, **resume after a reload** (saved 140 s, reopened at 140 s).
+* **Showtime = lying hands-free**: button ショータイム while lying; the orbs play one after another (gap 1.6 s, at most 15 s each, nothing kept), `stepShowtime` (pure, tested); off when standing.
+* **Plaza crowd on the fake feed**: friends / oshi (flying only) ride round the halls just outside the rims (`lib/venus/crowd.ts`, `components/venus/crowdField.ts`, 2 draws, tier-capped); a stand-in plush figure on a cloud deck until the animal crowd path.
+* **Bati glasses** mounted on the Venus Bati with the Saturn trike fit (`attachGlasses(..., 'trike')`, `?glasses=0` off). Fit not checked from the front (the lab camera shows the back).
+* Measured now (390x844, mid tier, lying + crowd): 17 draws, about 49k triangles (target <= 25 / 54k).
+* **Rocket landing / departure for Venus: NOT built, blocked** on `components/meadow/rocketLanding.ts` having the Jupiter landing spot as a constant (`LANDING_AT`) and its caller living in `MeadowCanvas.tsx` (the avatar lane is editing it). Registry `rocket` stays `never / false / false`. Needed: `landing { x, z, yaw, h }` in the registry, `createLanding` taking the site, a Venus hook in `VenusPlay`, the destination `sky` entry (icon) and the Moon side.

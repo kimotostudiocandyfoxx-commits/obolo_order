@@ -1,0 +1,18 @@
+import { createRequire } from 'node:module';
+const require = createRequire('/opt/node-tools/'); const { chromium } = require('playwright-core');
+const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
+const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message));
+const url = 'http://localhost:8732/lab.html?player=1&work=qa1&dur=1800';
+await page.goto(url); await page.waitForFunction(() => window.__radio);
+await page.evaluate(() => { window.__radio.toggle(); window.__radio.step(125); });
+await page.screenshot({ path: '/dev/shm/venus-media/v90-radio-player-playing.jpg', type: 'jpeg', quality: 88 });
+console.log('state', JSON.stringify(await page.evaluate(() => window.__radio.state())));
+await page.evaluate(() => { window.__radio.speed(); window.__radio.skip(1); window.__radio.toggle(); window.__radio.flush(); });
+console.log('after', JSON.stringify(await page.evaluate(() => window.__radio.state())));
+await page.reload(); await page.waitForFunction(() => window.__radio); await page.waitForTimeout(400);
+console.log('resumed', JSON.stringify(await page.evaluate(() => window.__radio.state())));
+await page.screenshot({ path: '/dev/shm/venus-media/v91-radio-player-resumed.jpg', type: 'jpeg', quality: 88 });
+await page.tap('[data-testid=speed]'); await page.tap('[data-testid=fwd15]');
+console.log('taps', JSON.stringify(await page.evaluate(() => window.__radio.state())));
+await browser.close();
