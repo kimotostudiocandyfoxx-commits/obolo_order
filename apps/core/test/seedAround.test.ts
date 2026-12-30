@@ -30,6 +30,8 @@ const around = async (viewer: string, planet = 'jupiter') => {
 };
 const byKey = (a: AroundDto) => new Map(a.members.map((f) => [keyOf.get(f.userId)!, f] as const));
 const VISIBLE = VIEWER_FRIENDS.filter((k) => !['yuu', 'ban'].includes(k));
+/** UNIFORM rule (owner 2026-12-30): around lists a friend or oshi person only while a work of theirs is flying; hana (inside only) and yoru (nothing) are friends but not around */
+const AROUND_FRIENDS = VISIBLE.filter((k) => !['hana', 'yoru'].includes(k));
 /** strangers the viewer neither befriended nor oshi'd (they may oshi the viewer: that shows the viewer nothing) */
 const NOT_AROUND = VIEWER_STRANGERS.filter((k) => !(VIEWER_OSHI_PEOPLE as readonly string[]).includes(k));
 
@@ -53,8 +55,8 @@ describe('around my tree (Jupiter): the viewer\'s friends and oshi people, never
   it('lists exactly the active, unblocked, mutual friends - no stranger, no friend-of-friend, no closed / blocked / requested member', async () => {
     const a = await around(V);
     expect(a.planet).toBe('jupiter');
-    expect(new Set(a.members.map((f) => keyOf.get(f.userId)))).toEqual(new Set([...VISIBLE, ...VIEWER_OSHI_VISIBLE]));
-    for (const k of [...NOT_AROUND, 'yuu', 'ban', 'pen', 'viewer', 'ibu']) expect(a.members.some((f) => f.userId === id(k)), k).toBe(false);
+    expect(new Set(a.members.map((f) => keyOf.get(f.userId)))).toEqual(new Set([...AROUND_FRIENDS, ...VIEWER_OSHI_VISIBLE]));
+    for (const k of [...NOT_AROUND, 'yuu', 'ban', 'pen', 'viewer', 'ibu', 'hana', 'yoru']) expect(a.members.some((f) => f.userId === id(k)), k).toBe(false);
   });
   it('carries each friend\'s look (animal, colour, look, robe) so the rider is drawn without another request', async () => {
     const m = byKey(await around(V));
@@ -65,7 +67,7 @@ describe('around my tree (Jupiter): the viewer\'s friends and oshi people, never
   });
   it('flying = posted < 88 h ago (newest first); inside count = the rest; private / taken back / held / deleted never count', async () => {
     const m = byKey(await around(V));
-    const want: Record<string, [number, number]> = { nagi: [3, 2], kana: [2, 0], tomo: [1, 2], rin: [2, 1], poro: [1, 0], hana: [0, 2], kou: [1, 0], mugi: [2, 0], sen: [1, 1], yoru: [0, 0] };
+    const want: Record<string, [number, number]> = { nagi: [3, 2], kana: [2, 0], tomo: [1, 2], rin: [2, 1], poro: [1, 0], kou: [1, 0], mugi: [2, 0], sen: [1, 1] };
     for (const [k, [fly, inside]] of Object.entries(want)) expect([m.get(k)!.flying.length, m.get(k)!.insideCount], k).toEqual([fly, inside]);
     // the web mock's two named friends keep their plans
     for (const k of ['mio', 'sola']) expect([m.get(k)!.flying.length, m.get(k)!.insideCount], k).toEqual([flyingPlan(k).length, Math.min(88, INSIDE_COUNT[k])]);
@@ -78,14 +80,14 @@ describe('around my tree (Jupiter): the viewer\'s friends and oshi people, never
     const m = byKey(await around(V, 'mercury'));
     expect([m.get('nagi')!.flying.length, m.get('nagi')!.insideCount]).toEqual([1, 1]);
     expect([m.get('rin')!.flying.length, m.get('rin')!.insideCount]).toEqual([1, 1]); // mercury plan: 5 h flying, 95 h inside
-    expect([m.get('kana')!.flying.length, m.get('kana')!.insideCount]).toEqual([0, 0]);
+    expect(m.has('kana')).toBe(false); // no song flying: not around on Mercury
     for (const f of m.values()) for (const x of f.flying) expect(x.planet).toBe('mercury');
     for (const k of NOT_AROUND) expect(m.has(k)).toBe(false);
   });
   it('a friend of a friend is not mine: a stranger\'s own tree shows only their friends', async () => {
     expect([...byKey(await around(id('aoi'))).keys()].sort()).toEqual(['nagi']); // nagi = friend; the viewer is oshi'd by aoi but has no work flying, so nobody is loaded
     expect([...byKey(await around(id('mei'))).keys()].sort()).toEqual(['kana']);
-    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'kuro', 'sola', 'viewer']); // friends always (viewer, sola, haru), then the oshi person who has a work flying (kuro)
+    expect([...byKey(await around(id('mio'))).keys()].sort()).toEqual(['haru', 'kuro', 'sola']); // friends and oshi alike only while a work flies (the viewer has none)
     expect(byKey(await around(V)).has('aoi')).toBe(false); // nagi is my friend, aoi is nagi's
   });
   it('the 12 members of group F are all friends in BOTH directions (a one-way row is not a friend)', async () => {
@@ -98,16 +100,16 @@ describe('the 88 hour border (G13, core level, injected clock)', () => {
   let c: World;
   beforeAll(async () => { c = await makeWorld({ start: '2026-12-20T12:00:00Z' }); await seedTest(c.db, { now: c.clock(), publicDir: null }); });
   afterAll(async () => void (await c.close()));
-  const nagi = async () => AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((f) => f.userId === id('nagi'))!;
+  const nagi = async () => AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((f) => f.userId === id('nagi'));
 
   it('the seeded work posted 87.9 h ago: flying at 87:59:59, inside at exactly 88:00:00; a work posted exactly 88 h ago is inside from the start', async () => {
-    let n = await nagi();
+    let n = (await nagi())!;
     expect([n.flying.length, n.insideCount]).toEqual([3, 2]); // 2 h, 40 h, 87.9 h fly; 88.0 h and 150 h are inside
     c.advance(6 * 60_000 - 1000);
-    n = await nagi();
+    n = (await nagi())!;
     expect([n.flying.length, n.insideCount]).toEqual([3, 2]); // 87 h 59 min 59 s
     c.advance(1000);
-    n = await nagi();
+    n = (await nagi())!;
     expect([n.flying.length, n.insideCount]).toEqual([2, 3]); // 88 h 00 min 00 s
     // what the web reads for the room and for the flying ring now agrees
     expect((await c.get(`/v1/plazas/${id('nagi')}/jupiter/works?limit=50`, V)).json().items.length).toBe(3);
@@ -119,25 +121,31 @@ describe('the 88 hour border (G13, core level, injected clock)', () => {
     const edge = await c.work(o, 'edge', { postedHoursAgo: 0 });
     const at = async (msAgo: number) => {
       await c.db.update(works).set({ postedAt: new Date(c.clock().getTime() - msAgo) }).where(eq(works.id, edge));
-      const f = AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((x) => x.userId === o)!;
-      return [f.flying.length, f.insideCount];
+      const f = AroundDto.parse((await c.get('/v1/me/around?planet=jupiter', V)).json()).members.find((x) => x.userId === o);
+      const room = ((await c.get(`/v1/plazas/${o}/jupiter/works?limit=88`, V)).json() as { items: { id: string }[] }).items.some((x) => x.id === edge);
+      return f ? [f.flying.length, f.insideCount, room] : ['not around', 0, room];
     };
-    expect(await at(FLY_MS - 1)).toEqual([1, 0]);
-    expect(await at(FLY_MS)).toEqual([0, 1]);
-    expect(await at(FLY_MS + 1)).toEqual([0, 1]);
+    expect(await at(FLY_MS - 1)).toEqual([1, 0, false]); // 87:59:59.999 appears, not in the room yet
+    expect(await at(FLY_MS)).toEqual(['not around', 0, true]); // 88:00:00 disappears from around, the room shows the work
+    expect(await at(FLY_MS + 1)).toEqual(['not around', 0, true]);
+  });
+  it('a friend with nothing flying is not around but stays a friend: the plaza and the room are still visitable', async () => {
+    for (const k of ['hana', 'yoru']) expect((await c.get(`/v1/plazas/${id(k)}/jupiter`, V)).statusCode, k).toBe(200);
+    expect((await c.get(`/v1/plazas/${id('hana')}/jupiter/works?limit=88`, V)).json().items.length).toBe(2);
   });
   it('a re-seed later moves the times with the clock: the same works fly again, nothing is duplicated', async () => {
     const before = Number((await c.sql.query<{ n: string }>('SELECT count(*)::text n FROM works')).rows[0].n);
     c.advance(200 * 3600_000);
-    expect((await nagi()).flying.length).toBe(0);
+    expect(await nagi()).toBeUndefined(); // nothing flies any more: not around (the plaza is still visitable)
+    expect((await c.get(`/v1/plazas/${id('nagi')}/jupiter`, V)).statusCode).toBe(200);
     await seedTest(c.db, { now: c.clock(), publicDir: null });
-    expect((await nagi()).flying.length).toBe(3);
+    expect((await nagi())!.flying.length).toBe(3);
     expect(Number((await c.sql.query<{ n: string }>('SELECT count(*)::text n FROM works')).rows[0].n)).toBe(before);
   });
   it('a post taken back, or deleted, leaves the friend\'s flying ring at once', async () => {
-    const [x] = (await nagi()).flying;
+    const [x] = (await nagi())!.flying;
     await c.db.update(works).set({ takenBackAt: c.clock() }).where(eq(works.id, x.id));
-    expect((await nagi()).flying.map((f) => f.id)).not.toContain(x.id);
+    expect((await nagi())!.flying.map((f) => f.id)).not.toContain(x.id);
   });
 });
 
@@ -176,7 +184,7 @@ describe('test rows never leak outside the core-test environment', () => {
     await expect(loadOwner(d, V, id('nagi'))).rejects.toMatchObject({ code: 'NOT_FOUND' });
     // the same calls with the test environment's setting see the cast
     const t = { ...d, testRows: true };
-    expect((await aroundFriends(t, V, 'jupiter')).members.length).toBe(VISIBLE.length + VIEWER_OSHI_VISIBLE.length);
+    expect((await aroundFriends(t, V, 'jupiter')).members.length).toBe(AROUND_FRIENDS.length + VIEWER_OSHI_VISIBLE.length);
     expect((await listPlazas(t, V, 'jupiter', 50)).length).toBeGreaterThan(VISIBLE.length);
   });
   it('the app derives it from CORE_ENV, the seed refuses any other environment, and a real-environment sign-up never makes a test row', async () => {

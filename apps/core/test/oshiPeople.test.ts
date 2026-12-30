@@ -35,6 +35,11 @@ describe('the matrix for the seeded viewer (around My Jupiter)', () => {
     const rel = (await around(V)).members.map((x) => x.relation);
     expect(rel.indexOf('oshi')).toBeGreaterThan(rel.lastIndexOf('friend'));
   });
+  it('UNIFORM rule: friend or oshi, a member is around only while a work of theirs flies; a friend with nothing flying (hana, yoru) is not around but stays visitable and listed as a friend', async () => {
+    const a = m(await around(V));
+    for (const k of ['hana', 'yoru']) { expect(a.has(k), k).toBe(false); expect((await w.get(`/v1/plazas/${id(k)}/jupiter`, V)).statusCode, k).toBe(200); }
+    for (const x of a.values()) expect(x.flying.length).toBeGreaterThan(0);
+  });
   it('an oshi person\'s flying works (< 88 h) are around, newest first; their inside count is their tree; look fields come along', async () => {
     const kuro = m(await around(V)).get('kuro')!;
     expect([kuro.flying.length, kuro.insideCount]).toEqual([1, 1]); // plan 6 h flying, 100 h inside
