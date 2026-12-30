@@ -1,8 +1,8 @@
 {
- "approved": true,
- "totalCapYen": 550,
+ "approved": false,
+ "totalCapYen": 1150,
  "perRunCapYen": 150,
- "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved.",
+ "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved. | TIER B (owner approved 2026-12-30, cap 1150): ledger spent 517.86 (design/concepts/moon/profile-art/spent-saturn.json), remaining 632.14. Jobs carry tier:'B', phase 2..6 and are ordered by phase then value. estYen: images 11.0 (actual so far 7.4 to 10.95, mean 9.0: the old 8.6 made chained runs skip), Tripo 46.5 (4 of 4 so far exactly 46.5). The run cap is the env MAX_YEN: use the per-run numbers in the Tier B plan (>= 12 per image, 50 per Tripo). Tripo jobs need the 3 view jpgs (needsSplit) committed BEFORE the paid run; one Tripo job per run. approved stays false: the coordinator flips it per run.",
  "jobs": [
   {
    "id": "saturnA",
@@ -698,6 +698,439 @@
    ],
    "estYen": 8.6,
    "note": "Tier A wood/brass/stone atlas"
+  },
+  {
+   "id": "saturnVQmesa3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE desert mesa BUTTE: a thick, wide, tapered rounded column about as tall as it is wide (height to width about 1.1), a flat plateau top with a gently rounded shoulder, four to six horizontal sandstone strata bands in terracotta, apricot, rose, sand cream and a hint of lilac with soft chipped ledges, a small rubble skirt at the base. NO thin spires, NO arches, NO holes, NO overhangs. Use the strata colours of the second reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQrock1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 2: mesa butte 3-view for Tripo saturnT4 (instanced, scaled / tinted variants)",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnT4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/mesa-front.jpg",
+    "scripts/profileart/saturn-refs/views/mesa-side.jpg",
+    "scripts/profileart/saturn-refs/views/mesa-back.jpg"
+   ],
+   "faceLimit": 1200,
+   "estYen": 46.5,
+   "note": "mesa butte, <= 1.3k tris, 1 material | needs the split of saturnVQmesa3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQmesa3v.webp scripts/profileart/saturn-refs/views/mesa row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 2,
+   "needsSplit": "saturnVQmesa3v"
+  },
+  {
+   "id": "saturnVQcyp3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE slim Italian CYPRESS tree: a narrow tall flame-shaped crown made of five or six stacked soft rounded lobes in two soft greens with a warm olive tip, a short brown trunk with a small root flare, a tiny cream sand patch under it; NO thin twigs, NO flowers. Same look as the cypress of the second reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQbush1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 2: cypress 3-view for Tripo saturnT5 (<= 600 tris, 3 colour variants in code)",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cypress-front.jpg",
+    "scripts/profileart/saturn-refs/views/cypress-side.jpg",
+    "scripts/profileart/saturn-refs/views/cypress-back.jpg"
+   ],
+   "faceLimit": 500,
+   "estYen": 46.5,
+   "note": "cypress, <= 600 tris | needs the split of saturnVQcyp3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcyp3v.webp scripts/profileart/saturn-refs/views/cypress row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 2,
+   "needsSplit": "saturnVQcyp3v"
+  },
+  {
+   "id": "saturnVQgrow1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 3 by 2 grid of six flat square SWATCHES for the growth stages of a small gramophone house plinth: (1) cream plaster with a thin honey-brass band, (2) a ring of pastel ceramic tiles in blush pink, powder mint and butter gold, (3) a flower-bed pattern: dark warm soil with small round blossoms in pink, lilac and butter gold and round green leaves, (4) five different pastel bunting flag patterns in one strip (dots, stripes, scallops, tiny stars, plain), (5) pastel paper-lantern shade texture in cream with soft lilac and apricot bands, (6) matte brass with fine brushed grain and a few round studs. Hand-painted, seamless inside each swatch. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQwood1.webp",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 3: growth-stage atlas (G1: plinth tiers, flower beds, bunting, lanterns, brass), also used for the course hall",
+   "tier": "B",
+   "phase": 3
+  },
+  {
+   "id": "saturnVQhouse3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the gramophone house 'My Record', version 2 (a repair of the first reference picture, keep its shapes, colours and proportions exactly): a small rounded honey-wood cabinet cottage with a round arched wooden door and a round cream radio-dial window and three round knobs on the front, a turntable on its flat roof, and a BIG matte honey-brass scalloped eight-petal flower horn leaning gently to one side. NEW: a short flat porch in front of the door with a straight three-step plank ramp centred on the door (the door faces the viewer in the FRONT view), two slim brass posts with ball tops at the porch corners, and two small round green shrubs growing in cream pots, one at each side of the door, all firmly attached to the house; the house stands on a thin low cream stone footing. Show only the house, not the record plate. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "scripts/profileart/saturn-refs/views/house-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 3: house v2 3-view (porch ramp + posts + pots fixed; door stays on +z, anchors unchanged) for Tripo saturnT6",
+   "tier": "B",
+   "phase": 3
+  },
+  {
+   "id": "saturnT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/house2-front.jpg",
+    "scripts/profileart/saturn-refs/views/house2-side.jpg",
+    "scripts/profileart/saturn-refs/views/house2-back.jpg"
+   ],
+   "faceLimit": 8000,
+   "estYen": 46.5,
+   "note": "house v2, <= 8k tris, 1 JPEG <= 1024; keep the anchors json (door on +z) | needs the split of saturnVQhouse3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQhouse3v.webp scripts/profileart/saturn-refs/views/house2 row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 3,
+   "needsSplit": "saturnVQhouse3v"
+  },
+  {
+   "id": "saturnVQkit3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE compact GROWTH PROP CLUSTER for a garden: a round cream stone base about the size of a small table, on it a slim brass post with a pastel cream paper lantern, a second slim brass bunting pole with a brass ball top, and two round terracotta flower pots with round green shrubs and a few pink and lilac blossoms, all fixed on the one base. Rounded, simple, sturdy shapes (nothing thin). Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQwood1.webp",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 3: growth prop kit 3-view for Tripo saturnT7 (split by anchors in code)",
+   "tier": "B",
+   "phase": 3
+  },
+  {
+   "id": "saturnT7",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/kit-front.jpg",
+    "scripts/profileart/saturn-refs/views/kit-side.jpg",
+    "scripts/profileart/saturn-refs/views/kit-back.jpg"
+   ],
+   "faceLimit": 3000,
+   "estYen": 46.5,
+   "note": "growth prop kit, <= 3k tris | needs the split of saturnVQkit3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQkit3v.webp scripts/profileart/saturn-refs/views/kit row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 3,
+   "needsSplit": "saturnVQkit3v"
+  },
+  {
+   "id": "saturnVQmarks1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 4 by 2 grid of eight round GENRE MARKS, each a pastel disc with a thin matte brass rim and one simple friendly cream pictogram, in this order: (1 food, disc colour #FFD6A8) a bowl with three tiny steam curls, (2 pet, #FFE9A6) a cat-and-dog paw with four round toes, (3 vent, #CFC8E8) a small rain cloud with three drops, (4 retire, #CFE3C8) a single leaf, (5 fan, #F9C6D6) a heart, (6 game, #BFDDF5) a rounded game pad, (7 murmur, #F6EBD2) a speech bubble with three dots, (8 voiceplay, #C4EBDD) four sound bars of different heights. All pictograms are shapes only, never letters. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refD.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQrec2.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 4: genre mark atlas (frozen once: used by cottages, pedestals, signs, UI chips)",
+   "tier": "B",
+   "phase": 4
+  },
+  {
+   "id": "saturnVQcot1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 4 by 2 grid of eight flat square SWATCHES of hand-painted roof shingle texture for small round cottages, rows of soft scalloped shingles with hand-wobble, each swatch in one genre pastel colour with slightly darker shingle edges: #FFD6A8 peach, #FFE9A6 butter, #CFC8E8 lilac, #CFE3C8 sage mint, #F9C6D6 blush pink, #BFDDF5 powder blue, #F6EBD2 cream, #C4EBDD seafoam. Seamless inside each swatch. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 4: cottage roof atlas (one cottage model + per-genre roof, 8 swatches)",
+   "tier": "B",
+   "phase": 4
+  },
+  {
+   "id": "saturnVQin1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE seamless WALL STRIP as a flat wide panorama (the left and right edges continue seamlessly): the inside wall of a tall round honey-wood room seen straight on, vertical honey-wood planks with fine grain, a thin brass-and-wood trim band at the bottom and the top, three round windows with brass rims showing a soft lilac-to-peach sky, two small wall lamps with flat pale cream shades on short brass arms (a plain flat shade, drawn without any light rays or glow), and a narrow wooden shelf with three potted leafy plants. Soft even flat light, no people, no animals. The first reference shows the room's style. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnIN1.webp",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 5: interior wall strip (width = 2*PI*wallR, same repeat count)",
+   "tier": "B",
+   "phase": 5
+  },
+  {
+   "id": "saturnVQin2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): two flat seamless square tiles side by side: LEFT a dusty-plum vinyl groove tile, fine parallel grooves in lilac-grey with a slightly lighter cream edge band along both sides, matte; RIGHT honey-wood floor planks with fine grain and small brass nail heads. Each tile fills its half of the picture, seamless on all edges. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQrec2.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQwood1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 5: interior floor + helix lane tiles",
+   "tier": "B",
+   "phase": 5
+  },
+  {
+   "id": "saturnVQin3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 3 by 2 grid of six separate small FLAT front-view props, each fully inside its cell on cream: (1) a brass wall lamp with a flat pale cream shade (plain, no rays), (2) a potted leafy plant with round leaves, (3) a round window with a thin brass rim and a lilac-peach sky inside, (4) a small round dusty-plum rug with a cream border, (5) a brass shelf bracket with a small wooden shelf, (6) a small matte brass horn speaker on a short stand. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnIN1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 5: interior prop / lamp / plant atlas (alpha-cut sprites)",
+   "tier": "B",
+   "phase": 5
+  },
+  {
+   "id": "saturnVQgramo3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of a small tabletop GRAMOPHONE prop: a honey-wood square-cornered base box with rounded corners, a round dusty-plum record on top with a cream label, a short brass tonearm, and a BIG matte brass scalloped eight-petal flower horn rising from the base and curving gently to one side; same horn as the house in the reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "scripts/profileart/saturn-refs/views/house-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 5: interior gramophone prop 3-view for Tripo saturnT8",
+   "tier": "B",
+   "phase": 5
+  },
+  {
+   "id": "saturnT8",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/gramo-front.jpg",
+    "scripts/profileart/saturn-refs/views/gramo-side.jpg",
+    "scripts/profileart/saturn-refs/views/gramo-back.jpg"
+   ],
+   "faceLimit": 3000,
+   "estYen": 46.5,
+   "note": "interior gramophone prop, <= 3k tris | needs the split of saturnVQgramo3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQgramo3v.webp scripts/profileart/saturn-refs/views/gramo row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 5,
+   "needsSplit": "saturnVQgramo3v"
+  },
+  {
+   "id": "saturnVQorb1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 3 by 2 grid of six flat square SWATCHES of soft pearl glass sheen for round voice orbs: each a gentle pearly gradient with a small curved highlight crescent in the upper left and a faint lilac rim at the bottom, in white, blush pink, powder blue, butter, seafoam and lilac. Matte, soft, NOT shiny chrome. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQrec1.webp",
+    "scripts/profileart/saturn-refs/refD.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 5 (optional): orb rim / sheen atlas",
+   "tier": "B",
+   "phase": 5
+  },
+  {
+   "id": "saturnVQwing3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE single left WING of a flying Bati-bike (it will be mirrored for the right side): a soft feathery wing made of about five layers of rounded feathers in blush pink with a slightly deeper rose rim, a thin matte brass spar along the top edge, the wing spread out FLAT and complete (FRONT = seen from the front edge-on, SIDE = the wing laid flat seen from above, BACK = from behind), a small round brass joint at the root where it attaches. Rounded feather tips, nothing thin or spiky. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refH8.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnEX2.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 6: wings 3-view for Tripo saturnT9 (mirrored in code)",
+   "tier": "B",
+   "phase": 6
+  },
+  {
+   "id": "saturnT9",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/wing-front.jpg",
+    "scripts/profileart/saturn-refs/views/wing-side.jpg",
+    "scripts/profileart/saturn-refs/views/wing-back.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "wing, <= 1.5k tris, attaches to the trike anchors | needs the split of saturnVQwing3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQwing3v.webp scripts/profileart/saturn-refs/views/wing row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 6,
+   "needsSplit": "saturnVQwing3v"
+  },
+  {
+   "id": "saturnVQgate3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of a START GATE for a record race course: two slender honey-wood posts with matte brass caps, a gently arched cross bar between them carrying a small curved brass tonearm bracket in the middle and two short pastel pennants, a cream-and-lilac checkered start strip lying on the ground between the posts. Rounded sturdy shapes, wide enough to drive a small round bike through. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnEX3.webp",
+    "scripts/profileart/saturn-refs/refG.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 6: start gate 3-view for Tripo saturnT10",
+   "tier": "B",
+   "phase": 6
+  },
+  {
+   "id": "saturnT10",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/gate-front.jpg",
+    "scripts/profileart/saturn-refs/views/gate-side.jpg",
+    "scripts/profileart/saturn-refs/views/gate-back.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "start gate, <= 1.5k tris | needs the split of saturnVQgate3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQgate3v.webp scripts/profileart/saturn-refs/views/gate row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 6,
+   "needsSplit": "saturnVQgate3v"
+  },
+  {
+   "id": "saturnVQhall3v",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of the genre HALL, the building at the middle of a genre course (a hall that holds the works of one genre, like a small town hall): a low wide round honey-wood building, about one and a half times wider than tall, with a big matte honey-brass scalloped half-shell roof like the flower horn of the gramophone house, a wide round-arched double door facing the viewer in the FRONT view, two round cream windows with brass rims, a plain blank round pastel sign disc above the door (no picture, no letters), a low cream stone footing and four short brass posts with ball tops around the door. Same wood, brass and cream as the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refC.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQhouse3v.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 6: course hall 3-view for Tripo saturnT11 (growth stages via the growth kit + atlas; sign disc tinted per genre in code) | needs saturnVQhouse3v made and committed first (it is a reference)",
+   "tier": "B",
+   "phase": 6
+  },
+  {
+   "id": "saturnT11",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/hall-front.jpg",
+    "scripts/profileart/saturn-refs/views/hall-side.jpg",
+    "scripts/profileart/saturn-refs/views/hall-back.jpg"
+   ],
+   "faceLimit": 5000,
+   "estYen": 46.5,
+   "note": "course hall, <= 5k tris, 1 material + sign disc slot | needs the split of saturnVQhall3v first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQhall3v.webp scripts/profileart/saturn-refs/views/hall row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 6,
+   "needsSplit": "saturnVQhall3v"
+  },
+  {
+   "id": "saturnVQribbon1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a wide flat strip of a VINYL RECORD ROAD seen from straight above, running left to right and seamless on its left and right ends: three lanes of dusty-plum vinyl with fine grooves, thin cream lane lines (the two between lanes dashed), slightly raised cream rims along both edges, a few darker track gaps across the road, and below it a second narrow strip: a cream-and-lilac checkered start line and a tiny brass spindle-and-label disc in pale peach. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQrec1.webp",
+    "design/concepts/moon/profile-art/saturn-saturnEX3.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 6: explore course ribbon + start strip",
+   "tier": "B",
+   "phase": 6
+  },
+  {
+   "id": "saturnVQsign1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE flat ATLAS on plain cream paper (no scenery, no perspective, even flat light, wide cream gaps between the cells): a 3 by 2 grid of six flat blank wooden SIGNBOARDS and hanging plates for a record race course, each a different pastel colour (butter, blush, lilac, mint, powder blue, peach) with a thin honey-wood frame and a small brass ring or hook, all completely BLANK (no writing, no pictures), front view, flat, each fully inside its cell. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQwood1.webp",
+    "scripts/profileart/saturn-refs/refC.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B phase 6: course signboard atlas",
+   "tier": "B",
+   "phase": 6
   }
  ]
 }
