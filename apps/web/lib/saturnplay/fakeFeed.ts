@@ -34,9 +34,18 @@ export function fakeOrb(n: number, k: number, oshi: readonly GenreId[] = []): Or
 }
 export const fakeAudioUrl = (o: Orb) => { const [, d, s] = o.mediaUrl.split(':'); return toneWavUrl(+s, +d / 10); };
 
+/** the lab's OWN past voices for the house interior: newest first, about one every 1.4 days, all 8 genres, each with its text; `fake:<dur*10>:<seed>` urls play as short tones in the lab */
+export function fakeOwnVoices(n = 24): import('./interiorLayout').OwnVoice[] {
+  const out: import('./interiorLayout').OwnVoice[] = [];
+  for (let i = 0; i < n; i++) { const r = rng(i * 131 + 17); const genre = SATURN_GENRES_LOCAL[(i * 3 + Math.floor(r() * 3)) % 8].id as GenreId; const lines = LINES[genre] ?? LINES.food; const dur = [2.2, 3.6, 5.2][Math.floor(r() * 3)];
+    out.push({ id: uuid(900 + i, i), genre, text: lines[Math.floor(r() * lines.length)], durationSec: dur, postedAt: FAKE_NOW - Math.floor(i * 1.4 * 24 * 3600e3 + r() * 3600e3), mediaUrl: 'fake:' + Math.round(dur * 10) + ':' + (i % 7) }); }
+  return out;
+}
+export const fakeOwnAudioUrl = (v: { mediaUrl: string }) => { const [, d, s] = v.mediaUrl.split(':'); return toneWavUrl(+s, +d / 10); };
+
 export type FakeLog = { seen: { id: string; action: SeenAction }[]; collected: string[] };
 /** the lab's source: `pages` pages of 3 rows, then the calm end (cursor null). `bagFull` simulates a full bag on collect. */
-export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean } = {}): SaturnSource & { log: FakeLog } {
+export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean; /** how many own voices the house interior shows (0 = the empty state) */ own?: number } = {}): SaturnSource & { log: FakeLog } {
   const pages = opts.pages ?? 5; let oshi: GenreId[] = [...(opts.oshi ?? [])]; const log: FakeLog = { seen: [], collected: [] };
   const wait = () => (opts.delayMs ? new Promise<void>((r) => setTimeout(r, opts.delayMs)) : Promise.resolve());
   return {
@@ -48,6 +57,7 @@ export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: n
     },
     async seen(id, action) { log.seen.push({ id, action }); },
     async collect(id): Promise<HeardResult> { if (opts.bagFull) return { collected: false, already: false, reason: 'BAG_FULL' }; const already = log.collected.includes(id); if (!already) log.collected.push(id); return { collected: !already, already }; },
+    async ownVoices() { await wait(); return fakeOwnVoices(opts.own ?? 24); },
     async getOshi() { return [...oshi]; },
     async putOshi(ids) { const set = new Set(ids); oshi = SATURN_GENRES_LOCAL.map((g) => g.id).filter((g) => set.has(g)) as GenreId[]; return [...oshi]; },
   };

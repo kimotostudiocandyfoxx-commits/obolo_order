@@ -391,6 +391,17 @@ Expedition (deferred) swaps the dunes/oshi/house for 2-3 road chunks (+~4k each)
 
 ---
 
+## (f) My Record house INTERIOR (web, v1 skeleton) — 2026-12-30
+
+Reference: ONLY `design/concepts/moon/profile-art/saturn-saturnIN1.webp` (the first picture; owner: build the whole-room picture first, the other two are not followed).
+- **Entry**: the existing house route (`いえ` button / the entrance door of My Record) opens it; the outdoor scene rests while it is open; `でる` (bottom centre, thumb reach) returns to the road at the door. Lab: `/lab/saturn?inside=1&manual=1` (`&own=0` = empty state, `&calm=1` = reduced motion).
+- **Room**: tall round honey-wood room (planks, round windows, wall lamps, a shelf with a plant), a brass axle, ONE helix lane (dusty-plum vinyl groove texture that turns very slowly, brass rails both sides), a scalloped brass-horn ceiling, a round arched door at the bottom. Not built yet: the small gramophone (placeholder), richer props.
+- **Orbs** = the member's OWN past voices, newest at the BOTTOM, 7 per turn, pearl glass shell tinted by genre, the member's own face (avatar head, `avatarThumb`) inside, on a brass pedestal with the genre's soft mark (8 marks, no emoji). Data: web `SaturnSource.ownVoices()`; real source reads the existing `GET /v1/me/works?state=posted&limit=88` (up to 3 pages, `kind==='voice'`, needs `genre`, `media.t==='voice'` with `src`, `sec`, `text`); NO core change was needed. Fake feed: 24 voices.
+- **Movement**: drag/swipe vertically anywhere = climb up the helix to older posts (finger UP = up), momentum then rest, clamped at both ends, no bounce; the camera follows the lane (outside the lane, behind the focus, above it, looking ahead). Reduced motion: 1:1 scroll, no fling, no bobbing, no lane turn.
+- **Tap an orb**: it lifts and plays; a round face icon + the voice's TEXT (+ genre chip + date) float above it (same presentation as the race), progress bar; tap again / tap elsewhere stops; nothing is collected (they are the member's own). Ends by itself.
+- **Date plaques** on the lane every 6 orbs (month/day, Japan time, no year, no counts, no ranks). Empty state: a calm line, an empty lane.
+- **Budget**: only a window of orbs (`below 3 / above 9`) and of helix turns is drawn; 19 draws, ~14k triangles with 24 voices, the same with 264 (88 x 3 pages). Pure logic in `lib/saturnplay/interiorLayout.ts` (8 unit tests), scene `components/saturn/interiorWorld.ts`, screen `components/saturn/HouseInterior.tsx`.
+
 ## (e) Owner answers (FINAL, all DECIDED 2026-12-29)
 
 | # | Question | Owner's answer | Status |

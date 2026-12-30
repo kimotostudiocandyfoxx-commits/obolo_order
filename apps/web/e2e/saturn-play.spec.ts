@@ -102,8 +102,8 @@ test('picking an orb never slows the trike; the round face + the TEXT show above
 
 test('the road: いえ rides up the walled road to the door (never off the road), then the enter hook shows; back to the record works', async ({ page }) => {
   await open(page); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
-  const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-sheet')).toBeVisible();
-  await page.getByTestId('house-back').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
+  const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-interior')).toBeVisible(); /* the enter hook opens the interior (the outdoor scene rests) */
+  await page.getByTestId('in-exit').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
 });
 
 test('swipe up = jump: a fixed arc, the speed is unchanged, it lands; no jump on the house road', async ({ page }) => {
@@ -143,3 +143,40 @@ test('a favourite record has the same bridge: いえ in its sheet rides up it to
   // My Record: the camera never goes above the deck underside while it is under the bridge (a ceiling), and never clips
   await page.getByTestId('go-oshi').click().catch(() => undefined);
 });
+
+// ---- the house interior (concept saturnIN1): /lab/saturn?inside=1 on 24 fake own voices ----
+type IN = { ready: boolean; n: number; f: number; view: number; v: number; max: number; playing: { i: number; id: string; elapsed: number; text: string | null } | null; drawn: [number, number] | null; lifts: [number, number][]; genres: string[]; cam: number[] | null };
+const inCall = (p: Page, fn: string, ...a: unknown[]) => p.evaluate(([f, args]) => (window as unknown as Record<string, Record<string, (...x: unknown[]) => unknown>>).__saturnIn[f as string](...(args as unknown[])), [fn, a] as [string, unknown[]]);
+const inSt = (p: Page) => inCall(p, 'state') as Promise<IN>;
+const openIn = async (p: Page, q = '') => { await p.goto(`${LAB}${LAB.includes('?') ? '&' : '?'}inside=1&manual=1${q}`); await p.waitForFunction(() => (window as unknown as { __saturnIn?: { state(): { ready: boolean } } }).__saturnIn?.state().ready, null, { timeout: 90000 }); await inCall(p, 'step', 0.5); };
+
+test('interior: starts at the BOTTOM (newest), a window of orbs, calm and not shaking', async ({ page }) => {
+  await openIn(page); const s = await inSt(page); expect(s.n).toBe(24); expect(s.f).toBe(0); expect(s.drawn![0]).toBe(0); expect(s.drawn![1]).toBeLessThanOrEqual(12);
+  const a = (await inSt(page)).cam!; await inCall(page, 'step', 0.5); const b = (await inSt(page)).cam!; expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeLessThan(0.001); // no idle camera shake
+  await expect(page.getByTestId('in-exit')).toBeVisible(); await expect(page.getByTestId('in-bubble')).toBeHidden();
+});
+test('interior: a drag up climbs to older posts (momentum then rest, clamped); the camera rises along the helix', async ({ page }) => {
+  await openIn(page); const y0 = (await inSt(page)).cam![1]; const box = (await page.getByTestId('house-interior').boundingBox())!;
+  await page.mouse.move(box.x + 200, box.y + 600); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(box.x + 200, box.y + 600 - i * 40); await page.waitForTimeout(16); } await page.mouse.up();
+  await inCall(page, 'step', 2.5); const s = await inSt(page); expect(s.f).toBeGreaterThan(2); expect(s.f).toBeLessThanOrEqual(s.max); expect(s.cam![1]).toBeGreaterThan(y0 + 1.5); expect(s.v).toBe(0);
+  await inCall(page, 'drag', -86 * 200); await inCall(page, 'step', 1); expect((await inSt(page)).f).toBe(23); expect((await inSt(page)).drawn![1]).toBe(23); await inCall(page, 'drag', 86 * 200); await inCall(page, 'step', 1); expect((await inSt(page)).f).toBe(0);
+});
+test('interior: tap an orb = it lifts and plays with its text above, no collect; tap elsewhere stops; it ends by itself', async ({ page }) => {
+  await openIn(page); await inCall(page, 'scrollTo', 4); await inCall(page, 'step', 0.6); const s0 = await inSt(page); expect(s0.drawn![0]).toBeLessThanOrEqual(4);
+  const q = await page.evaluate(() => { const w = window as unknown as { __saturnIn: { state(): { f: number } } }; return w.__saturnIn.state().f; }); expect(q).toBe(4);
+  await inCall(page, 'tap', 5); await inCall(page, 'step', 0.6); const s = await inSt(page); expect(s.playing?.i).toBe(5); expect(s.lifts.find((l) => l[0] === 5)![1]).toBeGreaterThan(0.8);
+  await expect(page.getByTestId('in-bubble')).toBeVisible(); await expect(page.getByTestId('in-text')).not.toBeEmpty(); expect(((await log2(page)) ?? { collected: [] }).collected).toEqual([]);
+  await inCall(page, 'tap', 5); await inCall(page, 'step', 0.8); expect((await inSt(page)).playing).toBeNull(); expect((await inSt(page)).lifts.length).toBe(0);
+  await inCall(page, 'tap', 6); await inCall(page, 'step', 7); expect((await inSt(page)).playing).toBeNull();
+});
+test('interior: date plaques show on the lane; the empty state is calm; reduced motion has no fling', async ({ page }) => {
+  await openIn(page); await inCall(page, 'scrollTo', 5); await inCall(page, 'step', 0.5); const mk = page.locator('[data-testid=date-mark]:visible'); await expect(mk.first()).toBeVisible(); await expect(mk.first()).toHaveText(/^\d+月\d+日$/);
+  await openIn(page, '&own=0'); await expect(page.getByTestId('in-empty')).toBeVisible(); expect((await inSt(page)).n).toBe(0);
+  await openIn(page, '&calm=1'); await inCall(page, 'drag', -86 * 3); await inCall(page, 'step', 0.3); expect((await inSt(page)).f).toBeCloseTo(3, 1);
+});
+test('interior: the door button leaves; from the record the house opens it and でる returns to the road', async ({ page }) => {
+  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await expect(page.getByTestId('house-interior')).toBeVisible(); await page.waitForFunction(() => (window as unknown as { __saturnIn?: { state(): { ready: boolean } } }).__saturnIn?.state().ready); await inCall(page, 'step', 0.4); expect((await inSt(page)).n).toBe(24);
+  await page.getByTestId('in-exit').click(); await expect(page.getByTestId('house-interior')).toHaveCount(0); await expect(page.getByTestId('run')).toBeVisible();
+});
+const log2 = async (p: Page) => p.evaluate(() => (window as unknown as { __saturnIn: { log?: () => unknown } }).__saturnIn.log?.() ?? null) as Promise<{ collected: string[] } | null>;

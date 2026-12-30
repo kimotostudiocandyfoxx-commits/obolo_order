@@ -22,6 +22,8 @@ export interface SaturnSource {
   seen(workId: string, action: SeenAction): Promise<void>;
   /** the explicit second tap (valid from pick on): put it into Bluena (POST …/orbs/:workId/collect) */
   collect(workId: string): Promise<HeardResult>;
+  /** the member's OWN posted voices (the house interior), any order */
+  ownVoices(): Promise<import('./interiorLayout').OwnVoice[]>;
   getOshi(): Promise<GenreId[]>;
   putOshi(ids: GenreId[]): Promise<GenreId[]>;
 }
