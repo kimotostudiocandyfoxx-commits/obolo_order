@@ -1,5 +1,7 @@
 'use client';
 
+import { VisitButton } from '@/components/planet/VisitButton';
+import { offersVisit } from '@/lib/planet/visitLink';
 import { FitText } from '@/components/player/controls/FitText';
 import { RoomButtons } from '@/components/player/RoomButtons';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
@@ -155,6 +157,7 @@ export function Profile({
           <FitText text={who.name} max={big ? 28 : 18} min={12} className={s.whoName} testId="profile-name" />
           {/* M-R412 追記2・3 (client 2026-12-04): the person's rooms — 〔マイアイランド〕… or 〔〇〇のシアター〕…, in the trip's order,
               each once they have a work of its kind */}
+          {offersVisit(who, planet) && <VisitButton userId={who.id} planet={planet} style={{ marginTop: 6, height: 34, minWidth: 56, fontSize: 12 }} />}
           <RoomButtons personId={who.id} name={who.name} mine={!!who.mine} known={{ planet, works: who.works }} className={s.whoRooms} />
         </div>
         {hearted && (
