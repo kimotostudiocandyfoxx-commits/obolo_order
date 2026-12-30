@@ -39,6 +39,8 @@ export const SATURN_GENRE_WORDS: readonly string[] = SATURN_GENRES.map((g) => g.
 export const DEFAULT_VOICE_GENRE: SaturnGenreId = 'murmur';
 /** the voices of this genre are kept out of the strangers' 'recent' slot by default (SATURN-GENRES §4) */
 export const STRANGER_HIDDEN_GENRES: readonly SaturnGenreId[] = ['vent'];
+/** the genres that have a PUBLIC explore course: all but ぐち (never from strangers) */
+export const EXPLORE_GENRE_IDS: readonly SaturnGenreId[] = SATURN_GENRE_IDS.filter((g) => !STRANGER_HIDDEN_GENRES.includes(g));
 /** a member follows at most this many genres as 推し (the 8 推しレコード) */
 export const SATURN_OSHI_MAX = 8;
 
