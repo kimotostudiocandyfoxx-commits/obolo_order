@@ -2,7 +2,7 @@
  "approved": true,
  "totalCapYen": 200,
  "perRunCapYen": 150,
- "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16.",
+ "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1).",
  "jobs": [
   {
    "id": "venusW1",
@@ -249,6 +249,55 @@
     "scripts/profileart/venus-refs/views/deck-back.jpg"
    ],
    "note": "P2 cloud deck 3D (the existing Bati body stands on it); views = split of venusH1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusH1.webp scripts/profileart/venus-refs/views/deck row3 front,side,back. One Tripo job per run."
+  },
+  {
+   "id": "venusD1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of four variants (2 by 2 grid, same scale, plain cream background, faint contact shadows only) of a DONUT-SHAPED DJ BOOTH for the middle of My Hall, a gentle cloud bowl: a soft RING-SHAPED console made of cream cloud cushion and pale pink padding forms a round donut with an OPEN MIDDLE where one small animal DJ can stand or sit, reached by one small cloud step through a gap in the ring. Around the ring, on the top: little turntables with pale records, round dials with blank tick marks, tiny round cloth speakers, soft knobs, a slim brass microphone arm curving in over the middle, a small antenna with a paper pennant. Variant 1: a plump pink padded ring with a low cream rim, the fox standing inside. Variant 2: a cloud-puff ring with a tube-radio shaped front section, the fox sitting on a round cushion inside. Variant 3: a two-tier ring (a lower cushion ring and a higher console ring), the fox standing on a small round rug. Variant 4: a ring with a gap and a tiny stair, bunting hanging from three brass posts, the fox waving. Everything rounded, fluffy, matte, cute; the ring is about 2.5 times the animal's height across. The animal DJ is the plush white fox of the reference picture with the blue-tipped ears and tails, round gold-rimmed sunglasses and soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting in the booth, drawn at the same size in every variant. The FIRST reference picture is the current DJ booth (keep its colours, brass, turntable and dial look), the SECOND is the fox. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusH2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "owner 2026-12-30: donut booth, 4 variants with the fox DJ inside"
+  },
+  {
+   "id": "venusD2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of four DIFFERENT soft, cute DJ BOOTH ideas for the middle of My Hall, a gentle cloud bowl (2 by 2 grid, same scale, plain cream background, faint contact shadows only). Idea 1: a CLOUD-SOFA CONSOLE, a big curved cream cloud sofa whose arms and back carry turntables, dials and small speakers, a mic arm over the seat. Idea 2: a RADIO-SHAPED POD, a rounded tube-radio the size of a small hut with a round dial window, a cloth speaker band and an open front where the DJ sits, antennas and a pennant on the roof. Idea 3: a ROUND STAGE with a SWING MICROPHONE, a low round cloud stage with a step, a brass arch over it with a microphone hanging like a swing and two cushion speakers, bunting between brass posts. Idea 4: a MUSHROOM and CUSHION CLUSTER, a few big soft pastel cushion-mushrooms and puffs of different heights, each carrying one turntable, one dial or one speaker, with a brass mic arm. Each shown with a small animal DJ in it. The animal DJ is the plush white fox of the reference picture with the blue-tipped ears and tails, round gold-rimmed sunglasses and soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting in the booth, drawn at the same size in every variant. Everything rounded, fluffy, matte, cute and different in silhouette from a plain box. The FIRST reference picture is the current DJ booth (keep its colours and brass), the SECOND is the fox. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusH2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "owner 2026-12-30: other cute booth ideas, 4 variants"
+  },
+  {
+   "id": "venusD3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape concept painting with TWO close-up panels side by side of the DONUT-SHAPED DJ BOOTH (design of the FIRST reference picture: pick its best-looking variant and keep it exactly) in the middle of My Hall, a gentle round cloud bowl: LEFT panel: seen from the bowl's rim, standing at the top of the soft cloud slope looking down at the donut booth with the small animal DJ inside its open middle, bunting and a few pearl radio orbs above. RIGHT panel: the view from LYING on the cloud slope looking up and across: the ring console and the animal DJ small in the distance, the evening sky above with floating pearl radio orbs. Soft apricot evening light, no glow. The animal DJ is the plush white fox of the reference picture with the blue-tipped ears and tails, round gold-rimmed sunglasses and soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting in the booth, drawn at the same size in every variant. The SECOND reference picture is the fox, the THIRD the bowl and cloud style. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD1",
+    "scripts/profileart/a3d-refs/fox-front.jpg",
+    "@venusW2"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "optional: run after the owner picks a variant of venusD1 (needs venusD1 made and committed first)"
   }
  ]
 }
