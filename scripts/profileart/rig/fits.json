@@ -1024,7 +1024,7 @@
   "tubeNeckClampZX": 0.2,
   "tubeNeckClampZY": 0.6,
   "tubeBlend": 0.2,
-  "tubeCircleK": 1.05,
+  "tubeCircleK": 0.95,
   "tubeRLin": 1,
   "linerHalfW": 0.1305,
   "linerTop": 0.64,
