@@ -1,0 +1,110 @@
+import * as THREE from 'three';
+import { ALL_HALLS, MY_HALL, OSHI_HALLS, OSHI_RING_R, VENUS_GENRES } from '@/lib/venus/config';
+import { bowlDepthAt, groundHeight } from '@/lib/venus/bowl';
+import { buildBooth, buildSmallBooths, type Booth } from './booth';
+import { qualityTier, TIER_SETTINGS, type QualityTier } from '@/lib/perf/qualityTier';
+
+/**
+ * The world of Venus, procedural and matte (¥0): warm sunset cloud terraces with the 8+1 bowls cut in, a low cloud skyline, a ring of antenna poles with pennant strings, the booths.
+ * Ground = ONE displaced grid (step from the quality tier) coloured by height / depth; no textures. Sky = a vertex-coloured dome that follows the camera. No glow, no post-process.
+ * Draws: ground 1, outer plane 1, sky 1, puffs 1, poles 1, pennants 1, small booths 1, hall pennant words 1, My Hall booth 1-2.
+ */
+const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const C = { cream: new THREE.Color('#fbeedb'), apricot: new THREE.Color('#f7cfa6'), peach: new THREE.Color('#f6c6b2'), rose: new THREE.Color('#f3b0a6'), shade: new THREE.Color('#efc6b4') };
+export type VenusWorld = {
+  scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; booth: Booth | null; stage: number; tier: QualityTier;
+  setStage(n: number): void; update(t: number, camera: THREE.Camera): void; tris(): number; dispose(): void;
+};
+
+function skyDome(): THREE.Mesh {
+  const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count; const a = new Float32Array(n * 3);
+  const top = new THREE.Color('#c9b3e6'), mid = new THREE.Color('#f6c4b0'), hor = new THREE.Color('#fbdcb8'); const c = new THREE.Color();
+  for (let i = 0; i < n; i++) { const y = pos.getY(i) / 900; if (y > 0.25) c.copy(mid).lerp(top, Math.min(1, (y - 0.25) / 0.7)); else c.copy(hor).lerp(mid, Math.max(0, y) / 0.25); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -1; mesh.frustumCulled = false; return mesh;
+}
+function groundMesh(step: number, half: number): THREE.Mesh {
+  const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2);
+  const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y);
+    let depth = 0, inside = 0; for (const h of ALL_HALLS) { const d = bowlDepthAt(h, Math.hypot(x - h.cx, z - h.cz)); if (d > depth) { depth = d; inside = d / h.depth; } }
+    c.copy(C.cream).lerp(C.apricot, Math.max(0, Math.min(1, (0.3 - y) * 0.5)) * 0.35); if (inside > 0) c.lerp(C.peach, inside * 0.55).lerp(C.rose, Math.max(0, inside - 0.8) * 0.8);
+    const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(C.shade, Math.min(0.4, Math.hypot(sx, sz) * 1.1)); // the bowl's wall reads as a softly shaded band
+    const fleck = Math.sin(x * 1.7) * Math.sin(z * 1.3) * 0.015; c.offsetHSL(0, 0, fleck);
+    col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+  const mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true })); mesh.name = 'ground'; return mesh;
+}
+function puffs(count: number, rand: () => number): THREE.InstancedMesh {
+  const geo = new THREE.IcosahedronGeometry(1, 1); const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }); const im = new THREE.InstancedMesh(geo, mat, count); im.name = 'puffs'; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(); const col = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const far = i < count * 0.62; let x: number, z: number, sc: number;
+    if (far) { const a = rand() * Math.PI * 2, r = 100 + rand() * 90; x = Math.sin(a) * r; z = Math.cos(a) * r; sc = 9 + rand() * 16; }
+    else { for (;;) { const a = rand() * Math.PI * 2, r = 24 + rand() * 54; x = Math.sin(a) * r; z = Math.cos(a) * r; if (Math.abs(x) < 8 && z > 14) continue; if (ALL_HALLS.every((h) => Math.hypot(x - h.cx, z - h.cz) > h.R + 5)) break; } sc = 1.6 + rand() * 2.8; }
+    p.set(x, far ? -1 + rand() * 4 : groundHeight(x, z) + sc * 0.18, z); q.setFromEuler(new THREE.Euler(0, rand() * 6, 0)); s.set(sc * (1 + rand() * 0.5), sc * (far ? 0.5 : 0.62), sc * (1 + rand() * 0.4)); m.compose(p, q, s); im.setMatrixAt(i, m);
+    col.set(rand() < 0.5 ? '#fff6ea' : rand() < 0.5 ? '#fde3cc' : '#f9d4c4'); im.setColorAt(i, col);
+  }
+  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; return im;
+}
+/** a ring of antenna poles with pennant strings between them (the radio-town look): poles are one instanced mesh, the pennants one merged mesh */
+function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
+  const N = 16, R = 33, H = 7; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 8 && -Math.cos(a) * R > 0); }; // the start path (x 0, z > 0) stays open
+  const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = new THREE.CylinderGeometry(0.1, 0.16, H, 6); const poleMat = new THREE.MeshLambertMaterial({ color: '#d8b98f' }); const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
+  const tops: THREE.Vector3[] = []; let pi = 0;
+  for (const i of kept) { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = groundHeight(x, z); m.makeTranslation(x, y + H / 2, z); poles.setMatrixAt(pi++, m); tops.push(new THREE.Vector3(x, y + H - 0.2, z)); }
+  const pos: number[] = [], colr: number[] = []; const c = new THREE.Color();
+  for (let i = 0; i < kept.length; i++) {
+    if (kept[(i + 1) % kept.length] !== (kept[i] + 1) % N) continue; // no string across the open start path
+    const a = tops[i], b = tops[(i + 1) % kept.length]; const K = 7;
+    for (let k = 0; k < K; k++) {
+      const t0 = (k + 0.15) / K, t1 = (k + 0.85) / K; const at = (t: number) => new THREE.Vector3().lerpVectors(a, b, t).add(new THREE.Vector3(0, -Math.sin(Math.PI * t) * 0.9, 0));
+      const p0 = at(t0), p1 = at(t1), mid = at((t0 + t1) / 2); mid.y -= 0.95;
+      pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, mid.x, mid.y, mid.z); c.set(VENUS_GENRES[(i + k) % 8].hex); for (let j = 0; j < 3; j++) colr.push(c.r, c.g, c.b);
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.computeVertexNormals();
+  const pennants = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); pennants.name = 'pennants'; poles.instanceMatrix.needsUpdate = true; return { poles, pennants };
+}
+/** the favourite halls' words on small cloth flags in ONE mesh (an 8-cell atlas) */
+function wordFlags(): { mesh: THREE.Mesh; tex: THREE.CanvasTexture } {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d')!; g.fillStyle = '#fff3e0'; g.fillRect(0, 0, 512, 512);
+  VENUS_GENRES.forEach((v, i) => { const x = (i % 2) * 256, y = Math.floor(i / 2) * 128; g.fillStyle = v.hex; g.fillRect(x + 6, y + 10, 244, 108); g.fillStyle = '#fffaf0'; g.font = '700 46px "Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v.word, x + 128, y + 66, 224); });
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const pos: number[] = [], uv: number[] = [];
+  OSHI_HALLS.forEach((h, i) => {
+    const y0 = groundHeight(h.cx, h.cz) + 3.0 + 0.4, w = 2.3, hh = 1.15, x = h.cx + 1.4, z = h.cz - 0.1; const u0 = (i % 2) * 0.5, v1 = 1 - Math.floor(i / 2) * 0.25, u1 = u0 + 0.5, v0 = v1 - 0.25;
+    pos.push(x, y0, z, x + w, y0, z, x + w, y0 - hh, z, x, y0, z, x + w, y0 - hh, z, x, y0 - hh, z); uv.push(u0, v1, u1, v1, u1, v0, u0, v1, u1, v0, u0, v0);
+  });
+  const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const mesh = new THREE.Mesh(gm, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })); mesh.name = 'hallWords'; return { mesh, tex };
+}
+
+export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): VenusWorld {
+  const tier = o.tier ?? qualityTier(); const S = TIER_SETTINGS[tier]; const scene = new THREE.Scene(); const fog = new THREE.Fog('#f8d5bc', 70, 300); scene.fog = fog;
+  const rand = mul(20261230);
+  const sky = skyDome(); scene.add(sky);
+  const hemi = new THREE.HemisphereLight('#fff3e6', '#d7a891', 1.25); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff0e4', 0.95)); const sun = new THREE.DirectionalLight('#fff0d4', 3.3); sun.position.set(-70, 22, 40); scene.add(sun);
+  const outer = new THREE.Mesh(new THREE.RingGeometry(70, 1300, 72, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f6d8bd' })); outer.position.y = -0.06; outer.name = 'outer'; scene.add(outer);
+  const ground = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(ground);
+  const pf = puffs(tier === 'low' ? 60 : 96, rand); scene.add(pf);
+  const pp = polesAndPennants(); scene.add(pp.poles, pp.pennants);
+  const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
+  const flags = wordFlags(); scene.add(flags.mesh);
+  const w: VenusWorld = {
+    scene, fog, sky, booth: null, stage: -1, tier,
+    setStage(n) {
+      const st = Math.max(0, Math.min(8, Math.round(n))); if (st === w.stage) return; w.stage = st;
+      if (w.booth) { scene.remove(w.booth.group); w.booth.dispose(); }
+      w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); scene.add(w.booth.group);
+    },
+    update(_t, camera) { sky.position.copy(camera.position); },
+    tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
+    dispose() {
+      w.booth?.dispose(); smalls.dispose(); flags.tex.dispose();
+      scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); const mt = m.material; if (Array.isArray(mt)) mt.forEach((q) => q.dispose()); else mt.dispose(); } });
+    },
+  };
+  w.setStage(o.stage ?? 8);
+  return w;
+}

@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import { ALL_HALLS, GROWTH_PIECES, LOOK, MOVE, MY_BOWL, MY_HALL, OSHI_BOWL, OSHI_HALLS, ORBS, PIECES_AT, START, VENUS_GENRES, stageOfWorks } from './config';
+import { bowlDepthAt, bowlMaxSlope, groundHeight, groundSlope, hallAt, lieSpotOf } from './bowl';
+import { createRide, relocate, setTarget, standUp, stepRide, type Ride } from './ride';
+import { createLook, dragLook, lookDir, stepLook } from './lookCam';
+import { createOrbPlan, pickScreen, pushOrbs, slotPos, stepOrbPlan, stopPlaying, tapOrb } from './orbPlan';
+import { MAX_SEC, SKIP_SEC, createResumeStore, dialToSec, nextSpeed, resumePoint, secToDial, skip } from './radioResume';
+import { fakeOrb, fakeSource } from './fakeFeed';
+import { PLANETS } from '@/lib/planet/planets';
+import { TIER_SETTINGS, tierOf } from '@/lib/perf/qualityTier';
+
+describe('venus config', () => {
+  it('the 8 words are PLANETS.venus.oshiWords in the same order; the halls follow them', () => {
+    expect(VENUS_GENRES.map((g) => g.word)).toEqual([...PLANETS.venus.oshiWords!]);
+    expect(OSHI_HALLS.map((h) => h.genre)).toEqual(VENUS_GENRES.map((g) => g.id));
+    expect(new Set(VENUS_GENRES.map((g) => g.hex)).size).toBe(8);
+  });
+  it('the small halls are bowls too (radius 10, depth 1.8) on a ring that clears My Hall and each other', () => {
+    expect(OSHI_BOWL).toMatchObject({ R: 10, depth: 1.8 }); expect(MY_BOWL).toMatchObject({ R: 22, depth: 3.6 });
+    for (const a of ALL_HALLS) for (const b of ALL_HALLS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R + 6);
+  });
+  it('the start is outside every bowl; growth thresholds are the template ones', () => {
+    expect(hallAt(START.x, START.z, 4)).toBeNull();
+    expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 500].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+  });
+  it('growth is additive: every stage keeps the pieces before it and stage 8 has them all', () => {
+    expect(PIECES_AT).toHaveLength(9);
+    for (let s = 1; s < 9; s++) for (const p of PIECES_AT[s - 1]) expect(PIECES_AT[s]).toContain(p);
+    expect([...PIECES_AT[8]]).toEqual([...GROWTH_PIECES]);
+  });
+});
+describe('bowl ground', () => {
+  it('flat pedestal at the full depth, rim at zero with zero slope, never above the rim plane inside', () => {
+    for (const b of [MY_BOWL, OSHI_BOWL]) {
+      expect(bowlDepthAt(b, 0)).toBe(b.depth); expect(bowlDepthAt(b, b.pedestalR)).toBeCloseTo(b.depth, 9); expect(bowlDepthAt(b, b.R)).toBe(0);
+      expect(bowlDepthAt(b, b.R - 0.01)).toBeLessThan(0.001);
+      let prev = Infinity; for (let d = b.pedestalR; d <= b.R; d += 0.25) { const v = bowlDepthAt(b, d); expect(v).toBeLessThanOrEqual(prev + 1e-12); prev = v; }
+    }
+  });
+  it('the slope is gentle: My Hall about 18 deg, the small halls about 20 deg at most', () => {
+    expect((Math.atan(bowlMaxSlope(MY_BOWL)) * 180) / Math.PI).toBeGreaterThan(16); expect((Math.atan(bowlMaxSlope(MY_BOWL)) * 180) / Math.PI).toBeLessThan(19);
+    expect((Math.atan(bowlMaxSlope(OSHI_BOWL)) * 180) / Math.PI).toBeLessThan(21);
+    let worst = 0; for (let r = 0; r < 22; r += 0.5) { const s = groundSlope(r, 0.001); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); }
+    expect(worst).toBeLessThan(0.36);
+  });
+  it('groundHeight is the bowl inside and terrace relief outside, continuous across the rim', () => {
+    expect(groundHeight(0, 0)).toBeCloseTo(-MY_BOWL.depth, 6);
+    expect(Math.abs(groundHeight(MY_BOWL.R - 0.02, 0) - groundHeight(MY_BOWL.R + 0.02, 0))).toBeLessThan(0.05);
+    let max = -Infinity; for (let x = -90; x <= 90; x += 3) for (let z = -90; z <= 90; z += 3) max = Math.max(max, groundHeight(x, z));
+    expect(max).toBeLessThan(1);
+  });
+  it('a lying spot is on the slope band, outward of the pedestal, head uphill', () => {
+    const s = lieSpotOf(MY_HALL, { x: 0, z: 30 }, 0.55); const d = Math.hypot(s.x, s.z);
+    expect(d).toBeGreaterThan(MY_BOWL.pedestalR); expect(d).toBeLessThan(MY_BOWL.R); expect(s.bodyYaw).toBeCloseTo(0, 6);
+  });
+});
+const run = (r: Ride, sec: number, o = {}) => { for (let i = 0; i < Math.round(sec * 60); i++) stepRide(r, 1 / 60, o); };
+describe('ride / walk / lie state machine', () => {
+  it('rides toward a target, turn rate capped, speed never above cruise', () => {
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, -20, 34);
+    let maxTurn = 0, maxSpeed = 0; for (let i = 0; i < 600; i++) { const h0 = r.heading; stepRide(r, 1 / 60); maxTurn = Math.max(maxTurn, Math.abs(Math.atan2(Math.sin(r.heading - h0), Math.cos(r.heading - h0))) * 60); maxSpeed = Math.max(maxSpeed, r.speed); }
+    expect(maxTurn).toBeLessThanOrEqual(MOVE.turnRate + 1e-6); expect(maxSpeed).toBeLessThanOrEqual(MOVE.cruise + 1e-6);
+    expect(Math.hypot(r.x + 20, r.z - 34)).toBeLessThan(2);
+  });
+  it('crossing the rim dismounts, walks to the spot and lies down; standing up rides out and the hall is locked until clear', () => {
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 0);
+    let sawDismount = false, sawWalk = false; for (let i = 0; i < 60 * 20 && r.mode !== 'lie'; i++) { stepRide(r, 1 / 60); sawDismount ||= r.mode === 'dismount'; sawWalk ||= r.mode === 'walk'; }
+    expect(sawDismount && sawWalk && r.mode === 'lie').toBe(true); expect(r.hall).toBe('my');
+    run(r, 2); expect(r.lieK).toBe(1); expect(r.boardK).toBe(0);
+    const d = Math.hypot(r.x, r.z); expect(d).toBeGreaterThan(MY_BOWL.pedestalR); expect(d).toBeLessThan(MY_BOWL.R);
+    expect(standUp(r)).toBe(true); run(r, 3);
+    expect(r.mode).toBe('ride'); expect(r.boardK).toBe(1); expect(r.lock).toBe('my'); expect(r.target).not.toBeNull();
+    run(r, 8); expect(r.mode).toBe('ride'); expect(r.hall).toBeNull(); // rode out, did not fall back in
+  });
+  it('standUp works only while lying or walking; relocate keeps the spot on the band', () => {
+    const r = createRide(START.x, START.z, START.heading); expect(standUp(r)).toBe(false);
+    setTarget(r, 0, 10); run(r, 15); expect(['walk', 'lie']).toContain(r.mode);
+    expect(relocate(r, 10, 0)).toBe(true); run(r, 10); expect(r.mode).toBe('lie'); expect(Math.hypot(r.x - 10, r.z)).toBeLessThan(MY_BOWL.R);
+  });
+  it('reduced motion shortens the eases but ends in the same place', () => {
+    const a = createRide(START.x, START.z, START.heading), b = createRide(START.x, START.z, START.heading); setTarget(a, 0, 0); setTarget(b, 0, 0);
+    run(a, 25); run(b, 25, { reduced: true }); expect(a.mode).toBe('lie'); expect(b.mode).toBe('lie'); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.5);
+  });
+  it('a small hall works the same', () => {
+    const h = OSHI_HALLS[2]; const r = createRide(h.cx, h.cz + 20, Math.PI); setTarget(r, h.cx, h.cz); run(r, 25); expect(r.hall).toBe(h.id); expect(r.mode).toBe('lie');
+  });
+});
+describe('lying camera', () => {
+  it('never turns faster than 90 deg/s, stays inside the limits, reduced motion cuts', () => {
+    const l = createLook(); dragLook(l, 9000, -9000); let maxV = 0; for (let i = 0; i < 300; i++) { stepLook(l, 1 / 60); maxV = Math.max(maxV, Math.abs(l.vYaw), Math.abs(l.vPitch)); }
+    expect(maxV).toBeLessThanOrEqual(LOOK.rateMax + 1e-6); expect(Math.abs(l.yaw)).toBeLessThanOrEqual(LOOK.yawMax + 1e-9); expect(l.pitch).toBeGreaterThanOrEqual(LOOK.pitchMin - 1e-9);
+    const q = createLook(); dragLook(q, 200, 0); stepLook(q, 1 / 60, true); expect(q.yaw).toBeCloseTo(q.tYaw, 9);
+  });
+  it('looks up and past the head by default', () => { const d = lookDir(createLook(), 0); expect(d.y).toBeGreaterThan(0.5); expect(d.z).toBeGreaterThan(0.5); });
+});
+describe('radio orbs', () => {
+  const feed = (n: number) => Array.from({ length: n }, (_, i) => fakeOrb('chat', i));
+  it('at most 9 visible on distinct slots; the rest wait; slots do not overlap', () => {
+    const p = createOrbPlan(); pushOrbs(p, feed(14)); stepOrbPlan(p, 0.1);
+    expect(p.orbs).toHaveLength(ORBS.max); expect(p.queue).toHaveLength(5); expect(new Set(p.orbs.map((o) => o.slot)).size).toBe(9);
+    for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) { const a = slotPos(i), b = slotPos(j); expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(ORBS.size * 3.2); }
+  });
+  it('the tier limits the count', () => { const p = createOrbPlan(TIER_SETTINGS.low.orbs); pushOrbs(p, feed(12)); stepOrbPlan(p, 0.1); expect(p.orbs).toHaveLength(5); });
+  it('tap = plays at once; second tap = kept; nothing = not kept; a new pick stops the old one; the orb leaves after it ends', () => {
+    const p = createOrbPlan(); pushOrbs(p, feed(9)); stepOrbPlan(p, 0.1); const [a, b] = p.orbs;
+    expect(tapOrb(p, a.orb.workId)).toBe("picked"); expect(p.playing).toBe(a); stepOrbPlan(p, 1.3); expect(a.state).toBe('playing');
+    expect(tapOrb(p, b.orb.workId)).toBe('picked'); expect(a.state).toBe('leaving'); expect(p.keptIds).toEqual([]);
+    expect(tapOrb(p, b.orb.workId)).toBe('kept'); expect(p.keptIds).toEqual([b.orb.workId]); expect(tapOrb(p, b.orb.workId)).toBe('none');
+    stepOrbPlan(p, 1.3); stepOrbPlan(p, b.orb.durationSec + 0.1); expect(b.state).toBe('ended'); stepOrbPlan(p, 5.1); expect(b.state).toBe('leaving'); stepOrbPlan(p, 2.3); expect(p.orbs.includes(b)).toBe(false);
+  });
+  it('stopping (standing up) is not a keep; screen picking takes the nearest within its radius', () => {
+    const p = createOrbPlan(); pushOrbs(p, feed(3)); stepOrbPlan(p, 0.1); tapOrb(p, p.orbs[0].orb.workId); stopPlaying(p); expect(p.playing).toBeNull(); expect(p.keptIds).toEqual([]);
+    const pts = [{ id: 'a', x: 100, y: 100, r: 30 }, { id: 'b', x: 160, y: 100, r: 30 }];
+    expect(pickScreen(pts, 110, 100)).toBe('a'); expect(pickScreen(pts, 300, 300)).toBeNull(); expect(pickScreen(pts, 150, 100)).toBe('b');
+  });
+});
+describe('radio player rules', () => {
+  it('resume: under 5 s or near the end starts from the top, else where you stopped', () => {
+    expect(resumePoint(null, 600)).toBe(0); expect(resumePoint(3, 600)).toBe(0); expect(resumePoint(125.5, 600)).toBe(125.5); expect(resumePoint(595, 600)).toBe(0);
+  });
+  it('+-15 s is clamped; speeds cycle 1 -> 1.25 -> 1.5 -> 1; 60 min is the limit', () => {
+    expect(skip(10, 600, -1)).toBe(0); expect(skip(590, 600, 1)).toBe(600); expect(skip(100, 600, 1)).toBe(100 + SKIP_SEC);
+    expect([1, 1.25, 1.5].map(nextSpeed)).toEqual([1.25, 1.5, 1]); expect(MAX_SEC).toBe(3600);
+  });
+  it('the dial needle maps both ways', () => { for (const s of [0, 60, 300, 600]) expect(dialToSec(secToDial(s, 600), 600)).toBeCloseTo(s, 6); expect(secToDial(0, 600)).toBeLessThan(0); });
+  it('the store writes at most every 5 s of play and flushes on demand', () => {
+    const m = new Map<string, string>(); const st = createResumeStore({ getItem: (k) => m.get(k) ?? null, setItem: (k, v) => void m.set(k, v) });
+    expect(st.get('w')).toBeNull(); expect(st.save('w', 10, 100)).toBe(true); expect(st.save('w', 12, 102)).toBe(false); expect(st.save('w', 16, 105.1)).toBe(true); expect(st.get('w')).toBe(16);
+    st.flush('w', 20.04); expect(st.get('w')).toBe(20);
+  });
+});
+describe('fake feed and quality tier', () => {
+  it('deterministic orbs, one per call index; the source keeps and logs', async () => {
+    expect(fakeOrb('love', 1)).toEqual(fakeOrb('love', 1)); const s = fakeSource(); const got = await s.next('study', 3); expect(got.every((o) => o.genre === 'study')).toBe(true);
+    expect((await s.next(null, 8)).map((o) => o.genre)).toEqual(VENUS_GENRES.map((g) => g.id)); await s.keep('x'); expect(s.kept).toEqual(['x']); expect(await fakeSource({ empty: true }).next(null, 3)).toEqual([]);
+  });
+  it('the tier: ?tier forces, light mode is low, a small phone is mid, the rest high', () => {
+    expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '?light=1' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(tierOf({ search: '?tier=high&light=1' })).toBe('high');
+    expect(TIER_SETTINGS.high.orbs).toBe(ORBS.max); expect(TIER_SETTINGS.low.groundStep).toBeGreaterThan(TIER_SETTINGS.high.groundStep);
+  });
+});
