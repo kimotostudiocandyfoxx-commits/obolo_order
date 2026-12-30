@@ -22,6 +22,8 @@ export type RegistryEntry = {
   coreProvider: boolean;
   /** the production route and the cutover area whose flag decides whether it shows the 3D scene (null = no such scene yet) */
   entry: { route: string; area: AreaId | null };
+  /** SATURN EXPLORE (additive, optional): the cutover area that opens the explore mode of this planet (take-off ramps, the sky of courses, the race); absent = no explore mode */
+  exploreArea?: AreaId;
   /** where the planet hangs over the Moon and its icon (null = not in the sky) */
   sky: { nameJa: string; icon: string; az: number; el: number; size: number; /** where the rocket goes today */ route: string } | null;
   rocket: {
@@ -55,7 +57,7 @@ export const REGISTRY = {
   },
   saturn: {
     available: false, scene: 'saturn', server: 'flagged', coreProvider: false,
-    entry: { route: '/saturn', area: 'saturnScene' }, sky: null,
+    entry: { route: '/saturn', area: 'saturnScene' }, exploreArea: 'saturnExplore', sky: null,
     rocket: { destination: 'never', landing: false, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'scene3d', scene: 'saturn' }, ride: 'trike', glReport: false,
   },
