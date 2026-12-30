@@ -4,7 +4,8 @@ import { Suspense } from 'react';
 import { MoonHome } from '@/components/atelier/MoonHome';
 import { HalfBirthStory } from '@/components/half/HalfBirthStory';
 import { RequireAuth } from '@/components/RequireAuth';
-import { NEW_WORLD, ROUTES } from '@/lib/core/newWorld';
+import { ROUTES } from '@/lib/core/newWorld';
+import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { useEffect } from 'react';
 
 /**
@@ -14,8 +15,8 @@ import { useEffect } from 'react';
  */
 export default function MoonPage() {
   // the cutover switch (lib/core/newWorld.ts): on = the Moon is the new plaza at /enter
-  useEffect(() => { if (NEW_WORLD) window.location.replace(ROUTES.enter); }, []);
-  if (NEW_WORLD) return null;
+  useEffect(() => { if (newWorldArea('moonEntry')) window.location.replace(ROUTES.enter); }, []);
+  if (newWorldArea('moonEntry')) return null;
   return (
     <RequireAuth>
       <Suspense>

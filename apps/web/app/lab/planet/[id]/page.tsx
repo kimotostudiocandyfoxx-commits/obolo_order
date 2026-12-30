@@ -6,6 +6,7 @@ import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANET_IDS, PLANETS, isPlanetId } from '@/lib/planet/planets';
 import { PlanetWarp } from '@/components/planet/warp/PlanetWarp';
 import { exploreOn } from '@/lib/planet/current';
+import { BrushArrival } from '@/components/moon3d/BrushArrival';
 
 /**
  * /lab/planet/<id>: the plaza (the Jupiter meadow template: My-○○ in the centre, the oshi-○○ ring, the sky, islands, the rooms, Showtime)
@@ -35,6 +36,9 @@ export default function PlanetLabPage({ params }: { params: Promise<{ id: string
       </div>
     );
   return (
+    <>
+    {/* the arrival half of the Moon's rocket jump (Mercury is a destination, route /lab/planet/mercury): lifts the brush cover the Moon left; does nothing without the Moon's flag */}
+    <BrushArrival planet={cfg.id} />
     <PlanetWarp initial={cfg.id}>
       {(c, n) => (
         <>
@@ -47,5 +51,6 @@ export default function PlanetLabPage({ params }: { params: Promise<{ id: string
         </>
       )}
     </PlanetWarp>
+    </>
   );
 }

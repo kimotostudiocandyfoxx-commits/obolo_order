@@ -10,6 +10,11 @@ import { MEMBER_COLOR_IDS } from './memberColor';
 import { mockRoom, plazaOwnerKey } from '@/lib/interior/mock';
 import { ringsView } from '@/lib/interior/rings';
 import { myTreeStage, stageOf } from '@/lib/meadow/treeGrowth';
+import { REGISTRY_IDS, registryOf, rocketListed, sceneLive } from './registry';
+import { PLANETS as SKY_PLANETS, releasedPlanets as skyReleased } from '@/lib/moon3d/planets';
+import { destinations } from '@/lib/moon3d/destinations';
+import { PLANET_SLOTS } from '@/lib/moon3d/planetFurniture';
+import { ROCKET_DEPART_PLANETS } from '@/lib/moon3d/departure';
 import { FRIEND_KITS, GROWTH_THRESHOLDS, PLANETS, PLANET_IDS, type PlanetConfig, type PlanetId } from './planets';
 
 /**
@@ -158,6 +163,52 @@ export const CHECKS: Check[] = [
     const bad = strings(p).filter((s) => EMOJI.test(s) || AI_WORD.test(s));
     return bad.length ? `found in: ${bad.join(', ')}` : true;
   } },
+  // ---- the planet registry (lib/planet/registry.ts, PLANET-AUDIT-V2 P1-1): ONE place for release, scene, rocket, furniture slot, followers. Hard = the lists must agree.
+  { id: 'reg.entry', area: 'registry', title: 'registry entry exists; ids in one place; available => it has a production scene', rule: 'PLANET-RECIPE-V2 section 3 (one table, no second list of planets)', run: (p) => {
+    const e = registryOf(p.id);
+    if (!e) return 'no registry entry';
+    if (REGISTRY_IDS.length !== PLANET_IDS.length || REGISTRY_IDS.some((i) => !(PLANET_IDS as readonly string[]).includes(i))) return 'registry ids differ from PLANET_IDS';
+    if (e.available !== p.available) return `available differs: registry ${e.available}, config ${p.available}`;
+    if (e.available && e.scene === 'none') return 'available but no production scene';
+    if (e.scene !== 'none' && !isBuilt(p)) return `scene '${e.scene}' but the config world is still a placeholder`;
+    if (e.scene !== 'none' && !e.entry.route.startsWith('/')) return 'a scene needs an entry route';
+    return true;
+  } },
+  { id: 'reg.rocket', area: 'registry', title: 'rocket destinations == the planets the registry lists; a listed planet is available and has a scene; the sky / departure lists agree', rule: 'owner 2026-12-30 (Mercury available = reachable by rocket), PLANET-AUDIT-V2 P1-6', run: (p) => {
+    const e = registryOf(p.id)!;
+    const dest = destinations().some((d) => d.kind === 'planet' && d.id === p.id);
+    const listed = rocketListed(p.id);
+    if (dest !== listed) return `destinations say ${dest}, registry says ${listed}`;
+    const sky = SKY_PLANETS.find((s) => s.id === p.id);
+    if (!!sky !== (e.sky !== null)) return 'the sky list and the registry disagree on whether the planet is in the sky';
+    if (sky && skyReleased().some((s) => s.id === p.id) !== listed) return 'sky released flag differs from the registry rule';
+    if (listed && (!e.available || e.scene === 'none')) return 'listed as a destination but not available / no scene';
+    if (ROCKET_DEPART_PLANETS.includes(p.id) !== e.rocket.departure) return 'departure list differs from the registry';
+    return true;
+  } },
+  { id: 'reg.decisions', area: 'registry', title: 'every available planet has a furniture slot, a follower mode and a rocket decision', rule: 'PLANET-RECIPE-V2 section 3, FURNITURE-LAUNCH section 12', run: (p) => {
+    const e = registryOf(p.id)!;
+    if (PLANET_SLOTS[p.id] ? e.furnitureSlot === 'none' : e.furnitureSlot !== 'none') return `furniture slot: registry '${e.furnitureSlot}' vs PLANET_SLOTS ${PLANET_SLOTS[p.id] ? 'has one' : 'has none'}`;
+    if (!!PLANET_SLOTS[p.id]?.provisional !== (e.furnitureSlot === 'provisional')) return 'provisional flag differs from PLANET_SLOTS';
+    if (e.available && (e.furnitureSlot === 'none' || e.followers.mode === 'none')) return 'available without a furniture slot or follower mode';
+    if (e.scene !== 'none' && e.rocket.destination === 'never' && e.available) return 'available planet that is never a rocket destination (decide)';
+    return true;
+  } },
+  { id: 'reg.server', area: 'registry', title: 'server state vs web: released planets are available with core data; closed planets are neither', rule: 'PLANET-AUDIT-V2 finding 1 (7 switches)', run: (p) => {
+    const e = registryOf(p.id)!;
+    if (e.server === 'released' && (!e.available || !e.coreProvider)) return 'released on the core but not available / not on the core plaza provider';
+    if (e.server !== 'released' && e.available) return 'available on the web but not released on the core';
+    if (e.coreProvider && e.server !== 'released') return 'core plaza provider for a planet the core has not released';
+    return true;
+  } },
+  // ---- platform items that are NOT aligned yet: soft (WARN) so the owner sees the list; they turn green as the backlog lands (PLANET-AUDIT-V2 section 3)
+  { id: 'plat.landing', area: 'platform', title: 'the Moon\'s rocket lands in front of its My-entrance (shared landing, config spot)', rule: 'PLANET-AUDIT-V2 A6 / P1-6', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || e.rocket.landing ? true : 'no rocket landing yet'; } },
+  { id: 'plat.departure', area: 'platform', title: 'the sky planet / exit opens the rocket destination card', rule: 'PLANET-AUDIT-V2 A7 / P1-6', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || e.rocket.departure ? true : 'no rocket departure yet (old carousel / router push)'; } },
+  { id: 'plat.furniture', area: 'platform', title: 'the Moon furniture slot is checked on screen (not provisional) and uses the shared slot', rule: 'PLANET-AUDIT-V2 A5 / P1-3', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || e.furnitureSlot === 'defined' ? true : `furniture slot is '${e.furnitureSlot}' (Saturn scales the group by hand)`; } },
+  { id: 'plat.followers', area: 'platform', title: 'Bluena + Bati follow through the shared follower layer', rule: 'PLANET-AUDIT-V2 A4 / P1-4', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || e.followers.mode === 'dom' ? true : `follower mode '${e.followers.mode}' is a separate implementation`; } },
+  { id: 'plat.scene', area: 'platform', title: 'the production scene is measured by planet-check (draws / triangles)', rule: 'PLANET-AUDIT-V2 C8 / C9 / P1-2', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene !== 'saturn' ? true : "own scene 'saturn': planet-check still measures the old dunes plaza, not My Saturn (window.__saturn.stats())"; } },
+  { id: 'plat.gl', area: 'platform', title: 'the 3D scene reports gl_ok (failure telemetry denominator)', rule: 'GL-TELEMETRY.md, PLANET-AUDIT-V2 B7', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || e.glReport ? true : 'reportGlOk is not called by this scene'; } },
+  { id: 'plat.cutover', area: 'platform', title: 'the planet\'s 3D scene is the production entry (its cutover area is on)', rule: 'owner 2026-12-30 (move everything to the new world), newWorldAreas.ts', soft: true, run: (p) => { const e = registryOf(p.id)!; return e.scene === 'none' || sceneLive(p.id) ? true : `cutover area '${e.entry.area}' is off: ${e.entry.route} still shows the old screen`; } },
 ];
 
 /** every check for one planet */

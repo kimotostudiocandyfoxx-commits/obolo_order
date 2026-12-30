@@ -44,6 +44,8 @@ export const ERROR_CODES = [
   'NOT_EMPTY',
   'SMART_FOLDER',
   'DUP_IN_FOLDER',
+  // Saturn explore: a friend's record only for a mutual ダチ
+  'NOT_FRIEND',
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
 
@@ -59,6 +61,7 @@ export const ERROR_STATUS: Partial<Record<ErrorCode, number>> = {
   BAD_REQUEST: 400,
   NOT_FOUND: 404,
   FRIENDS_ONLY: 403,
+  NOT_FRIEND: 403,
   PLANET_NOT_OPEN: 404,
   AGE_RESTRICTED: 403,
   STALE_VERSION: 409,

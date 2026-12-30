@@ -37,7 +37,9 @@ describe('chat seed (core-test)', () => {
   });
   it('the ring puts Mio near and Sora mid, and the chat with a picture carries its media and meta', async () => {
     const ring = json(await w.get('/v1/me/moon/friends', viewer));
-    expect(ring.items.map((i: { displayName: string; band: string }) => `${i.displayName}:${i.band}`)).toEqual(['ミオ:near', 'ソラ:mid']);
+    // the viewer has more friends since the SEED-PLAN cast (they never chatted: band far); the two with a chat keep their place at the front
+    expect(ring.items.map((i: { displayName: string; band: string }) => `${i.displayName}:${i.band}`).filter((x: string) => !x.endsWith(':far'))).toEqual(['ミオ:near', 'ソラ:mid']);
+    expect(ring.items.slice(0, 2).map((i: { displayName: string }) => i.displayName)).toEqual(['ミオ', 'ソラ']);
     const t = json(await w.get('/v1/me/threads', viewer)).items.find((i: { name: string }) => i.name === 'ミオ').id;
     const img = json(await w.get(`/v1/threads/${t}/messages`, viewer)).items.find((m: { kind: string }) => m.kind === 'image');
     expect(img.media.url).toMatch(/^https:\/\/media\.test\/m\//);

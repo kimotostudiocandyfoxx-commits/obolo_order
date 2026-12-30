@@ -163,6 +163,49 @@ interface WorkSpec {
   ring?: number;
 }
 
+/** short fictional lines per genre (the text shown with a voice, at most 140 characters, no emoji, no AI word) */
+export const SEED_VOICE_LINES: Readonly<Record<string, readonly string[]>> = {
+  food: ['きょうはカレーを作ったよ、ちょっと辛め', 'コンビニの新しいおにぎり、ひとくちめの感想', 'おやつにホットケーキを焼いたはなし'],
+  pet: ['うちの猫がごろごろ言ってるよ', 'さんぽ中の犬のうれしそうな声', 'ハムスターがひまわりの種をかじる音'],
+  vent: ['きょうはちょっと疲れた、聞いてくれてありがとう', '電車が遅れてくたくたになったはなし', 'なんだかもやもやする夜のひとりごと'],
+  retire: ['定年してから朝の散歩がたのしみになったよ', '畑の野菜がやっと実ったはなし', 'のんびりお茶を飲みながら近況ほうこく'],
+  fan: ['きのうのライブ、最高だった！', '推しの新曲を聴いたはなしをさせて', 'グッズがぜんぶ届いたよ、うれしい'],
+  game: ['やっとボスを倒したよ、手がふるえた', 'レトロゲームをひさしぶりに遊んだ感想', '友だちとのボイチャが楽しかったはなし'],
+  murmur: ['今日はいい天気だなあ、とひとりごと', '帰り道の夕焼けがきれいだった', 'ふと思い出したむかしのはなし'],
+  voiceplay: ['短い詩をゆっくり読んでみたよ', 'ねこの鳴きまねに挑戦しました', 'ちいさな物語をひとつ朗読します'],
+};
+const VOICE_GENRES = ['food', 'pet', 'vent', 'retire', 'fan', 'game', 'murmur', 'voiceplay'] as const;
+
+/** 3 voices per member: hours since posting spread over the 88 h window plus one older (inside the member's own course only). Deterministic ids: running again refreshes the times. */
+async function seedVoices(db: Db, key: string, ownerId: string, now: Date, manifest: Map<string, SeedMediaFile>, result: SeedResult, publicDir: string | null): Promise<void> {
+  const HOUR = 3600_000;
+  const base = hashStr(key);
+  const hours = [2 + (base % 5), 14 + (base % 20), 95 + (base % 40)];
+  for (let k = 0; k < 3; k++) {
+    const genre = VOICE_GENRES[(base + k * 3) % VOICE_GENRES.length];
+    const lines = SEED_VOICE_LINES[genre];
+    const text = lines[(base + k) % lines.length];
+    const name = `voice:${key}:${k}`;
+    const wid = seedId(`work:${name}`);
+    const mid = seedId(`work:${name}:main`);
+    const fi = fileInfo(publicDir, SONG_SOURCE);
+    const storageKey = keyOf(ownerId, mid, 'mp3');
+    const sec = 18 + ((base + k * 7) % 30);
+    await db.insert(media).values({ id: mid, ownerId, kind: 'audio', mime: 'audio/mpeg', bytes: fi.bytes, sha256: fi.sha256, storageKey, state: 'ready', meta: { seconds: sec }, test: true })
+      .onConflictDoUpdate({ target: media.id, set: { bytes: fi.bytes, sha256: fi.sha256, state: 'ready' } });
+    manifest.set(storageKey, { key: storageKey, source: SONG_SOURCE, mime: 'audio/mpeg', bytes: fi.bytes, sha256: fi.sha256 });
+    result.media++;
+    const postedAt = new Date(now.getTime() - hours[k] * HOUR);
+    const row = { id: wid, ownerId, kind: 'voice', title: SATURN_TITLE[genre], genre, coverMediaId: null, currentVersion: 1, tags: [], categoryId: null, postedAt, takenBackAt: null, pinned: false, priceYen: 0, checkState: 'ok', test: true, createdAt: new Date(postedAt.getTime() - HOUR) };
+    await db.insert(works).values(row).onConflictDoUpdate({ target: works.id, set: { postedAt, genre, title: row.title, createdAt: row.createdAt, checkState: 'ok', takenBackAt: null, deletedAt: null } });
+    const payload = { sec, text };
+    await db.insert(workVersions).values({ workId: wid, version: 1, mediaRefs: [{ role: 'audio', mediaId: mid }], payload, origin: {}, test: true })
+      .onConflictDoUpdate({ target: [workVersions.workId, workVersions.version], set: { mediaRefs: [{ role: 'audio', mediaId: mid }], payload } });
+    result.works++;
+  }
+}
+const SATURN_TITLE: Readonly<Record<string, string>> = { food: 'たべもの', pet: 'ペット', vent: 'ぐち', retire: 'リタイア', fan: '推し活', game: 'ゲーム', murmur: 'ひとりごと', voiceplay: '声あそび' };
+
 /** seeds users, friendships, plazas, media rows and works. `publicDir` = apps/web/public (to read sizes and hashes), or null. */
 export async function seedTest(db: Db, o: { now?: Date; publicDir?: string | null } = {}): Promise<SeedResult> {
   const now = o.now ?? new Date();
@@ -247,6 +290,9 @@ export async function seedTest(db: Db, o: { now?: Date; publicDir?: string | nul
       const row = { userId: id, planet, oshi: oshi.map(([categoryId, word]) => ({ categoryId, word })), rings, form: null, version: 1, test: true, updatedAt: now };
       await db.insert(plazas).values(row).onConflictDoUpdate({ target: [plazas.userId, plazas.planet], set: { oshi: row.oshi, rings: row.rings, updatedAt: now } });
     }
+
+    // Saturn voices (SATURN-DESIGN Phase 1): a few short fictional voices per member, every genre covered across the cast (the viewer owns none; closed accounts are written too, they must never be shown)
+    if (u.key !== 'viewer') await seedVoices(db, u.key, id, now, manifest, result, publicDir);
   }
 
   // friendships (mutual = two rows): the viewer and VIEWER_FRIENDS, plus mio-sola, mio-haru, and friends among the others (they must not make a stranger a friend of the viewer)

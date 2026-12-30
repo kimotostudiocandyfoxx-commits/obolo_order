@@ -68,6 +68,22 @@ describe('seed', () => {
       expect(m.sha256).toMatch(/^[0-9a-f]{64}$/);
     }
   });
+  it('Saturn voices: 3 per member (not the viewer), every genre covered, short text, at most 60 s, some inside 88 h and some older', async () => {
+    const mine = (await w.sql.query<{ n: string }>(`SELECT count(*)::text n FROM works WHERE kind = 'voice'`)).rows[0].n;
+    expect(Number(mine)).toBe((SEED_USERS.length - 1) * 3);
+    expect(await count('works', `kind = 'voice' AND owner_id = '${seedId('user:viewer')}'`)).toBe(0);
+    const g = await w.sql.query<{ genre: string }>(`SELECT DISTINCT genre FROM works WHERE kind = 'voice'`);
+    expect(g.rows.map((r) => r.genre).sort()).toEqual(['fan', 'food', 'game', 'murmur', 'pet', 'retire', 'vent', 'voiceplay']);
+    const v = await w.sql.query<{ t: string | null; sec: number }>(`SELECT v.payload->>'text' t, (v.payload->>'sec')::int sec FROM work_versions v JOIN works x ON x.id = v.work_id WHERE x.kind = 'voice'`);
+    for (const r of v.rows) {
+      expect(r.t && r.t.length > 0 && [...r.t].length <= 140).toBe(true);
+      expect(r.t).not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(r.sec).toBeLessThanOrEqual(60);
+    }
+    const since = new Date(w.clock().getTime() - 88 * 3600_000).toISOString();
+    expect(await count('works', `kind = 'voice' AND posted_at > '${since}'`)).toBeGreaterThan(0);
+    expect(await count('works', `kind = 'voice' AND posted_at <= '${since}'`)).toBeGreaterThan(0);
+  });
   it('uses fictional names only and no emoji or "AI" word in any visible text', async () => {
     const rows = await w.sql.query<{ t: string }>(`SELECT display_name t FROM users UNION ALL SELECT title FROM works UNION ALL SELECT (jsonb_array_elements(oshi)->>'word') FROM plazas`);
     for (const r of rows.rows) {
