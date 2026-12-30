@@ -18,12 +18,12 @@ async function run(q, fn) {
   try { await fn(p, step); } finally { await p.close(); }
 }
 await run('animalplaza=0', async (p) => { ok(await p.evaluate(() => window.__animalPlaza === undefined), 'flag off: the kit path (no __animalPlaza)'); });
-await run('animalplaza=1&animal=cat&colour=coral&look=bold', async (p, step) => {
+await run('animalplaza=1&tier=1&q=fix&animal=cat&colour=coral&look=bold', async (p, step) => {
   ok((await p.evaluate(() => window.__animalPlaza?.hero)) === 'cat|coral|bold|-', 'flag on: the hero is the member\'s own spec (cat|coral|bold)');
   await p.evaluate(() => { const st = window.__meadow.st; const fs = st.friends; let best = fs[0], bn = -1; for (const a of fs) { const n = fs.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 9).length; if (n > bn) { bn = n; best = a; } } st.x = best.x + 1.5; st.z = best.z + 1.5; });
-  for (let i = 0; i < 10; i++) { await step(40); await p.waitForTimeout(1500); if ((await p.evaluate(() => window.__animalPlaza.live?.() ?? 0)) >= 2) break; }
+  for (let i = 0; i < 24; i++) { await step(40); await p.waitForTimeout(1500); if ((await p.evaluate(() => window.__animalPlaza.live?.() ?? 0)) >= 1) break; }
   const live = await p.evaluate(() => window.__animalPlaza.live?.() ?? 0);
-  ok(live >= 1 && live <= 3, `live friend riders built: ${live} (1..3)`);
+  ok(live >= 1 && live <= 2, `live friend riders built: ${live} (1..2; mid tier cap 1, a swap may leave one more fading)`);
   const info = await p.evaluate(() => { const i = window.__meadow.renderer.info.render; return { calls: i.calls, tris: i.triangles }; });
   console.log('  info', JSON.stringify(info));
   if (planet === 'jupiter') ok(info.calls < 45 && info.tris < 80000, 'Jupiter budget < 45 draws / 80k tris');
@@ -35,7 +35,7 @@ await run('animalplaza=1&animal=cat&colour=coral&look=bold', async (p, step) => 
   ok(ph.has('appear') && ph.has('board') && ph.has('launch'), `departure phases ${[...ph].join(',')}`);
 });
 // LOD tiers (PERF-LOD-POLICY.md): the live cap follows the tier (q=lo -> low 1, q=hi -> high 2), cards stay under the card cap, the hero is never counted
-for (const [q, live, cards] of [['q=lo', 1, 10], ['q=hi', 2, 24]]) {
+for (const [q, live, cards] of [['q=lo', 0, 10], ['tier=1&q=fix', 1, 16], ['q=hi', 2, 24]]) {
   await run(`animalplaza=1&${q}`, async (p, step) => {
     await p.evaluate(() => { const st = window.__meadow.st; const fs = st.friends; let best = fs[0], bn = -1; for (const a of fs) { const n = fs.filter((b) => Math.hypot(a.x - b.x, a.z - b.z) < 9).length; if (n > bn) { bn = n; best = a; } } st.x = best.x + 1.5; st.z = best.z + 1.5; });
     for (let i = 0; i < 6; i++) { await step(40); await p.waitForTimeout(1200); }

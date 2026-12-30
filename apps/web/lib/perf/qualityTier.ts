@@ -30,8 +30,8 @@ export type Caps = {
 };
 const CAPS: Record<QualityTier, Caps> = {
   /* high = 2 live, not 3: measured 3 live animal riders = 48 draws / 87k tris, over the plaza limit (45 / 80k); 3 needs a cheaper friend animal (LOD), then raise this to 3 */ high: { live: 2, cards: 24, effects: 4, dpr: 2 },
-  mid: { live: 2, cards: 16, effects: 3, dpr: 1.5 },
-  low: { live: 1, cards: 10, effects: 1, dpr: 1 },
+  mid: { live: 1, cards: 16, effects: 3, dpr: 1.5 },
+  low: { live: 0, cards: 10, effects: 1, dpr: 1 },
 };
 export const capsFor = (t: QualityTier): Caps => CAPS[t];
 

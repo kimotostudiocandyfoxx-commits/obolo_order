@@ -20,8 +20,8 @@ const cols = 2, rows = 4, cw = W / cols, ch = H / rows;
     const bb = new THREE.Box3().setFromObject(r.root); const c = bb.getCenter(new THREE.Vector3());
     // front = the direction the glasses face (the mount faces +z in its root frame, the carrier may be turned): take the glasses' own +z in world space
     const fwd = g ? new THREE.Vector3(0, 0, 1).transformDirection((g as THREE.Object3D).matrixWorld) : new THREE.Vector3(0, 0, 1);
-    const cam = new THREE.PerspectiveCamera(30, cw / ch, 0.02, 40); const look0 = new THREE.Vector3(gp.x, gp.y - 0.12, gp.z);
-    cam.position.copy(look0).addScaledVector(fwd, 1.5).add(new THREE.Vector3(0, 0.18, 0)); cam.lookAt(look0);
+    const cam = new THREE.PerspectiveCamera(30, cw / ch, 0.02, 40); const look0 = new THREE.Vector3(gp.x, gp.y + 0.26, gp.z);
+    cam.position.copy(look0).addScaledVector(fwd, 1.5).add(new THREE.Vector3(0, 0.3, 0)); cam.lookAt(look0);
     const x = (i % cols) * cw, y = H - (Math.floor(i / cols) + 1) * ch;
     renderer.setViewport(x, y, cw, ch); renderer.setScissor(x, y, cw, ch); renderer.render(scene, cam);
     scene.remove(r.root); r.dispose();

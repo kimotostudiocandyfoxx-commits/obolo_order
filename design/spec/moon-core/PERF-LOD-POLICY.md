@@ -26,8 +26,8 @@ One pure module for every scene, so no scene invents its own numbers:
 | tier | live friends | cards | voices/effects | pixel ratio cap |
 |---|---|---|---|---|
 | high | 2 (3 once the friend animal has a cheap LOD) | 24 | 4 | 2 |
-| mid | 2 | 16 | 3 | 1.5 |
-| low | 1 | 10 | 1 | 1 |
+| mid | 1 | 16 | 3 | 1.5 |
+| low | 0 (cards only) | 10 | 1 | 1 |
 Texture memory: keep each scene under ~96 MB of GPU textures on mid phones (1024 px max for props, 2048 only for the hero / the ground); dispose a scene's textures when leaving it; never keep two scenes' texture sets resident.
 GL telemetry (`reportGlOk` / the frame probe in `lib/perf/lightMode.ts`) stays the way a device that cannot run WebGL well is detected; the tier controller only chooses among tiers once GL works.
 
