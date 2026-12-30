@@ -8,7 +8,7 @@ import { loadProp, type Prop, type PropName } from '@/lib/saturn/props';
 import { createRider, type Rider } from '@/lib/rider/rider';
 import { attachGlasses } from '@/lib/rider/glasses';
 import { createTrikeMount } from '@/lib/rider/trikeMount';
-import { PROFILE_ANIMAL_IDS, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
+import { PROFILE_ANIMAL_IDS, isProfileAnimalId, type ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { MEMBER_COLOR_IDS, type MemberColorId } from '@/lib/planet/memberColor';
 
 const MODELS = ['trike', 'body', 'house', 'cottage'] as const; type ModelId = (typeof MODELS)[number];
@@ -17,13 +17,14 @@ const pick = <T extends string>(v: string | null, all: readonly T[], d: T): T =>
 const FOV = 28;
 /** the 8 profile animals + the fox (a story character: it has a rig and a model, not a profile id) */
 const RIDERS = [...PROFILE_ANIMAL_IDS, 'fox'] as const;
+type RiderPick = (typeof RIDERS)[number] | 'none';
 
 export default function SaturnAssetsLab() {
   const host = useRef<HTMLDivElement>(null);
   const q = typeof window === 'undefined' ? new URLSearchParams() : new URLSearchParams(window.location.search);
   const sheet = q.get('views');
   const [model, setModel] = useState<ModelId>(pick(q.get('m'), MODELS, 'trike'));
-  const [rider, setRider] = useState<ProfileAnimalId | 'none'>(pick(q.get('rider'), [...RIDERS, 'none'] as const, 'none') as ProfileAnimalId | 'none');
+  const [rider, setRider] = useState<RiderPick>(pick(q.get('rider'), [...RIDERS, 'none'] as const, 'none'));
   const [colour] = useState<MemberColorId>(pick(q.get('color'), MEMBER_COLOR_IDS, 'sakura'));
   const [turn, setTurn] = useState(q.get('turn') === '1' || (!sheet && q.get('turn') !== '0'));
   const [view, setView] = useState<string>(pick(q.get('v'), Object.keys(VIEWS), 'q34'));
@@ -80,7 +81,7 @@ export default function SaturnAssetsLab() {
         if (model === 'trike' || model === 'body') {
           const t = await loadTrike(undefined, { parts: model === 'trike' }); if (dead) return; s.trike = t; s.holder.add(t.root);
           if (q.get('glasses') !== '0') { t.bodyGroup.updateMatrixWorld(true); const gl = attachGlasses(t.bodyGroup, 'trike', {}, [t.body]); if (gl) await (gl.userData.ready as Promise<boolean>); } // the SAME sunglasses as the Jupiter / Mercury / Moon Bati
-          if (model === 'trike' && rider !== 'none') { const m = createTrikeMount(t); const r = await createRider(rider, colour, 'normal', m, {}); if (dead) { r.dispose(); return; } if (q.get('tail')) r.tune.tailLift = +q.get('tail')!; s.rider = r; }
+          if (model === 'trike' && isProfileAnimalId(rider)) { /* 'fox' is a lab-only pick: it is not a ProfileAnimalId (no loadable rig on this branch), so only the 8 profile animals get a rider */ const m = createTrikeMount(t); const r = await createRider(rider, colour, 'normal', m, {}); if (dead) { r.dispose(); return; } if (q.get('tail')) r.tune.tailLift = +q.get('tail')!; s.rider = r; }
           msg = `trike ${model === 'body' ? 'body only' : 'assembled'}${rider !== 'none' ? ' + ' + rider : ''}: ${t.drawCalls()} meshes`;
         } else {
           const p = await loadProp(model === 'house' ? 'my-record-house' : 'fav-cottage'); if (dead) return; s.prop = p; s.holder.add(p.root); msg = `${model}: ${(p.mesh.geometry.index?.count ?? 0) / 3} tris, 1 draw`;

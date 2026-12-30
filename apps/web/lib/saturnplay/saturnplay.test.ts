@@ -126,7 +126,7 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
     const s = createDrive(START_POS); driveTo(s, MY_PLATE); let onRamp = false; for (let i = 0; i < 60 * 12 && s.mode !== 'plate'; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (onBridge(s.x, s.z, 0) && s.z < BRIDGE.zFoot) onRamp = true; } expect(s.mode).toBe('plate'); expect(onRamp).toBe(false); expect(inBridgeZone(s.theta, 0.1)).toBe(false);
   });
   it('leaving the record starts only when the way out is clear of the bridge arc; no jump that would be in the air under it', () => {
-    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 10); leave(s); let startedIn = true, started = false; for (let i = 0; i < 60 * 30 && !started; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.leaving) { started = true; startedIn = !exitClear(s.theta); } } expect(started).toBe(true); expect(startedIn).toBe(false);
+    const s = createDrive(START_POS); driveTo(s, MY_PLATE); run(s, 10); leave(s); let startedIn = true, started = false; for (let i = 0; i < 60 * 30 && !started; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.leaving) { started = true; startedIn = !exitClear('my', s.theta); } } expect(started).toBe(true); expect(startedIn).toBe(false);
     for (let i = 0; i < 60 * 8; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode === 'roam') break; expect(s.mode === 'plate' && onBridge(s.x, s.z, 0)).toBe(false); }
     const p = createDrive(START_POS); driveTo(p, MY_PLATE); run(p, 9); p.theta = BRIDGE_ZONE.center - BRIDGE_ZONE.half - 0.15; expect(jump(p)).toBe(false); p.theta = BRIDGE_ZONE.center + BRIDGE_ZONE.half + 0.4; expect(jump(p)).toBe(true);
   });

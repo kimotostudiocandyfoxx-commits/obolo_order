@@ -64,7 +64,11 @@ export const PEOPLE: Record<string, { inside: number; online: boolean; friendsOn
 const OSHI_FIRST: Record<string, [string, string]> = { ミオ: ['cat', 'ねこ'], ソラ: ['game', 'ドット絵'], ハル: ['kpop', 'K-Pop'], ミナ: ['anime', 'まんが'], ユキ: ['cat', 'ねこ'], リク: ['sports', 'スケボー'] };
 const MERCURY_FIRST: Record<string, string> = { ミオ: '弾き語り', ソラ: 'ゲーム曲', ハル: 'K-POP', ミナ: 'アニソン' };
 
-export function runPlazaContract(t: TestApi, label: string, make: () => Promise<ContractSubject>): void {
+/**
+ * `extraPeople` (the core-test seed, SEED-PLAN.md: 28 members): the list holds more than the lab's six. The six keep their relative order (friends first in the order they became ダチ, then the others
+ * by name), so the list / ofWho checks read "the six, in order, among the others" and "the k-th person of the list" instead of "exactly these six". The mock keeps the exact six.
+ */
+export function runPlazaContract(t: TestApi, label: string, make: () => Promise<ContractSubject>, opts: { extraPeople?: boolean } = {}): void {
   const { describe, it, beforeAll, expect } = t;
   let s: ContractSubject;
   describe(`plaza contract: ${label}`, () => {
@@ -72,14 +76,17 @@ export function runPlazaContract(t: TestApi, label: string, make: () => Promise<
 
     it('the list is the six people in the meadow\'s order, on both planets (Mercury: the four with a plaza there come first)', async () => {
       const j = await s.list('jupiter');
-      expect(j.map((p) => p.displayName)).toEqual([...NAMES]);
+      const names = j.map((p) => p.displayName);
+      if (opts.extraPeople) expect(names.filter((n) => (NAMES as readonly string[]).includes(n))).toEqual([...NAMES]);
+      else expect(names).toEqual([...NAMES]);
       const m = (await s.list('mercury')).map((p) => p.displayName);
       for (const n of ['ミオ', 'ソラ', 'ハル', 'ミナ']) expect(m).toContain(n);
     });
     it('ofWho(k) is the k-th person (the friend figures: head and name come from who % 6)', async () => {
-      for (let k = 0; k < 6; k++) expect((await s.ofWho(k, 'jupiter'))?.displayName, `who ${k}`).toBe(NAMES[k]);
-      expect((await s.ofWho(6, 'jupiter'))?.displayName).toBe('ミオ');
-      expect((await s.ofWho(-1, 'jupiter'))?.displayName).toBe('リク');
+      const order = opts.extraPeople ? (await s.list('jupiter')).map((p) => p.displayName) : [...NAMES];
+      for (let k = 0; k < 6; k++) expect((await s.ofWho(k, 'jupiter'))?.displayName, `who ${k}`).toBe(order[k]);
+      expect((await s.ofWho(6, 'jupiter'))?.displayName).toBe(order[0]);
+      expect((await s.ofWho(-1, 'jupiter'))?.displayName).toBe(order[5]);
     });
     for (const name of NAMES) {
       const e = PEOPLE[name];

@@ -6,6 +6,8 @@ import * as THREE from 'three';
 export type JellyTint = { desat: number; lift: number; aqua: number; top: number; aquaColor: string };
 export const JELLY_TINT: JellyTint = { desat: 0.2, lift: 0.07, aqua: 0.3, top: 0.1, aquaColor: '#8fd8e8' };
 export const jellyTintFromQuery = (): JellyTint => { const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('jt'); if (!q) return JELLY_TINT; const [d, l, a, t] = q.split(',').map(Number); return { ...JELLY_TINT, desat: d, lift: l, aqua: a, top: t }; }; // ?jt=desat,lift,aqua,top for the lab
+/** the same intent for an sRGB-output renderer (the real app / the plaza; measured 2026-12-30: the linear-lab numbers above read blue-grey there): a pinkish lilac jelly with a soft aqua cast */
+export const JELLY_TINT_SRGB: Pick<JellyTint, 'desat' | 'lift' | 'aqua' | 'top'> = { desat: 0.05, lift: 0.12, aqua: 0.15, top: 0.1 };
 export const jellyTintOff = () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('jelly') === 'old';
 const isTinted = (m: THREE.Material) => !!(m.userData as { jellyTint?: boolean }).jellyTint;
 
@@ -23,8 +25,13 @@ export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuer
     mats.forEach((m, i) => {
       if (m.side === THREE.BackSide || done.has(m) || isTinted(m)) return; const mm = m as THREE.MeshStandardMaterial; if (!mm.map && !(mm.color && mm.vertexColors)) return;
       const geo = mesh.geometry as THREE.BufferGeometry; if (!geo.boundingBox) geo.computeBoundingBox(); const gb = geo.boundingBox!; const uni = { jtT: { value: 0 }, jtSway: { value: new THREE.Vector2(sway.amp, 1) }, jtLag: { value: new THREE.Vector3() }, jtObj: { value: new THREE.Vector4(gb.min.y, gb.max.y, Math.max(1e-4, (gb.max.x - gb.min.x) / 2), Math.max(1e-4, (gb.max.z - gb.min.z) / 2)) } }; if (swayOn) { parts.push({ uni, mesh }); carrierRef ??= mesh.parent; }
-      const c = m.clone(); c.userData = { ...m.userData, jellyTint: true }; done.add(c);
-      c.onBeforeCompile = (sh) => {
+      const c = m; c.userData = { ...m.userData, jellyTint: true }; done.add(c); /* patched in place: a clone loses the planet-mini rig's per-frame uniforms (the jelly went grey in the plaza) */ c.needsUpdate = true;
+      const prevBC = c.onBeforeCompile, prevKey = c.customProgramCacheKey.bind(c); // the original material's own patches (the plaza's bend / brush light) stay
+      c.onBeforeCompile = (sh, rdr) => {
+        prevBC.call(c, sh, rdr);
+        // an sRGB-output renderer (the real app / the plaza): the tint is mixed in display (gamma) space, else pink + aqua cancel to grey in linear light; a linear-output one (the rider lab) keeps the mix it always had
+        const gam = (rdr as THREE.WebGLRenderer | undefined)?.outputColorSpace === THREE.SRGBColorSpace;
+        const tn: JellyTint = gam && t === JELLY_TINT ? { ...t, ...JELLY_TINT_SRGB } : t; // (?jt= overrides both)
         sh.uniforms.jtY = { value: new THREE.Vector2(y0, y1) }; Object.assign(sh.uniforms, uni);
         // tentacle sway: only the LOWER body (below ~40 % of the height, quadratic fade-in towards the tips), periods 4 s / 2 s (the 4 s flight loop closes), phase from the vertex x / z (each leg its own), + the lagged drag of the mount's velocity
         sh.vertexShader = 'varying float vJy;\nuniform float jtT; uniform vec2 jtSway; uniform vec3 jtLag; uniform vec4 jtObj;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -33,15 +40,17 @@ export function tintJelly(root: THREE.Object3D, t: JellyTint = jellyTintFromQuer
             vec3 d = vec3(sin(jtT * 1.5707963 + ph) * 0.6 + sin(jtT * 3.1415927 + ph * 1.7) * 0.4, 0.5 * sin(jtT * 3.1415927 + ph * 0.9), sin(jtT * 1.5707963 + ph * 1.3 + 1.0) * 0.6 + sin(jtT * 3.1415927 + ph * 0.8 + 2.0) * 0.4);
             transformed += (d * jtSway.x * hh * jtSway.y + jtLag) * w; }
           vJy = (modelMatrix * vec4(transformed, 1.0)).y;`);
+        const aq = gam ? new THREE.Color().setStyle(tn.aquaColor, THREE.LinearSRGBColorSpace) : new THREE.Color(tn.aquaColor);
         sh.fragmentShader = 'varying float vJy;\nuniform vec2 jtY;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-          { float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-            vec3 c = mix(diffuseColor.rgb, vec3(lum), ${t.desat.toFixed(3)});
+          { vec3 c0 = ${gam ? 'pow(max(diffuseColor.rgb, vec3(0.0)), vec3(1.0 / 2.2))' : 'diffuseColor.rgb'};
+            float lum = dot(c0, vec3(0.299, 0.587, 0.114));
+            vec3 c = mix(c0, vec3(lum), ${tn.desat.toFixed(3)});
             float up = smoothstep(jtY.x, jtY.y, vJy);
-            c = mix(c, vec3(1.0), ${t.lift.toFixed(3)} + ${t.top.toFixed(3)} * up);
-            c = mix(c, vec3(${new THREE.Color(t.aquaColor).r.toFixed(3)}, ${new THREE.Color(t.aquaColor).g.toFixed(3)}, ${new THREE.Color(t.aquaColor).b.toFixed(3)}), ${t.aqua.toFixed(3)} * (0.6 + 0.4 * up));
-            diffuseColor.rgb = c; }`);
+            c = mix(c, vec3(1.0), ${tn.lift.toFixed(3)} + ${tn.top.toFixed(3)} * up);
+            c = mix(c, vec3(${aq.r.toFixed(3)}, ${aq.g.toFixed(3)}, ${aq.b.toFixed(3)}), ${tn.aqua.toFixed(3)} * (0.6 + 0.4 * up));
+            diffuseColor.rgb = ${gam ? 'pow(c, vec3(2.2))' : 'c'}; }`);
       };
-      c.customProgramCacheKey = () => 'jellytint2';
+      c.customProgramCacheKey = () => prevKey() + 'jellytint2';
       if (Array.isArray(mesh.material)) (mesh.material as THREE.Material[])[i] = c; else mesh.material = c; n++;
     });
   });

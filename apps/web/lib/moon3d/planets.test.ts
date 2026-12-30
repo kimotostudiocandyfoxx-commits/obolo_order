@@ -4,12 +4,12 @@ import { tap, idle } from './tapLogic';
 
 const J = { id: 'jupiter', x: 300, y: 120, rPx: 60, vis: true };
 describe('planets list', () => {
-  it('Jupiter is released with the production route, Earth is not a destination', () => {
-    expect(releasedPlanets().map((p) => p.id)).toEqual(['jupiter']);
+  it('Jupiter and Mercury are released (Mercury: the 3D reef lab route), Earth is not a destination', () => {
+    expect(releasedPlanets().map((p) => p.id)).toEqual(['jupiter', 'mercury']);
     expect(planetById('jupiter')?.route).toBe('/jupiter');
     expect(PLANETS.some((p) => (p.id as string) === 'earth')).toBe(false);
   });
-  it('picker row centres the tapped planet', () => { expect(pickerRow('jupiter')).toMatchObject({ centre: 0 }); expect(pickerRow('zzz').row).toHaveLength(1); });
+  it('picker row centres the tapped planet', () => { expect(pickerRow('jupiter')).toMatchObject({ centre: 0 }); expect(pickerRow('zzz').row).toHaveLength(2); });
 });
 describe('jump mode', () => {
   it('real navigation only with ?jump=1', () => { expect(jumpModeFrom('1')).toBe('real'); expect(jumpModeFrom('0')).toBe('trial'); expect(jumpModeFrom(null)).toBe('trial'); });

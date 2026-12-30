@@ -9,13 +9,13 @@ import { PlanetShell } from '@/components/PlanetShell';
 import { RequireAuth } from '@/components/RequireAuth';
 import { Jupiter3DEntry } from '@/components/jupiter/Jupiter3DEntry';
 import { jupiterMeadowOn } from '@/lib/moon3d/jupiterEntry';
-import { NEW_WORLD } from '@/lib/core/newWorld';
+import { newWorldArea } from '@/lib/core/newWorldAreas';
 
 /** Jupiter — パタパタ: butterflies for 88 hours, your tree, your roots (client design 2026-10-05, docs/jupiter.md). */
 export function JupiterView() {
   // owner 2026-12-29: the 3D meadow instead of the common home, GATED (lib/moon3d/jupiterEntry.ts): the cutover flag, ?meadow=1, or a rocket arrival from the Moon; null until the browser says
   const [meadow, setMeadow] = useState<boolean | null>(null);
-  useEffect(() => { let st: Storage | null = null; try { st = window.sessionStorage; } catch { /* no storage */ } setMeadow(jupiterMeadowOn(NEW_WORLD, window.location.search, st)); }, []);
+  useEffect(() => { let st: Storage | null = null; try { st = window.sessionStorage; } catch { /* no storage */ } setMeadow(jupiterMeadowOn(newWorldArea('jupiterMeadow'), window.location.search, st)); }, []);
   if (meadow === null) return null;
   if (meadow) return (
     <PlanetShell id="jupiter" bare>

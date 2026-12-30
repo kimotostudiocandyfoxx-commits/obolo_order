@@ -61,6 +61,7 @@ import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
 import { DIVE, diveModeOf, diveSlowOf, handoffPose, type Pose } from '@/lib/showtime/dive';
 import { DIVE_PALETTES, DiveStrokes } from '@/components/showtime/DiveStrokes';
 import { exploreOn } from '@/lib/planet/current';
+import { useCoreLooks } from '@/lib/core/useCoreLooks';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -118,6 +119,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
   leave.current = onLeave;
   const left = useRef(false);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
+  const myLook = useCoreLooks().me; // the member's saved look: the animal plaza's hero (components/meadow/animalPlaza.ts; null / core off = the landing's spec or the default animal)
   // whose plaza (マイ＜惑星名＞): mine, or another user's as a read-only guest (design/spec/visit-plaza.md; R-PLAY-13, R-DATA-15/16):
   // ?plaza=<userId> (lib/planet/plazas.ts mock users; the old ?visit=friend1|friend2 maps to ミオ / ソラ), or fly there from a work card's mini
   const plazas = getPlazaProvider();
@@ -728,7 +730,7 @@ export function MeadowLab({ onLeave, arrive: arriveIn = false, hold = false, onP
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
       {/* (R132 perf: with the cinematic Showtime way in, the plaza stays mounted but paused while seated: the way out needs no rebuild) */}
-      {!inside && (!seated || !!diving) && <MeadowCanvas key={run} paused={seated || hold} onSoarStart={onPrepare} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && (!seated || !!diving) && <MeadowCanvas key={run} heroSpec={myLook?.spec ?? null} paused={seated || hold} onSoarStart={onPrepare} arrive={arriveIn && run === 0} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} geki={geki.runtime ?? undefined} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * doorSlow()); pullOut.current = null; } if (pullCrown.current != null) v.dive?.(pullCrown.current, 'out', 1500 * doorSlow(), 'crown'); /* (kept until the hand-off ends: a remount gets it too) */ if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       {geki.overlay}
       <PlanetFollowers scene={planetId === 'mercury' ? 'mercury' : 'jupiter'} anchor={heroAt} hidden={hudOff || inside || seated} />
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
