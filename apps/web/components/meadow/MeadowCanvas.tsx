@@ -44,7 +44,7 @@ import { setHandle } from '@/lib/debugHandle';
 import { cardFxOf } from '@/components/frame/FrameDeco';
 import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
-import { animalLiveMax, animalPlazaFormOf, animalPlazaOn, plazaSpecOf } from '@/lib/planet/animalPlaza';
+import { animalCapsFor, animalPlazaFormOf, animalPlazaOn, plazaSpecOf } from '@/lib/planet/animalPlaza';
 import { animalHeadCard, buildAnimalRider, createFriendRiders } from './animalPlaza';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
@@ -1039,8 +1039,9 @@ export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paus
           bakeScene.remove(f.root); f.dispose();
           if (i === 0) friendMesh.visible = !OFF.has('friends');
         }
-        animalFriends = createFriendRiders(ANIMAL_FORM!, HERO_H * ANIMAL_HERO_K * 0.92, (g) => add('friends3d', g), animalLiveMax());
+        animalFriends = createFriendRiders(ANIMAL_FORM!, HERO_H * ANIMAL_HERO_K * 0.92, (g) => add('friends3d', g), animalCapsFor(tier).live, animalCapsFor(tier).cards);
         (window as unknown as { __animalPlaza?: Record<string, unknown> }).__animalPlaza!.live = () => animalFriends?.count() ?? 0;
+        (window as unknown as { __animalPlaza?: Record<string, unknown> }).__animalPlaza!.lod = () => ({ tier, caps: animalFriends?.caps(), cards: animalFriends?.cards().length ?? 0, live3d: live3d.size });
         return true;
       } catch (e) { console.warn('animalPlaza: falling back to the kit figures', e); return false; }
     }
@@ -1184,6 +1185,7 @@ export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paus
       tuftMesh.visible = tier < 2 && !off.has('tufts');
       flowerMesh.count = tier < 2 ? flowers.length : Math.floor(flowers.length / 2);
       band.visible = tier < 2 && !OFF.has('band');
+      if (animalFriends) { const c = animalCapsFor(tier); animalFriends.setCaps(c.live, c.cards); } // the shared tier caps (lib/perf/qualityTier.ts)
     };
     applyTier();
     // the occluder test: things standing between the camera (south, above) and the player fade out
@@ -1636,6 +1638,7 @@ export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paus
       }
       for (const f of st.friends) {
         if (fi >= MAXF) break;
+        if (animalFriends && !live3d.has(f.id) && !animalFriends.isCard(f.id)) continue; // animal plaza LOD: culled (beyond the card radius / over the card cap)
         // the 3D friends' contact shadow (in the shared blob draw): a soft spot the size of the little Bati
         if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * lifeScale(f)); continue; }
         if (V2) {
@@ -1752,7 +1755,7 @@ export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paus
       update(dt: number) {
         if (animalFriends) {
           live3d.clear();
-          animalFriends.update(st.friends, st, dt, (f, g) => { g.position.set(f.x, f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - 0.6 + bendY(f.x, f.z), f.z); const a = st.t * f.w + f.ph; g.rotation.y = Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w); });
+          animalFriends.update(st.friends, st, dt, (f, g) => { g.position.set(f.x, f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - 0.6 + bendY(f.x, f.z), f.z); const a = st.t * f.w + f.ph; g.rotation.y = Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w); }, st.preview);
           for (const f of st.friends) if (animalFriends.live(f.id)) live3d.add(f.id);
           return;
         }

@@ -1,0 +1,185 @@
+# VENUS-DESIGN-V2: 金星 (radio) on the new platform: clouds, a DJ booth, the My Hall bowl
+
+Status: **DESIGN ONLY, 2026-12-30. No code, ¥0, no paid generation, nothing connected to production.** Venus is built behind switches like Saturn (closed server flag, closed web area, `available: false`).
+**Replaces** the 12/19 plan (`design/spec/planet-venus.md`, `planet-venus-owner-ja.md`, and the Venus parts of `PLANETS-SATURN-VENUS.md` §3.2). Where they disagree, this file wins; what it does not mention stays as in the old plan (frame = radio dial, 3 s sample rule, 60 min limit, resume, no live radio). Owner approved starting Venus on 2026-12-30.
+Companions: `PLANET-RECIPE-V2.md` (how a planet is built, three layers), `PLANET-AUDIT-V2.md`, `SATURN-DESIGN.md` (the sibling), `RIDER.md` (rider pose lab).
+Paths: `W/` = `apps/web/`, `C/` = `apps/core/src/`, `T/` = `packages/core-types/src/`.
+
+## 0. The vision in plain words (owner, 2026-12-30)
+
+* Theme: **clouds made into a DJ booth / FM / radio station.** The planet's Bati is a cloud.
+* What Saturn calls マイレコード is **マイホール (My Hall)** on Venus; the 8 favourite places are **推しホール**. (This reverses the 12/19 names マイドーム / 推しドーム: see question 4.)
+* My Hall is **not a roofed dome.** It is a **gentle bowl-shaped depression in the cloud**: a circular, soft cloud basin, with a **cute DJ booth in the middle**.
+* **Outside the bowl** the user rides the **cloud skateboard** (the cloud Bati, ridden like a skateboard) gliding through the cloud town.
+* **Entering a bowl** (My Hall or an 推しホール): the user **gets off the board, walks a little, and lies down on the cloud slope.** **Floating radio orbs (ラジオ玉)** bob in the sky above; the user picks what to listen to. Leaving the bowl: back on the board.
+* So it is close to Saturn: Saturn = ride onto a record and the race starts; Venus = enter the bowl and you dismount and lie down. But Venus is the **plaza type** (decision A: data + style pack on the shared plaza scene), not an own-scene game like Saturn.
+
+## 1. Where Venus sits in the platform (layers, recipe v2)
+
+| Layer | Venus |
+|---|---|
+| L1 shared (call, do not rebuild) | animal avatar + `lib/rider` (add one mount), followers (`PlanetFollowers`), Moon furniture slot, rocket (landing, departure), 88 h rule + around + friends/oshi (`/v1/me/around`), works/post flow, plaza routes, telemetry, camera rules, budgets, reduced motion, conformance, registry, growth contract |
+| L2 data | one `PLANETS.venus` entry (already exists: kind `radio`, `consumedAt 'later'`, colour コーラル `coral`, words, `world.style 'dome'` to be re-pointed, `paint`), registry entry (§11) |
+| L3 Venus-only play | the **bowl** (dismount, lie down, look up), the **radio orbs** in the sky, the **radio player** (long audio, resume), the cloud skateboard stance/pose, the DJ booth and its growth set |
+
+**Rule of two applies:** nothing here is promoted from Saturn unless Saturn's piece already has no planet words (camera director, timed-media player core). Saturn's race code (`drive`, `lanes`, `orbPlan`) is NOT reused: Venus has no race.
+
+## 2. The world and its scale (proposed frozen numbers)
+
+World = the old "A Cloud Terrace Radio Town": sunset apricot / cream cloud tops, warm peach sky, paper pennant strings between plain antenna poles, **matte, no glow, no neon** (R-LOOK). Units = plaza units (the hero is 2.9 tall, like Jupiter/Mercury; Saturn's own scene scales by 1.7/2.9).
+
+| Thing | Proposed | Notes |
+|---|---|---|
+| Cloud ground | rolling cloud terraces, a `cloud-top` ground tile (existing `W/public/lab/planet/venus/tex/` as a start) | must not read as Jupiter's white sky clouds: warm apricot, terraces, soft shadows |
+| **My Hall bowl** | rim radius **R 22**, depth **3.6** at the centre, profile = smooth bowl (cosine), max slope about **18 deg** at the wall (walkable, restful to lie on), rim softened over 4 u so there is no hard edge | at the centre a flat **pedestal radius 4.5** with the booth |
+| DJ booth (My Hall) | width **5.0**, height **4.6** (about 1.6 hero heights), a round cloud desk, a little mixing deck, a tube-radio top with a dial window, two cloth speakers, a short antenna with a pennant | growth set, §6 |
+| **Lying ring** | radius **9 to 15** from the centre, slope facing the sky; lying spots = free anywhere on the ring (tap the slope) | the user lies on the inner slope, head toward the booth, so the booth is at their feet and the sky is in front |
+| **推しホール x8** | rim radius **R 10**, depth **1.8**, booth width **2.4**, height **2.4**; each with its own theme mark on the booth (the genre) and a small antenna pennant with the word | ring of 8 at radius **52** from My Hall, 45 degree steps, each on its own cloud islet with a short cloud path |
+| Between halls | cloud town: low antenna poles, pennant strings, small cloud terraces (instanced) | the board's playground |
+| **Skateboard** | cruise **7 u/s** (about 2.4 hero heights per second), turn rate cap **1.6 rad/s**, brake to a stop in about 0.8 s, walking **3 u/s** (the shared plaza walk) | tune in the lab; the numbers freeze after the owner's iPad pass |
+| Dismount | enters when the board crosses the rim line (hysteresis 0.6 u): the board folds into the cloud Bati and follows like the Moon's Bati; the animal walks (auto-walk, as the Moon furniture does) to the nearest slope spot | no loading, about 2.5 s |
+| Lying | the animal lies back on the slope; the camera goes **first person** (eye height of the lying animal) looking up at the sky; pitch 55 deg up as the rest pose | §5 |
+| Moon furniture | `PLANET_SLOTS.venus` **left of the My Hall entrance** (the path on the near rim) | like Jupiter/Mercury; the registry says `defined` only after the on-screen check |
+
+The camera for riding and walking = the shared plaza follow camera (same limits as Jupiter/Mercury: no shake, no FOV push). Only the lying camera is new.
+
+## 3. The bowl: dismount, lie down, choose (the Venus play)
+
+1. **Ride** the cloud skateboard (tap/drag to steer like the plaza hero; one thumb). Entering a bowl rim = the board folds, the animal walks in.
+2. **Lie down** on the slope (automatic; tap the slope to move to another lying spot). The camera becomes **first person looking up**: the sky above the bowl, cloud rim framing the view, the booth's antenna and pennants at the edge of sight. Soft radio static that tunes into a jingle as you settle (sound, own-source only).
+3. **Radio orbs** float and bob in the sky above: **up to 9 visible** at once, on three heights (8 / 12 / 16 u above the rim, 20 to 26 u away), slow drift, never overlapping. Each orb: a glass cloud-bubble with the host's face icon (`avatarThumb`, the same atlas path Saturn uses), a small genre mark, and a one-line title (the work's `text`).
+4. **Pick = tap an orb**: it drifts down toward the listener and starts playing at once (the same "picked plays at once" rule as Saturn D9). **Tap it again = keep it in Bluena** (explicit second tap; doing nothing = not kept; swipe away = skip). Ends by itself.
+5. **Look around**: drag to turn (yaw +-70 deg, pitch 25 to 80 deg), eased, no inertia surprises. **Thumb-safe: the only controls are the sky itself and one small "おき上がる" (stand up) button at the bottom centre.** No sliders, no lists. New orbs rise in from the horizon as played ones drift off.
+6. **Stand up** (the button, or tap outside the bowl view's rim zone): the animal stands, the board returns, riding resumes.
+7. In an **推しホール** the same, but the orbs come only from that genre (the hall's word); My Hall's orbs are the friends / oshi / recent mix of the planet (§8).
+
+**Reduced motion:** no bobbing, orbs fade in place, the camera does not ease (a short cut), no drift. **Sound:** a quiet dial-sweep when a new orb group arrives; no sting.
+
+## 4. The rider: an animal on the cloud skateboard
+
+* Rider form = **the cloud Bati shaped as a board** (`venus-cloud.glb` exists; the board is the cloud flattened: a rounded cloud deck with a small curl at the nose; wheels optional, tiny cloud puffs), ridden **standing in a skateboard stance**. This is a **new mount form** in `W/lib/rider` (`cloudboard`): seat/stand node, two foot anchors, a stance pose (knees bent, arms out for balance, lean into turns), `clipCheck` for all 8 animals (tails, hems, robe over a standing pose).
+* **Needs a new ride-pose lab** (like `/lab/rider`): standing stance, lean while turning, the dismount walk, the **lying pose** (the rig has idle/walk/run/turn + emotes; no seated / lying pose yet: this is new rig work, coordinate with the rig lane). Cost ¥0 (procedural / pose data).
+* **Crowd (friends/oshi in the plaza)**: baked or instanced animal on the board (the shared crowd path; **not** a new friend kit: `cloudseat` already exists as a fallback only).
+* Owner earlier chose the plaza type A; the rider is the animal standing on the board; nothing is "sunk in the puffs" any more (the old kit idea).
+
+## 5. Camera rules (the shared rules, plus the lying camera)
+
+* Ride / walk: the plaza follow camera (FOV 38 follow, no shake, no FOV push, bank <= 3 deg).
+* **Lying camera (new, Venus-only):** eye at the lying animal's head height; yaw limit +-70 deg, pitch 25 to 80 deg; critically damped 0.4 s follow; **never faster than 90 deg/s** (yaw-rate rule); no head-bob; FOV 60; the horizon is not visible except at the lowest pitch; the transition (stand -> lie) is one eased move of about 1.2 s (1.0 s reduced: a cut). Looks away from the booth by default so the sky and orbs fill the screen.
+* Thumb reach: everything touchable is in the lower 60 % of the screen or is the sky itself; the stand-up button is 56 px at the bottom centre (tablet 72 px).
+
+## 6. Growth: My Hall, 8 stages (G1-style additive)
+
+Same rule for every planet (thresholds 1-3-6-11-20-33-55-88 works inside, Jupiter's My Tree is the reference): **additive**, each stage keeps the previous and adds a visible piece; stages 4 and 8 add a real new silhouette. Proposed:
+
+| Stage | Works | The hall gains |
+|---|---|---|
+| 0 | 0 | the bowl exists, the pedestal holds one tiny tube radio on a cloud puff |
+| 1 | 1 | a small desk (the DJ booth's base) with a mic |
+| 2 | 3 | the mixing deck and a first cloth speaker |
+| 3 | 6 | the second speaker, a pennant string to the rim |
+| 4 | 11 | the **tube-radio top** with the dial window (the booth reads as a radio), a short antenna |
+| 5 | 20 | a cloud **tier** around the pedestal (a low step), cushions on the slope |
+| 6 | 33 | a taller antenna with a second pennant string, small lights (matte lamps, no glow) |
+| 7 | 55 | a second cloud tier, a "ON AIR" sign (plain painted plaque, no glow, no emoji), a ring of small antennas on the rim |
+| 8 | 88 | the grand booth: big dial window, two big speakers, a crown antenna cluster with pennants |
+
+Art: stages 0 / 4 / 8 as three models (or procedural composition from a shared kit, preferred first), the rest are props added in code. The 推しホール booths do not grow (a fixed small booth); they only show the genre mark. (The coordinator confirms this the way Saturn's growth set is decided; recipe §8 item 4.)
+
+## 7. The radio player, rooms, and Bluena rules
+
+* **In the bowl** (§3): picking an orb plays at once; second tap keeps it (Saturn D9 rule). Question 1 asks whether this is right for radio.
+* **In the rooms and on the Moon** (the place where shows are enjoyed, `consumedAt 'later'`): the **radio player**: whole show, max **60 min** per programme, **resume where you stopped** (per user and work), **dial needle seek** (drag the needle on a dial ring), **+-15 s**, speed **1x / 1.25x / 1.5x**, Media Session (lock-screen controls). Built as modes of the one timed-media player (audit P2-2), not a third player.
+* **Tap card (the other planets' way)** = a **3 s taste** that auto-collects unless swiped (R-PLAY-02/03, `SONG_SAMPLE`). Re-check against current Bluena rules: Saturn changed to explicit-second-tap-to-keep (owner 2026-12-29). Venus has TWO entrances to a work (the bowl and the plaza card): recommend the **bowl uses the Saturn rule**, the plaza tap card keeps the 3 s taste + auto-keep, and both end in Bluena as kind `radio` with the resume position. Bluena collect/send/unsend rules unchanged (`C/bluena`, work cards in chat open the show in the Bluena sheet).
+* My Hall room (the studio, `InteriorRoom` theme) and 推し room (a small listening booth): the shared room set with a Venus painter; Moon furniture and followers present. The own-works list = the member's posted shows (cap 88, 88 h rule: flying vs inside from the server).
+
+## 8. Friends, oshi, the 88 h rule, followers, showtime, rocket, explore
+
+* **Who appears (88 h):** only members with a work posted within 88 h (flying), friend or oshi, via the shared `GET /v1/me/around?planet=venus` and the **shared flying-work query** (audit P1-5). Strangers: the Saturn-like "recent" lane is a decision (question 2); recommended **no strangers** at first (uniform rule). They appear as: figures on boards riding around the My Hall rim (plaza crowd, <= 12), AND their shows as orbs in the bowl.
+* **Moon furniture slot** at the My Hall entrance, left side (§2). The furniture design follows the Moon's layout (shared mount).
+* **Followers:** Bluena floats over the shoulder, Bati is the ride (`mount` mode, like Jupiter/Mercury): the shared DOM layer (`scene 'venus'`; add to `FollowerScene` / `SCENE_BATI`). While lying: they rest low and stay out of the sky view (hidden under the lying camera except Bluena's small sprite at the bottom).
+* **Showtime seat:** the **cloud cushion / sofa = the lying spot**. Showtime on Venus = lie down and the orbs of friends/oshi play **hands-free, one after another** (15 s per work, `showSec`), the "TV time" function; the bowl's lying spot is the seat. Shared Showtime theme (`background 'clouds-sunset'`, `seat 'cloud'`-family) otherwise.
+* **Rocket:** Venus becomes a destination **later** (registry `rocket.destination: 'never'` until its landing and furniture slot are done; then `'always'`). Landing = in front of the My Hall entrance, on the near rim, clear of the furniture slot and the board start.
+* **Explore (later, optional):** cloud-top islets drifting at sunset, each with a small hall + pennant; gate off until the owner asks.
+
+## 9. Performance budgets (target <= 36 draws, <= 60k triangles; ceiling 45 / 80k)
+
+| Part | Draws | Tris |
+|---|---|---|
+| cloud ground + terraces (displaced mesh, bowls cut in) | 2 | 12k |
+| sky card + far cloud bands | 2 | 2k |
+| My Hall booth (growth stage <= 8) + props | 3 | 7k |
+| 8 推しホール booths + marks + pennants (merged / instanced) | 3 | 6k |
+| antennas, poles, pennant strings (instanced) | 2 | 3k |
+| Moon furniture at the entrance | 1 | 0.7k |
+| hero animal on the board | 3 | 12.5k (animal 11.5k + board) |
+| crowd: friends/oshi on boards (<= 12 baked / instanced) | 2 | 5k |
+| cloud wake puffs, contact shadows | 2 | 1k |
+| **Bowl mode only:** radio orbs (<= 9, instanced shells + face atlas + marks) | 3 | 4k |
+| FX / sprites | 2 | 1k |
+| **Total (target)** | **~25** | **~54k** |
+
+The lying view draws less (the crowd and the far hall markers drop). Software GL only in QA; real-device frame time is not measured by Claude. No post-process, no bloom.
+
+## 10. Procedural (¥0) vs image (¥) vs Tripo (¥)
+
+| Piece | Class | Note |
+|---|---|---|
+| bowl terrain, cloud terraces, wake, poles, pennants, antennas, 推しホール booths, orbs, board shape, lying/standing pose data, cushions | **procedural / code, ¥0** | the cloud ground tile exists |
+| world concept images (§12) | **image, about ¥70** | batch 1 |
+| frame (radio dial), pennant, cloud-top ground tile | image C1 (about ¥4 to 8 each, within the earlier ¥20) | the frame decision stands |
+| DJ booth hero (stage 4 and 8) | **Tripo C2, about ¥66 each, only after the owner picks the reference image** | stage 0 is procedural |
+| cloud skateboard (the Bati board) | Tripo C2 about ¥66, or a procedural reshape of `venus-cloud.glb` first | try procedural first |
+| growth props | procedural kit | |
+| BGM / jingles | audio, unpriced here; record provider and licence; owner approves | existing `design/beats/ride/rvenus-*` candidates |
+
+Estimate: about ¥70 + ¥130 (two booth models) + ¥66 (board, if needed) + ~¥20 small = **about ¥290 to 350**, under the ¥400 / ¥500 per-planet cap. Nothing is spent without the owner's OK.
+
+## 11. Registry, config and server needs
+
+**Registry entry (`W/lib/planet/registry.ts`, do not edit yet)** and what to add when P1 starts:
+`scene: 'meadow'` (plaza type; world style `'hall'`, a new style pack replacing the old roofed `dome` pack, `components/planet/hall/`), `server: 'flagged'` (add to `FLAGGED_PLANETS`, `VENUS_ENABLED` in `C/config`, `C/planets/open.ts`), `coreProvider: true` (plaza data via the core) once the around feed serves `radio`, `entry: { route: '/venus', area: 'venusHall' }` (new cutover area, default off, **does not follow the master**, flip = server flag on + owner opens), `sky` entry (icon + position) added only when it becomes a destination, `rocket: { destination: 'never' -> 'always', landing, departure }`, `furnitureSlot: 'provisional' -> 'defined'`, `followers: { mode: 'dom', scene: 'venus' }`, `ride: 'cloudboard'` (new `RideForm`), `glReport`. `available` stays **false**. Conformance: the `reg.*` hard items and `plat.*` soft items run for Venus automatically; add a soft `plat.bowl` later if wanted.
+
+**Server (`C/`, `T/`)**
+* work kind `radio` (`planetOfKind` already maps radio -> venus); `kindRules.radio`: audio, **max 3600 s**, max size about 40 MB (60 min mono 64 kbps is about 29 MB), mimes as songs; `MAIN_MEDIA.radio` in `C/works/create.ts`.
+* **genre**: reuse `works.genre` (migration 0023) with a Venus genre list (the 8 words below, ids fixed like `T/genres.ts`); a `PATCH /v1/works/:id/genre` for radio works; the web `oshiWords` list must equal it (one source of truth, audit P2-3).
+* **text**: a title / one-line description per work (like the voice `text`), shown on the orb.
+* **resume position**: a new small table (user id, work id, seconds, updated) + `GET/PUT /v1/me/radio/:workId/position`; a new migration (number after the current highest; see the release list: 0022 is still contested).
+* **hall feed**: orbs for My Hall (friends / oshi flying < 88 h, plus the strangers decision) and per-genre for each 推しホール: build on the **shared flying-work query** (audit P1-5) and keep Venus's ordering in its own file.
+* flag `VENUS_ENABLED` default **off**; no age tiers designed here (deferred, owner D11); the legal list L-V1..L-V7 in `PLANETS-SATURN-VENUS.md` §5 still applies before any opening (voice, music rights, minors' words such as 恋バナ / 怖い話).
+* **Working words** (the 8 halls, placeholders until the owner names them): 深夜ラジオ / 恋バナ / お悩み相談 / 雑談 / 推し語り / 怖い話 / 勉強ラジオ / おやすみ (already in `PLANETS.venus.oshiWords`).
+* Making radio (ラジオ魔法): the Bati make tool and the DJ maker are separate lanes (old plan C stays "the maker inside A, own works only").
+
+## 12. Art plan: batch 1, about 8 world concept images (about ¥70), image-first
+
+Reference-driven order: images first, owner picks, then 3D. Each image keeps the matte, no-glow, no-emoji, no-text rules; portrait first (iPhone).
+
+1. **My Hall from above**: the circular cloud bowl, the booth in the middle, the 8 small bowls around on cloud islets, sunset.
+2. **My Hall from the rim**: the bowl's gentle slope, the booth, the cloud town and antennas behind, a skateboarder arriving.
+3. **Lying view (first person)**: sky above the bowl rim, floating radio orbs with faces, pennants at the edge, soft sunset.
+4. **The cloud skateboard**: the Bati cloud as a board, an animal riding (side, 3/4, back); the dismount pose.
+5. **The DJ booth sheet**: stage 0, 4, 8 growth line-up (tube-radio top, speakers, antennas, tiers).
+6. **推しホール set**: 4 of the 8 small halls, each with its theme mark and pennant word.
+7. **The cloud town**: poles, pennant strings, cloud terraces, wake puffs (ground language).
+8. **Radio orb sheet**: the orb in 4 genres, the face inside, the glass-cloud bubble, no glow.
+
+## 13. Phases (Claude-only effort; S under 1 day, M 1 to 3 days, L a week+)
+
+| Phase | Content | Effort | Needs |
+|---|---|---|---|
+| **P0** | this design; batch-1 images; the owner picks the world look; freeze the numbers in §2 after a lab pass | S + owner (about ¥70) | owner OK on the images |
+| **P1** | registry + area `venusHall` + closed server flag; `kindRules.radio`, `MAIN_MEDIA.radio`, genre list, `text`, hall feed on the shared flying query; resume table + routes (core tests) | M-L | audit P1-5 (shared query) helps; migration number decided |
+| **P2** | world shell in the lab (`/lab/planet/venus`): bowl terrain, My Hall + 8 halls procedural, cloud wake, board mount in `lib/rider` + the standing / dismount pose lab (new) | L | rig lane for poses |
+| **P3** | the bowl: dismount, lying pose, first-person look camera, radio orbs, tap-to-play, second-tap keep, stand up; fake feed for the lab, real source behind the flag | L | P1 server |
+| **P4** | growth 8 stages, Moon furniture slot, followers, rocket landing + departure, showtime (lie = seat), rooms with the radio player (one timed-media player, resume) | L | audit P1-3, P1-4, P1-6, P2-2 |
+| **P5** | Tripo booth / board after the owner's pick, frame dial, conformance run, iPad check by the owner, release prep (still closed) | M + owner | owner iPad |
+
+P0 and P1 can run now; P2 can start as soon as P0 numbers are approved. Venus stays closed and `available: false` until the owner opens it.
+
+## 14. Open questions for the owner (recommended answers)
+
+1. **In the bowl, how should a radio orb play?** Recommended: it plays at once and a **second tap keeps it** (like Saturn), because lying down is the listening posture; the plaza tap card keeps the old 3 s taste with auto-keep. Alternative: always the 3 s taste in the bowl too.
+2. **Who can appear in the bowl and the plaza?** Recommended: **friends and oshi only while they have a work flying (< 88 h)**, no strangers at first. Alternative: add Saturn's "recent strangers" lane (with the sensitive genres kept for friends only).
+3. **Showtime on Venus:** recommended: **lying in the bowl IS Showtime** (friends' and oshi's orbs play one after another, hands-free, 15 s each). Alternative: a separate cloud sofa outside the bowl.
+4. **Names:** 12/19 chose マイドーム / 推しドーム; the new vision says マイホール / 推しホール (the shape is a bowl). Recommended: **マイホール / 推しホール** now, and update the config names.
+5. **Opening rules:** voice and radio are personal data and music-rights sensitive: recommended: keep Venus closed until the legal list (L-V1..L-V7) is reviewed, and open to adults first when the owner opens it. OK?

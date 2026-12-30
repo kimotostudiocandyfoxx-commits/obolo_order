@@ -3,6 +3,7 @@ import type { AvatarSpec } from '@/lib/avatar/spec';
 import { createMount, createRider, type Rider } from '@/lib/rider/rider';
 import { attachGlasses, glassesFromQuery } from '@/lib/rider/glasses';
 import { avatarThumb } from '@/lib/avatar/thumb';
+import { pickLod, type LodResult } from '@/lib/meadow/friendLod';
 import { ANIMAL_LIVE_MAX, plazaSpecKey, plazaSpecOf, type AnimalPlazaForm } from '@/lib/planet/animalPlaza';
 
 /**
@@ -16,8 +17,11 @@ const glassesOff = () => typeof window !== 'undefined' && new URLSearchParams(wi
 
 export async function buildAnimalRider(spec: AvatarSpec, form: AnimalPlazaForm, h: number): Promise<AnimalRiderHandle> {
   const mount = await createMount(form);
+  // the glasses go on BEFORE the rider is added: attachGlasses fits to the box of every body mesh under the root, and with the rider in it the box grew by the animal's height, so the eye line (a fraction of that box) dropped (owner 2026-12-30: "the sunglasses look dropped")
+  const late = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('glassesorder') === 'old'; // before / after switch for the evidence
+  if (!late && !glassesOff() && !glassesFromQuery()) attachGlasses(mount.root, form);
   const rider = await createRider(spec.animal, spec.colour, spec.look, mount, { robe: spec.robe as never });
-  if (!glassesOff() && !glassesFromQuery()) attachGlasses(mount.root, form);
+  if (late && !glassesOff() && !glassesFromQuery()) attachGlasses(mount.root, form);
   rider.update(0.016);
   mount.root.updateMatrixWorld(true);
   const bb = new THREE.Box3().setFromObject(mount.root);
@@ -28,33 +32,55 @@ export async function buildAnimalRider(spec: AvatarSpec, form: AnimalPlazaForm, 
   return { root, tick: (dt, flapDt) => { if (dt > 0) rider.update(dt, flapDt); }, dispose: () => { rider.dispose(); mount.bati.dispose(); root.removeFromParent(); }, key, rider };
 }
 
-export type FriendLike = { id: number; who: number; x: number; z: number; taken?: boolean };
+export type FriendLike = { id: number; who: number; x: number; z: number; taken?: boolean; born?: number };
 /**
- * The live friend riders. `update(friends, hero, dt)` picks the nearest <= max friends (a few times a second), builds / reuses the rider of each friend's spec key (a key can be live once; a second friend
- * with the same key stays a billboard) and returns the live friend ids, so the billboard pass skips exactly those (no double figure). Building is async and one at a time (a frame never stalls).
+ * The friend crowd of the animal plaza (policy: design/spec/moon-core/PERF-LOD-POLICY.md; the decision is the pure lib/meadow/friendLod.ts pickLod):
+ *  live riders (<= max, the tier's cap) > baked cards (<= cardCap) > culled. `update` re-decides a few times a second (hysteresis in pickLod), builds / reuses the rider of each live friend's spec key
+ *  (a key is live once; a second friend with the same key stays a card), one build at a time (a frame never stalls). A rider fades in by rising out of the floor (scale + y) and sinks back when released,
+ *  so a promotion / demotion never pops; the friend's card is hidden once its rider is half in (`live(id)`), and shown the moment the friend is a card again.
  */
-export function createFriendRiders(form: AnimalPlazaForm, h: number, add: (g: THREE.Object3D) => void, max = ANIMAL_LIVE_MAX) {
-  const byKey = new Map<string, AnimalRiderHandle>(); const building = new Set<string>(); let gone = false;
-  const live = new Map<number, AnimalRiderHandle>(); let t = 0;
+export function createFriendRiders(form: AnimalPlazaForm, h: number, add: (g: THREE.Object3D) => void, max = ANIMAL_LIVE_MAX, cardCap = 24) {
+  type Slot = AnimalRiderHandle & { k: number };
+  const byKey = new Map<string, Slot>(); const building = new Set<string>(); let gone = false;
+  let capLive = Math.min(max, ANIMAL_LIVE_MAX), capCards = cardCap; let lod: LodResult = { live: [], cards: [] }; const slotOf = new Map<number, Slot>(); let t = 0;
   const want = (who: number) => {
-    const key = plazaSpecKey(who); if (byKey.has(key) || building.has(key) || byKey.size + building.size >= max) return;
+    const key = plazaSpecKey(who); if (byKey.has(key) || building.has(key) || byKey.size + building.size >= ANIMAL_LIVE_MAX) return;
     building.add(key);
-    void buildAnimalRider(plazaSpecOf(who), form, h).then((r) => { building.delete(key); if (gone) return r.dispose(); r.root.visible = false; add(r.root); byKey.set(key, r); }).catch((e) => { building.delete(key); console.warn('animalPlaza: friend rider failed', e); });
+    void buildAnimalRider(plazaSpecOf(who), form, h).then((r) => { building.delete(key); if (gone) return r.dispose(); r.root.visible = false; add(r.root); byKey.set(key, Object.assign(r, { k: 0 })); }).catch((e) => { building.delete(key); console.warn('animalPlaza: friend rider failed', e); });
   };
   return {
-    live: (id: number) => live.has(id),
+    /** a live rider is on screen at least half way in: the card steps aside */
+    live: (id: number) => (slotOf.get(id)?.k ?? 0) >= 0.5,
+    isCard: (id: number) => lod.cards.includes(id) || (slotOf.has(id) && (slotOf.get(id)!.k < 0.5)),
+    cards: () => lod.cards,
     count: () => byKey.size,
-    update<F extends FriendLike>(friends: F[], hero: { x: number; z: number }, dt: number, place: (f: F, g: THREE.Object3D) => void) {
+    caps: () => ({ live: capLive, cards: capCards }),
+    /** the quality tier changed: new caps (lib/perf/qualityTier.ts capsFor); the next decision applies them, riders sink out softly */
+    setCaps(live: number, cards: number) { capLive = Math.max(0, Math.min(ANIMAL_LIVE_MAX, live)); capCards = Math.max(0, cards); t = 0; },
+    update<F extends FriendLike>(friends: F[], hero: { x: number; z: number }, dt: number, place: (f: F, g: THREE.Object3D) => void, pinned: number | null = null) {
       if ((t -= dt) <= 0) {
-        t = 0.3; live.clear();
-        const near = friends.filter((f) => !f.taken).sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z)).slice(0, max);
-        const used = new Set<string>();
-        for (const f of near) { const k = plazaSpecKey(f.who); want(f.who); const r = byKey.get(k); if (r && !used.has(k)) { used.add(k); live.set(f.id, r); } }
+        t = 0.3;
+        const r = pickLod(friends, hero, { liveCap: capLive, cardCap: capCards, pinned }, lod);
+        const used = new Set<string>(); const live: number[] = []; const cards = [...r.cards]; slotOf.clear();
+        for (const id of r.live) {
+          const f = friends.find((q) => q.id === id)!; const k = plazaSpecKey(f.who); want(f.who); const s = byKey.get(k);
+          if (s && !used.has(k)) { used.add(k); live.push(id); slotOf.set(id, s); } else if (!s && !used.has(k) && building.has(k)) { live.push(id); } else cards.push(id); // still building (or a duplicate key): a card meanwhile
+        }
+        lod = { live, cards };
       }
-      for (const r of byKey.values()) r.root.visible = false;
-      for (const f of friends) { const r = live.get(f.id); if (!r || f.taken) continue; r.root.visible = true; place(f, r.root); r.tick(dt, dt * 1.5); }
+      const on = new Set<Slot>(slotOf.values());
+      for (const s of byKey.values()) {
+        const tgt = on.has(s) ? 1 : 0; s.k += (tgt - s.k) * Math.min(1, dt * 7); if (Math.abs(tgt - s.k) < 0.01) s.k = tgt;
+        s.root.visible = s.k > 0.02;
+      }
+      for (const f of friends) {
+        const s = slotOf.get(f.id); if (!s || f.taken) continue;
+        place(f, s.root); const e = 1 - (1 - s.k) * (1 - s.k); // ease-out: rises out of the floor
+        s.root.position.y -= (1 - e) * 1.6; s.root.scale.setScalar(0.35 + 0.65 * e);
+        s.tick(dt, dt * 1.5);
+      }
     },
-    dispose() { gone = true; for (const r of byKey.values()) r.dispose(); byKey.clear(); live.clear(); },
+    dispose() { gone = true; for (const r of byKey.values()) r.dispose(); byKey.clear(); slotOf.clear(); },
   };
 }
 
