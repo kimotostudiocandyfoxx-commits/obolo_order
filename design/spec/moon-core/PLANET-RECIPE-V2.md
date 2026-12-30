@@ -104,6 +104,13 @@ Rule: **a planet's id appears as a string literal only in its own entry, its own
 
 ---
 
+### 3.1 Status 2026-12-30: the registry and the cutover areas EXIST (code, tests green, defaults unchanged)
+
+* `apps/web/lib/planet/registry.ts` = the planet registry (available, scene type `meadow|reef|saturn|none`, server state, core plaza provider, entry route + cutover area, sky/icon/route, rocket destination + landing + departure flags, furniture slot, follower mode, ride form, gl report). **Derived from it now:** `PlanetConfig.available`, the rocket sky list (`lib/moon3d/planets.ts`) and so `destinations.ts`, `ROCKET_DEPART_PLANETS`, `CORE_PLANETS`. **Asserted equal by `registry.test.ts`:** core-types `PLANET_IDS` / `releasedPlanets` / `FLAGGED_PLANETS`, the core flag name, `VISIT_PLANETS`, `PLANET_SLOTS`, `SCENE_BATI`, Saturn's `saturnPlayOn`, the old new-home list.
+* Mercury: `available` and a rocket destination **when the `mercuryReef` area is on** (default off, so the Moon still lists Jupiter only); its rocket route stays `/lab/planet/mercury` until the 3D reef route exists.
+* `apps/web/lib/core/newWorldAreas.ts`: `newWorldArea('jupiterMeadow')` etc. Master `NEXT_PUBLIC_NEW_WORLD=1` still turns on every area that follows it; `NEXT_PUBLIC_NEW_WORLD_AREAS=a,-b` flips single areas. A test fails when an area is added without a default and a flip condition.
+* Conformance: hard items `reg.entry`, `reg.rocket`, `reg.decisions`, `reg.server`; soft WARN items `plat.landing / departure / furniture / followers / scene / gl / cutover` (today Saturn shows 7 WARN, Mercury 4).
+
 ## 4. Step-by-step recipe for a new planet
 
 Order matters: platform wiring first (cheap, finds problems early), art last (costs money). Each step names the files to **touch** and what **not to build again**. Cost class: C0 code/data ¥0; C1 image; C2 GLB (budget per planet ¥400-500, see `PLANETS-SATURN-VENUS.md` §4.2).

@@ -88,8 +88,8 @@ Priority: **P1** = do before building Venus/Mars/...; **P2** = soon, before the 
 
 | ID | Item | Align to / promote | Size | Risk | Blocks |
 |---|---|---|---|---|---|
-| **P1-1** | **One planet release + registry table.** Add `release`, `scene`, `entry`, `sky`, `icon`, `landing`, `furnitureSlot`, `ride`, `followers` to `PlanetConfig`; derive `moon3d/planets.ts` (kill its own `PlanetId`), `destinations.ts`, `CORE_PLANETS`, web `released`; add a test that web and `T/planets.ts` agree; replace `flag.ts` by the field. | new: config (best parts: J/M entry + S flag) | M | Medium: touches the Moon sky/destinations for J/M; guard with `destinations.test.ts`, `planets.test.ts`, conformance. Keep J/M `open`. | **Venus, Mars, all** (each would add 7 edits) |
-| **P1-2** | **Conformance + planet-check cover Saturn's real scene** and the new platform items (release agree, followers present, furniture slot used, rocket landing/departure present for an open planet, `reportGlOk`, no planet-id literal outside allowed files). Replace the dunes-plaza probe for Saturn by `/lab/saturn?manual=1` stats. | extend S's `window.__saturn.stats()` pattern to a common `window.__planet.stats()` | M | Low | all (safety net) |
+| **P1-1** | **DONE 2026-12-30 (registry + cutover areas, see recipe 3.1; call-sites left below).** **One planet release + registry table.** Add `release`, `scene`, `entry`, `sky`, `icon`, `landing`, `furnitureSlot`, `ride`, `followers` to `PlanetConfig`; derive `moon3d/planets.ts` (kill its own `PlanetId`), `destinations.ts`, `CORE_PLANETS`, web `released`; add a test that web and `T/planets.ts` agree; replace `flag.ts` by the field. | new: config (best parts: J/M entry + S flag) | M | Medium: touches the Moon sky/destinations for J/M; guard with `destinations.test.ts`, `planets.test.ts`, conformance. Keep J/M `open`. | **Venus, Mars, all** (each would add 7 edits) |
+| **P1-2** | **PARTLY DONE 2026-12-30 (registry hard items + platform soft WARN items in `conformance.ts`; Saturn scene perf probe in planet-check still open).** **Conformance + planet-check cover Saturn's real scene** and the new platform items (release agree, followers present, furniture slot used, rocket landing/departure present for an open planet, `reportGlOk`, no planet-id literal outside allowed files). Replace the dunes-plaza probe for Saturn by `/lab/saturn?manual=1` stats. | extend S's `window.__saturn.stats()` pattern to a common `window.__planet.stats()` | M | Low | all (safety net) |
 | **P1-3** | **Furniture slot carries world scale/origin**; Saturn drops the hand maths; `PLANET_SLOTS.saturn` becomes real. | align S to J/M | S | Low (J/M data unchanged) | Venus/Mars (they have own-scene or plaza choice) |
 | **P1-4** | **Follower unification:** one module, `mode: 'dom' \| 'scene3d'`; Saturn uses the shared 3D mode (promoted from `SaturnPlay.tsx`); `MeadowLab` ternary -> `currentPlanet().id`; remove dead `'saturn'` scene or implement it. | promote Saturn's 3D placement, keep J/M DOM | M | Low-medium (rendering order in Saturn; tap targets) | Venus (plaza -> DOM, ok), any own scene |
 | **P1-5** | **One flying-work query on the server** (`flyingWorks`), used by `works/service.ts`, `oshi/service.ts`, `saturn/feed.ts`; decide the reports-hold rule once. | new shared fragment; boundary tests exist | M | Medium: reads of two released planets; run `plaza.test.ts`, `seedAround.test.ts`, `oshiPeople.test.ts`, `saturn.test.ts` + a SQL-level snapshot | Mars/Neptune feeds; Venus (radio flying) |
@@ -117,3 +117,25 @@ Suggested order: P1-2 and P1-1 first (safety net, then the table), then P1-3, P1
 - Whether keep-from-room, furniture launch and `POST /v1/works/:id/post` are exercised with a real core end to end (CONSISTENCY-PLAN §11 says no e2e names the 88 h clock jump on the web).
 - Sizes S/M/L are Claude-only estimates, no meetings, no owner review time, no real-device tuning.
 - The Saturn house interior is being rebuilt (owner 2026-12-30, ride up a ramp instead of scrolling); the audit describes the version on the branch.
+
+## 5. Cutover groundwork (2026-12-30, owner: "move everything to the new world, timing is yours")
+
+**Done (code, `apps/web`):** `lib/planet/registry.ts`, `lib/core/newWorldAreas.ts` (+ tests), derived lists, `JupiterView`, `app/page.tsx`, `app/moon/page.tsx`, `lib/core/flag.ts` now ask `newWorldArea(...)`. Defaults unchanged.
+
+**Call-sites still to switch (files owned by other lanes were not edited):**
+| File | Now | Switch to |
+|---|---|---|
+| `components/meadow/MeadowCanvas.tsx` ~1729 | `currentPlanet().id === 'jupiter'` (landing) | `registryOf(id).rocket.landing` |
+| `components/meadow/MeadowLab.tsx` ~733 | `planetId === 'mercury' ? 'mercury' : 'jupiter'` | `registryOf(planetId).followers.scene` |
+| `lib/saturnplay/flag.ts`, `app/saturn/SaturnView.tsx` | own env / session flag | `newWorldArea('saturnScene')` (keep `?saturn=1` session override) |
+| `components/saturn/SaturnPlay.tsx` | hand-scaled furniture, own Bluena, `onExit -> /moon` | shared slot with scale, shared follower 3D mode, rocket departure |
+| `lib/planet/visitLink.ts` `VISIT_PLANETS`, `components/planet/VisitButton.tsx`, `components/temple/StartEntry.tsx` | own list / `NEW_WORLD` | `corePlanetIds()`, `newWorldArea('jupiterMeadow' / 'templeEntry')` |
+| `app/mercury/MercuryView.tsx`, `lib/planetHomes.ts` callers | old world / old home switch | `sceneLive('mercury')` once the reef route exists; retire with `oldScreensRetired` |
+| core: `T/planets.ts`, `C/planets/open.ts` | separate package | stay; asserted equal by `registry.test.ts` |
+
+**Proposed cutover order (each = one area flip, owner iPad check first, rollback = unset the env):**
+1. `moonEntry` + `friendsChat3d` + `templeEntry` together (the Moon is the front door) after the production smoke test of the core.
+2. `rocketJourneys` + `jupiterMeadow` (Jupiter already has landing/departure; needs the avatar alignment done and the common-home gaps decided).
+3. `mercuryReef` after P1-8 (landing, departure, furniture, followers, 88 h) and the 3D reef route; opened with the final release.
+4. `saturnScene` after SATURN_ENABLED + migrations 0023/0024, house interior, make-a-voice flow; the old dunes pack is retired in the same step.
+5. `oldScreensRetired` after a trial period with none of the above rolled back.

@@ -7,14 +7,15 @@ import { Lap2Chip } from '@/components/lap2/Lap2Chip';
 import { OshiShelf } from '@/components/OshiShelf';
 import { SolarSystem } from '@/components/SolarSystem';
 import { useI18n } from '@/lib/i18n/client';
-import { NEW_WORLD, ROUTES } from '@/lib/core/newWorld';
+import { ROUTES } from '@/lib/core/newWorld';
+import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { useEffect } from 'react';
 
 export default function HomePage() {
   const { m } = useI18n();
   // the cutover switch (lib/core/newWorld.ts): on = the new world is the front door; off = this page, exactly as before
-  useEffect(() => { if (NEW_WORLD) window.location.replace(ROUTES.enter); }, []);
-  if (NEW_WORLD) return null;
+  useEffect(() => { if (newWorldArea('moonEntry')) window.location.replace(ROUTES.enter); }, []);
+  if (newWorldArea('moonEntry')) return null;
   return (
     <HomeGate>
       <SolarHome hint={m.home.hint} legend={m.home.liveLegend} tagline={m.home.tagline} />

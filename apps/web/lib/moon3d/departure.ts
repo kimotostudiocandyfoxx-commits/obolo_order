@@ -1,3 +1,4 @@
+import { departurePlanetIds } from '@/lib/planet/registry';
 import { doorDir, enterGeo, type RocketPlace } from './rocket';
 
 /**
@@ -12,5 +13,5 @@ export function departSite(hero: { x: number; z: number }, like: RocketPlace, ya
 }
 
 /** the sky planet's tap opens the ROCKET destination card instead of the planet carousel (owner 2026-12-29): on Jupiter, unless ?rocketdepart=0. Other planets' skies follow when their landing exists (data: add the id here). */
-export const ROCKET_DEPART_PLANETS: readonly string[] = ['jupiter'];
+export const ROCKET_DEPART_PLANETS: readonly string[] = departurePlanetIds(); // the registry's rocket.departure flag (Jupiter today)
 export const rocketDepartOn = (planetId: string, search: string): boolean => ROCKET_DEPART_PLANETS.includes(planetId) && new URLSearchParams(search).get('rocketdepart') !== '0';
