@@ -48,7 +48,7 @@ afterAll(async () => {
   await w.close();
 });
 
-runPlazaContract({ describe, it, beforeAll, expect }, 'web adapter on the core', async () => providerSubject({ provider: getPlazaProvider, now: w.clock().getTime(), hidesFriendsOnlyWorks: true }));
+runPlazaContract({ describe, it, beforeAll, expect }, 'web adapter on the core', async () => providerSubject({ provider: getPlazaProvider, now: w.clock().getTime(), hidesFriendsOnlyWorks: true }), { extraPeople: true });
 
 describe('web adapter specifics', () => {
   it('reads the core error body { code, message } (not the old API\'s { error: {...} })', async () => {
