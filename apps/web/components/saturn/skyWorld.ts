@@ -50,8 +50,8 @@ export const plateCell = (genre: GenreId, sleeping: boolean, oshi = false) => Ma
 
 /** a soft cloud: 5 overlapping blobs, shaded by height (a pale cream top, a lilac belly), no glow; one geometry, instanced */
 function puffCluster(): THREE.BufferGeometry {
-  const blobs: [number, number, number, number][] = [[0, 0, 0, 1], [1.3, -0.15, 0.3, 0.78], [-1.25, -0.1, -0.2, 0.82], [0.35, 0.45, -0.45, 0.7], [-0.3, 0.1, 0.8, 0.62]]; const top = new THREE.Color('#fffaf4'), bot = new THREE.Color('#e3d1ea'), k = new THREE.Color(); const gs: THREE.BufferGeometry[] = [];
-  for (const [x, y, z, r] of blobs) { const g = new THREE.SphereGeometry(r, 8, 6).translate(x, y, z); const n = g.attributes.position.count, cs = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (g.attributes.position.getY(i) + 1) / 2.2)); k.copy(bot).lerp(top, t); cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); gs.push(plain(g)); }
+  const blobs: [number, number, number, number][] = [[0, 0, 0, 1], [1.3, -0.15, 0.3, 0.78], [-1.25, -0.1, -0.2, 0.82], [0.35, 0.45, -0.45, 0.7]]; const top = new THREE.Color('#fffaf4'), bot = new THREE.Color('#e3d1ea'), k = new THREE.Color(); const gs: THREE.BufferGeometry[] = [];
+  for (const [x, y, z, r] of blobs) { const g = new THREE.SphereGeometry(r, 7, 5).translate(x, y, z); const n = g.attributes.position.count, cs = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const t = Math.max(0, Math.min(1, (g.attributes.position.getY(i) + 1) / 2.2)); k.copy(bot).lerp(top, t); cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b; } g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); gs.push(plain(g)); }
   return mergeGeometries(gs)!;
 }
 export type SkyWorld = {
@@ -66,7 +66,7 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
   // the cloud sea: a pastel plane far below + puffs on a grid round the flier (a deterministic cell hash, re-laid every frame: 70 matrices)
   const seaG = new THREE.PlaneGeometry(2400, 2400, 40, 40).rotateX(-Math.PI / 2); { const cs = new Float32Array(seaG.attributes.position.count * 3), a = new THREE.Color('#f7e2e8'), b = new THREE.Color('#e7d3ea'), k = new THREE.Color(); for (let i = 0; i < seaG.attributes.position.count; i++) { const x = seaG.attributes.position.getX(i), z = seaG.attributes.position.getZ(i); k.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.01) * Math.cos(z * 0.013)); cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b; } seaG.setAttribute('color', new THREE.BufferAttribute(cs, 3)); }
   const seaM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skysea'); const sea = new THREE.Mesh(seaG, seaM); sea.position.y = SKY.seaY; sea.name = 'cloudSea'; sea.frustumCulled = false; scene.add(sea); own.push(seaG, seaM);
-  const puffG = puffCluster(), puffM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skypuff'); const puffs = new THREE.InstancedMesh(puffG, puffM, 56); puffs.frustumCulled = false; puffs.name = 'puffs'; scene.add(puffs); own.push(puffG, puffM);
+  const puffG = puffCluster(), puffM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skypuff'); const puffs = new THREE.InstancedMesh(puffG, puffM, 36); puffs.frustumCulled = false; puffs.name = 'puffs'; scene.add(puffs); own.push(puffG, puffM);
   // the word plates: ONE instanced billboard draw from the atlas
   const atlas = plateAtlas(); own.push(atlas); const quad = new THREE.PlaneGeometry(1, 1); const aCell = new THREE.InstancedBufferAttribute(new Float32Array(SKY.cap), 1), aAlpha = new THREE.InstancedBufferAttribute(new Float32Array(SKY.cap), 1); quad.setAttribute('aCell', aCell); quad.setAttribute('aAlpha', aAlpha);
   const plateM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: atlas }, uBend: BEND.uBend, uFocus: BEND.uFocus }, vertexShader: `uniform float uBend; uniform vec2 uFocus; attribute float aCell; attribute float aAlpha; varying vec2 vUv; varying float vA;
@@ -84,7 +84,7 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
     update(o) {
       skyCam.fov = o.cam.fov * 1.2; skyCam.aspect = o.cam.aspect; rightAx.set(1, 0, 0).applyQuaternion(o.cam.quaternion); lift.setFromAxisAngle(rightAx, SKY_LIFT); skyCam.quaternion.copy(o.cam.quaternion).premultiply(lift); updateSky(sky, skyCam); BEND.uFocus.value.set(o.fx, o.fz); sea.position.x = Math.round(o.fx / 120) * 120; sea.position.z = Math.round(o.fz / 120) * 120;
       // puffs: a 9 x 10 window of cells round the flier, each cell may hold a soft cloud (hash), re-laid every frame
-      let pn = 0; const MAXP = 56; const ccx = Math.round(o.fx / cell), ccz = Math.round(o.fz / cell);
+      let pn = 0; const MAXP = 36; const ccx = Math.round(o.fx / cell), ccz = Math.round(o.fz / cell);
       for (let i = -6; i <= 5 && pn < MAXP; i++) for (let j = -8; j <= 4 && pn < MAXP; j++) { const cx = ccx + i, cz = ccz + j; if (hh(cx, cz, 1) > 0.55) continue; const k = 4 + hh(cx, cz, 2) * 6; pos.set(cx * cell + (hh(cx, cz, 3) - 0.5) * cell * 0.8, SKY.seaY + 1.5 + hh(cx, cz, 4) * 3 + Math.sin(o.time * 0.3 + cx) * 0.4, cz * cell + (hh(cx, cz, 5) - 0.5) * cell * 0.8); sc.set(k * 0.95, k * 0.7, k * 0.95); mm.compose(pos, q, sc); puffs.setMatrixAt(pn++, mm); }
       puffs.count = pn; puffs.instanceMatrix.needsUpdate = true;
       live = 0; let pc = 0; pool.forEach((m) => { m.visible = false; });
