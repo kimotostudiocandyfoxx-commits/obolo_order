@@ -45,19 +45,12 @@ export const RIDER_H = 2.2;
 export const LOOK = { yawMax: (70 * Math.PI) / 180, pitchMin: (15 * Math.PI) / 180, pitchMax: (75 * Math.PI) / 180, pitchRest: (38 * Math.PI) / 180, rateMax: Math.PI / 2, fov: 60, eye: 0.7 } as const;
 export const ORBS = { max: 9, heights: [8, 13, 18] as const, dist: [20, 18, 16] as const, azimuth: [-0.36, 0, 0.36] as const, size: 1.3 } as const;
 
-/** My Hall growth: 8 stages by the works inside, the template thresholds 1-3-6-11-20-33-55-88 (additive: each stage keeps the pieces before it) */
-export const GROWTH_PIECES = ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop', 'tier1', 'antenna2', 'tier2', 'crown'] as const;
+/**
+ * My Hall growth: 8 stages by the works inside, the template thresholds 1-3-6-11-20-33-55-88 (additive: each stage keeps every piece before it). The booth is the MUSHROOM DJ booth (owner 2026-12-30, venusD2 bottom-right):
+ * a cluster of big soft pastel mushrooms and cushions. Stage 0 = one tiny mushroom; each next stage adds ONE piece; stage 8 is the full cluster.
+ */
+export const GROWTH_PIECES = ['tiny', 'mainCap', 'turntables', 'micArm', 'speakerCap', 'knobCap', 'lilacCap', 'cushions', 'crown'] as const;
 export type GrowthPiece = (typeof GROWTH_PIECES)[number];
-/** which pieces exist at a stage 0..8 (stage 0 = the pedestal with one tiny tube radio) */
-export const PIECES_AT: readonly (readonly GrowthPiece[])[] = [
-  [],
-  ['desk'],
-  ['desk', 'deck', 'speaker1'],
-  ['desk', 'deck', 'speaker1', 'speaker2'],
-  ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop'],
-  ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop', 'tier1'],
-  ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop', 'tier1', 'antenna2'],
-  ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop', 'tier1', 'antenna2', 'tier2'],
-  ['desk', 'deck', 'speaker1', 'speaker2', 'radioTop', 'tier1', 'antenna2', 'tier2', 'crown'],
-];
+/** which pieces exist at a stage 0..8 */
+export const PIECES_AT: readonly (readonly GrowthPiece[])[] = GROWTH_PIECES.map((_, i) => GROWTH_PIECES.slice(0, i + 1));
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);

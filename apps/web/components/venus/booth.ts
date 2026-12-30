@@ -33,45 +33,46 @@ export function dialTexture(angle = -0.5): THREE.CanvasTexture {
 }
 
 export type Booth = { group: THREE.Group; stage: number; tris: number; draws: number; dispose(): void };
-/** My Hall's booth at a growth stage 0..8 (every earlier piece stays) */
+const MUSH = { pink: '#efb0a8', pinkDk: '#d98f8c', apricot: '#f4c5a2', rose: '#e6aeb8', lilac: '#c8b2e6', sage: '#b9cfb0', stem: '#fbf0e0', gill: '#f0dcc4', spot: '#fff4e6', cocoa: '#8a6a50', pale: '#f3e4d2' } as const;
+
+/** one soft mushroom: a tapering cream stem, a gill disc and a half-ball cap with cream spots (all baked into the shared vertex-coloured mesh) */
+function mushroom(parts: Part[], x: number, z: number, o: { capR: number; capH: number; stemR: number; stemH: number; cap: string; spots?: number; y?: number; seed?: number }): { top: number } {
+  const y0 = o.y ?? 0; const topY = y0 + o.stemH + o.capH;
+  put(parts, cyl(o.stemR * 0.78, o.stemR, o.stemH, 10), MUSH.stem, x, y0 + o.stemH / 2, z);
+  put(parts, cyl(o.capR * 0.96, o.capR * 0.96, 0.07, 16), MUSH.gill, x, y0 + o.stemH, z);
+  put(parts, new THREE.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2), o.cap, x, y0 + o.stemH, z, { sx: o.capR, sy: o.capH, sz: o.capR });
+  const n = o.spots ?? 6; for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2 + (o.seed ?? 0), f = 0.3 + ((k * 37) % 5) * 0.11; const sx = x + Math.cos(a) * f * o.capR, sz = z + Math.sin(a) * f * o.capR; const sy = y0 + o.stemH + o.capH * Math.sqrt(Math.max(0, 1 - f * f)) + 0.015; put(parts, sphere(1, 6, 3), MUSH.spot, sx, sy, sz, { sx: o.capR * 0.17, sy: 0.04, sz: o.capR * 0.17 }); }
+  return { top: topY };
+}
+const turntable = (parts: Part[], x: number, y: number, z: number, ry = 0) => { const C = BOOTH_COLOURS; put(parts, box(1.1, 0.07, 0.95), C.cloth, x, y + 0.035, z, { ry }); put(parts, cyl(0.38, 0.38, 0.04, 20), '#6e5a58', x, y + 0.09, z); put(parts, cyl(0.12, 0.12, 0.05, 12), '#f2b6c2', x, y + 0.115, z); put(parts, cyl(0.016, 0.016, 0.52, 4), C.brass, x + 0.4, y + 0.13, z - 0.12, { rz: 1.35, ry }); put(parts, cyl(0.05, 0.05, 0.06, 8), C.brass, x + 0.46, y + 0.1, z - 0.3); };
+
+/** My Hall's MUSHROOM DJ booth at a growth stage 0..8 (every earlier piece stays; one piece per stage). Frame: pedestal centre = origin, the front (the DJ side) faces +z; the cluster is about 6 wide, 4.3 tall. ONE merged draw. */
 export function buildBooth(stage: number): Booth {
-  const st = Math.max(0, Math.min(8, Math.round(stage))); const have = new Set<GrowthPiece>(PIECES_AT[st]); const C = BOOTH_COLOURS;
-  const parts: Part[] = [];
+  const st = Math.max(0, Math.min(8, Math.round(stage))); const have = new Set<GrowthPiece>(PIECES_AT[st]); const C = BOOTH_COLOURS; const parts: Part[] = [];
   // the cloud the booth sits on (always): a low puff pile on the pedestal
-  put(parts, sphere(1, 16, 10), C.cloud, 0, 0.1, 0, { sx: 3.4, sy: 0.55, sz: 3.0 }); put(parts, sphere(1, 12, 8), C.cloud2, -2.2, 0.05, 0.8, { sx: 1.3, sy: 0.4, sz: 1.2 }); put(parts, sphere(1, 12, 8), C.cloud2, 2.3, 0.05, 0.6, { sx: 1.2, sy: 0.38, sz: 1.1 });
-  if (have.has('tier1')) put(parts, cyl(3.9, 4.0, 0.35, 28), C.cloud, 0, -0.05, 0.2);
-  if (have.has('tier2')) put(parts, cyl(4.5, 4.6, 0.3, 32), C.cloud2, 0, -0.2, 0.2);
-  if (st === 0) { // one tiny tube radio on a cloud puff
-    put(parts, box(1.0, 0.7, 0.5), C.rose, 0, 0.95, 0); put(parts, box(0.74, 0.34, 0.06), C.cloth, -0.08, 0.93, 0.27); put(parts, cyl(0.04, 0.04, 0.9, 6), C.brass, 0.32, 1.7, -0.1, { rz: -0.25 }); put(parts, sphere(0.07, 8, 6), C.roseDk, 0.43, 2.1, -0.1);
+  put(parts, sphere(1, 16, 10), C.cloud, 0, 0.1, 0, { sx: 3.7, sy: 0.5, sz: 3.3 }); put(parts, sphere(1, 12, 8), C.cloud2, -2.5, 0.05, 0.9, { sx: 1.3, sy: 0.4, sz: 1.2 }); put(parts, sphere(1, 12, 8), C.cloud2, 2.6, 0.05, 0.7, { sx: 1.2, sy: 0.38, sz: 1.1 });
+  if (have.has('tiny')) mushroom(parts, -1.6, 2.3, { capR: st === 0 ? 0.85 : 0.5, capH: st === 0 ? 0.55 : 0.32, stemR: st === 0 ? 0.32 : 0.2, stemH: st === 0 ? 0.7 : 0.45, cap: MUSH.pink, spots: 4, y: 0.25 });
+  // the big pink spotted console mushroom: its wide flat cap is the DJ console
+  let consoleTop = 0;
+  if (have.has('mainCap')) { consoleTop = mushroom(parts, 0, -0.3, { capR: 2.25, capH: 0.75, stemR: 1.0, stemH: 1.25, cap: MUSH.pink, spots: 9, y: 0.25 }).top; }
+  if (have.has('turntables') && consoleTop) { for (const sx of [-0.95, 0.95]) turntable(parts, sx, consoleTop - 0.05, 0.25); put(parts, box(0.8, 0.1, 0.9), C.brass, 0, consoleTop - 0.0, 0.25); for (let i = 0; i < 4; i++) put(parts, cyl(0.06, 0.06, 0.07, 8), C.cloud, -0.27 + i * 0.18, consoleTop + 0.07, 0.05); put(parts, box(0.55, 0.03, 0.08), C.roseDk, 0, consoleTop + 0.06, 0.5); }
+  if (have.has('micArm')) { // the apricot mushroom with a turntable and the brass microphone arm reaching over the console
+    const m = mushroom(parts, -2.75, 0.5, { capR: 1.3, capH: 0.5, stemR: 0.55, stemH: 0.95, cap: MUSH.apricot, spots: 6, y: 0.25, seed: 0.5 }); turntable(parts, -2.75, m.top - 0.03, 0.55, 0.2);
+    put(parts, cyl(0.06, 0.07, 2.2, 8), C.brass, -3.45, m.top + 1.05, -0.35); put(parts, sphere(0.1, 8, 6), C.brass, -3.45, m.top + 2.15, -0.35); put(parts, cyl(0.05, 0.05, 2.0, 8), C.brass, -2.45, m.top + 2.15, -0.35, { rz: Math.PI / 2 }); put(parts, sphere(0.09, 8, 6), C.brass, -1.45, m.top + 2.15, -0.35); put(parts, cyl(0.04, 0.04, 0.5, 6), C.brass, -1.45, m.top + 1.9, -0.35); put(parts, sphere(0.2, 10, 8), MUSH.cocoa, -1.45, m.top + 1.58, -0.35);
   }
-  if (have.has('desk')) { // a half-round cloud desk open toward the entrance, a mic on a stand
-    put(parts, new THREE.CylinderGeometry(2.3, 2.45, 1.05, 24, 1, false, -Math.PI / 2, Math.PI), C.cloud, 0, 0.55, 0.2, { ry: 0 }); put(parts, cyl(2.35, 2.35, 0.12, 24), C.cloud2, 0, 1.1, 0.2, { sz: 1 });
-    put(parts, cyl(0.03, 0.03, 1.1, 6), C.ink, -1.45, 1.7, 1.05); put(parts, sphere(0.14, 10, 8), C.ink, -1.45, 2.3, 1.05); put(parts, cyl(0.2, 0.25, 0.06, 10), C.ink, -1.45, 1.17, 1.05);
+  if (have.has('speakerCap')) { // the tall rose speaker mushroom: a round brass-rimmed cloth grille on the cap, a thin antenna beside it
+    const m = mushroom(parts, 2.9, -1.0, { capR: 1.35, capH: 0.75, stemR: 0.5, stemH: 1.95, cap: MUSH.rose, spots: 7, y: 0.25, seed: 1.0 }); put(parts, cyl(0.5, 0.5, 0.06, 20), C.cloth, 2.9, m.top - 0.4, -1.0 + 1.2, { rx: Math.PI / 2 }); put(parts, new THREE.TorusGeometry(0.52, 0.06, 6, 22), C.brass, 2.9, m.top - 0.4, -1.0 + 1.24);
   }
-  if (have.has('deck')) { // the mixing deck, tilted toward the DJ, knobs and sliders
-    put(parts, box(1.7, 0.16, 0.95), C.cloth, 0.1, 1.25, 1.0, { rx: -0.22 }); for (let i = 0; i < 4; i++) put(parts, cyl(0.07, 0.07, 0.07, 8), C.brass, -0.5 + i * 0.36, 1.35, 0.8, { rx: -0.22 }); put(parts, box(0.9, 0.04, 0.1), C.roseDk, 0.1, 1.33, 1.12, { rx: -0.22 });
+  if (have.has('knobCap')) { const m = mushroom(parts, 2.0, 1.75, { capR: 0.95, capH: 0.38, stemR: 0.4, stemH: 0.55, cap: '#f2b5a4', spots: 5, y: 0.25, seed: 2.0 }); for (const k of [-0.28, 0.28]) { put(parts, cyl(0.1, 0.12, 0.12, 10), C.brass, 2.0 + k, m.top + 0.03, 1.75); } }
+  if (have.has('lilacCap')) { const m = mushroom(parts, 3.2, 0.95, { capR: 1.2, capH: 0.45, stemR: 0.5, stemH: 0.85, cap: MUSH.lilac, spots: 6, y: 0.25, seed: 0.8 }); turntable(parts, 3.2, m.top - 0.03, 0.95, -0.3); }
+  if (have.has('cushions')) { const cs: [number, number, number, string][] = [[-3.6, 1.9, 0.8, MUSH.sage], [-1.0, 3.5, 0.7, MUSH.rose], [1.2, 3.4, 0.9, MUSH.lilac], [3.7, 2.2, 0.75, MUSH.sage], [-3.9, -1.4, 0.9, MUSH.rose], [0.1, -3.0, 1.0, MUSH.lilac], [-2.0, -2.7, 0.8, MUSH.sage], [3.5, -2.6, 0.8, MUSH.pale], [-0.2, 2.9, 0.55, MUSH.pale]]; for (const [cx, cz, r, c] of cs) put(parts, sphere(1, 10, 6), c, cx, 0.3 + r * 0.22, cz, { sx: r, sy: r * 0.5, sz: r * 0.9 }); }
+  if (have.has('crown')) { // a brass antenna with a string of tiny pennants down to the mic arm, and a ring of tiny mushrooms
+    const top = 0.25 + 1.95 + 0.75; put(parts, cyl(0.04, 0.05, 1.6, 6), C.brass, 2.3, top + 0.85, -1.0, { rz: 0.1 }); put(parts, sphere(0.1, 8, 6), C.roseDk, 2.42, top + 1.62, -1.0);
+    for (let k = 0; k < 7; k++) { const t0 = (k + 0.15) / 7, t1 = (k + 0.85) / 7; const at = (t: number) => ({ x: 2.42 + (-1.45 - 2.42) * t, y: top + 1.55 + (3.2 - 1.55 + 0.6) * t - Math.sin(Math.PI * t) * 0.6 }); const p0 = at(t0), p1 = at(t1); const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([p0.x, p0.y, -0.8, p1.x, p1.y, -0.8, (p0.x + p1.x) / 2, Math.min(p0.y, p1.y) - 0.3, -0.8], 3)); put(parts, tri, VENUS_GENRES[k % 8].hex, 0, 0, 0); }
+    for (let k = 0; k < 6; k++) { const a = Math.PI * 0.15 + k * 0.5 + Math.PI; mushroom(parts, Math.sin(a) * 4.1, -Math.cos(a) * 4.1 + 0.3, { capR: 0.34, capH: 0.22, stemR: 0.12, stemH: 0.3, cap: k % 2 ? MUSH.rose : MUSH.apricot, spots: 3, y: 0.2 }); }
   }
-  const speaker = (x: number) => { put(parts, box(1.15, 1.75, 0.95), C.cloth, x, 1.05, -0.15); put(parts, cyl(0.38, 0.38, 0.04, 16), C.clothDk, x, 1.35, 0.35, { rx: Math.PI / 2 }); put(parts, cyl(0.2, 0.2, 0.04, 14), C.clothDk, x, 0.7, 0.35, { rx: Math.PI / 2 }); };
-  if (have.has('speaker1')) speaker(-2.0);
-  if (have.has('speaker2')) speaker(2.0);
-  if (have.has('radioTop')) { // the tube-radio top: rose body, a cloth band, brass knobs; the dial window disc is a separate textured mesh
-    put(parts, box(2.5, 1.75, 1.2), C.rose, 0, 2.55, -0.3); put(parts, sphere(1, 14, 8), C.rose, 0, 3.42, -0.3, { sx: 1.25, sy: 0.4, sz: 0.6 }); put(parts, box(2.1, 0.5, 0.06), C.cloth, 0, 2.05, 0.31); put(parts, cyl(0.1, 0.1, 0.1, 10), C.brass, -0.95, 2.62, 0.3, { rx: Math.PI / 2 }); put(parts, cyl(0.1, 0.1, 0.1, 10), C.brass, 0.95, 2.62, 0.3, { rx: Math.PI / 2 });
-  }
-  const ant = (x: number, h: number, tilt: number) => { put(parts, cyl(0.04, 0.05, h, 6), C.brass, x, 3.4 + h / 2 - 0.1, -0.35, { rz: tilt }); put(parts, sphere(0.1, 8, 6), C.roseDk, x + Math.sin(-tilt) * (h / 2), 3.4 + h - 0.05, -0.35); };
-  if (have.has('radioTop')) ant(0.7, 1.9, -0.12);
-  if (have.has('antenna2')) { ant(-0.6, 2.6, 0.1); for (const x of [-1.6, 1.6]) { put(parts, cyl(0.05, 0.05, 0.6, 6), C.ink, x, 2.2, 0.5); put(parts, sphere(0.16, 10, 8), C.dial, x, 2.6, 0.5); } } // two matte lamps
-  if (have.has('tier1')) for (let i = 0; i < 4; i++) { const a = -0.9 + i * 0.6 + Math.PI; put(parts, sphere(1, 10, 8), i % 2 ? C.rose : C.cloth, Math.sin(a) * 3.55, 0.2, -Math.cos(a) * 3.55 + 0.2, { sx: 0.55, sy: 0.22, sz: 0.5 }); }
-  if (have.has('tier2')) { put(parts, box(1.5, 0.45, 0.1), C.cloth, 0, 0.85, 3.5); for (let i = 0; i < 3; i++) put(parts, sphere(0.07, 8, 6), C.dial, -0.4 + i * 0.4, 0.85, 3.57); for (let i = 0; i < 7; i++) { const a = -1.2 + i * 0.4 + Math.PI; put(parts, cyl(0.03, 0.04, 1.3, 5), C.brass, Math.sin(a) * 4.3, 0.55, -Math.cos(a) * 4.3 + 0.2); } }
-  if (have.has('crown')) { // the grand finish: a crown of antennas with pennants and a big dial ring
-    for (let i = 0; i < 5; i++) { const a = -0.8 + i * 0.4, h = 1.3 + (i % 2) * 0.7; put(parts, cyl(0.035, 0.045, h, 6), C.brass, Math.sin(a) * 1.0, 4.2 + h / 2, -0.35, { rz: -a * 0.25 }); put(parts, sphere(0.09, 8, 6), C.roseDk, Math.sin(a) * 1.0 - a * 0.25 * h * 0.5, 4.2 + h, -0.35); const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.5, -0.16, 0, 0, -0.32, 0], 3)); put(parts, tri, VENUS_GENRES[i + 1].hex, Math.sin(a) * 1.0, 4.2 + h - 0.1, -0.35, { sx: 1 }); }
-    put(parts, new THREE.TorusGeometry(1.15, 0.06, 6, 28), C.brass, 0, 2.55, 0.34);
-  }
-  const geo = merge(parts); const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const mesh = new THREE.Mesh(geo, mat); mesh.name = 'booth'; const group = new THREE.Group(); group.add(mesh);
-  let dialTex: THREE.CanvasTexture | null = null, dialGeo: THREE.CircleGeometry | null = null, dialMat: THREE.MeshBasicMaterial | null = null;
-  if (have.has('radioTop')) { dialTex = dialTexture(-0.5); dialGeo = new THREE.CircleGeometry(0.62, 28); dialMat = new THREE.MeshBasicMaterial({ map: dialTex }); const d = new THREE.Mesh(dialGeo, dialMat); d.name = 'boothDial'; d.position.set(0, 2.62, 0.32); group.add(d); }
-  const draws = 1 + (dialMat ? 1 : 0);
-  return { group, stage: st, tris: geo.attributes.position.count / 3 + (dialGeo ? 28 : 0), draws, dispose() { geo.dispose(); mat.dispose(); dialTex?.dispose(); dialGeo?.dispose(); dialMat?.dispose(); } };
+  const geo = merge(parts); const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const mesh = new THREE.Mesh(geo, mat); mesh.name = 'booth'; const group = new THREE.Group(); group.add(mesh);
+  return { group, stage: st, tris: geo.attributes.position.count / 3, draws: 1, dispose() { geo.dispose(); mat.dispose(); } };
 }
 
 /**
