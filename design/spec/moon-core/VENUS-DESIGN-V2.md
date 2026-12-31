@@ -335,3 +335,6 @@ Job order (est 8.6 yen per image; MAX_YEN = 12 per image in the run; ledger 257.
 - Run 5 UI and extras: venusX13 (radio player mood), venusX14 (ラジオ玉 12 variants), venusX15 (rocket landing).
 - Gated Tripo (46.5 each, only after designs are approved, one per run): venusT4 (house), later nook/orb if wanted. venusT1 (deck) needs the H1b-based views first.
 Total for runs 1-5 about 172 yen estimated, so the ledger reaches about 430 of 1000, leaving about 570 for re-rolls and 3 to 6 Tripo jobs.
+
+## 25. More donut DJ booth designs (owner 2026-12-31; mushroom stays chosen for now)
+Jobs (est 8.6 yen each, run 4 together with MAX_YEN 48): venusD4 (4 chocolate-glaze pop donut booths), venusD5 (4 other sweet donuts: strawberry, cream-filled, rainbow sprinkles, matcha/pastel), venusD6 (donut booth in a sweet-shop radio-station My Hall scene), venusD7 (donut/mushroom hybrid, 3 variants). All use the mushroom booth (@venusD2) and the fox as refs.

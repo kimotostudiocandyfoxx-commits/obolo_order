@@ -644,6 +644,70 @@
    ],
    "estYen": 8.6,
    "note": "booth+house hybrid, 3 variants (owner mixed-pattern request)"
+  },
+  {
+   "id": "venusD4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR variants (2 by 2 grid, same scale, plain cream background, faint contact shadows only) of a cute sweet POP CHOCOLATE-GLAZE DONUT DJ BOOTH. Every booth: a big round DONUT with an OPEN MIDDLE (the hole) where the fox stands, reached through one gap or one small step; on top of the donut a small DJ setup of one or two little turntables with pale records, round dials with blank tick marks, candy-like knobs, macaron-shaped round speakers and a slim brass microphone arm curving in over the hole, plus a short antenna with a blank paper pennant. The donut is about 2.5 times the fox's height across. Chunky, rounded, soft, matte, very cute and sweet (still the soft hand-painted pastel look: NO black outlines, no glossy shine, no neon). Variant 1: thick glossy-matte cocoa chocolate glaze with pink and white sprinkles and a drizzle of cream icing. Variant 2: chocolate glaze with a crunchy wafer stick and a cookie on top, small chocolate chips, cream dollops. Variant 3: half chocolate half pink glaze with rainbow sprinkles and mini marshmallows, a cherry-like round knob. Variant 4: double chocolate with a white icing zigzag, tiny candy hearts and a bite taken out (the gap is the entrance). Colours stay soft, warm and pastel-sweet. The animal DJ is the plush white fox of the second reference picture with blue-tipped ears and tails, round gold-rimmed sunglasses and a soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting inside the open middle of the donut, drawn at the same size in every variant. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "4 chocolate pop donut booths"
+  },
+  {
+   "id": "venusD5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR variants (2 by 2 grid, same scale, plain cream background, faint contact shadows only) of OTHER sweet DONUT DJ BOOTHS. Every booth: a big round DONUT with an OPEN MIDDLE (the hole) where the fox stands, reached through one gap or one small step; on top of the donut a small DJ setup of one or two little turntables with pale records, round dials with blank tick marks, candy-like knobs, macaron-shaped round speakers and a slim brass microphone arm curving in over the hole, plus a short antenna with a blank paper pennant. The donut is about 2.5 times the fox's height across. Chunky, rounded, soft, matte, very cute and sweet (still the soft hand-painted pastel look: NO black outlines, no glossy shine, no neon). Variant 1: strawberry pink icing with white drizzle and a few fresh strawberry slices. Variant 2: cream-filled donut with a swirl of whipped cream on top, powdered sugar and tiny berries. Variant 3: rainbow sprinkles on vanilla icing, pastel pennant bunting from the donut. Variant 4: matcha-green and pastel lilac glaze with small macaron stacks and a tiny cookie. The animal DJ is the plush white fox of the second reference picture with blue-tipped ears and tails, round gold-rimmed sunglasses and a soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting inside the open middle of the donut, drawn at the same size in every variant. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "4 other sweet donut booths"
+  },
+  {
+   "id": "venusD6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape concept painting of MY HALL as a SWEET-SHOP RADIO STATION: a gentle round cloud bowl (shallow rice-bowl slope) with a big cute pink-and-chocolate DONUT DJ booth in the middle (open hole with the fox inside), around the rim a ring of candy-striped poles with pastel bunting, a small cloud-shaped sweet-shop counter with a striped awning at the north side, pearl radio orbs floating above, a few cake and cupcake shaped soft cloud props, macaron speakers on stands, layered apricot and lilac cloud sky. Calm matte evening light. The animal DJ is the plush white fox of the second reference picture with blue-tipped ears and tails, round gold-rimmed sunglasses and a soft blue hooded robe with cream lattice trim (keep it exactly), small, standing in the donut hole. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "donut booth + sweet-shop radio-station full scene with bowl"
+  },
+  {
+   "id": "venusD7",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, a touch of powder mint, soft coral, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of THREE variants (side by side, same scale, plain cream background) of a DONUT-MUSHROOM HYBRID DJ BOOTH: a big donut whose top is topped with a large spotted mushroom cap-shaped glaze dome (the donut hole is an open middle for the fox), the pink spotted mushroom DJ console look of the first reference picture merged with the sweet pastel donut look: variant 1 donut ring with a mushroom cap on one side as the console, variant 2 a mushroom stem rising through the donut hole with the fox beside it, variant 3 a donut-shaped mushroom cap (the cap itself is a ring with a hole) on a stem. Turntables, macaron speakers, candy knobs, brass mic arm on each. The animal DJ is the plush white fox of the second reference picture with blue-tipped ears and tails, round gold-rimmed sunglasses and a soft blue hooded robe with cream lattice trim (keep it exactly), small, standing or sitting inside the open middle of the donut, drawn at the same size in every variant. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people anywhere, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements (tiny blank dial tick marks are allowed), never a photograph.",
+   "refs": [
+    "@venusD2",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "donut/mushroom hybrid, 3 variants"
   }
  ]
 }
