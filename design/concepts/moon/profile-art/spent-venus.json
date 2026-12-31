@@ -1,5 +1,5 @@
 {
- "yen": 438.96,
+ "yen": 476.99,
  "totalCapYen": 200,
  "perRunCapYen": 150,
  "entries": [
@@ -242,6 +242,30 @@
    "kind": "image",
    "yen": 9.37,
    "usd": 0.060445
+  },
+  {
+   "id": "venusD4",
+   "kind": "image",
+   "yen": 9.58,
+   "usd": 0.0618
+  },
+  {
+   "id": "venusD5",
+   "kind": "image",
+   "yen": 9.55,
+   "usd": 0.0616
+  },
+  {
+   "id": "venusD6",
+   "kind": "image",
+   "yen": 9.43,
+   "usd": 0.060855
+  },
+  {
+   "id": "venusD7",
+   "kind": "image",
+   "yen": 9.47,
+   "usd": 0.06108
   }
  ]
 }
