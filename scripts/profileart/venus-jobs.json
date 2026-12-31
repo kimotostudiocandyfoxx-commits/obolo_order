@@ -393,11 +393,11 @@
    "estYen": 46.5,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/venus-refs/views/house-front.jpg",
-    "scripts/profileart/venus-refs/views/house-side.jpg",
-    "scripts/profileart/venus-refs/views/house-back.jpg"
+    "scripts/profileart/venus-refs/views/house2-front.jpg",
+    "scripts/profileart/venus-refs/views/house2-side.jpg",
+    "scripts/profileart/venus-refs/views/house2-back.jpg"
    ],
-   "note": "OPTIONAL house exterior 3D (stage 8 hero). Views = split of venusM3: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusM3.webp scripts/profileart/venus-refs/views/house grid2 front,side,back,top (commit views first). Procedural house (2.9k tris, 9 growth pieces) already works; only worth it if the painted look beats it. GATED: run only after the owner picks a house design from X1/X16 (re-run M3-style sheet of the chosen design first)."
+   "note": "CHOSEN house (owner 2026-12-31). Views = split of venusZ1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusZ1.webp scripts/profileart/venus-refs/views/house2 grid2 front,side,back,top (commit views first). One Tripo job per run. Replaces the procedural stand-in; cap, annex mushrooms, flag, extra stair and rail pieces stay procedural growth pieces."
   },
   {
    "id": "venusX1",
@@ -708,6 +708,202 @@
    ],
    "estYen": 8.6,
    "note": "donut/mushroom hybrid, 3 variants"
+  },
+  {
+   "id": "venusZ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the CHOSEN hall mushroom HOUSE of the FIRST reference picture, kept exactly: a tall cream stem-house widening slightly toward the base with a pink spotted mushroom cap with a fluted gill rim, a brass-ringed round window with a cross bar, an arched honey wooden door with a brass knob and a pale stone arch frame, a curved stone stair with a brass rail that spirals up the RIGHT side of the stem to the door and beyond, a small pink spotted mushroom growing at the left of the stem, a brass flagpole with a small pink flag on top of the cap, the HOUSE ALONE (no booth, no animal): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left, the stair visible in profile), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, only a faint soft contact shadow, a few cloud puffs at the base only. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CHOSEN house 4-view sheet for Tripo venusT4 (grid2 front,side,back,top)"
+  },
+  {
+   "id": "venusZ2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the CHOSEN round DJ BOOTH of the FIRST reference picture, kept exactly: a round cream pedestal with a ring of brass studs and a wide low base step, two turntables with pale records and a small brass mixer panel with a grid of buttons on top, a brass rail post with a curved brass arm that holds a hanging round brass mesh microphone ball, two big round speaker pods with cloth grilles at the sides, soft cloud puffs and small pastel mushrooms (pink, lavender, sage-grey) around the base, the BOOTH ALONE (no house, no animal): four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CHOSEN booth 4-view sheet for Tripo venusT5 (grid2 front,side,back,top)"
+  },
+  {
+   "id": "venusZ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET in 9 steps (3 by 3 grid, reading order, same scale, each step ADDS to the one before, plain cream background) of the CHOSEN design of the FIRST reference picture, house AND booth together: step 0: a tiny pink sprout mushroom bud. Step 1: a small young mushroom with a short stem. Step 2: the cream stem grows tall with the pink spotted cap, a small round booth pedestal appears in front. Step 3: the arched door and the first stone stair steps. Step 4: the round cross-bar window and the booth gets its two turntables. Step 5: the stair curls round with its brass rail, the left small pink mushroom. Step 6: the two round speaker pods and the hanging mic ball on its arm. Step 7: the brass flagpole with the pink flag, lavender and sage mushrooms and cloud puffs around. Step 8: the full finished design exactly as in the reference picture. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CHOSEN house+booth growth 0-8"
+  },
+  {
+   "id": "venusZ4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait INTERIOR concept for the CHOSEN hall mushroom HOUSE of the FIRST reference picture, kept exactly: a tall cream stem-house widening slightly toward the base with a pink spotted mushroom cap with a fluted gill rim, a brass-ringed round window with a cross bar, an arched honey wooden door with a brass knob and a pale stone arch frame, a curved stone stair with a brass rail that spirals up the RIGHT side of the stem to the door and beyond, a small pink spotted mushroom growing at the left of the stem, a brass flagpole with a small pink flag on top of the cap: seen from just inside the arched door, a round warm room in the thick stem, the underside of the cap as a soft dome with fluted cream gill ribs, the round cross-bar brass-ringed window letting warm cream light in, a thick central column, a gentle spiral wooden SHELF winding up the inner wall like a stair, holding rows of upright pearly discs and small glossy orbs with tiny blank date tags, brass lamps, a small round rug of cloud. Same painted look as the reference, cosy like a tiny museum of past radio programmes. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "interior consistent with the chosen house"
+  },
+  {
+   "id": "venusZ5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape sheet with FOUR close-up detail panels (2 by 2) of the CHOSEN design of the FIRST reference picture: (1) the arched honey door with its stone arch frame, brass knob and the first stair treads with brass rail; (2) the booth top: two turntables, the brass mixer with a grid of buttons, the hanging brass mesh microphone ball; (3) the round cross-bar window with the fluted cap rim above and the brass flag; (4) a speaker pod with cloth grille next to a small pink and a lavender spotted mushroom and cloud puffs. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "chosen design close-ups 2x2"
+  },
+  {
+   "id": "venusZ6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape establishing painting of MY HALL (a gentle round cloud bowl, shallow rice-bowl slope about 44 metres across) seen from its rim in soft evening light: in the middle the CHOSEN round DJ booth and, right behind it on the north slope, the CHOSEN tall mushroom HOUSE with its spiral stair, both exactly as in the FIRST reference picture, small pastel mushrooms and cloud puffs around, a ring of poles with pastel bunting on the rim, floating pearl radio orbs above at three heights, eight small donut-shaped halls far away around a big circle, soft layered apricot and lilac cloud sky. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-house-booth.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall scene with the chosen design"
+  },
+  {
+   "id": "venusY1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of ONE BASE a small round DONUT-SHAPED HALL for Venus: a plump ring-shaped soft donut about 20 metres wide that surrounds a round cloud BOWL (the hole of the donut is the shallow dip where visitors lie down) as seen in the donut sheets of the reference pictures: a plain plump golden-brown donut ring with pale glaze on top, a low round cream cloud bowl in the hole, one small stair of three cream steps at the front, a short brass flag post with a blank pink flag, a tiny round DJ nook with a small turntable and a brass mic arm at the back edge of the ring, a small macaron speaker at each side. NO animal, NO sprinkles (a plain base to be re-tinted per theme). Four views in a 2 by 2 grid: FRONT, SIDE, BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, plain flat warm cream background, faint contact shadow only. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "base donut hall 4-view for Tripo venusT6 (grid2 front,side,back,top)"
+  },
+  {
+   "id": "venusY2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of the EIGHT donut halls of Venus arranged as a ring (seen from above at a slant), each a small round a small round DONUT-SHAPED HALL for Venus: a plump ring-shaped soft donut about 20 metres wide that surrounds a round cloud BOWL (the hole of the donut is the shallow dip where visitors lie down) with its own sweet theme, the same base shape and scale: (1) blueberry: indigo glaze with tiny star sprinkles; (2) strawberry: pink icing with white drizzle and strawberry slices; (3) matcha: green glaze with a pastel cookie; (4) lemon honey: honey-yellow glaze with a drizzle and a lemon slice; (5) chocolate with a cherry: cocoa glaze, a red cherry and cream; (6) caramel cookie: caramel glaze with cookie crumbs and a cookie; (7) cream-filled: whipped cream swirl, powdered sugar and sky-blue icing; (8) lavender cream: lilac glaze with cream dollops and tiny violet sprinkles. Each ring surrounds a soft bowl with a small turntable nook, macaron speakers, a short brass flag and a few pearl orbs beside it. Cloud ground around them. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "8 themed donut halls ring (genre mapping in design doc section 26)"
+  },
+  {
+   "id": "venusY3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET in 9 steps (3 by 3, same scale, each step ADDS to the one before, plain cream background) of ONE strawberry donut hall of Venus (a small round DONUT-SHAPED HALL for Venus: a plump ring-shaped soft donut about 20 metres wide that surrounds a round cloud BOWL (the hole of the donut is the shallow dip where visitors lie down) ): step 0: a small plain donut-shaped ring on cloud puffs. Step 1: a bigger plump ring with a cream bowl middle. Step 2: pink icing on top. Step 3: white icing drizzle. Step 4: sprinkles. Step 5: a small turntable nook and a macaron speaker. Step 6: whipped cream dollops and strawberry slices. Step 7: the brass flag and a cherry. Step 8: the full finished donut hall with the second speaker, a tiny stair and cloud puffs. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "donut hall growth 0-8"
+  },
+  {
+   "id": "venusY4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait first-person view of a visitor lying on their back in the soft cloud bowl in the middle of a pink strawberry donut hall of Venus, looking up: in the lower foreground the curved inner wall of the donut ring with its pink icing and sprinkles, the round donut rim framing the sky, above in the apricot and lilac cloud sky several floating pearl radio orbs at different heights, one orb larger and nearer, a brass flag and a macaron speaker at the edge. Calm, dreamy, matte, no animal, no people. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD5",
+    "@venusD6"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "visitor lying in a donut hall, first person"
+  },
+  {
+   "id": "venusY5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of a chocolate-glaze donut hall of Venus seen from the front and slightly above, with the host's small plush white fox (the second reference picture, blue-tipped ears and tails, round gold sunglasses, blue hooded robe) idling in the middle of the donut on the soft cloud bowl, sitting with a small turntable beside, pearl orbs floating over, bunting on brass posts, soft cloud ground. Calm and cute. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "donut hall with the oshi's animal idling"
+  },
+  {
+   "id": "venusT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/booth2-front.jpg",
+    "scripts/profileart/venus-refs/views/booth2-side.jpg",
+    "scripts/profileart/venus-refs/views/booth2-back.jpg"
+   ],
+   "note": "CHOSEN round DJ booth. Views = split of venusZ2: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusZ2.webp scripts/profileart/venus-refs/views/booth2 grid2 front,side,back,top (commit first). One Tripo job per run."
+  },
+  {
+   "id": "venusT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/donut-front.jpg",
+    "scripts/profileart/venus-refs/views/donut-side.jpg",
+    "scripts/profileart/venus-refs/views/donut-back.jpg"
+   ],
+   "note": "base DONUT hall shared by all 8 推しホール (retinted per theme). Views = split of venusY1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusY1.webp scripts/profileart/venus-refs/views/donut grid2 front,side,back,top (commit first). One Tripo job per run."
   }
  ]
 }

@@ -30,6 +30,7 @@ export function doorPath(x: number, z: number): { x: number; z: number }[] {
   if (r0 < RR - 0.3) out.push({ x: Math.sin(a0) * RR, z: Math.cos(a0) * RR });
   const aT = a0 >= 0 ? Math.PI : -Math.PI; const steps = Math.max(1, Math.ceil(Math.abs(aT - a0) / (Math.PI / 4)));
   for (let k = 1; k <= steps; k++) { const a = a0 + ((aT - a0) * k) / steps; if (r0 >= RR - 0.3 && k === 0) continue; out.push({ x: Math.sin(a) * RR, z: Math.cos(a) * RR }); }
+  for (const q of HOUSE.stair) out.push({ x: q.x, z: q.z });
   out.push({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); return out;
 }
 const setDoorSpot = (r: Ride): void => { r.spot = { x: HOUSE.doorStand.x, z: HOUSE.doorStand.z, bodyYaw: Math.PI }; r.path = doorPath(r.x, r.z); };

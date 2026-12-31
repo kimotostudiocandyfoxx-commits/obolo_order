@@ -194,7 +194,7 @@ describe('house mushroom', () => {
   });
   it('from lying: gets up first, then walks to the door; back from the house it stands at the door and can ride again', () => {
     const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 4); run(r, 15); expect(r.mode).toBe('lie');
-    expect(goDoor(r, 8)).toBe(true); expect(r.mode).toBe('rise'); run(r, 12); expect(r.doorDone).toBe(true);
+    expect(goDoor(r, 8)).toBe(true); expect(r.mode).toBe('rise'); run(r, 16); expect(r.doorDone).toBe(true);
     standAtDoor(r); expect(r.mode).toBe('stand'); expect(r.doorDone).toBe(false); expect(standUp(r)).toBe(true); run(r, 4); expect(r.mode).toBe('ride');
   });
 });
