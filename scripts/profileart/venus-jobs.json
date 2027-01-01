@@ -985,6 +985,206 @@
    ],
    "estYen": 8.6,
    "note": "interior concept of a donut hall"
+  },
+  {
+   "id": "venusS2H",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the DONUT-SHOP HOUSE of the FIRST reference picture (top-left building): a round enterable house shaped like a big pink-iced cupcake / donut shop with a pink icing roof topped by a glazed donut with a brass flag, a pink-and-cream striped awning over an arched wooden door, cream stone steps, small round-paned windows placed apart, sugar-dough walls, little flower boxes and strawberry plants, cloud puffs at the base, the building ALONE (no donut booth, no sprout): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "hall building 4-view for Tripo venusT7 (grid2 front,side,back,top)"
+  },
+  {
+   "id": "venusS2G",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape GROWTH SHEET in 9 steps (3 by 3, same scale, each step ADDS to the one before, plain cream background) of the DONUT-SHOP HOUSE of the FIRST reference picture (top-left building): a round enterable house shaped like a big pink-iced cupcake / donut shop with a pink icing roof topped by a glazed donut with a brass flag, a pink-and-cream striped awning over an arched wooden door, cream stone steps, small round-paned windows placed apart, sugar-dough walls, little flower boxes and strawberry plants, cloud puffs at the base: step 0: a tiny sprout with two leaves on a cloud puff. Step 1: a small dough mound. Step 2: the round sugar-dough walls. Step 3: the arched door and cream steps. Step 4: the pink icing roof. Step 5: the striped awning and small windows. Step 6: flower boxes and strawberry plants. Step 7: the glazed donut on the roof. Step 8: the brass flag and the full finished house as in the reference. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "hall building growth 0-8 (donut shop)"
+  },
+  {
+   "id": "venusS2I",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait INTERIOR concept of the DONUT-SHOP HOUSE of the FIRST reference picture (top-left building): a round enterable house shaped like a big pink-iced cupcake / donut shop with a pink icing roof topped by a glazed donut with a brass flag, a pink-and-cream striped awning over an arched wooden door, cream stone steps, small round-paned windows placed apart, sugar-dough walls, little flower boxes and strawberry plants, cloud puffs at the base: seen from just inside the arched door, a round warm bakery-like room with soft pink icing ceiling dome, a central counter column, a gentle spiral shelf of golden dough running round the wall holding rows of upright pearly discs and small glossy orbs with tiny blank date tags, brass lamps, round windows with warm light, cloud rug, like a little museum of past radio programmes. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "hall building interior concept"
+  },
+  {
+   "id": "venusS2A",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR small sweet buildings for the favourite halls (2 by 2), in the soft pastel style of the reference pictures (the reference shows the chosen sweet-building direction): (1) cream-puff tower (love, strawberry): a tall cream-puff / whipped-cream tower house: golden puff-pastry layers with swirls of white cream and a red strawberry on top, a round arched door and two small windows set apart, a brass flag; (2) ice-cream cone tower (fan, chocolate cherry): an ice-cream cone tower house: a waffle cone body with a spiral outer stair, a pink and chocolate scoop roof with a red cherry, a round door, a brass flag; (3) macaron stack (advice, matcha): a stacked macaron house: pastel macaron storeys with cream filling layers, a cookie-shaped door with an awning, a small flower on top, a brass flag; (4) crepe / pancake stack (chat, honey): a stacked pancake and crepe house: golden pancake layers with honey drip and a butter pat, a round arched door, a small syrup-jug chimney, a brass flag; Each stands beside its own SMALL round glazed donut bowl (a tiny donut ring with a cloud dip in the middle and a small turntable) in the same tint, and a small sprout version of the building at its right. All the same scale, all door and stair art visible, window placement face-free. Plain cream background. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi sweets buildings 1-4 (love, fan, advice, chat)"
+  },
+  {
+   "id": "venusS2B",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR small sweet buildings for the favourite halls (2 by 2), in the soft pastel style of the reference pictures (the reference shows the chosen sweet-building direction): (1) cake slice parfait (late, blueberry): a tall glass-parfait and cake-slice house: blueberry cream layers with berries, a wafer stick, a round door, a brass flag; (2) cookie jar (scary, caramel): a round cookie-jar house with a cookie lid roof, caramel drips and chocolate chips, a small round door and stars on the glass, a brass flag; (3) teacup (study, sky blue): a big teacup-and-saucer house: a pastel sky-blue teacup with a cream swirl roof, a handle shaped as a stair rail, a round door, a brass flag; (4) lollipop candy house (sleep, lavender): a lollipop and candy house: a lavender swirl lollipop roof on a cream stick-shaped tower with candy-striped awning and a round door, a brass flag; Each stands beside its own SMALL round glazed donut bowl (a tiny donut ring with a cloud dip in the middle and a small turntable) in the same tint, and a small sprout version of the building at its right. All the same scale, all door and stair art visible, window placement face-free. Plain cream background. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi sweets buildings 5-8 (late, scary, study, sleep)"
+  },
+  {
+   "id": "venusS2C",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of a tall cream-puff / whipped-cream tower house: golden puff-pastry layers with swirls of white cream and a red strawberry on top, a round arched door and two small windows set apart, a brass flag, the building ALONE (no donut booth, no sprout): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi base building 4-view: cream-puff tower (love, strawberry) (Tripo base, tinted for a second genre)"
+  },
+  {
+   "id": "venusS2D",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of an ice-cream cone tower house: a waffle cone body with a spiral outer stair, a pink and chocolate scoop roof with a red cherry, a round door, a brass flag, the building ALONE (no donut booth, no sprout): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi base building 4-view: ice-cream cone tower (fan, chocolate cherry) (Tripo base, tinted for a second genre)"
+  },
+  {
+   "id": "venusS2E",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of a stacked macaron house: pastel macaron storeys with cream filling layers, a cookie-shaped door with an awning, a small flower on top, a brass flag, the building ALONE (no donut booth, no sprout): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi base building 4-view: macaron stack (advice, matcha) (Tripo base, tinted for a second genre) FULL-PLAN EXTRA: does not fit the 1000 cap with T7-T9 (needs cap about 1090); by default these two stacks are procedural."
+  },
+  {
+   "id": "venusS2F",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of a stacked pancake and crepe house: golden pancake layers with honey drip and a butter pat, a round arched door, a small syrup-jug chimney, a brass flag, the building ALONE (no donut booth, no sprout): four views in a 2 by 2 grid: FRONT (door facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free: nothing may look like a face (no two round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi base building 4-view: crepe / pancake stack (chat, honey) (Tripo base, tinted for a second genre) FULL-PLAN EXTRA: does not fit the 1000 cap with T7-T9 (needs cap about 1090); by default these two stacks are procedural."
+  },
+  {
+   "id": "venusT7",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/hall-front.jpg",
+    "scripts/profileart/venus-refs/views/hall-side.jpg",
+    "scripts/profileart/venus-refs/views/hall-back.jpg"
+   ],
+   "note": "hall building (donut shop). Views = split of venusS2H: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2H.webp scripts/profileart/venus-refs/views/hall grid2 front,side,back,top (commit first). One Tripo per run."
+  },
+  {
+   "id": "venusT8",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/cone-front.jpg",
+    "scripts/profileart/venus-refs/views/cone-side.jpg",
+    "scripts/profileart/venus-refs/views/cone-back.jpg"
+   ],
+   "note": "oshi cone tower (fan; tinted also for sleep). Views = split of venusS2D: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2D.webp scripts/profileart/venus-refs/views/cone grid2 front,side,back,top (commit first). One Tripo per run."
+  },
+  {
+   "id": "venusT9",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/puff-front.jpg",
+    "scripts/profileart/venus-refs/views/puff-side.jpg",
+    "scripts/profileart/venus-refs/views/puff-back.jpg"
+   ],
+   "note": "oshi cream puff (love; tinted also for late). Views = split of venusS2C: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2C.webp scripts/profileart/venus-refs/views/puff grid2 front,side,back,top (commit first). One Tripo per run."
+  },
+  {
+   "id": "venusT10",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/macaron-front.jpg",
+    "scripts/profileart/venus-refs/views/macaron-side.jpg",
+    "scripts/profileart/venus-refs/views/macaron-back.jpg"
+   ],
+   "note": "oshi macaron stack (advice; tinted also for scary). Views = split of venusS2E: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2E.webp scripts/profileart/venus-refs/views/macaron grid2 front,side,back,top (commit first). One Tripo per run. FULL-PLAN EXTRA: does not fit the 1000 cap with T7-T9 (needs cap about 1090); by default these two stacks are procedural."
+  },
+  {
+   "id": "venusT11",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/crepe-front.jpg",
+    "scripts/profileart/venus-refs/views/crepe-side.jpg",
+    "scripts/profileart/venus-refs/views/crepe-back.jpg"
+   ],
+   "note": "oshi crepe stack (chat; tinted also for study). Views = split of venusS2F: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2F.webp scripts/profileart/venus-refs/views/crepe grid2 front,side,back,top (commit first). One Tripo per run. FULL-PLAN EXTRA: does not fit the 1000 cap with T7-T9 (needs cap about 1090); by default these two stacks are procedural."
   }
  ]
 }
