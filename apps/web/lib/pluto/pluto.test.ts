@@ -15,7 +15,7 @@ const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < 
 
 describe('pluto config', () => {
   it('the 8 genre words are the planet config words, in order, with unique ids and colours', () => {
-    expect(PLUTO_GENRES.map((g) => g.word)).toEqual([...PLANETS.pluto.oshiWords]);
+    expect(PLUTO_GENRES.map((g) => g.word)).toEqual([...(PLANETS.pluto.oshiWords ?? [])]);
     expect(new Set(PLUTO_GENRES.map((g) => g.id)).size).toBe(8); expect(new Set(PLUTO_GENRES.map((g) => g.hex)).size).toBe(8);
     expect(genreOf('manga')?.word).toBe('マンガ'); expect(genreOf('zzz')).toBeNull();
   });
