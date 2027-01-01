@@ -251,8 +251,24 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
         let prop = c; if (k !== 'fallback') { try { prop = await loadProp(cottagePropName(k)); } catch { prop = c; } } if (gone) return;
         const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids });
       }
-      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb';
+      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter();
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
+  };
+  /** the candy hill (saturnT4) and the gumdrop tree (saturnT5) replace the procedural mesas / cypress sprites, instanced at the same spots (scatterPlan); on any failure the procedural ones stay */
+  const swapScatter = async () => {
+    try {
+      const [hill, tree] = await Promise.all([loadProp('candy-hill'), loadProp('candy-tree')]); if (gone) { hill.dispose(); tree.dispose(); return; }
+      hill.mesh.geometry.computeVertexNormals(); tree.mesh.geometry.computeVertexNormals(); /* soften the Tripo facets */
+      const plan = scatterPlan(); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), r = rng(29);
+      /* instances the procedural scatter (or the explore cliff) already hid (zero scale) stay hidden */
+      const hiddenIn = (name: string) => { const o = scene.getObjectByName(name) as THREE.InstancedMesh | undefined; const out = new Set<number>(); if (o?.isInstancedMesh) { const t = new THREE.Matrix4(), p = new THREE.Vector3(), qx = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, t); t.decompose(p, qx, sc); if (sc.lengthSq() < 1e-9) out.add(i); } } return out; };
+      const mk = (prop: typeof hill, name: string, spots: { x: number; z: number }[], size: (i: number) => [number, number], y: number) => { const hid = hiddenIn(name); const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, spots.length); spots.forEach((p, i) => { const [sxz, sy] = hid.has(i) ? [0, 0] : size(i); mm.compose(new THREE.Vector3(p.x, y, p.z), qq.setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), new THREE.Vector3(sxz, sy, sxz)); inst.setMatrixAt(i, mm); }); bendAll(inst); inst.frustumCulled = false; inst.name = name; return inst; };
+      /* a hill is ~1.2 wide x 1.4 long per unit of height: its footprint radius (0.71 x scale) stays inside the scatter footprint w; squashed a little so it stays a low hill */
+      const hills = mk(hill, 'mesas', plan.mesas, (i) => { const S = (16 + plan.mesas[i].s * 14) * 1.15; return [S, S * 0.85]; }, -0.3);
+      const trees = mk(tree, 'cypress', plan.cypress, (i) => { const S = 7.0 * plan.cypress[i].s; return [S, S]; }, -0.05);
+      for (const n of ['mesas', 'cypress']) { const o = scene.getObjectByName(n); if (o) { o.parent?.remove(o); (o as THREE.Mesh).geometry?.dispose(); } }
+      scene.add(hills, trees);
+    } catch (e) { console.warn('saturn: the candy hill / tree GLBs could not be loaded, keeping the procedural ones', e); }
   };
   const world: World = {
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
