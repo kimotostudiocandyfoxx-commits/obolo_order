@@ -901,3 +901,6 @@
 - 2027-01-01T01:13 saturn: 1 job(s) to make: saturnTCD; estimate ¥46.5; run cap ¥50; ledger ¥940.3; total cap ¥1650
 - 2027-01-01T01:15 saturn: saturnTCD: tripo ok 1109960 bytes, cost $0.3 = ¥46.5 (ledger ¥986.8)
 - 2027-01-01T01:15 saturn: run done: ¥46.5; ledger ¥986.8 of ¥1650
+- 2027-01-01T01:15 saturn: 1 job(s) to make: saturnTCE; estimate ¥46.5; run cap ¥50; ledger ¥986.8; total cap ¥1650
+- 2027-01-01T01:17 saturn: saturnTCE: tripo ok 1160396 bytes, cost $0.3 = ¥46.5 (ledger ¥1033.3)
+- 2027-01-01T01:17 saturn: run done: ¥46.5; ledger ¥1033.3 of ¥1650
