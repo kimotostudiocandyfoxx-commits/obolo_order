@@ -382,31 +382,34 @@ Jobs (est 8.6 each, face-free, enterable, with the donut DJ booth beside): venus
 - Fixed while here: the painted sky had a streaked column at the azimuth north (per-vertex atan2 u tore the seam); u now comes from the sphere's own uv x6 (even mirrored tiles), and the painted sky fades to its zenith tone above 0.72 elevation.
 - Open: donut LOD (1k) and entrance gap, tint quality check on all 8, a door sill marker on the GLB stair, interior art from Z4, `booth.glb` turntable overlays if needed.
 
-## 31. SWEETS direction (owner 2027-01-01, venusDH3 chosen; reference `scripts/profileart/venus-refs/chosen-sweets.jpg`)
-Supersedes the mushroom house (kept as an alternative) for My Hall building and the oshi halls' look. The chocolate donut DJ booth stays My Hall's booth (`booth.glb` from venusT5 stays: it is the round cream booth, and a chocolate donut booth GLB is needed only if the owner wants the booth itself to be the donut: then re-run a Tripo from the D4 chocolate variant, 46.5 yen).
+## 31. SWEETS direction (owner 2027-01-01, venusDH3 chosen; reference `scripts/profileart/venus-refs/chosen-sweets.jpg`) - REVISED the same day
+Clarification: My Hall is NOT the donut-shop house. The donut-shop house moves to the 推しホール set. The mushroom house stays as an alternative only.
 
 ### 31.1 My Hall composition
-Chocolate-glaze donut booth (ring with turntables, arch mic, macaron speakers) in front, ONE enterable sweet building behind it on the north terrace (same HOUSE slot, door, stair-free or 3-step approach, interior spiral archive as §23), a small sprout version on its right as the growth seed. **Recommended building: the donut-shop house** (pink icing roof with a glazed donut and flag, striped awning over an arched door): it has the strongest door read (awning plus arch), a wide round room for the spiral archive, its palette is the booth's, and the growth steps read naturally (sprout, dough, door, icing, awning, flowers, donut, flag). Alternative: cream-puff tower (taller, better for a tall spiral, but no awning door).
+Chocolate-glaze donut booth (ring with turntables, arch mic, macaron speakers; the current `booth.glb` from venusT5 stays unless the owner wants the booth itself to be the donut: then a new Tripo from the D4 chocolate variant, 46.5 yen) beside ONE enterable sweet building on the north terrace (the HOUSE slot, door, interior spiral archive as §23), with a small sprout version at its right as the growth seed.
+**My Hall building = ICE-CREAM CONE TOWER** (recommended and chosen): waffle-cone body with a spiral outer stair winding to the door (the same spiral idea as the inside archive shelf, so the outside stair can become the path), pink strawberry scoop roof with drips, cherry and wafer stick, a small striped awning over an arched door, a brass flag. Tall landmark, readable from the whole bowl. Alternative: cream-puff tower.
+Jobs: venusS2H (4-view) then Tripo venusT7; venusS2G growth strip; venusS2I interior (waffle honeycomb walls, scoop dome).
 
-### 31.2 The 8 oshi sweets (non-enterable small halls, door art only), each beside its small donut bowl (donut GLB venusT6 retinted)
-| genre | building | tint |
-|---|---|---|
-| late 深夜ラジオ | blueberry parfait / cake slice (cream-puff base retinted indigo) | #7c86c8 |
-| love 恋バナ | strawberry cream-puff tower | #f08aa4 |
-| advice お悩み相談 | matcha macaron stack | #8cc7a6 |
-| chat 雑談 | honey crepe / pancake stack | #f3b562 |
-| fan 推し語り | chocolate-cherry ice-cream cone tower | #e87d6f |
-| scary 怖い話 | caramel cookie jar (macaron base retinted caramel, purple drizzle) | #a283c9 |
-| study 勉強ラジオ | sky-blue teacup (crepe base retinted) | #6fb5d6 |
-| sleep おやすみ | lavender candy / lollipop house (cone base retinted) | #b9a6dd |
-Windows are small, round and spread apart (face-free).
+### 31.2 The 8 oshi sweets (non-enterable small halls, door art only), each beside its small donut bowl (venusT6 retinted)
+Hybrid with 4 Tripo bases, each used twice (tint plus topping variant): 
+| genre | sweet | base | tint |
+|---|---|---|---|
+| fan 推し語り | donut-shop house, chocolate and cherry | donut shop (T8) | #e87d6f |
+| sleep おやすみ | lavender lollipop / lavender donut shop variant | donut shop (T8) retinted | #b9a6dd |
+| love 恋バナ | strawberry cream-puff tower | cream puff (T9) | #f08aa4 |
+| late 深夜ラジオ | blueberry parfait (cream puff retinted indigo) | cream puff (T9) retinted | #7c86c8 |
+| advice お悩み相談 | matcha macaron stack | macaron (T10, extra) | #8cc7a6 |
+| scary 怖い話 | caramel cookie jar (macaron retinted caramel, purple drizzle) | macaron retinted | #a283c9 |
+| chat 雑談 | honey crepe / pancake stack | crepe (T11, extra) | #f3b562 |
+| study 勉強ラジオ | sky-blue teacup (crepe retinted) | crepe retinted | #6fb5d6 |
+The sheets venusS2A (the 4 bases) and venusS2B (parfait, cookie jar, teacup, lollipop as the 4 secondary designs) show the intended look; in the hybrid the secondary four are tint and topping variants of their base (exact shape differences only if the cap allows more Tripos). Windows are small, round, spread apart (face-free).
 
-### 31.3 Growth 0-8 of the hall building
-sprout on a puff, dough mound, round walls, arched door and steps, icing roof, awning and windows, flower boxes and strawberries, glazed donut on the roof, flag (sheet venusS2G). Oshi sweets do not grow (fixed) but the bowl donut shows its toppings as in §27.
+### 31.3 Growth 0-8 of the hall building (cone tower)
+sprout on a puff, cone tip, cone body, spiral stair begins, arched door with awning, round windows, pink scoop roof, drips and wafer stick, cherry and flag (sheet venusS2G). The oshi sweets do not grow; their bowl donut shows toppings per §27.
 
 ### 31.4 Perf
-Hall building 3k + booth 3k + donut ring instanced; oshi: 4 Tripo bases (3k each) instanced twice with per-instance tint = 8 buildings for 4 geometries, plus the 8 donuts (23k): set about 55k tris, over the 54k target: the donut halls drop to a 1k LOD beyond 40 u and the oshi buildings to 1k.
+Hall tower 3k + booth 3k + 8 donuts instanced (about 23k) + 8 oshi buildings from 4 bases (about 24k): about 55k over the 54k target: LOD 1k for donuts and oshi buildings beyond 40 u.
 
 ### 31.5 Jobs and money
-Images 8.6 each: venusS2H (hall 4-view), S2A and S2B (8 oshi overview with donut bowls), S2I (interior), S2G (growth), S2C (cream-puff 4-view), S2D (cone 4-view), and S2E / S2F (macaron, crepe 4-view). Tripo 46.5: T7 hall, T8 cone, T9 cream puff (fit), T10 macaron, T11 crepe (extras).
-Ledger 743.93; cap 1000 leaves 256. Fitting plan (about 200): S2H, S2A, S2B, S2I, S2G, S2C, S2D (60.2) + T7, T8, T9 (139.5) = 199.7 -> ledger about 943.6; the macaron and crepe stacks (and the 4 retint partners) stay procedural / retinted from the three bases. The full 5-model plan costs 309.9 more (ledger about 1054 plus about 30 for re-rolls): cap about 1090 to 1100 needed. Not raised.
+Images 8.6 each: S2H, S2G, S2I (cone tower), S2A, S2B (oshi overview), S2C (donut shop 4-view), S2D (cream puff 4-view), S2E, S2F (macaron, crepe 4-view, extras). Tripo 46.5: T7 cone tower (hall), T8 donut shop, T9 cream puff, T10 macaron, T11 crepe (extras).
+Ledger 743.93; cap 1000 leaves 256. Fitting plan about 200: S2H, S2A, S2B, S2I, S2G, S2C, S2D (60.2) + T7, T8, T9 (139.5) = 199.7 (ledger about 943.6); macaron and crepe bases stay procedural in that plan. Full plan: 309.9 more, cap about 1090 to 1100. Not raised.
