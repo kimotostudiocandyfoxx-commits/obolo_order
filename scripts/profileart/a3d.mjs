@@ -23,7 +23,8 @@ const ledger = existsSync(ledgerF) ? JSON.parse(readFileSync(ledgerF, 'utf8')) :
 const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} a3d: ${DRY ? '[DRY] ' : ''}${s}\n`); console.log(s); };
 const SAFE = (e) => (KEY ? String(e).split(KEY).join('***') : String(e)).slice(0, 500);
 const made = (j) => existsSync(j.kind === 'tripo' ? `${COMMITTED}/spent-a3d-model-${j.id}.json` : `${COMMITTED}/a3d-${j.id}.webp`);
-const todo = cfg.jobs.filter((j) => !made(j) && (!ONLY.length || ONLY.includes(j.id)));
+const todo = cfg.jobs.filter((j) => j.approved !== false && !made(j) && (!ONLY.length || ONLY.includes(j.id))); // approved:false = prepared but not released (paid): somebody must set approved:true first
+const held = cfg.jobs.filter((j) => j.approved === false && !made(j) && (!ONLY.length || ONLY.includes(j.id)));
 const save = () => { if (!DRY) writeFileSync(`${OUT}/spent-a3d.json`, JSON.stringify(ledger, null, 1)); };
 const api = async (body, ms = 240_000) => {
   const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
@@ -46,6 +47,7 @@ const refPath = (r) => (r.startsWith('@') ? `${COMMITTED}/a3d-${r.slice(1)}.webp
 
 let est = 0;
 for (const j of todo) est += j.estYen;
+if (held.length) console.log(`not released (approved:false): ${held.map((j) => j.id).join(', ')}`);
 log(`${todo.length} job(s) to make: ${todo.map((j) => j.id).join(', ') || '-'}; estimate ¥${est.toFixed(1)}; run cap ¥${CAP}; ledger ¥${ledger.yen}; total cap ¥${TOTAL}`);
 if (DRY) {
   for (const j of todo) log(`plan ${j.id} [${j.kind} ${j.model}] est ¥${j.estYen} ${j.kind === 'tripo' ? `images=${(j.images ?? []).map((p) => `${p}:${existsSync(p)}`).join(' ')}` : `refs=${(j.refs ?? []).map((p) => `${p}:${existsSync(refPath(p))}`).join(' ')} prompt ${j.prompt.length} chars`}`);
