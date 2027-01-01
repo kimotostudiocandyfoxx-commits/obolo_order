@@ -198,6 +198,13 @@ describe('house mushroom', () => {
     standAtDoor(r); expect(r.mode).toBe('stand'); expect(r.doorDone).toBe(false); expect(standUp(r)).toBe(true); run(r, 4); expect(r.mode).toBe('ride');
   });
 });
+describe('house stair lift', () => {
+  it('0 far from the door, the full rise at the door spot, smooth and monotone on the way', () => {
+    expect(houseLift(0, 0)).toBe(0); expect(houseLift(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeCloseTo(HOUSE.stairRise, 9);
+    let last = -1; for (let t = 0; t <= 10; t++) { const y = houseLift(HOUSE.doorStand.x + 2.6 - t * 0.26, HOUSE.doorStand.z); expect(y).toBeGreaterThanOrEqual(last); last = y; }
+    for (const q of HOUSE.stair) expect(houseLift(q.x, q.z)).toBeLessThan(HOUSE.stairRise);
+  });
+});
 describe('archive inside the house', () => {
   it('newest at the bottom by the door, 8 per turn, a spiral that rises; 88 items fit in about 11 turns', () => {
     const a = slotOfIndex(0), b = slotOfIndex(ARCHIVE.perTurn), c = slotOfIndex(87); expect(a.y).toBe(0); expect(b.y).toBeCloseTo(ARCHIVE.rise, 9); expect(b.x).toBeCloseTo(a.x, 6); expect(c.y).toBeCloseTo((87 / 8) * ARCHIVE.rise, 9); expect(Math.hypot(c.x, c.z)).toBeCloseTo(ARCHIVE.radius, 6);
@@ -213,6 +220,7 @@ describe('archive inside the house', () => {
   });
 });
 import { doorPath } from './ride';
+import { houseLift } from './bowl';
 describe('door path', () => {
   it('goes round the booth (radius >= 6 from the centre, never through it) and ends at the door stand', () => {
     for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { const p = doorPath(x, z); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }

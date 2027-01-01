@@ -47,8 +47,12 @@ export function hallAt(x: number, z: number, grow = 0): Hall | null {
 /** a lying spot on the slope: at the angle of `from` (the way the rider came in), at `frac` of the way from the pedestal to the rim */
 export function lieSpotOf(h: Hall, from: { x: number; z: number }, frac: number): { x: number; z: number; bodyYaw: number } {
   const a = Math.atan2(from.x - h.cx, from.z - h.cz); // angle from the centre toward the rider (0 = +z)
-  const r = h.pedestalR + (h.R - h.pedestalR) * frac;
+  // the 推しホール are DONUTS: the hole is only about 4 wide, so visitors lie on the pedestal inside it, not up the slope (My Hall keeps the wide bowl)
+  const r = h.kind === 'oshi' ? h.pedestalR * (0.3 + 0.7 * frac) : h.pedestalR + (h.R - h.pedestalR) * frac;
   const x = h.cx + Math.sin(a) * r, z = h.cz + Math.cos(a) * r;
   // the body lies along the slope with the HEAD uphill (toward the rim): the head points away from the centre
   return { x, z, bodyYaw: Math.atan2(Math.sin(a), Math.cos(a)) };
 }
+
+/** the rider's extra height on the house stair: 0 at 2.6 units from the door spot up to `HOUSE.stairRise` at the door (a smooth ramp, the treads are not modelled one by one) */
+export function houseLift(x: number, z: number): number { const d = Math.hypot(x - HOUSE.doorStand.x, z - HOUSE.doorStand.z); const k = 1 - Math.min(1, d / 2.6); return HOUSE.stairRise * k * k * (3 - 2 * k); }

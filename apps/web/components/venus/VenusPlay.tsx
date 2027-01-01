@@ -7,7 +7,7 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, RIDER_H, START, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
-import { groundHeight, groundSlope } from '@/lib/venus/bowl';
+import { groundHeight, groundSlope, houseLift } from '@/lib/venus/bowl';
 import { createRide, goDoor, relocate, setTarget, standAtDoor, stepRide, standUp } from '@/lib/venus/ride';
 import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
 import { createOrbPlan, createShowtime, pickScreen, pushOrbs, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from '@/lib/venus/orbPlan';
@@ -63,7 +63,7 @@ export function VenusPlay(p: VenusPlayProps) {
     let lastHall: string | null = null;
     const v3 = new THREE.Vector3();
     const tick = (dt: number) => {
-      G.time += dt; const wasMode = ride.mode; stepRide(ride, dt, { reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z);
+      G.time += dt; const wasMode = ride.mode; stepRide(ride, dt, { reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z) + houseLift(ride.x, ride.z);
       if (ride.hall !== lastHall) { lastHall = ride.hall; if (!ride.hall) { stopPlaying(plan); plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } else { plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } }
       if (ride.mode === 'lie' || ride.mode === 'rise') { if (!G.empty) refill(); }
       if (wasMode !== 'lie' && ride.mode === 'lie') resetLook(look);

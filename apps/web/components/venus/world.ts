@@ -5,6 +5,11 @@ import { buildBooth, buildSmallBooths, type Booth } from './booth';
 import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
+import { donutHalls, glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
+
+/** the chosen GLB models replace the procedural shells from this stage up (below it the procedural bud / cap / door kit grows); ?glb=0 = procedural only */
+export const GLB_FROM = { house: 4, booth: 5 } as const;
+const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
 
 /**
  * The world of Venus, procedural and matte (¥0): warm sunset cloud terraces with the 8+1 bowls cut in, a low cloud skyline, a ring of antenna poles with pennant strings, the booths.
@@ -36,8 +41,13 @@ function skyDome(): { mesh: THREE.Mesh; load(): void } {
   for (let i = 0; i < n; i++) { const y = pos.getY(i) / 900; if (y > 0.25) c.copy(mid).lerp(top, Math.min(1, (y - 0.25) / 0.7)); else c.copy(hor).lerp(mid, Math.max(0, y) / 0.25); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -1; mesh.frustumCulled = false;
   // the painted sky panel (venusS1: lilac at the top, apricot at the bottom): u = around the horizon (mirrored, no seam), v = the elevation (horizon at the bottom of the painting, zenith at the top)
-  const uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i); uv[i * 2] = (Math.atan2(x, z) / (2 * Math.PI) + 0.5) * 5; uv[i * 2 + 1] = Math.max(0, Math.asin(Math.max(-1, Math.min(1, y / 900))) / (Math.PI / 2)) * 0.96 + 0.02; }
+  const uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const y = pos.getY(i); uv[i * 2] = g.attributes.uv.getX(i) * 6; /* the sphere's own u runs 0..1 round with a duplicated seam column; x6 is an even count of mirrored tiles so the seam closes (atan2 per vertex tore a streaked column at the azimuth north) */ uv[i * 2 + 1] = Math.max(0, Math.asin(Math.max(-1, Math.min(1, y / 900))) / (Math.PI / 2)) * 0.96 + 0.02; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  // the painted panel pinches into vertical streaks at the zenith (all the azimuths meet there): fade to the painted zenith tone above 0.72 of the elevation
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyY = normalize(position).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.34, 0.44), smoothstep(0.72, 0.93, vSkyY));\n#endif');
+  };
   return { mesh, load() { loadArt(ART.sky, THREE.MirroredRepeatWrapping, (t) => { m.vertexColors = false; m.map = t; m.needsUpdate = true; }); } };
 }
 function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): void } {
@@ -120,16 +130,21 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 60 : 96, rand); scene.add(pf);
   const pp = polesAndPennants(); scene.add(pp.poles, pp.pennants);
+  const useGlb = glbOn();
   const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
   const flags = wordFlags(); scene.add(flags.mesh);
+  let glbHouse: VenusGlb | null = null, glbBooth: VenusGlb | null = null; let donuts: THREE.InstancedMesh | null = null;
+  const glbShell = <T extends House | Booth>(g: VenusGlb, x: number, z: number, st: number): T => { const grp = new THREE.Group(); const mesh = new THREE.Mesh(g.geometry, glbMaterial(g.map)); mesh.name = 'glb'; grp.add(mesh); grp.position.set(x, groundHeight(x, z), z); return { group: grp, stage: st, tris: g.tris, draws: 1, dispose() { (mesh.material as THREE.Material).dispose(); } } as T; };
   const w: VenusWorld = {
     scene, fog, sky, booth: null, house: null, stage: -1, tier,
     setStage(n) {
       const st = Math.max(0, Math.min(8, Math.round(n))); if (st === w.stage) return; w.stage = st;
       if (w.booth) { scene.remove(w.booth.group); w.booth.dispose(); }
       if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
-      w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); scene.add(w.house.group);
-      w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); scene.add(w.booth.group);
+      if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
+      scene.add(w.house.group);
+      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
+      scene.add(w.booth.group);
     },
     update(_t, camera) { sky.position.copy(camera.position); },
     tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
@@ -139,5 +154,13 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
     },
   };
   w.setStage(o.stage ?? 8);
+  if (useGlb) {
+    loadVenusGlb('house').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
+    loadVenusGlb('booth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
+    if (tier !== 'low') loadVenusGlb('donut').then((g) => { /* low tier keeps the cheap radio-shaped halls (the 8 donuts are about 23k tris) */
+      scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); /* the word banners float above the donut ring (about 20 wide, sunk 1.4 into the bowl) */
+      donuts = donutHalls(g, OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz) - 1.9, z: h.cz, hex: VENUS_GENRES.find((q) => q.id === h.genre)!.hex, yaw: Math.atan2(-h.cx, -h.cz) }))); scene.add(donuts);
+    }).catch(() => undefined);
+  }
   return w;
 }
