@@ -1,0 +1,3 @@
+- 2027-01-01T07:51 a3d: 1 job(s) to make: rabbitAsheet; estimate ¥9.5; run cap ¥80; ledger ¥905.55 (incl. in-flight); total cap ¥1310
+- 2027-01-01T07:51 a3d: rabbitAsheet: image ok ¥7.72 (cost field 0.049792) 1536x1024, 189996 bytes (ledger ¥7.72)
+- 2027-01-01T07:51 a3d: run done: ¥7.7; ledger ¥7.72 of ¥1310
