@@ -1,5 +1,5 @@
 {
- "totalCapYen": 800,
+ "totalCapYen": 910,
  "jobs": [
   {
    "id": "dogsheet",
@@ -388,7 +388,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "wolf T-pose source-body experiment (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -418,7 +418,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "wolf A-pose 40 deg source-body experiment (TPOSE-EXPERIMENT.md)"
   },
   {

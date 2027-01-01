@@ -1,0 +1,19 @@
+// QUICK mask carry-over for a T / A-pose test body: the region masks of the STANDING animal (public/animal3d/<old>.maskA/B/C.png, 512 px) are transferred to a NEW model's own UV atlas by COLOUR (the new body is the same character in the same robe, so
+// robe blue / cream trim / boot white / fur colours repeat). NOT the production path (a3d-masks.mjs: projection + kNN on the painted front art's region map, needs a region map of the new front view) - it is enough to drive the recolour shader in the comparison harness.
+//   node scripts/profileart/a3d-masks-xfer.mjs <old animal e.g. wolf> <new.glb> <outdir> <newname e.g. wolfT>      env: M3D_TOOLS
+// Method: 12x12x12 RGB bins of the old albedo (covered texels, 9 mask weights each, averaged) -> every texel of the new albedo takes its bin's mean (nearest non-empty bin within 2 steps). Also copies stats.json / looks.json / look png as <newname>.* (head decals stay calibrated to the OLD head: re-run a3d-lenses for a real body).
+import { createRequire } from 'node:module'; import { join } from 'node:path'; import { mkdirSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'; import { readGlb } from './rig/glb.mjs';
+const req = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js')); const sharp = req('sharp');
+const [old, glb, out, name] = process.argv.slice(2); mkdirSync(out, { recursive: true }); const D = new URL('../../apps/web/public/animal3d/', import.meta.url).pathname; const S = 512;
+const raw = async (b) => sharp(b).removeAlpha().resize(S, S, { fit: 'fill' }).raw().toBuffer();
+const oldAlb = await raw(readGlb(`${D}${old}.glb`).image), newG = readGlb(glb), newAlb = await raw(newG.image);
+const M = []; for (const f of ['A', 'B', 'C']) M.push(await raw(`${D}${old}.mask${f}.png`));
+const Q = 12, key = (r, g, b) => ((r * Q) >> 8) * Q * Q + ((g * Q) >> 8) * Q + ((b * Q) >> 8); const sum = new Float64Array(Q ** 3 * 9), cnt = new Float64Array(Q ** 3);
+for (let i = 0; i < S * S; i++) { const k = key(oldAlb[i * 3], oldAlb[i * 3 + 1], oldAlb[i * 3 + 2]); cnt[k]++; for (let c = 0; c < 9; c++) sum[k * 9 + c] += M[c / 3 | 0][i * 3 + (c % 3)]; }
+const look = (r, g, b) => { const R = (r * Q) >> 8, G = (g * Q) >> 8, B = (b * Q) >> 8; for (let rad = 0; rad <= 2; rad++) { const acc = new Float64Array(9); let n = 0; for (let dr = -rad; dr <= rad; dr++) for (let dg = -rad; dg <= rad; dg++) for (let db = -rad; db <= rad; db++) { const a = R + dr, b2 = G + dg, c2 = B + db; if (a < 0 || b2 < 0 || c2 < 0 || a >= Q || b2 >= Q || c2 >= Q) continue; const k = a * Q * Q + b2 * Q + c2; if (!cnt[k]) continue; n += cnt[k]; for (let c = 0; c < 9; c++) acc[c] += sum[k * 9 + c]; } if (n) return acc.map((v) => v / n); } return new Float64Array(9); };
+const cache = new Map(), o = [Buffer.alloc(S * S * 3), Buffer.alloc(S * S * 3), Buffer.alloc(S * S * 3)];
+for (let i = 0; i < S * S; i++) { const r = newAlb[i * 3], g = newAlb[i * 3 + 1], b = newAlb[i * 3 + 2]; const k = key(r, g, b); let w = cache.get(k); if (!w) { w = look(r, g, b); cache.set(k, w); } for (let c = 0; c < 9; c++) o[c / 3 | 0][i * 3 + (c % 3)] = Math.round(w[c]); }
+for (const [i, f] of ['A', 'B', 'C'].entries()) await sharp(o[i], { raw: { width: S, height: S, channels: 3 } }).png().toFile(`${out}/${name}.mask${f}.png`);
+for (const f of ['looks.json', 'stats.json']) { const s = `${D}${old}.${f}`; if (existsSync(s)) writeFileSync(`${out}/${name}.${f}`, readFileSync(s, 'utf8').replace(`"animal": "${old}"`, `"animal": "${name}"`)); }
+for (const f of ['look-bold.A.png', 'look-bold.B.png', 'look-normal.A.png', 'look-soft.A.png', 'look-soft.B.png']) if (existsSync(`${D}${old}.${f}`)) copyFileSync(`${D}${old}.${f}`, `${out}/${name}.${f}`);
+console.log(name, 'masks transferred by colour from', old, `(${cache.size} colour bins used)`);

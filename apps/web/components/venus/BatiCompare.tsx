@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { createRider, type Mount, type Rider } from '@/lib/rider/rider';
+import { createVenusCloudMount } from '@/lib/rider/venusCloudMount';
+import { attachGlasses } from '@/lib/rider/glasses';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import { PROFILE_ANIMAL_IDS } from '@/lib/profile/defaultProfile';
 import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
@@ -11,7 +13,7 @@ import { loadCloudBoard } from './board';
 
 /**
  * /lab/venus-bati (QA, owner 2027-01-01: "compare the old cloud-shaped Venus Bati with the one now in the Venus scene"). ONE camera, the same rider on each candidate:
- *   old-cloud  = public/lab/planet-mini/venus-cloud.glb  (the cloud-bodied hero Bati of the planet-mini work, sculpted face; PLANETS doc: "Hero form is finished")
+ *   old-cloud  = public/lab/planet-mini/venus-cloud.glb  (CHOSEN: mount 'venuscloud' with the real rider pipeline and the Bati glasses; face turned to +z)
  *   old-bati   = public/lab/planet-mini/bati-venus.glb   (the other earlier Venus Bati GLB)
  *   current    = the board in the Venus scene now (Saturn trike Bati, cream tint, cloud puff deck)
  *   concept    = the painted venusX11 no-face cloud deck (an image, no 3D yet)
@@ -50,7 +52,7 @@ export default function BatiCompare() {
     const finish = (name: Cand, root: THREE.Object3D, rider?: Rider | null) => { sets[name] = root; root.visible = false; stage.add(root); if (rider) riders.push(rider); info[name] = 'ready'; };
     (async () => {
       for (const n of ['old-cloud', 'old-bati'] as const) {
-        try { const m = await glbMount(FILES[n]); const rd = await createRider(animal, colour, null, m, {}); finish(n, m.root, rd); } catch (e) { info[n] = 'failed ' + String(e).slice(0, 80); }
+        try { const m = n === 'old-cloud' ? await createVenusCloudMount() : await glbMount(FILES[n]); if (n === 'old-cloud' && q.get('glasses') !== '0') attachGlasses(m.root, 'venuscloud', {}, m.bodyMeshes); const rd = await createRider(animal, colour, null, m, q.get('skin') === '0' ? { seatedSkin: false } : {}); finish(n, m.root, rd); } catch (e) { info[n] = 'failed ' + String(e).slice(0, 80); }
       }
       try { const b = loadCloudBoard(animal, colour, null); await b.ready; b.root.scale.setScalar(1 / 2.2); finish('current', b.root, null); (sets.current as THREE.Object3D & { __b?: typeof b }).__b = b; } catch (e) { info.current = 'failed ' + String(e).slice(0, 80); }
       try { const tex = await new THREE.TextureLoader().loadAsync('/concept-x11.webp'); tex.colorSpace = THREE.SRGBColorSpace; const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.27), new THREE.MeshBasicMaterial({ map: tex })); pl.position.y = 1.0; finish('concept', pl); } catch (e) { info.concept = 'no image: ' + String(e).slice(0, 60); }

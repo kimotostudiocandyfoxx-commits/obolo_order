@@ -30,8 +30,44 @@ export function jointsOf(fit) {
 }
 const O2 = (f, p, sg) => [f.x0 + sg * p[0], p[1], p[2]];
 
-/** bones with local translations + world joint positions, in BONES order */
+// ---- T / A-pose source bodies (design/spec/moon-core/TPOSE-EXPERIMENT.md) ------------------------------------------------------------------------------------------------------------------
+// A fit may carry fit.bind = { arm: { shoulder, elbow, wrist, tip } } = the arm joints of the SOURCE MESH (T: arm along +x, A: 40 deg down), while fit.arm stays the STANDING layout the runtime nodes / clips use
+// (same bone names, same node rest translations, identity rest rotations: every clip keeps working). The glb's inverseBindMatrices are the T / A bind (rotation + translation) of the three arm bones, so the identity pose
+// (= "standing") is the source mesh skinned DOWN into the hanging pose; clip rotations that lift the arm bring the mesh back towards its bind shape.
+const sub3 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; const nrm3 = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); };
+/** 3x3 (row-major) rotation taking unit vector a to unit vector b (shortest arc) */
+export function arcMat(a, b) {
+  a = nrm3(a); b = nrm3(b); const v = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; const c = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  if (c < -0.99999) return [-1, 0, 0, 0, -1, 0, 0, 0, 1]; const k = 1 / (1 + c);
+  return [1 + k * (-v[2] * v[2] - v[1] * v[1]), -v[2] + k * v[0] * v[1], v[1] + k * v[0] * v[2], v[2] + k * v[0] * v[1], 1 + k * (-v[2] * v[2] - v[0] * v[0]), -v[0] + k * v[1] * v[2], -v[1] + k * v[0] * v[2], v[0] + k * v[1] * v[2], 1 + k * (-v[1] * v[1] - v[0] * v[0])];
+}
+/** the STANDING arm joints of a bind arm: shoulder kept, every segment keeps its length and takes the direction of the template standing arm (default = the wolf's) */
+export const STAND_DIRS = { upper: [0.035, -0.16, 0], fore: [0.025, -0.07, 0.02], hand: [0, -0.1, 0.01] };
+export function hangArm(b, dirs = STAND_DIRS) {
+  const len = (p, q) => Math.hypot(...sub3(q, p)); const step = (p, d, L) => { const u = nrm3(d); return [p[0] + u[0] * L, p[1] + u[1] * L, p[2] + u[2] * L]; };
+  const elbow = step(b.shoulder, dirs.upper, len(b.shoulder, b.elbow)), wrist = step(elbow, dirs.fore, len(b.elbow, b.wrist)), tip = step(wrist, dirs.hand, len(b.wrist, b.tip));
+  return { shoulder: [...b.shoulder], elbow, wrist, tip };
+}
+/** weights / mask code must see the SOURCE pose: arm joints of the bind, plain tube weighting (no sleeve cut / tube: the source mesh already has real sleeves); fit.bindArmSkin = also run the cloth-geodesic armSkin pass (weights.mjs) on the bind arm */
+export const weightFit = (fit) => (fit.bind ? { ...fit, arm: fit.bind.arm, legacyArm: !fit.bindArmSkin, cutShoulder: undefined } : fit);
+/** 4x4 column-major inverse bind matrix per bone, or null for every bone whose bind is pure translation */
+export function bindIbms(fit) {
+  if (!fit.bind) return null; const { J, tips } = jointsOf(fit); const { J: Jb, tips: tb } = jointsOf({ ...fit, arm: fit.bind.arm }); const out = {};
+  for (const s of ['L', 'R']) {
+    const seg = { ['upperArm' + s]: ['foreArm' + s, null], ['foreArm' + s]: ['hand' + s, null], ['hand' + s]: [null, 'hand' + s] };
+    for (const [bn, [child, tipOf]] of Object.entries(seg)) {
+      const a = child ? sub3(J[child], J[bn]) : sub3(tips[tipOf], J[bn]), b = child ? sub3(Jb[child], Jb[bn]) : sub3(tb[tipOf], Jb[bn]);
+      const R = arcMat(a, b); // bind world rotation (stand -> bind)
+      // IBM = R^T * T(-Jb): rows of R^T are the columns of R; column-major output
+      const m = new Array(16).fill(0); const p = Jb[bn];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) m[c * 4 + r] = R[c * 3 + r]; // R is row-major, R^T[r][c] = R[c][r]: written column-major (column c, row r)
+      for (let r = 0; r < 3; r++) m[12 + r] = -(m[0 * 4 + r] * p[0] + m[1 * 4 + r] * p[1] + m[2 * 4 + r] * p[2]); m[15] = 1; out[bn] = m;
+    }
+  }
+  return out;
+}
+/** bones with local translations + world joint positions, in BONES order (ibm = inverse bind matrix when the fit has a T / A bind) */
 export function bonesOf(fit) {
-  const { J, tips } = jointsOf(fit); const idx = BONE_INDEX;
-  return BONES.map((b) => { const w = J[b.name]; const pw = b.parent ? J[b.parent] : [0, 0, 0]; return { name: b.name, parent: b.parent ? idx[b.parent] : -1, t: [w[0] - pw[0], w[1] - pw[1], w[2] - pw[2]], world: w, tip: tips[b.name] ?? null }; });
+  const { J, tips } = jointsOf(fit); const idx = BONE_INDEX; const ib = bindIbms(fit);
+  return BONES.map((b) => { const w = J[b.name]; const pw = b.parent ? J[b.parent] : [0, 0, 0]; return { name: b.name, parent: b.parent ? idx[b.parent] : -1, t: [w[0] - pw[0], w[1] - pw[1], w[2] - pw[2]], world: w, tip: tips[b.name] ?? null, ...(ib?.[b.name] ? { ibm: ib[b.name] } : {}) }; });
 }

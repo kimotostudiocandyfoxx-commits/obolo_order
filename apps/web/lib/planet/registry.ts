@@ -39,7 +39,7 @@ export type RegistryEntry = {
   /** how Bluena + Bati follow (lib/follower): the shared DOM layer, a 3D object inside an own scene, or not yet */
   followers: { mode: 'dom' | 'scene3d' | 'none'; scene: FollowerScene | null };
   /** the vehicle form of lib/rider (RideForm), null = none yet */
-  ride: 'jupiter' | 'mercury' | 'trike' | 'cloudboard' | 'sled' | null;
+  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | 'sled' | null;
   /** the 3D scene reports gl_ok / failures (lib/gl/report.ts reportGlOk) */
   glReport: boolean;
 };
@@ -75,7 +75,7 @@ export const REGISTRY = {
     available: false, scene: 'venus', server: 'closed', coreProvider: false,
     entry: { route: '/venus', area: 'venusHall' }, sky: null,
     rocket: { destination: 'never', landing: false, departure: false },
-    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'cloudboard', glReport: true,
+    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'venuscloud', glReport: true,
   },
   pluto: {
     // PLUTO-DESIGN-V2: My Library (the player's own enterable library in a snow-globe glade), 8 oshi book places, the snow sled, snowfall, books as the content. Own lab scene first (components/pluto, /lab/pluto), closed everywhere:
