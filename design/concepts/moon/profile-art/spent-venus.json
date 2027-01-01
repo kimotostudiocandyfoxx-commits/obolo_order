@@ -1,5 +1,5 @@
 {
- "yen": 619.36,
+ "yen": 665.86,
  "totalCapYen": 200,
  "perRunCapYen": 150,
  "entries": [
@@ -335,6 +335,12 @@
   },
   {
    "id": "venusT4",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "venusT5",
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
