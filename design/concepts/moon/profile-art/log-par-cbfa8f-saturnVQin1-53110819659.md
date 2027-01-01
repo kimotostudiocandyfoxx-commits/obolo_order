@@ -1,0 +1,3 @@
+- 2027-01-01T08:08 saturn: 1 job(s) to make: saturnVQin1; estimate ¥11.0; run cap ¥170; ledger ¥1305.9299999999998 (incl. in-flight); total cap ¥1650
+- 2027-01-01T08:08 saturn: saturnVQin1: image ok ¥10.33 (cost field 0.066657) 1536x1024, 490266 bytes (ledger ¥10.33)
+- 2027-01-01T08:08 saturn: run done: ¥10.3; ledger ¥10.33 of ¥1650

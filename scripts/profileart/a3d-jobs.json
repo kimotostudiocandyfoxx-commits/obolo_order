@@ -462,7 +462,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs dogA <sheet> --self --cw=1536 after dogAsheet"
   },
   {
@@ -492,7 +492,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs catA <sheet> --self --cw=1536 after catAsheet"
   },
   {
@@ -522,7 +522,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs rabbitA <sheet> --self --cw=1536 after rabbitAsheet"
   },
   {
@@ -552,7 +552,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs deerA <sheet> --self --cw=1536 after deerAsheet"
   },
   {
@@ -582,7 +582,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs hamsterA <sheet> --self --cw=1536 after hamsterAsheet"
   },
   {
@@ -612,7 +612,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs foxA <sheet> --self --cw=1536 after foxAsheet"
   },
   {
@@ -642,7 +642,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs koalaA <sheet> --self --cw=1536 after koalaAsheet"
   }
  ]

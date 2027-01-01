@@ -1,0 +1,3 @@
+- 2027-01-01T08:16 a3d: 1 job(s) to make: foxAtripo; estimate ¥47.0; run cap ¥145; ledger ¥1145.59 (incl. in-flight); total cap ¥1310
+- 2027-01-01T08:17 a3d: foxAtripo: tripo ok 1452764 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-01T08:17 a3d: run done: ¥46.5; ledger ¥46.5 of ¥1310
