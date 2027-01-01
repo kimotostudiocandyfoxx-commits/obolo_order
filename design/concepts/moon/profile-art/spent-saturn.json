@@ -1,5 +1,5 @@
 {
- "yen": 758.4,
+ "yen": 800.8,
  "totalCapYen": 550,
  "perRunCapYen": 150,
  "entries": [
@@ -350,6 +350,30 @@
    "kind": "image",
    "yen": 10.6,
    "usd": 0.068406
+  },
+  {
+   "id": "saturnVQcot3vB",
+   "kind": "image",
+   "yen": 10.6,
+   "usd": 0.068356
+  },
+  {
+   "id": "saturnVQcot3vC",
+   "kind": "image",
+   "yen": 10.6,
+   "usd": 0.068386
+  },
+  {
+   "id": "saturnVQcot3vD",
+   "kind": "image",
+   "yen": 10.6,
+   "usd": 0.068411
+  },
+  {
+   "id": "saturnVQcot3vG",
+   "kind": "image",
+   "yen": 10.6,
+   "usd": 0.068366
   }
  ]
 }
