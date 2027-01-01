@@ -1,4 +1,59 @@
 {
- "yen": 0,
- "entries": []
+ "yen": 74.8,
+ "entries": [
+  {
+   "id": "plutoM1",
+   "kind": "image",
+   "yen": 8.99,
+   "usd": 0.058017
+  },
+  {
+   "id": "plutoM2",
+   "kind": "image",
+   "yen": 7.65,
+   "usd": 0.049357
+  },
+  {
+   "id": "plutoB1",
+   "kind": "image",
+   "yen": 8.1,
+   "usd": 0.05229
+  },
+  {
+   "id": "plutoB2",
+   "kind": "image",
+   "yen": 8.08,
+   "usd": 0.052115
+  },
+  {
+   "id": "plutoB3",
+   "kind": "image",
+   "yen": 8.07,
+   "usd": 0.05207
+  },
+  {
+   "id": "plutoW1",
+   "kind": "image",
+   "yen": 9.37,
+   "usd": 0.06046
+  },
+  {
+   "id": "plutoW2",
+   "kind": "image",
+   "yen": 8.9,
+   "usd": 0.057392
+  },
+  {
+   "id": "plutoH1",
+   "kind": "image",
+   "yen": 8.08,
+   "usd": 0.052145
+  },
+  {
+   "id": "plutoH2",
+   "kind": "image",
+   "yen": 7.56,
+   "usd": 0.048762
+  }
+ ]
 }
