@@ -883,3 +883,15 @@
 - 2027-01-01T00:30 venus: venusDH2: image ok ¥10.53 (cost field 0.067921) 1536x1024, 468664 bytes (ledger ¥733.41)
 - 2027-01-01T00:31 venus: venusDH3: image ok ¥10.52 (cost field 0.067881) 1536x1024, 393140 bytes (ledger ¥743.93)
 - 2027-01-01T00:31 venus: run done: ¥31.6; ledger ¥743.93 of ¥1000
+- 2027-01-01T01:02 saturn: 4 job(s) to make: saturnVQcot3vB, saturnVQcot3vC, saturnVQcot3vD, saturnVQcot3vG; estimate ¥44.0; run cap ¥52; ledger ¥758.4; total cap ¥1650
+- 2027-01-01T01:02 saturn: saturnVQcot3vB: image ok ¥10.60 (cost field 0.068356) 1536x1024, 264294 bytes (ledger ¥769)
+- 2027-01-01T01:03 saturn: saturnVQcot3vC: image ok ¥10.60 (cost field 0.068386) 1536x1024, 257928 bytes (ledger ¥779.6)
+- 2027-01-01T01:03 saturn: saturnVQcot3vD: image ok ¥10.60 (cost field 0.068411) 1536x1024, 243360 bytes (ledger ¥790.2)
+- 2027-01-01T01:04 saturn: saturnVQcot3vG: image ok ¥10.60 (cost field 0.068366) 1536x1024, 261066 bytes (ledger ¥800.8)
+- 2027-01-01T01:04 saturn: run done: ¥42.4; ledger ¥800.8 of ¥1650
+- 2027-01-01T01:07 saturn: 1 job(s) to make: saturnTCA; estimate ¥46.5; run cap ¥50; ledger ¥800.8; total cap ¥1650
+- 2027-01-01T01:08 saturn: saturnTCA: tripo ok 1042908 bytes, cost $0.3 = ¥46.5 (ledger ¥847.3)
+- 2027-01-01T01:08 saturn: run done: ¥46.5; ledger ¥847.3 of ¥1650
+- 2027-01-01T01:09 saturn: 1 job(s) to make: saturnTCB; estimate ¥46.5; run cap ¥50; ledger ¥847.3; total cap ¥1650
+- 2027-01-01T01:10 saturn: saturnTCB: tripo ok 1046304 bytes, cost $0.3 = ¥46.5 (ledger ¥893.8)
+- 2027-01-01T01:10 saturn: run done: ¥46.5; ledger ¥893.8 of ¥1650
