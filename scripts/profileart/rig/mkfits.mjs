@@ -1,5 +1,6 @@
 // writes fits.json from the common template + per-animal deltas (hand-tuned from the QA overlays). Re-run after editing; the weights / GLBs are derived from fits.json.
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { hangArm } from './skeleton.mjs';
 const leg = (xf, az, tz) => ({ hip: [xf, 0.34, az], knee: [xf, 0.18, az], ankle: [xf, 0.075, az], toe: [xf, 0.02, tz] });
 const T = { x0: 0, hipY: 0.34, spineY: 0.44, chestY: 0.54, neckY: 0.62, headY: 0.68, headZ: 0.02,
   ear: { base: [0.12, 0.93, 0.0], tip: [0.2, 0.85, 0.0] },
@@ -36,4 +37,16 @@ const SHS = { dog: 0.01, koala: 0, deer: 0.04 }; /* shoulder x shift */
 const SHY = { dog: 0, koala: 0.03, deer: 0.015 }; /* round 19b: shoulder joint 3 cm higher (owner: dog / koala / deer shoulder still low + inside) */
 for (const [a, x] of Object.entries(SHX)) { const dx = SHD[a] ?? 0; const A0 = out[a].arm; out[a].arm = { ...A0, shoulder: [x + (SHS[a] ?? 0), 0.66 + (SHY[a] ?? 0), 0], ...Object.fromEntries(['elbow', 'wrist', 'tip'].map((k) => [k, [A0[k][0] + dx, A0[k][1], A0[k][2]]])) }; out[a].keepLineY = 0.57; out[a].tubeShrink = 0; out[a].tubeNeckClampZ = 0.04; out[a].tubeNeckClampZX = 0.2; out[a].tubeNeckClampZY = 0.6; /* round 17: hood / badge never covered by the sleeve dome */ out[a].tubeBlend = a === 'wolf' ? 0.15 : a === 'cat' ? 0.23 : 0.2; /* round 16: wider elbow blend = less pinch in the salute */ Object.assign(out[a], TUBEFIT[a]); /* round 18: slim arms like the wolf, no extra top fullness (owner: fat roots hide the hood / badge) */ /* round 15: standing shoulder / upper arm as full as round 13 (top rings raw radius x1.15), forearm slender like round 14 */ out[a].linerHalfW = a === 'fox' ? 0.122 : 0.1305; out[a].linerTop = 0.64; out[a].tubeCapChest = 0.2; out[a].tubeCapLen = 0.25; }
 out.koala.tubeCapChest = 0.25; out.deer.tubeCapChest = 0.25; /* round 22: root kept a little more on the robe; 0 bad sweep frames */
+
+// T / A-pose SOURCE BODY experiment (TPOSE-EXPERIMENT.md): <animal>T / <animal>A = the same fit as the standing animal, plus `bind` = the arm joints of the source mesh (T: along +x, A: 40 deg from the body) and
+// `arm` = those joints hung down (hangArm: same segment lengths, standing directions), so nodes / clips / gait stay the common contract. Measured bind arms: rig/bindfits.json { wolfT: { shoulder, elbow, wrist, tip } } (made by armfit.mjs from the real mesh);
+// without a measurement the wolf's own arm lengths are rotated about the shoulder (placeholder, good enough for a synthetic T body baked from the published wolf).
+const BIND = existsSync(new URL('./bindfits.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./bindfits.json', import.meta.url))) : {};
+for (const [name, base, deg, kind] of [['wolfT', 'wolf', 90, 'T'], ['wolfA', 'wolf', 40, 'A']]) {
+  const f = JSON.parse(JSON.stringify(out[base])); const a = f.arm; const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const L = [len(a.shoulder, a.elbow), len(a.elbow, a.wrist), len(a.wrist, a.tip)];
+  const th = (deg * Math.PI) / 180, dir = [Math.sin(th), -Math.cos(th), 0]; let p = a.shoulder; const pts = [p];
+  for (const l of L) { p = [p[0] + dir[0] * l, p[1] + dir[1] * l, 0]; pts.push(p); }
+  const bind = BIND[name] ?? { shoulder: pts[0], elbow: pts[1], wrist: pts[2], tip: pts[3] };
+  out[name] = { ...f, bind: { arm: bind }, bindKind: kind, arm: hangArm(bind) };
+}
 writeFileSync(new URL('./fits.json', import.meta.url), JSON.stringify(out, null, 1));

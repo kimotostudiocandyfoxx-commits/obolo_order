@@ -40,9 +40,9 @@ export function writeGlb(file, m, skin) {
     const kids = skin.bones.map(() => []); const roots = [];
     skin.bones.forEach((b, i) => (b.parent >= 0 ? kids[b.parent].push(i + 1) : roots.push(i + 1)));
     skin.bones.forEach((b, i) => { const nd = { name: b.name, translation: b.t.map((x) => Math.round(x * 1e6) / 1e6) }; if (b.tip) nd.extras = { tip: b.tip.map((x) => Math.round(x * 1e6) / 1e6) }; if (kids[i].length) nd.children = kids[i]; nodes.push(nd); });
-    // inverse bind matrices: pure translation (identity rotations): IBM = T(-worldPos)
+    // inverse bind matrices: pure translation (identity rotations): IBM = T(-worldPos); bones with .ibm (T / A source bodies, arm bones only) carry the bind rotation too
     const world = skin.bones.map(() => [0, 0, 0]); skin.bones.forEach((b, i) => { const p = b.parent >= 0 ? world[b.parent] : [0, 0, 0]; world[i] = [p[0] + b.t[0], p[1] + b.t[1], p[2] + b.t[2]]; });
-    const ibm = new Float32Array(nb * 16); world.forEach((w, i) => { const o = i * 16; ibm[o] = ibm[o + 5] = ibm[o + 10] = ibm[o + 15] = 1; ibm[o + 12] = -w[0]; ibm[o + 13] = -w[1]; ibm[o + 14] = -w[2]; });
+    const ibm = new Float32Array(nb * 16); world.forEach((w, i) => { const o = i * 16; if (skin.bones[i].ibm) { ibm.set(skin.bones[i].ibm, o); return; } /* T / A bind (skeleton.mjs bindIbms) */ ibm[o] = ibm[o + 5] = ibm[o + 10] = ibm[o + 15] = 1; ibm[o + 12] = -w[0]; ibm[o + 13] = -w[1]; ibm[o + 14] = -w[2]; });
     const ia = addAcc(ibm, 'MAT4', 5126, 0);
     json.skins = [{ name: 'rig', ...(skin.extras ? { extras: skin.extras } : {}), inverseBindMatrices: ia, joints: skin.bones.map((_, i) => i + 1), skeleton: roots[0] }];
     json.nodes = nodes; json.scenes[0].nodes = [0, ...roots];

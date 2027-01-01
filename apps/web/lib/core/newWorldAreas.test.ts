@@ -11,6 +11,7 @@ const EXPECTED: Record<AreaId, { default: boolean; followsMaster: boolean }> = {
   saturnScene: { default: false, followsMaster: false },
   saturnExplore: { default: false, followsMaster: false },
   venusHall: { default: false, followsMaster: false },
+  plutoLibrary: { default: false, followsMaster: false },
   friendsChat3d: { default: false, followsMaster: true },
   oldScreensRetired: { default: false, followsMaster: false },
 };

@@ -1,0 +1,20 @@
+import type { PlutoGenreId } from './config';
+
+/** a book work as the scene sees it (the core's work of kind `book`, later; the lab uses the fake feed) */
+export type PlutoBook = {
+  id: string; title: string; genre: PlutoGenreId;
+  author: { userId: string; displayName: string };
+  /** text works have `text`; picture books / manga have image pages (`imagePages` > 0) */
+  text: string | null; imagePages: number; pages: number;
+  postedAt: number;
+};
+/** where the books come from. The lab uses `fakeSource`; the real one reads the core (GET /v1/me/works, the oshi place feed) behind the closed flag */
+export interface PlutoSource {
+  /** my own posted books, newest first, at most the 88 cap */
+  ownPast(): Promise<PlutoBook[]>;
+  /** the books on an oshi place's shelf: that genre among friends / oshi with a work flying (< 88 h), newest first */
+  shelf(genre: PlutoGenreId, limit: number): Promise<PlutoBook[]>;
+  /** friends' and oshi's books posted within 88 h (flying), newest first: they float round My Library */
+  around(limit: number): Promise<PlutoBook[]>;
+  keep(id: string): Promise<void>;
+}

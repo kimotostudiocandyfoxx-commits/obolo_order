@@ -951,3 +951,38 @@
 - 2027-01-01T04:49 venus: 1 job(s) to make: venusT11; estimate ¥46.5; run cap ¥60; ledger ¥1025.78; total cap ¥1100
 - 2027-01-01T04:50 venus: venusT11: tripo ok 1165080 bytes, cost $0.3 = ¥46.5 (ledger ¥1072.28)
 - 2027-01-01T04:50 venus: run done: ¥46.5; ledger ¥1072.28 of ¥1100
+- 2027-01-01T05:02 pluto: 5 job(s) to make: plutoM1, plutoM2, plutoB1, plutoB2, plutoB3; estimate ¥43.0; run cap ¥60; ledger ¥0; total cap ¥600
+- 2027-01-01T05:03 pluto: plutoM1: image ok ¥8.99 (cost field 0.058017) 1536x1024, 453708 bytes (ledger ¥8.99)
+- 2027-01-01T05:03 pluto: plutoM2: image ok ¥7.65 (cost field 0.049357) 1536x1024, 493702 bytes (ledger ¥16.64)
+- 2027-01-01T05:04 pluto: plutoB1: image ok ¥8.10 (cost field 0.05229) 1536x1024, 528052 bytes (ledger ¥24.74)
+- 2027-01-01T05:04 pluto: plutoB2: image ok ¥8.08 (cost field 0.052115) 1536x1024, 529032 bytes (ledger ¥32.82)
+- 2027-01-01T05:05 pluto: plutoB3: image ok ¥8.07 (cost field 0.05207) 1536x1024, 445066 bytes (ledger ¥40.89)
+- 2027-01-01T05:05 pluto: run done: ¥40.9; ledger ¥40.89 of ¥600
+- 2027-01-01T05:06 pluto: 4 job(s) to make: plutoW1, plutoW2, plutoH1, plutoH2; estimate ¥34.4; run cap ¥48; ledger ¥40.89; total cap ¥600
+- 2027-01-01T05:06 pluto: plutoW1: image ok ¥9.37 (cost field 0.06046) 1536x1024, 601982 bytes (ledger ¥50.26)
+- 2027-01-01T05:07 pluto: plutoW2: image ok ¥8.90 (cost field 0.057392) 1536x1024, 600116 bytes (ledger ¥59.16)
+- 2027-01-01T05:07 pluto: plutoH1: image ok ¥8.08 (cost field 0.052145) 1536x1024, 504604 bytes (ledger ¥67.24)
+- 2027-01-01T05:08 pluto: plutoH2: image ok ¥7.56 (cost field 0.048762) 1024x1536, 511990 bytes (ledger ¥74.8)
+- 2027-01-01T05:08 pluto: run done: ¥33.9; ledger ¥74.8 of ¥600
+- 2027-01-01T05:09 pluto: 5 job(s) to make: plutoV1, plutoV2, plutoG1, plutoG2, plutoS1; estimate ¥43.0; run cap ¥60; ledger ¥74.8; total cap ¥600
+- 2027-01-01T05:09 pluto: plutoV1: image ok ¥8.08 (cost field 0.05216) 1536x1024, 428556 bytes (ledger ¥82.88)
+- 2027-01-01T05:10 pluto: plutoV2: image ok ¥8.04 (cost field 0.05186) 1536x1024, 494124 bytes (ledger ¥90.92)
+- 2027-01-01T05:10 pluto: plutoG1: image ok ¥9.31 (cost field 0.060087) 1024x1024, 192166 bytes (ledger ¥100.23)
+- 2027-01-01T05:11 pluto: plutoG2: image ok ¥9.31 (cost field 0.060042) 1024x1024, 230068 bytes (ledger ¥109.54)
+- 2027-01-01T05:12 pluto: plutoS1: image ok ¥7.54 (cost field 0.048637) 1024x1536, 276594 bytes (ledger ¥117.08)
+- 2027-01-01T05:12 pluto: run done: ¥42.3; ledger ¥117.08 of ¥600
+- 2027-01-01T05:13 pluto: 3 job(s) to make: plutoW3, plutoV3, plutoV4; estimate ¥25.8; run cap ¥36; ledger ¥117.08; total cap ¥600
+- 2027-01-01T05:13 pluto: plutoW3: image ok ¥8.44 (cost field 0.054464) 1024x1536, 396266 bytes (ledger ¥125.52)
+- 2027-01-01T05:14 pluto: plutoV3: image ok ¥8.11 (cost field 0.052335) 1536x1024, 428038 bytes (ledger ¥133.63)
+- 2027-01-01T05:14 pluto: plutoV4: image ok ¥8.09 (cost field 0.0522) 1536x1024, 403046 bytes (ledger ¥141.72)
+- 2027-01-01T05:14 pluto: run done: ¥24.6; ledger ¥141.72 of ¥600
+- 2027-01-01T05:15 pluto: 4 job(s) to make: plutoO1, plutoO2, plutoO3, plutoO4; estimate ¥34.4; run cap ¥48; ledger ¥141.72; total cap ¥600
+- 2027-01-01T05:15 pluto: plutoO1: image ok ¥8.07 (cost field 0.05205) 1536x1024, 516032 bytes (ledger ¥149.79)
+- 2027-01-01T05:16 pluto: plutoO2: image ok ¥8.93 (cost field 0.057642) 1536x1024, 506144 bytes (ledger ¥158.72)
+- 2027-01-01T05:16 pluto: plutoO3: image ok ¥7.52 (cost field 0.048532) 1536x1024, 451784 bytes (ledger ¥166.24)
+- 2027-01-01T05:17 pluto: plutoO4: image ok ¥8.03 (cost field 0.05182) 1536x1024, 433596 bytes (ledger ¥174.27)
+- 2027-01-01T05:17 pluto: run done: ¥32.6; ledger ¥174.27 of ¥600
+- 2027-01-01T05:18 a3d: 2 job(s) to make: wolfTsheet, wolfAsheet; estimate ¥19.0; run cap ¥24; ledger ¥797; total cap ¥910
+- 2027-01-01T05:19 a3d: wolfTsheet: image ok ¥7.78 (cost field 0.050177) 1536x1024, 195924 bytes (ledger ¥804.78)
+- 2027-01-01T05:19 a3d: wolfAsheet: image ok ¥7.77 (cost field 0.050157) 1536x1024, 221762 bytes (ledger ¥812.55)
+- 2027-01-01T05:19 a3d: run done: ¥15.6; ledger ¥812.55 of ¥910

@@ -1,0 +1,129 @@
+import { describe, expect, it } from 'vitest';
+import { PLANETS } from '@/lib/planet/planets';
+import { REGISTRY } from '@/lib/planet/registry';
+import { newWorldArea } from '@/lib/core/newWorldAreas';
+import { ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
+import { dipOf, groundHeight, siteAt } from './terrain';
+import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
+import { flakeAt, hash01 } from './snow';
+import { clampRow, colAngle, indexOf, slotOf, windowCells } from './archive';
+import { loadPage, paginate, savePage, swipeTurn, tasteOf, withinLimits, type KV } from './reader';
+import { fakePast, fakeSource } from './fakeFeed';
+import { AROUND, aroundCapacity, placeAround } from './around';
+import { plutoSettings, tierOf } from './tier';
+
+const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < sec * hz; i++) stepRide(r, 1 / hz, { stage }); };
+
+describe('pluto config', () => {
+  it('the 8 genre words are the planet config words, in order, with unique ids and colours', () => {
+    expect(PLUTO_GENRES.map((g) => g.word)).toEqual([...(PLANETS.pluto.oshiWords ?? [])]);
+    expect(new Set(PLUTO_GENRES.map((g) => g.id)).size).toBe(8); expect(new Set(PLUTO_GENRES.map((g) => g.hex)).size).toBe(8);
+    expect(genreOf('manga')?.word).toBe('マンガ'); expect(genreOf('zzz')).toBeNull();
+  });
+  it('9 sites: My Library at the origin and 8 oshi places on a ring, 45 degrees apart, none overlapping', () => {
+    expect(ALL_SITES).toHaveLength(9); expect(MY_SITE.cx).toBe(0);
+    expect(OSHI_SITES[0].cz).toBeLessThan(0); expect(OSHI_SITES[0].cx).toBeCloseTo(0, 6);
+    for (const a of ALL_SITES) for (const b of ALL_SITES) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R);
+  });
+  it('growth: 8 stages by the template thresholds 1-3-6-11-20-33-55-88, additive, one piece per stage', () => {
+    expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 200].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+    expect(GROWTH_PIECES).toHaveLength(9);
+    for (let s = 1; s <= 8; s++) { expect(PIECES_AT[s].length).toBe(PIECES_AT[s - 1].length + 1); expect(PIECES_AT[s].slice(0, s)).toEqual(PIECES_AT[s - 1]); }
+    expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true);
+  });
+  it('closed everywhere: registry, area and planet config', () => {
+    expect(REGISTRY.pluto).toMatchObject({ available: false, scene: 'pluto', server: 'closed', coreProvider: false, ride: 'sled' });
+    expect(REGISTRY.pluto.entry).toEqual({ route: '/pluto', area: 'plutoLibrary' }); expect(REGISTRY.pluto.sky).toBeNull(); expect(REGISTRY.pluto.rocket.destination).toBe('never');
+    expect(PLANETS.pluto.available).toBe(false); expect(newWorldArea('plutoLibrary')).toBe(false); expect(newWorldArea('plutoLibrary', { master: true })).toBe(false);
+  });
+  it('the shelf is 8 x 11 = the 88 cap', () => { expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap); expect(SHELF.cap).toBe(88); });
+});
+
+describe('pluto terrain', () => {
+  it('floors are flat inside floorR, the rim is level with the plain, a glade is lower than its rim', () => {
+    for (const s of ALL_SITES) { expect(dipOf(s, 0)).toBe(-s.depth); expect(dipOf(s, s.floorR)).toBe(-s.depth); expect(dipOf(s, s.R)).toBe(0); expect(dipOf(s, s.R + 5)).toBe(0); expect(groundHeight(s.cx, s.cz)).toBeCloseTo(-s.depth, 6); expect(groundHeight(s.cx + 1, s.cz)).toBeCloseTo(-s.depth, 6); }
+  });
+  it('the plain is gently drifted, never more than 0.4 from flat', () => { for (let x = -120; x <= 120; x += 13) for (let z = -120; z <= 120; z += 17) if (!siteAt(x, z)) expect(Math.abs(groundHeight(x, z))).toBeLessThan(0.4); });
+  it('siteAt finds the glade a point is in', () => { expect(siteAt(1, 1)?.id).toBe('my'); expect(siteAt(START.x, START.z)).toBeNull(); expect(siteAt(OSHI_SITES[2].cx, OSHI_SITES[2].cz)?.id).toBe('oshi-mystery'); });
+});
+
+describe('pluto ride', () => {
+  it('rides to a target at most cruise speed and a capped turn rate, then brakes to a stop', () => {
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, 30, 40);
+    let maxV = 0, maxW = 0; for (let i = 0; i < 30 * 12; i++) { stepRide(r, 1 / 30, { stage: 8 }); maxV = Math.max(maxV, r.speed); maxW = Math.max(maxW, Math.abs(r.yawRate)); }
+    expect(maxV).toBeLessThanOrEqual(MOVE.cruise + 1e-6); expect(maxW).toBeLessThanOrEqual(MOVE.turnRate + 1e-3); expect(r.mode).toBe('ride'); expect(r.speed).toBeLessThan(0.05); expect(Math.hypot(r.x - 30, r.z - 40)).toBeLessThan(3);
+  });
+  it('an oshi place: rim -> dismount -> walk -> nook (sits at the bench), leave -> mount -> ride', () => {
+    const s = OSHI_SITES[0]; const r = createRide(s.cx, s.cz + s.R + 8, Math.PI); setTarget(r, s.cx, s.cz); const seen = new Set<string>();
+    for (let i = 0; i < 30 * 20 && r.mode !== 'nook'; i++) { stepRide(r, 1 / 30, { stage: 0 }); seen.add(r.mode); }
+    expect(r.mode).toBe('nook'); expect(seen.has('dismount')).toBe(true); expect(seen.has('walk')).toBe(true); expect(r.site).toBe(s.id);
+    expect(Math.hypot(r.x - (s.cx + NOOK.bench.x), r.z - (s.cz + NOOK.bench.z))).toBeLessThan(0.4);
+    leave(r); run(r, 2); expect(r.mode).toBe('ride'); expect(r.sledK).toBe(1); expect(r.site).toBeNull();
+  });
+  it('My Library: no door before stage 2 (the rider rides through), a door from stage 2 (walks to it, doorDone)', () => {
+    const a = createRide(0, 20, Math.PI); setTarget(a, 0, 0); run(a, 10, 1); expect(['ride']).toContain(a.mode); expect(a.doorDone).toBe(false);
+    const b = createRide(0, 20, Math.PI); setTarget(b, 0, 0); run(b, 14, 2); expect(b.mode).toBe('door'); expect(b.doorDone).toBe(true);
+    expect(Math.hypot(b.x - LIBRARY.doorStand.x, b.z - LIBRARY.doorStand.z)).toBeLessThan(0.4);
+  });
+  it('reduced motion halves the dismount beat', () => {
+    const mk = (reduced: boolean) => { const r = createRide(0, 20, Math.PI); r.speed = 3; r.mode = 'dismount'; r.site = 'my'; r.t = 0; let n = 0; while (r.mode === 'dismount' && n < 300) { stepRide(r, 1 / 60, { stage: 8, reduced }); n++; } return n; };
+    expect(mk(true)).toBeLessThan(mk(false));
+  });
+});
+
+describe('pluto snow', () => {
+  it('is deterministic, stays inside the box around the camera and falls (y decreases until it wraps)', () => {
+    expect(hash01(5, 1)).toBe(hash01(5, 1)); expect(hash01(5, 1)).not.toBe(hash01(6, 1));
+    for (let i = 0; i < 200; i++) { const p = flakeAt(i, 3.3, 10, -20); expect(p[0]).toBeGreaterThanOrEqual(10 - SNOW.box / 2 - 1e-6); expect(p[0]).toBeLessThanOrEqual(10 + SNOW.box / 2 + 1e-6); expect(p[1]).toBeGreaterThanOrEqual(0); expect(p[1]).toBeLessThanOrEqual(SNOW.height); }
+    const a = flakeAt(7, 1, 0, 0)[1], b = flakeAt(7, 1.2, 0, 0)[1]; expect(b < a || a - b > SNOW.height * 0.5).toBe(true);
+  });
+  it('calm mode has no sideways sway and falls slower', () => { const a = flakeAt(9, 0, 0, 0, true), b = flakeAt(9, 5, 0, 0, true); expect(b[0]).toBeCloseTo(a[0], 6); });
+});
+
+describe('pluto shelf', () => {
+  it('slots: 8 per row, index round-trips, a column is an angle on a cylinder', () => {
+    expect(slotOf(0)).toEqual({ col: 0, row: 0 }); expect(slotOf(87)).toEqual({ col: 7, row: 10 }); for (const n of [0, 9, 42, 87]) expect(indexOf(slotOf(n))).toBe(n); expect(colAngle(SHELF.cols)).toBeCloseTo(Math.PI * 2, 9);
+  });
+  it('the window draws only existing works, wraps around the cylinder, never passes the cap', () => {
+    const cells = windowCells(0, 0, 24); expect(cells.every((c) => c.n < 24)).toBe(true); expect(cells.some((c) => c.n === 7 && c.dc === -1)).toBe(true);
+    expect(windowCells(0, 0, 0)).toEqual([]); expect(Math.max(...windowCells(3, 9, 500).map((c) => c.n))).toBeLessThan(88);
+    expect(clampRow(99, 88)).toBe(8); expect(clampRow(-3, 88)).toBe(0); expect(clampRow(5, 8)).toBe(0);
+  });
+});
+
+describe('pluto reader and feed', () => {
+  const kv = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
+  it('paginates at the limits, breaks at a full stop, taste is two short lines', () => {
+    expect(paginate('')).toEqual([]); const long = '雪がふる。'.repeat(2000); expect(paginate(long).length).toBeLessThanOrEqual(100);
+    const p = paginate('あ'.repeat(300) + '。' + 'い'.repeat(300)); expect(p[0].endsWith('。')).toBe(true); expect(p.join('').length).toBe(601);
+    expect(tasteOf('一行目です\n二行目です\n三行目')).toEqual(['一行目です', '二行目です']); expect(tasteOf(null)).toEqual([]); expect(tasteOf('あ'.repeat(60))[0]).toHaveLength(22);
+    expect(withinLimits('a'.repeat(40_000), 100)).toBe(true); expect(withinLimits('a'.repeat(40_001), 1)).toBe(false); expect(withinLimits('a', 101)).toBe(false);
+  });
+  it('resume page is clamped and remembered per work; swipe turns only when mostly horizontal', () => {
+    const s = kv(); expect(loadPage(s, 'w1', 10)).toBe(0); savePage(s, 'w1', 4); expect(loadPage(s, 'w1', 10)).toBe(4); expect(loadPage(s, 'w1', 3)).toBe(2); expect(loadPage(s, 'w2', 10)).toBe(0);
+    expect(swipeTurn(-80, 5)).toBe(1); expect(swipeTurn(80, 5)).toBe(-1); expect(swipeTurn(-30, 0)).toBe(0); expect(swipeTurn(-80, 80)).toBe(0);
+  });
+  it('the fake feed: own past newest first capped at 88, shelves per genre, keep is idempotent, empty mode', async () => {
+    const past = fakePast(120); expect(past).toHaveLength(88); for (let i = 1; i < past.length; i++) expect(past[i].postedAt).toBeLessThan(past[i - 1].postedAt);
+    const src = fakeSource({ past: 5 }); expect(await src.ownPast()).toHaveLength(5); const sh = await src.shelf('horror', 20); expect(sh).toHaveLength(8); expect(sh.every((b) => b.genre === 'horror')).toBe(true);
+    await src.keep('a'); await src.keep('a'); expect(src.kept).toEqual(['a']); const e = fakeSource({ empty: true }); expect(await e.ownPast()).toEqual([]); expect(await e.shelf('poem', 4)).toEqual([]);
+  });
+});
+
+describe('pluto plaza of flying books', () => {
+  it('books float on two rings round My Library, newest innermost, capped, still in calm mode', async () => {
+    const books = await fakeSource().around(30); expect(aroundCapacity()).toBe(14);
+    const a = placeAround(books, 0, 99); expect(a).toHaveLength(14); expect(a[0].book.id).toBe(books[0].id);
+    for (const f of a) { const d = Math.hypot(f.x - MY_SITE.cx, f.z - MY_SITE.cz); expect(d).toBeGreaterThanOrEqual(AROUND.rings[0].r - 1e-6); expect(d).toBeLessThan(MY_SITE.R); }
+    expect(placeAround(books, 0, 3)).toHaveLength(3); expect(placeAround([], 0, 9)).toEqual([]);
+    const c0 = placeAround(books, 0, 14, true), c1 = placeAround(books, 50, 14, true); expect(c1[2].x).toBeCloseTo(c0[2].x, 9); expect(c1[2].y).toBeCloseTo(c0[2].y, 9);
+    const m0 = placeAround(books, 0, 14), m1 = placeAround(books, 5, 14); expect(m1[0].x).not.toBeCloseTo(m0[0].x, 3);
+  });
+});
+
+describe('pluto tier', () => {
+  it('picks a tier from the query or the device and scales the knobs down', () => {
+    expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '', cores: 4 })).toBe('mid'); expect(tierOf({ search: '' })).toBe('high');
+    expect(plutoSettings('high').flakes).toBeGreaterThan(plutoSettings('mid').flakes); expect(plutoSettings('mid').flakes).toBeGreaterThan(plutoSettings('low').flakes); expect(plutoSettings('low').maxDpr).toBe(1);
+  });
+});
