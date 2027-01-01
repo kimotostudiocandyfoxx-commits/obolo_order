@@ -43,7 +43,7 @@ function dunes(tx?: SaturnTextures): THREE.Mesh {
     const far = Math.min(1, Math.max(0, (Math.hypot(x, z) - 70) / 140)); const sw = Math.sin(x * 0.045 + 1.3) * Math.cos(z * 0.037) * 1.5 + Math.sin(x * 0.09 + z * 0.07) * 0.6; p.setY(i, sw * flat * (0.4 + far * 1.4) - 0.02);
     c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.03 + z * 0.02) * flat).lerp(d, far * 0.5); if (tx) c.lerp(WHITE, 0.62); /* the painted sand carries the colour; the vertex colour only adds the lilac dusk far away */ cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b;
   }
-  g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tx ? tx.sandA : sandTexture() }); if (tx) { /* the painted sand tile (8 u per tile) + a second, low-frequency sand layer that breaks the repetition (macro variation) */ tx.sandA.repeat.set(55, 55); tx.sandB.repeat.set(1, 1); mat.onBeforeCompile = (sh) => { sh.uniforms.macro = { value: tx.sandB }; sh.fragmentShader = 'uniform sampler2D macro;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 mc = texture2D(macro, vMapUv * 0.127).rgb; diffuseColor.rgb *= mix(vec3(1.0), mc * 1.18, 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.91, 0.76), 0.28);'); }; bend(mat, 'dunesA'); mat.userData.bent = true; } const m = new THREE.Mesh(g, mat); m.name = 'dunes'; return m;
+  g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tx ? tx.sandA : sandTexture() }); if (tx) { /* the painted sand tile (8 u per tile) + a second, low-frequency sand layer that breaks the repetition (macro variation) */ tx.sandA.repeat.set(55, 55); tx.sandB.repeat.set(1, 1); mat.onBeforeCompile = (sh) => { sh.uniforms.macro = { value: tx.sandB }; sh.fragmentShader = 'uniform sampler2D macro;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 mc = texture2D(macro, vMapUv * 0.127).rgb; diffuseColor.rgb *= mix(vec3(1.0), mc * 1.18, 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.93, 0.82), 0.6);'); }; bend(mat, 'dunesA'); mat.userData.bent = true; } const m = new THREE.Mesh(g, mat); m.name = 'dunes'; return m;
 }
 /** a SOFT candy mesa (the owner's S2 bottom-left direction): a smooth rounded lathe (gentle belly, rounded shoulder, domed top) with pastel horizontal bands baked into vertex colours (hard band edges through doubled profile rows). Pure: tested. Exports its triangle cost. */
 export const SOFT_MESA = { seg: 9, bands: ['#f6e7cf', '#f3b995', '#f7e7cf', '#cdb8e8', '#f7e7cf', '#bfe4cd', '#f7e7cf', '#f4c9c4'] as const, topColor: '#c9e6b4' };
@@ -77,8 +77,8 @@ export type ScatterSpot = { x: number; z: number; s: number };
 export function scatterPlan(): { mesas: ScatterSpot[]; cypress: ScatterSpot[]; bushes: ScatterSpot[] } {
   const mesas: ScatterSpot[] = [], cypress: ScatterSpot[] = [], bushes: ScatterSpot[] = [];
   const r1 = rng(11); while (mesas.length < 46) { const a = r1() * Math.PI * 2, d = 62 + r1() * 110, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.6 + r1() * 1.2, base = (14 + s * 14) * 1.2; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 12 + base) || nearBridge(x, z, 6 + base)) continue; if (z < 0 && Math.abs(x) < -z * 0.55 && d < 140) continue; mesas.push({ x, z, s }); }
-  const r2 = rng(12); while (cypress.length < 60) { const a = r2() * Math.PI * 2, d = 20 + r2() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6) || nearBridge(x, z, 2)) continue; cypress.push({ x, z, s: 0.7 + r2() * 0.9 }); }
-  const r3 = rng(13); while (bushes.length < 56) { const a = r3() * Math.PI * 2, d = 24 + r3() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 4) || nearBridge(x, z, 3)) continue; bushes.push({ x, z, s: 0.8 + r3() * 0.8 }); }
+  const r2 = rng(12); while (cypress.length < 60) { const a = r2() * Math.PI * 2, d = 20 + r2() * 90, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 6) || nearBridge(x, z, 2) || Math.hypot(x - SEAT.x, z - SEAT.z) < 22) continue; cypress.push({ x, z, s: 0.7 + r2() * 0.9 }); }
+  const r3 = rng(13); while (bushes.length < 56) { const a = r3() * Math.PI * 2, d = 24 + r3() * 80, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 4) || nearBridge(x, z, 3) || Math.hypot(x - SEAT.x, z - SEAT.z) < 12) continue; bushes.push({ x, z, s: 0.8 + r3() * 0.8 }); }
   return { mesas, cypress, bushes };
 }
 /** mesas + cypress: instanced, scattered outside the records */
@@ -140,7 +140,7 @@ const pennantGeo = (cx: number, cz: number, R: number, n: number, y: number, hue
 function bridgeParts(p: Plate, b: BridgeSpec, main: THREE.BufferGeometry[], ramp: THREE.BufferGeometry[]) {
   const T = (g: THREE.BufferGeometry) => { g.translate(p.cx, 0, p.cz); return g; }; const my = p.kind === 'my';
   const quad = (a: number[], bq: number[], c: number[], d: number[], hex: string) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...bq, ...c, ...d], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); return T(col(g, hex)); };
-  const c1 = '#f3e1b4', c2 = '#e9cd96', under = '#d9b377', side = '#e2b968'; const z0 = b.zDoor, z1 = b.zFoot, STEP = my ? 0.9 : 0.8, n = Math.ceil((z1 - z0) / STEP), zSplit = b.zRampTop; const th = b.thick;
+  const c1 = '#f3e1b4', c2 = '#e9cd96', under = '#f6e4bd', side = '#e2b968'; const z0 = b.zDoor, z1 = b.zFoot, STEP = my ? 0.9 : 0.8, n = Math.ceil((z1 - z0) / STEP), zSplit = b.zRampTop; const th = b.thick;
   for (let i = 0; i < n; i++) {
     const za = z0 + i * STEP, zb = Math.min(z1, za + STEP), ya = deckYAt(b, za), yb = deckYAt(b, zb), wa = halfWAt(b, za), wb = halfWAt(b, zb); const parts = za >= zSplit ? ramp : main;
     parts.push(quad([-wa, ya, za], [-wb, yb, zb], [wb, yb, zb], [wa, ya, za], i % 2 ? c1 : c2), quad([-wa, ya - th, za], [wa, ya - th, za], [wb, yb - th, zb], [-wb, yb - th, zb], under), quad([-wa, ya, za], [-wa, ya - th, za], [-wb, yb - th, zb], [-wb, yb, zb], side), quad([wb, yb, zb], [wb, yb - th, zb], [wa, ya - th, za], [wa, ya, za], side));
@@ -295,10 +295,15 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
       scene.add(hills);
     } catch (e) { console.warn('saturn: the candy hill / tree GLBs could not be loaded, keeping the procedural ones', e); }
   };
+  /** gentle drifting petals (a soft storybook detail, 1 draw): pastel dots that fall slowly round the camera */
+  const PET_N = 70; const petalPos = new Float32Array(PET_N * 3), petalCol = new Float32Array(PET_N * 3), petalSeed: number[] = []; { const pr = rng(41); const pal = ['#f9c6d6', '#cfc8e8', '#ffe9a6', '#c4ebdd', '#ffffff']; for (let i = 0; i < PET_N; i++) { petalSeed.push(pr(), pr(), pr()); const c = new THREE.Color(pal[i % pal.length]); petalCol.set([c.r, c.g, c.b], i * 3); } }
+  const petalGeo = new THREE.BufferGeometry(); petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3)); petalGeo.setAttribute('color', new THREE.BufferAttribute(petalCol, 3));
+  const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, map: blobTexture(), transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true, fog: false })); petals.name = 'petals'; petals.frustumCulled = false; scene.add(petals);
+  const updatePetals = (time: number, cx: number, cy: number, cz: number) => { for (let i = 0; i < PET_N; i++) { const [a, b, c] = [petalSeed[i * 3], petalSeed[i * 3 + 1], petalSeed[i * 3 + 2]]; const fall = (time * (0.35 + c * 0.3) + b * 20) % 20; petalPos[i * 3] = cx + (a - 0.5) * 70 + Math.sin(time * 0.4 + b * 20) * 1.6; petalPos[i * 3 + 1] = cy + 14 - fall; petalPos[i * 3 + 2] = cz + (b - 0.5) * 70 + Math.cos(time * 0.3 + a * 20) * 1.6; } petalGeo.attributes.position.needsUpdate = true; };
   const world: World = {
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
-      updateTrees(cam.position.x, cam.position.z);
+      updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z);
       { const sm = o.t * o.t * (3 - 2 * o.t); const m = rd.rampMat; m.opacity = 1 - 0.82 * sm; m.depthWrite = m.opacity > 0.99; }
       if (o.focus) { cullCottages(o.focus.x, o.focus.z, o.t > 0.5); cullBridges(o.focus.x, o.focus.z, o.t > 0.5); } updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
       laneBands.forEach((b, i) => { const u = i - 1; const k = o.onPlate ? Math.max(0, 1 - Math.abs(o.laneCur - u)) : 0; const mm = b.material as THREE.MeshBasicMaterial; mm.opacity += (0.2 * k - mm.opacity) * 0.2; b.visible = mm.opacity > 0.01; });
