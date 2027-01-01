@@ -21,7 +21,17 @@ function terrace(x: number, z: number): number {
   const a = Math.sin(x * 0.09 + 1.3) * Math.cos(z * 0.07 - 0.4) + 0.5 * Math.sin((x + z) * 0.16 + 2.1) + 0.25 * Math.sin(x * 0.31 - z * 0.27);
   let near = Infinity;
   for (const h of ALL_HALLS) near = Math.min(near, Math.hypot(x - h.cx, z - h.cz) - h.R);
-  return Math.max(0, 0.45 + 0.3 * a) * smooth((near - 3) / 12);
+  return Math.max(0, 0.45 + 0.3 * a) * smooth((near - 3) / 12) + lumpAt(x, z) * smooth((near - 1) / 6);
+}
+/**
+ * The MOKOMOKO lumps (owner 2027-01-01: the floor should feel like fluffy cotton-candy / whipped-cream cloud): rounded cumulus bumps on top of the terraces, a big lobe (about 9 units across, 0.5 high) and a small one (about 4 across, 0.16 high),
+ * each a soft dome (smoothstep of a product of sines, so the tops are round and the valleys are wide and flat). Pure; faded to 0 near every bowl rim by `terrace` so the bowls stay clean, and gone on the house terrace by the pad blend.
+ */
+export function lumpAt(x: number, z: number): number {
+  const dome = (t: number) => { const u = smooth((t + 0.15) / 1.0); return u * u; };
+  const big = dome(Math.sin(x * 0.34 + Math.sin(z * 0.21) * 1.4) * Math.sin(z * 0.31 + Math.sin(x * 0.19) * 1.2));
+  const small = dome(Math.sin(x * 0.83 + 1.1 + Math.sin(z * 0.6) * 0.9) * Math.sin(z * 0.79 - 0.7 + Math.sin(x * 0.55) * 0.8));
+  return 0.5 * big + 0.16 * small;
 }
 /** the world height of the flat terrace the house mushroom stands on (the bowl's height at its centre) */
 export const HOUSE_PAD_Y = ((): number => { const d = Math.hypot(HOUSE.x, HOUSE.z); return -bowlDepthAt(ALL_HALLS[0], d); })();

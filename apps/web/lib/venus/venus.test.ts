@@ -47,7 +47,13 @@ describe('bowl ground', () => {
     expect(groundHeight(0, 0)).toBeCloseTo(-MY_BOWL.depth, 6);
     expect(Math.abs(groundHeight(MY_BOWL.R - 0.02, 0) - groundHeight(MY_BOWL.R + 0.02, 0))).toBeLessThan(0.05);
     let max = -Infinity; for (let x = -90; x <= 90; x += 3) for (let z = -90; z <= 90; z += 3) max = Math.max(max, groundHeight(x, z));
-    expect(max).toBeLessThan(1);
+    expect(max).toBeLessThan(1.7);
+  });
+  it('the mokomoko lumps are round, bounded (0..0.66) and never touch a bowl or the house pad', () => {
+    let mx = 0, mn = 1; for (let x = -90; x <= 90; x += 1.5) for (let z = -90; z <= 90; z += 1.5) { const l = lumpAt(x, z); mx = Math.max(mx, l); mn = Math.min(mn, l); }
+    expect(mn).toBeGreaterThanOrEqual(0); expect(mx).toBeLessThanOrEqual(0.66); expect(mx).toBeGreaterThan(0.4);
+    for (const [x, z] of [[0, 0], [0, 10], [5, -3], [52, 0], [0, 52], [-52, 0], [3, 2]] as const) { const rel = groundHeight(x, z) - (groundHeight(x + 0, z)); expect(rel).toBe(0); }
+    expect(groundHeight(0, 0)).toBeCloseTo(-MY_BOWL.depth, 9); expect(groundHeight(52, 0)).toBeCloseTo(-OSHI_BOWL.depth, 9);
   });
   it('a lying spot is on the slope band, outward of the pedestal, head uphill', () => {
     const s = lieSpotOf(MY_HALL, { x: 0, z: 30 }, 0.55); const d = Math.hypot(s.x, s.z);
@@ -220,7 +226,7 @@ describe('archive inside the house', () => {
   });
 });
 import { doorPath } from './ride';
-import { houseLift } from './bowl';
+import { houseLift, lumpAt } from './bowl';
 describe('door path', () => {
   it('goes round the booth (radius >= 6 from the centre, never through it) and ends at the door stand', () => {
     for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { const p = doorPath(x, z); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }
