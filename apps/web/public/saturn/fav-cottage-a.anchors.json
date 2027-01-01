@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "unit": "1.0 = one rider figure height; cottage A (saturnTCA) is 1.9 tall",
+ "front": "+z",
+ "size": [
+  2.011,
+  1.9,
+  1.594
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.48
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "pivot": "centre of the body on y=0",
+ "budget": {
+  "tris": 2418,
+  "draws": 1
+ }
+}

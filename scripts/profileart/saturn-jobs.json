@@ -930,6 +930,22 @@
    "needsSplit": "saturnVQcyp3vC"
   },
   {
+   "id": "saturnT5b",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cypressC-front.jpg",
+    "scripts/profileart/saturn-refs/views/cypressC-side.jpg",
+    "scripts/profileart/saturn-refs/views/cypressC-back.jpg"
+   ],
+   "faceLimit": 8000,
+   "estYen": 46.5,
+   "note": "RE-ROLL of the gumdrop tree (owner: the 372-tri result was faceted and dull olive): same cypressC views, faceLimit 8000 so the crown lobes come out smooth; decimate to ~1.5-2k for the scene (saturn-process.mjs --tris 1800). split DONE (views/cypressC-*.jpg). Supersedes saturnT5 once it lands.",
+   "tier": "B",
+   "phase": 8,
+   "needsSplit": "saturnVQcyp3vC"
+  },
+  {
    "id": "saturnVQgrow1",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",

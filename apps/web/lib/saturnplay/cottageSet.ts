@@ -5,7 +5,7 @@ export type CottageVariant = (typeof COTTAGE_VARIANTS)[number];
 /** genre -> variant (sheet cell): a = mix3 TL (door right, one high window), b = mix3 TR (porch roof, two tall arched windows), c = mix3 BL (tilted dome, diagonal square windows), d = mix3 BR (low door, one big round window, bunting posts), e = mix4 TL (tall slim, stacked windows), f = mix4 TR (two annex domes), g = mix4 BL (spiral stair + balcony), h = mix4 BR (porch roof on posts + chimney horn) */
 export const COTTAGE_OF_GENRE: Record<GenreId, CottageVariant> = { food: 'h', pet: 'b', vent: 'c', retire: 'a', fan: 'f', game: 'g', murmur: 'e', voiceplay: 'd' };
 /** the variants whose GLB is shipped in public/saturn (`fav-cottage-<v>.glb` + `.anchors.json`); add a letter as each model lands. Empty = everything uses the shared fallback. */
-export const COTTAGE_AVAILABLE: readonly CottageVariant[] = [];
+export const COTTAGE_AVAILABLE: readonly CottageVariant[] = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
 export const cottagePropName = (v: CottageVariant) => `fav-cottage-${v}` as const;
 /** which plate indices (into a genre list) each loaded variant draws; everything else goes to the fallback group (key 'fallback') */
 export function cottageGroups(genres: readonly (GenreId | null)[], available: readonly CottageVariant[] = COTTAGE_AVAILABLE): Map<CottageVariant | 'fallback', number[]> {

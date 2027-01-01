@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "unit": "1.0 = one rider figure height; cottage E (saturnTCE) is 2.5 tall",
+ "front": "+z",
+ "size": [
+  1.845,
+  2.5,
+  1.43
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.43
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "pivot": "centre of the body on y=0",
+ "budget": {
+  "tris": 2480,
+  "draws": 1
+ }
+}
