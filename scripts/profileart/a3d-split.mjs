@@ -17,7 +17,8 @@ const meta = await sharp(sheet).metadata();
 const flat = await sharp(sheet).flatten({ background: '#fff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
 const colInk = new Uint8Array(meta.width); for (let y = 0; y < meta.height; y++) for (let x = 0; x < meta.width; x++) { const i = (y * meta.width + x) * 3; if (Math.min(flat.data[i], flat.data[i + 1], flat.data[i + 2]) < 236) colInk[x] = 1; }
 const cutNear = (c) => { let best = c, bd = 1e9; for (let x = 1; x < meta.width - 1; x++) { if (colInk[x]) continue; let a = x; while (a > 0 && !colInk[a - 1]) a--; let b = x; while (b < meta.width - 1 && !colInk[b + 1]) b++; const mid = (a + b) / 2, w = b - a; if (w < 6) continue; const d = Math.abs(mid - c) - w * 0.5; if (d < bd) { bd = d; best = Math.round(mid); } } return best; };
-const cuts = [0, cutNear(meta.width / 3), cutNear((2 * meta.width) / 3), meta.width]; console.log('cuts', cuts);
+const CUTS = (process.argv.find((x) => x.startsWith('--cuts=')) ?? '').slice(7).split(',').filter(Boolean).map(Number); // --cuts=573,986: explicit column cuts (a sheet whose side-view tail touches the back view has no empty column)
+const cuts = CUTS.length === 2 ? [0, ...CUTS, meta.width] : [0, cutNear(meta.width / 3), cutNear((2 * meta.width) / 3), meta.width]; console.log('cuts', cuts);
 mkdirSync('scripts/profileart/a3d-refs/views', { recursive: true });
 if (SELF) { const p0 = await sharp(sheet).extract({ left: cuts[0], top: 0, width: cuts[1] - cuts[0], height: meta.height }).flatten({ background: '#fff' }).toBuffer(); fb = await bbox(p0); console.log('own front bbox', fb); FH = 1280; fb = { ...fb, y0: 128 }; /* the figure is scaled to 1280 px tall, top line at 128, on the 1536 canvas (all three views) */ }
 for (const [name, idx] of [['side', +si], ['back', +bi], ...(WITHFRONT || SELF ? [['front', 0]] : [])]) {
