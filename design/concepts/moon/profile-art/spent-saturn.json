@@ -1,5 +1,5 @@
 {
- "yen": 893.8,
+ "yen": 940.3,
  "totalCapYen": 550,
  "perRunCapYen": 150,
  "entries": [
@@ -383,6 +383,12 @@
   },
   {
    "id": "saturnTCB",
+   "kind": "tripo",
+   "yen": 46.5,
+   "usd": 0.3
+  },
+  {
+   "id": "saturnTCC",
    "kind": "tripo",
    "yen": 46.5,
    "usd": 0.3
