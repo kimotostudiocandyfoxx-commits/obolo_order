@@ -1232,6 +1232,35 @@
    ],
    "estYen": 8.6,
    "note": "puff clump atlas, 9 sprites | cotton-candy pink direction (owner 2027-01-01)"
+  },
+  {
+   "id": "venusS2K",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE TURNAROUND SHEET for a 3D modeller of the CHOCOLATE-GLAZED DONUT DJ BOOTH of the FIRST reference picture (the big ring on the left of each panel, top-left panel: thick cocoa glaze with white drizzle and sprinkles, a wafer stick, a glazed donut ring topping is NOT part of it): a plump ring-shaped donut with an open middle, two turntables with pale records and a small brass mixer on the ring, a curved brass arch with a hanging dotted mesh microphone ball, two pink macaron speakers with cloth grilles, a tiny brass flag, a small cream stair at the front; the booth ALONE (no animal, no building): four views in a 2 by 2 grid: FRONT (stair facing the viewer), SIDE (facing left), BACK and TOP-DOWN, same scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm cream background, faint contact shadow only. Face-free. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg",
+    "@venusD4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "chocolate donut DJ booth 4-view for Tripo venusT12 (My Hall booth in the sweets direction; booth.glb of venusT5 is the round cream pedestal, not the donut). split prefix donutbooth: grid2 front,side,back,top"
+  },
+  {
+   "id": "venusT12",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/donutbooth-front.jpg",
+    "scripts/profileart/venus-refs/views/donutbooth-side.jpg",
+    "scripts/profileart/venus-refs/views/donutbooth-back.jpg"
+   ],
+   "note": "chocolate donut DJ booth (My Hall). Views = split of venusS2K: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2K.webp scripts/profileart/venus-refs/views/donutbooth grid2 front,side,back,top (commit first). One Tripo per run."
   }
  ]
 }

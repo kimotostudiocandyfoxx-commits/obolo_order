@@ -21,8 +21,18 @@ export const genreOf = (id: string) => VENUS_GENRES.find((g) => g.id === id) ?? 
 
 export type BowlSpec = { /** rim radius (the bowl ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** the flat pedestal radius at the centre (the booth stands on it) */ pedestalR: number };
 export const MY_BOWL: BowlSpec = { R: 22, depth: 3.6, pedestalR: 4.5 };
-export const OSHI_BOWL: BowlSpec = { R: 10, depth: 1.8, pedestalR: 2.2 };
+/** the 推しホール are DONUT rings (venusT6, about 24 wide): the bowl rim (R 13) lies just outside the ring so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
+export const OSHI_BOWL: BowlSpec = { R: 13, depth: 1.8, pedestalR: 2.2 };
 export const OSHI_RING_R = 52;
+/** the donut ring (world units): outer radius, the gate (stair) on the side facing My Hall, and the ring where the rider walks round outside it */
+export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 2.4 } as const;
+/** the 8 sweets buildings that stand beside the donut halls (sweets direction section 31): 4 Tripo bases x2, the second of each base retinted (null = its own colours) */
+export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | 'crepe'; tint: string | null }> = {
+  fan: { base: 'shop', tint: null }, sleep: { base: 'shop', tint: '#b9a6dd' }, love: { base: 'puff', tint: null }, late: { base: 'puff', tint: '#7c86c8' },
+  advice: { base: 'macaron', tint: null }, scary: { base: 'macaron', tint: '#c9a36a' }, chat: { base: 'crepe', tint: null }, study: { base: 'crepe', tint: '#6fb5d6' },
+};
+/** how far outward (away from My Hall) from a donut hall's centre its sweets building stands */
+export const SWEETS_OUT = 18.5;
 
 export type Hall = BowlSpec & { id: string; kind: HallKind; genre: VenusGenreId | null; cx: number; cz: number };
 export const MY_HALL: Hall = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_BOWL };
@@ -57,7 +67,7 @@ export const PIECES_AT: readonly (readonly GrowthPiece[])[] = GROWTH_PIECES.map(
  * The HALL MUSHROOM HOUSE (owner 2026-12-30: the mushroom must have a door, be enterable and show the past works inside; it grows with the stages; it stands BEHIND the booth): an enterable house mushroom on a small terrace on the bowl's
  * far (north, -z) slope, its arched door facing the booth (+z). Growth is additive, one piece per stage, with the same thresholds as the booth.
  */
-export const HOUSE = { x: 0, z: -12.5, /** the flat terrace under it (world units): flat inside padR, blends to the slope over blend */ padR: 4.2, blend: 6.5, /** the stem radius where the door stands */ stemR: 2.0, door: { x: 0, z: -10.5 }, doorStand: { x: 0.2, z: -10.0 }, doorR: 1.6, /** chosen design (2026-12-31): a curved stair with a brass rail climbs the right (+x) side of the stem to the door; the walk goes up its foot then two treads to the door. Stand-in waypoints until the GLB (venusT4) brings the real stair; the rider's y rises 0 -> stairRise over the last 2.6 units before the door (`houseLift` in bowl.ts; the GLB door sill is about 1.4 above the terrace; the flow itself is planar) */ stair: [{ x: 3.4, z: -8.6 }, { x: 2.0, z: -9.3 }] as readonly { x: number; z: number }[], stairRise: 1.4 } as const;
+export const HOUSE = { x: 0, z: -12.5, /** the flat terrace under it (world units): flat inside padR, blends to the slope over blend */ padR: 4.2, blend: 6.5, /** the stem radius where the door stands */ stemR: 2.0, door: { x: 0, z: -10.2 }, doorStand: { x: 0, z: -9.5 }, doorR: 1.6, /** chosen design (2026-12-31): a curved stair with a brass rail climbs the right (+x) side of the stem to the door; the walk goes up its foot then two treads to the door. Stand-in waypoints until the GLB (venusT4) brings the real stair; the rider's y rises 0 -> stairRise over the last 2.6 units before the door (`houseLift` in bowl.ts; the GLB door sill is about 1.4 above the terrace; the flow itself is planar) */ stair: [{ x: 2.6, z: -8.3 }, { x: 1.2, z: -8.9 }] as readonly { x: number; z: number }[], stairRise: 0.5 } as const;
 export const HOUSE_PIECES = ['bud', 'cap', 'door', 'windows', 'wideCap', 'annexL', 'annexR', 'antenna', 'balcony'] as const;
 export type HousePiece = (typeof HOUSE_PIECES)[number];
 export const HOUSE_AT: readonly (readonly HousePiece[])[] = HOUSE_PIECES.map((_, i) => HOUSE_PIECES.slice(0, i + 1));

@@ -1,5 +1,29 @@
 # VENUS-DESIGN-V2: 金星 (radio) on the new platform: clouds, a DJ booth, the My Hall bowl
 
+## STATUS (2027-01-01, end of the sweets integration) - read this first
+Venus is a **closed lab build** (`/lab/venus`): registry entry `venus` (`server: closed`, area `venusHall`, all closed); nothing is connected to production.
+
+**Done (in the scene, mid tier about 53-59k tris, 19-22 draws, iPhone portrait)**
+- World: cotton-candy cloud floor (venusF2 tile, round lumps, painted puff sprites venusF3 as yaw billboards, instanced, soft grow-in), painted sky (seam fixed), My Hall bowl R22, 8 donut 推しホール.
+- My Hall: ice-cream CONE TOWER (venusT7, GLB, enterable: door path, stair rise, interior room with a spiral archive of past programmes, drag to climb, player overlay) growing 0-8 (bud kit for 0-1, the tower scaled from stage 2); round cream DJ booth (booth.glb, venusT5) beside it.
+- 推しホール: donut rings (venusT6) with the bowl dip, stair gap facing My Hall, visitors walk round outside the ring, through the gate and lie in the hole; a sweets building beside each (4 Tripo bases shop / puff / macaron / crepe x2 tints, sections 31.2); the 3 nearest halls draw the real models, the others a 250-tri proxy.
+- Rider: the old cloud-bodied Bati (`venuscloud` mount), face and rider both +z, glasses on the eyes; radio player, hands-free Showtime, orb field, plaza crowd (fake feed), quality tiers.
+**In progress / rough**
+- Interior is a procedural stand-in (waffle walls, pink dome, flat discs; the Z4 / S2I concept is not built); the lying view shows the donut's cream glaze at the bottom but the ring wall and the scoop-sized discs are plain.
+- Donut ring: no collision (the gate is only the walk path, a free ride still passes through the ring); sweets buildings have no LOD below 3k (proxy only beyond the 3 nearest halls).
+- Growth of the oshi sweets (they are fixed); My Hall booth at stages 0-4 is still the old mushroom booth kit (the chosen donut booth needs venusS2K + venusT12).
+- Floor: the puff sprites are 72 mid / 110 high; venusF1 was the look reference only.
+**Missing before Venus could open (nothing of this is built)**
+- Server: `VENUS_ENABLED` flag (default off) + `PLANET_SERVER` release; radio work kind (`kindRules.radio`, `MAIN_MEDIA.radio`, `text`), genre list and `PATCH /v1/works/:id/genre`, migration (0026 was reserved: check the next free number), resume position table and routes, hall feed on the shared flying query; legal list L-V1..L-V7 reviewed (music rights, voice data).
+- Real data: friends / oshi crowd and orbs from the real feed (the lab uses a fake feed), `ownPast` from `GET /v1/me/works?state=posted`, oshi creator past works.
+- Rocket: landing and departure flow for Venus (registry `rocket` is `never`), sky list.
+- Pose lab: standing / lying / cloud-seat poses for the animal on the cloud Bati (stand-in bowl tune), the walking companion, Showtime pose.
+- Tests: venus e2e and Visual CI baselines for the new scene.
+**Needs an owner decision**
+- Chocolate donut booth as a real model (venusS2K 8.6 yen + venusT12 46.5 yen; ledger is 1072.28 of 1100, T12 needs the cap at about 1130) or keep the round cream booth.
+- Interior art: a paid pass from the S2I concept (model or painted panels), or keep the procedural waffle room.
+- Cone tower vs cream-puff tower is decided (cone); the 4 extra oshi shapes (parfait, cookie jar, teacup, lollipop) stay tint variants unless more Tripos are paid.
+
 Status: **DESIGN ONLY, 2026-12-30. No code, ¥0, no paid generation, nothing connected to production.** Venus is built behind switches like Saturn (closed server flag, closed web area, `available: false`).
 **Replaces** the 12/19 plan (`design/spec/planet-venus.md`, `planet-venus-owner-ja.md`, and the Venus parts of `PLANETS-SATURN-VENUS.md` §3.2). Where they disagree, this file wins; what it does not mention stays as in the old plan (frame = radio dial, 3 s sample rule, 60 min limit, resume, no live radio). Owner approved starting Venus on 2026-12-30.
 Companions: `PLANET-RECIPE-V2.md` (how a planet is built, three layers), `PLANET-AUDIT-V2.md`, `SATURN-DESIGN.md` (the sibling), `RIDER.md` (rider pose lab).
@@ -427,3 +451,9 @@ Ledger 743.93; cap 1000 leaves 256. Fitting plan about 200: S2H, S2A, S2B, S2I, 
 - Glasses: `GLASSES_TUNE.venuscloud` (ex 0.145, ey 0.57, er 0.04, scale 0.78) sits on the sculpted eyes.
 - Robe patches seen in the comparison: they remain with the seated skin off, so they are not the mount; they look like block artefacts of the animal material's region-weight textures (avatar lane asset), seen on every rider at close zoom; not changed here.
 - Open: a walking-companion pose tune (the Bati is the small trailing cloud on foot), pose lab for the seated rider (bowl tune stand-in), and the cotton-candy tint stays off by owner preference.
+
+## 34. Sweets GLBs integrated (2027-01-01)
+- Files `apps/web/public/venus/{cone,shop,puff,macaron,crepe}.glb` (each about 2.9-3.0k tris, yaw -90 deg puts the door on +z for all five), `components/venus/sweets.ts` (donut ring + sweets building per hall, near/far swap by camera distance: `NEAR_HALLS` high 4, mid 3, low 0), `tintedSet` in glb.ts (pale pixels take the genre tint). Config: `OSHI_BOWL` R 13 (the ring is 24 wide, the bowl rim lies just outside), `DONUT`, `OSHI_SWEETS`, `SWEETS_OUT` 18.5, `oshiPath` (ride.ts, tested).
+- Cone tower as the HOUSE: door (0,-10.2), stand (0,-9.5), three steps (rise 0.5); scale 0.4 at stage 2 to 1.0 at stage 8 (`GLB_FROM.house` 2).
+- Floor art: `ground.webp` = venusF2 tiled (edge difference 3.4 / 3.9), `puffs.webp` = venusF3 cut to alpha by `scripts/profileart/venus-puffs.mjs`.
+- Jobs added: venusS2K (chocolate donut booth 4-view) and venusT12 (its Tripo).

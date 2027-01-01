@@ -6,12 +6,18 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'house' | 'booth' | 'donut';
+export type GlbKind = 'house' | 'booth' | 'donut' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   house: { url: '/venus/house.glb', height: 7.2, yaw: -Math.PI / 2 },
   booth: { url: '/venus/booth.glb', height: 3.2, yaw: -Math.PI / 2 },
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
+  /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
+  cone: { url: '/venus/cone.glb', height: 9.0, yaw: -Math.PI / 2 },
+  shop: { url: '/venus/shop.glb', height: 5.2, yaw: -Math.PI / 2 },
+  puff: { url: '/venus/puff.glb', height: 5.6, yaw: -Math.PI / 2 },
+  macaron: { url: '/venus/macaron.glb', height: 6.0, yaw: -Math.PI / 2 },
+  crepe: { url: '/venus/crepe.glb', height: 4.4, yaw: -Math.PI / 2 },
 };
 export type VenusGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
 const cache = new Map<GlbKind, Promise<VenusGlb>>();
@@ -35,18 +41,27 @@ export function loadVenusGlb(kind: GlbKind): Promise<VenusGlb> {
 }
 export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map });
 
-/** the donut halls: one InstancedMesh, the pale icing (low saturation, high luma) takes the hall's tint, the dough and the brass keep their colours */
-export function donutHalls(glb: VenusGlb, at: readonly { x: number; y: number; z: number; hex: string; yaw: number }[]): THREE.InstancedMesh {
+/** an InstancedMesh of one GLB whose pale pixels (low saturation, high luma: icing, cream, macaron filling) take a per-instance tint; `fill` packs the given instances at the front and sets `count` (so only the near ones are drawn) */
+export type TintedSet = { mesh: THREE.InstancedMesh; fill(items: readonly { x: number; y: number; z: number; yaw: number; tint: string | null; scale?: number }[]): void; dispose(): void };
+export function tintedSet(glb: VenusGlb, capacity: number, name: string): TintedSet {
   const mat = new THREE.MeshBasicMaterial({ map: glb.map });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
       { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
-        float sat = (mx - mn) / max(mx, 0.001); float icing = smoothstep(0.55, 0.75, lu) * (1.0 - smoothstep(0.16, 0.34, sat));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vTint * 1.18, icing); }`);
+        float sat = (mx - mn) / max(mx, 0.001); float pale = smoothstep(0.5, 0.72, lu) * (1.0 - smoothstep(0.16, 0.36, sat));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vTint * 1.18, pale); }`);
   };
-  const im = new THREE.InstancedMesh(glb.geometry, mat, at.length); im.name = 'donutHalls'; im.frustumCulled = false;
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
-  at.forEach((a, i) => { q.setFromEuler(e.set(0, a.yaw, 0)); m.compose(new THREE.Vector3(a.x, a.y, a.z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(a.hex).lerp(new THREE.Color('#ffffff'), 0.35)); });
-  im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; return im;
+  const im = new THREE.InstancedMesh(glb.geometry, mat, capacity); im.name = name; im.frustumCulled = false; im.count = 0;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), p = new THREE.Vector3(), sc = new THREE.Vector3(); const white = new THREE.Color('#ffffff');
+  for (let i = 0; i < capacity; i++) im.setColorAt(i, white);
+  return {
+    mesh: im,
+    fill(items) {
+      const n = Math.min(capacity, items.length);
+      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.35) : white); }
+      im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    },
+    dispose() { mat.dispose(); },
+  };
 }

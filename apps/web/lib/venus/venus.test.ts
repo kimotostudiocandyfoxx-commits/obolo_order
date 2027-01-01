@@ -16,7 +16,7 @@ describe('venus config', () => {
     expect(new Set(VENUS_GENRES.map((g) => g.hex)).size).toBe(8);
   });
   it('the small halls are bowls too (radius 10, depth 1.8) on a ring that clears My Hall and each other', () => {
-    expect(OSHI_BOWL).toMatchObject({ R: 10, depth: 1.8 }); expect(MY_BOWL).toMatchObject({ R: 22, depth: 3.6 });
+    expect(OSHI_BOWL).toMatchObject({ R: 13, depth: 1.8 }); expect(MY_BOWL).toMatchObject({ R: 22, depth: 3.6 });
     for (const a of ALL_HALLS) for (const b of ALL_HALLS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R + 6);
   });
   it('the start is outside every bowl; growth thresholds are the template ones', () => {
@@ -243,5 +243,22 @@ describe('venus cloud Bati mount (lib/rider form venuscloud)', () => {
     expect(mountFaceDir([0, 1])[0]).toBeCloseTo(-1, 9); // the model's +z (its side) ends on the mount's -x
     expect(MOUNT_TUNE.venuscloud.faceYaw).toBe(0); expect(MOUNT_TUNE.venuscloud.height).toBeGreaterThan(0.8); expect(VENUS_CLOUD.length).toBeGreaterThan(1); expect(GLASSES_TUNE.venuscloud.ey).toBeGreaterThan(0.2); expect(GLASSES_TUNE.venuscloud.scale ?? 1).toBeGreaterThanOrEqual(1); /* the lenses must cover the sculpted eyes (owner 2027-01-01) */
     expect(REGISTRY.venus.ride).toBe('venuscloud');
+  });
+});
+
+import { oshiPath } from './ride';
+import { DONUT, OSHI_SWEETS, SWEETS_OUT } from './config';
+describe('donut halls (oshi): the ring is entered by the gate only', () => {
+  it('oshiPath walks round outside the ring, through the gate facing My Hall, into the hole; never through the wall', () => {
+    for (const h of OSHI_HALLS) for (const a0 of [0, 1.3, 2.6, -2.2, 3.1]) {
+      const x = h.cx + Math.sin(a0) * (h.R - 0.3), z = h.cz + Math.cos(a0) * (h.R - 0.3); const p = oshiPath(h, x, z); expect(p.length).toBeGreaterThan(2);
+      const gate = { x: h.cx + Math.sin(Math.atan2(-h.cx, -h.cz)) * DONUT.gateR, z: h.cz + Math.cos(Math.atan2(-h.cx, -h.cz)) * DONUT.gateR }; expect(p.some((q) => Math.hypot(q.x - gate.x, q.z - gate.z) < 1e-6)).toBe(true);
+      for (const q of p.slice(0, -2)) expect(Math.hypot(q.x - h.cx, q.z - h.cz)).toBeGreaterThanOrEqual(DONUT.gateR - 1e-6);
+      const last = p[p.length - 1]; expect(Math.hypot(last.x - h.cx, last.z - h.cz)).toBeLessThan(DONUT.innerR);
+    }
+  });
+  it('every genre has a sweets building (4 bases x2) and it stands outside the bowl', () => {
+    expect(Object.keys(OSHI_SWEETS).sort()).toEqual(VENUS_GENRES.map((g) => g.id).sort()); const n: Record<string, number> = {}; for (const v of Object.values(OSHI_SWEETS)) n[v.base] = (n[v.base] ?? 0) + 1; expect(Object.values(n)).toEqual([2, 2, 2, 2]);
+    expect(SWEETS_OUT).toBeGreaterThan(OSHI_BOWL.R + 3); expect(OSHI_HALLS.every((h) => Math.hypot(h.cx, h.cz) + SWEETS_OUT < 52 + 30)).toBe(true);
   });
 });
