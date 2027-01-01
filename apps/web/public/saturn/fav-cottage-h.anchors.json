@@ -1,0 +1,24 @@
+{
+ "version": 1,
+ "unit": "1.0 = one rider figure height; cottage H (saturnTCH) is 1.7 tall",
+ "front": "+z",
+ "size": [
+  1.861,
+  1.7,
+  1.7
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.51
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "pivot": "centre of the body on y=0",
+ "budget": {
+  "tris": 2418,
+  "draws": 1
+ }
+}

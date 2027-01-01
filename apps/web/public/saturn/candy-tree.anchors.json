@@ -1,1 +1,23 @@
-{"version":1,"unit":"height 1.0; a gumdrop flowering tree (saturnT5 from saturnVQcyp3vC), trunk base on y=0, centred","front":"+z","size":[0.598,1,0.669],"door":{"pos":[0,0,0],"width":0,"height":0},"budget":{"tris":372,"draws":1}}
+{
+ "version": 1,
+ "unit": "height 1.0; the gumdrop flowering tree re-roll (saturnT5b from saturnVQcyp3vC), base on y=0",
+ "front": "+z",
+ "size": [
+  0.589,
+  1,
+  0.709
+ ],
+ "door": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "width": 0,
+  "height": 0
+ },
+ "budget": {
+  "tris": 800,
+  "draws": 1
+ }
+}

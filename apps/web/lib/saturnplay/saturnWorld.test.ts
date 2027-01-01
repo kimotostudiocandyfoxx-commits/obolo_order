@@ -14,7 +14,7 @@ describe('Saturn world scatter (mesas, cypress, bushes): nothing overlaps a reco
     for (const t of plan.cypress) { for (const p of ALL_PLATES) expect(Math.hypot(t.x - p.cx, t.z - p.cz)).toBeGreaterThanOrEqual(p.R + 6 - 1e-6); expect(Math.hypot(t.x - SEAT.x, t.z - SEAT.z)).toBeGreaterThan(2); expect(Math.hypot(t.x - ARM.px, t.z - ARM.pz)).toBeGreaterThan(2); }
     for (const t of plan.bushes) { for (const p of ALL_PLATES) expect(Math.hypot(t.x - p.cx, t.z - p.cz)).toBeGreaterThanOrEqual(p.R + 4 - 1e-6); expect(Math.hypot(t.x - SEAT.x, t.z - SEAT.z)).toBeGreaterThan(2); }
   });
-  it('the scatter triangle cost stays small: 46 soft candy mesas + 60 cypress x 4 + 56 bushes x 4 planes <= 28k triangles, and every band edge keeps its two rows', () => { expect(46 * softMesaTris() + 60 * 4 + 56 * 4).toBeLessThan(28000); expect(SOFT_MESA_PROFILE.every((p, i, a) => i === 0 || p[1] > a[i - 1][1])).toBe(true); expect(SOFT_MESA_PROFILE[SOFT_MESA_PROFILE.length - 1][0]).toBe(0); expect(MY_PLATE.R).toBeGreaterThan(0); });
+  it('the scatter triangle cost stays small: 46 soft candy mesas + 60 cypress x 4 + 56 bushes x 4 planes <= 20k triangles, and every band edge keeps its two rows', () => { expect(46 * softMesaTris() + 60 * 4 + 56 * 4).toBeLessThan(20000); expect(SOFT_MESA_PROFILE.every((p, i, a) => i === 0 || p[1] > a[i - 1][1])).toBe(true); expect(SOFT_MESA_PROFILE[SOFT_MESA_PROFILE.length - 1][0]).toBe(0); expect(MY_PLATE.R).toBeGreaterThan(0); });
 });
 describe('baked ambient occlusion', () => {
   it('darkens vertices near the ground, leaves high vertices alone, keeps colours in range', () => {

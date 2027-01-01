@@ -46,7 +46,7 @@ function dunes(tx?: SaturnTextures): THREE.Mesh {
   g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.computeVertexNormals(); const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: tx ? tx.sandA : sandTexture() }); if (tx) { /* the painted sand tile (8 u per tile) + a second, low-frequency sand layer that breaks the repetition (macro variation) */ tx.sandA.repeat.set(55, 55); tx.sandB.repeat.set(1, 1); mat.onBeforeCompile = (sh) => { sh.uniforms.macro = { value: tx.sandB }; sh.fragmentShader = 'uniform sampler2D macro;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n vec3 mc = texture2D(macro, vMapUv * 0.127).rgb; diffuseColor.rgb *= mix(vec3(1.0), mc * 1.18, 0.6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.99, 0.91, 0.76), 0.28);'); }; bend(mat, 'dunesA'); mat.userData.bent = true; } const m = new THREE.Mesh(g, mat); m.name = 'dunes'; return m;
 }
 /** a SOFT candy mesa (the owner's S2 bottom-left direction): a smooth rounded lathe (gentle belly, rounded shoulder, domed top) with pastel horizontal bands baked into vertex colours (hard band edges through doubled profile rows). Pure: tested. Exports its triangle cost. */
-export const SOFT_MESA = { seg: 14, bands: ['#f6e7cf', '#f3b995', '#f7e7cf', '#cdb8e8', '#f7e7cf', '#bfe4cd', '#f7e7cf', '#f4c9c4'] as const, topColor: '#c9e6b4' };
+export const SOFT_MESA = { seg: 9, bands: ['#f6e7cf', '#f3b995', '#f7e7cf', '#cdb8e8', '#f7e7cf', '#bfe4cd', '#f7e7cf', '#f4c9c4'] as const, topColor: '#c9e6b4' };
 export const SOFT_MESA_PROFILE: [number, number, number][] = (() => { /* [radius, y, band] ; a band edge is two rows 0.002 apart */
   const pts: [number, number, number][] = []; const edges = [0, 0.14, 0.30, 0.44, 0.58, 0.70, 0.80, 0.88];
   const R = (y: number) => y < 0.1 ? 1.0 - y * 0.2 : y < 0.8 ? 0.98 - (y - 0.1) * 0.26 : 0.8 - Math.pow((y - 0.8) / 0.2, 2) * 0.28;
@@ -100,6 +100,12 @@ function scatter(tx?: SaturnTextures): THREE.Object3D {
   const trees = new THREE.InstancedMesh(tree, lamb(), ts.length); ts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, 0, s.z), q.identity(), new THREE.Vector3(s.s, s.s, s.s)); trees.setMatrixAt(i, m); }); trees.name = 'cypress'; trees.frustumCulled = false; grp.add(trees); return grp;
 }
 
+/** the baked candy textures (Tripo) are pale and the hemisphere + sun light blows them out to near white: darken the base colour and lift the saturation so the pastel stripes read (display-referred app: plain multiply + a luminance mix) */
+function candyBoost(m: THREE.MeshLambertMaterial, k = 0.8, sat = 1.7) {
+  m.color.setScalar(k); const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n float cl = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(cl), diffuseColor.rgb, ${sat.toFixed(2)});`); };
+  if (!m.userData.bent) { bend(m, 'candy'); m.userData.bent = true; } /* its own program key (bendAll would give it the shared 'sat' key and reuse a program without the boost) */
+}
 /** the gramophone house (image C): honey-wood cabinet cottage, round arched door, round windows, turntable on top, scalloped brass flower horn on a neck. Merged vertex-coloured: 2 draws (body, brass). */
 export function gramophoneHouse(): THREE.Group {
   const grp = new THREE.Group(); grp.name = 'house'; const wood = '#e9c88f', stone = '#f2e6d0', brass = '#d6a94a', door = '#9a6a3c';
@@ -249,13 +255,13 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
       const groups = cottageGroups(OSHI_PLATES.map((p) => p.genre)); const made: { inst: THREE.InstancedMesh; ids: number[] }[] = [];
       for (const [k, ids] of groups) {
         let prop = c; if (k !== 'fallback') { try { prop = await loadProp(cottagePropName(k)); } catch { prop = c; } } if (gone) return;
-        if (k !== 'fallback') (prop.mesh.material as THREE.MeshLambertMaterial).color.setScalar(0.84); /* the baked candy textures are light: keep them from blowing out under the hemisphere + sun */
-        const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids });
+        if (k !== 'fallback') candyBoost(prop.mesh.material as THREE.MeshLambertMaterial);
+        const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); inst.count = 0; /* culled per frame by cullCottages (only the near ones draw) */ bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids }); scene.remove(cot); cottageGroupsLive = made;
       }
       cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter();
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
-  const TREE_NEAR_N = 24, TREE_NEAR_D = 70;
+  const TREE_NEAR_N = 10, TREE_NEAR_D = 55;
   let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
   const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
   /** sprite far / GLB near: re-pick the nearest trees when the camera moved 3 u (the explore cliff hides everything past its rim: same rule) */
@@ -271,6 +277,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     try {
       const [hill, tree] = await Promise.all([loadProp('candy-hill'), loadProp('candy-tree')]); if (gone) { hill.dispose(); tree.dispose(); return; }
       hill.mesh.geometry.computeVertexNormals(); tree.mesh.geometry.computeVertexNormals(); /* soften the Tripo facets */
+      candyBoost(hill.mesh.material as THREE.MeshLambertMaterial); candyBoost(tree.mesh.material as THREE.MeshLambertMaterial);
       const plan = scatterPlan(); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), r = rng(29);
       /* instances the procedural scatter (or the explore cliff) already hid (zero scale) stay hidden */
       const hiddenIn = (name: string) => { const o = scene.getObjectByName(name) as THREE.InstancedMesh | undefined; const out = new Set<number>(); if (o?.isInstancedMesh) { const t = new THREE.Matrix4(), p = new THREE.Vector3(), qx = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, t); t.decompose(p, qx, sc); if (sc.lengthSq() < 1e-9) out.add(i); } } return out; };
