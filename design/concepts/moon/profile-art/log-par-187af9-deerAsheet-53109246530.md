@@ -1,0 +1,3 @@
+- 2027-01-01T07:52 a3d: 1 job(s) to make: deerAsheet; estimate ¥9.5; run cap ¥80; ledger ¥938.2199999999999 (incl. in-flight); total cap ¥1310
+- 2027-01-01T07:53 a3d: deerAsheet: image ok ¥7.73 (cost field 0.049842) 1536x1024, 219848 bytes (ledger ¥7.73)
+- 2027-01-01T07:53 a3d: run done: ¥7.7; ledger ¥7.73 of ¥1310
