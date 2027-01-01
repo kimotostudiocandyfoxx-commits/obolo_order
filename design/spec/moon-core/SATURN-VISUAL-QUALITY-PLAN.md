@@ -392,3 +392,33 @@ Growth against explore's additive kit (`HALL_PIECES` = cottage, door, balcony-ho
 
 ### No-face rule for the Saturn house (owner 2026-12-31)
 The current cottage and mix1/mix2 read as a FACE (two round windows at one height flanking a centred door under a dome = eyes, mouth, hat). Rule for every house design, the hall growth pieces and the cottage 3D: never a mirrored pair of windows beside a centred door; windows at different heights or a single window, door off-centre or under a porch roof, nothing eye / nose / mouth-like. Hall pieces (annex-left/right, balcony, lamp-posts) must be placed asymmetrically too (different heights / sizes). Sheets saturnVQmix3 and saturnVQmix4 explore face-free layouts; the 3-view, saturnT6 (cottage) and saturnT11 (hall) follow the pick.
+
+## The 8 favourite cottages = 8 face-free candy houses (owner 2026-12-31)
+
+Assignment (sheet cell -> genre record; every one asymmetric, no face layout; all candy-stripe gumdrop + honey-wood arched door + ribbed horn dome). Code: `lib/saturnplay/cottageSet.ts` (`COTTAGE_OF_GENRE`, test `cottageSet.test.ts`).
+| Variant | Sheet cell | Genre (record) | Why |
+|---|---|---|---|
+| A | mix3 TL: door off-centre right, one high round window | retire (リタイア) | calm, simplest |
+| B | mix3 TR: shingle porch roof, two tall arched windows at different heights | pet (ペット) | cosy porch |
+| C | mix3 BL: tilted dome, diagonal square windows | vent (ぐち) | askew, grumbly |
+| D | mix3 BR: low door, one big round window, bunting posts | voiceplay (声あそび) | festive, stage-like |
+| E | mix4 TL: tall slim, stacked windows of different sizes | murmur (ひとりごと) | lone tall tower |
+| F | mix4 TR: two annex domes at different heights | fan (推し活) | many rooms, friends |
+| G | mix4 BL: spiral stair + balcony | game (ゲーム) | playful climb |
+| H | mix4 BR: wide porch roof on posts + chimney horn | food (たべもの) | cafe / kitchen chimney |
+
+Jobs (all `phase 7`, approved, not run): images `saturnVQcot3vA..H` (3-view each, est ¥11, ref = its mix sheet + mesa3vD), Tripo `saturnTCA..H` (faceLimit 2500, est ¥46.5, each `needsSplit` with the command in its note, prefix `cotA..cotH`). `saturnVQcot1` (roof shingles) is superseded.
+
+Run lists (images MAX_YEN = 13 per image; Tripo 50 each):
+- P7a images: saturnVQcot3vA,saturnVQcot3vE,saturnVQcot3vF,saturnVQcot3vH (MAX_YEN 52, est 44), then split A,E,F,H (prefix cotA..), then P7b..e: saturnTCA, saturnTCE, saturnTCF, saturnTCH (50 each, est 46.5).
+- P7f images (full plan only): saturnVQcot3vB,saturnVQcot3vC,saturnVQcot3vD,saturnVQcot3vG (MAX_YEN 52, est 44), split, then saturnTCB, saturnTCC, saturnTCD, saturnTCG (50 each).
+
+Money (est, ledger ¥715.99 after mix1-4, cap 1150, room ¥434). Other pending Tier B (without cot1) = ¥422 est (T6, T7, T8, T9, T10, T11, grow1, house3v, kit3v, marks1, in1-3, gramo3v, orb1, wing3v, gate3v, ribbon1, sign1).
+| Plan | Cottage cost | Total if everything else also runs | Cap needed |
+|---|---|---|---|
+| 4 Tripo bases (A, E, F, H) + procedural variants for B (A + porch roof), C, D, G (base retint / mirror / width + procedural roof, bunting posts, stair) | 4 x 57.5 = ¥230 | 716 + 422 + 230 = ¥1,368 | about ¥1,400 |
+| 6 models (add G spiral stair and C tilted dome) | ¥345 | ¥1,483 | about ¥1,500 |
+| all 8 models | 8 x 57.5 = ¥460 (about ¥449 at real image cost) | ¥1,598 | about ¥1,650 |
+Inside the CURRENT cap (room ¥434): the 4-base cottage plan (230) + T11 hall (46.5) + T6 My Record house path is NOT affordable together with all of the rest; suggested priority: cottages 4-base, T11 hall, then T6/T9/T10 as room allows. Nothing is raised by me.
+
+Engine (done, zero art): `COTTAGE_AVAILABLE` (empty) lists the variants whose `fav-cottage-<v>.glb` + `.anchors.json` are shipped in `public/saturn`; `world.ts` `useGlb` builds one instanced mesh per loaded variant and one for everything else (shared `fav-cottage` fallback, then the procedural cottage); culling works per group; sign plates unchanged. Each variant GLB must be cleaned to the same footprint / door on +z as `fav-cottage` (COTTAGE_S scale) so nothing else moves.

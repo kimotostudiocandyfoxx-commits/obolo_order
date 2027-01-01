@@ -1051,7 +1051,7 @@
     1024
    ],
    "estYen": 11,
-   "note": "Tier B phase 4: cottage roof atlas (one cottage model + per-genre roof, 8 swatches) | candy-pastel realigned",
+   "note": "Tier B phase 4: cottage roof atlas (one cottage model + per-genre roof, 8 swatches) | candy-pastel realigned | SUPERSEDED by the candy cottages (roof shingles no longer needed); do not run",
    "tier": "B",
    "phase": 4
   },
@@ -1308,6 +1308,278 @@
    "note": "Tier B phase 6: course signboard atlas | candy-pastel realigned",
    "tier": "B",
    "phase": 6
+  },
+  {
+   "id": "saturnVQcot3vA",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: the door OFF-CENTRE on the right of the front and ONE single round cross-bar window up high on the left of the body, the dome centred. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage A: 3-view of the face-free candy cottage variant A (mix3 sheet) for Tripo saturnTCA",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCA",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotA-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotA-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotA-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage A, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vA: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vA.webp scripts/profileart/saturn-refs/views/cotA row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vA"
+  },
+  {
+   "id": "saturnVQcot3vB",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: a small wood-shingle porch roof over the door on the right of the front and two small tall arched windows at DIFFERENT heights on the upper left. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage B: 3-view of the face-free candy cottage variant B (mix3 sheet) for Tripo saturnTCB",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCB",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotB-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotB-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotB-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage B, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vB: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vB.webp scripts/profileart/saturn-refs/views/cotB row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vB"
+  },
+  {
+   "id": "saturnVQcot3vC",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: the ribbed dome shifted to one side like a tilted hat, a diagonal row of three small square cream-framed windows climbing up the left of the body, the door right of centre. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage C: 3-view of the face-free candy cottage variant C (mix3 sheet) for Tripo saturnTCC",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCC",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotC-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotC-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotC-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage C, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vC: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vC.webp scripts/profileart/saturn-refs/views/cotC row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vC"
+  },
+  {
+   "id": "saturnVQcot3vD",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: a small low door at the left of the front, one big round cross-bar window high on the right, a pastel bunting garland hung diagonally from the dome to a ball-top post at each side. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage D: 3-view of the face-free candy cottage variant D (mix3 sheet) for Tripo saturnTCD",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCD",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotD-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotD-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotD-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage D, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vD: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vD.webp scripts/profileart/saturn-refs/views/cotD row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vD"
+  },
+  {
+   "id": "saturnVQcot3vE",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: TALL and slim (about 1.7 times taller than wide), a column of three round windows of DIFFERENT sizes stacked up the left side, the door at the foot, a small bunting post at the left. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix4.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage E: 3-view of the face-free candy cottage variant E (mix4 sheet) for Tripo saturnTCE",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCE",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotE-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotE-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotE-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage E, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vE: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vE.webp scripts/profileart/saturn-refs/views/cotE row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vE"
+  },
+  {
+   "id": "saturnVQcot3vF",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: a main gumdrop body with the door and one round window, plus two small striped annex half-domes with their own small horn domes and round windows at DIFFERENT heights and sizes on the right side. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix4.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage F: 3-view of the face-free candy cottage variant F (mix4 sheet) for Tripo saturnTCF",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCF",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotF-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotF-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotF-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage F, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vF: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vF.webp scripts/profileart/saturn-refs/views/cotF row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vF"
+  },
+  {
+   "id": "saturnVQcot3vG",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: a cream spiral stair winding around the body up to a small round balcony with a short rail, one small arched window, the door at the foot on the left. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix4.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage G: 3-view of the face-free candy cottage variant G (mix4 sheet) for Tripo saturnTCG",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCG",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotG-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotG-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotG-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage G, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vG: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vG.webp scripts/profileart/saturn-refs/views/cotG row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vG"
+  },
+  {
+   "id": "saturnVQcot3vH",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE small storybook HOUSE: a plump smooth rounded gumdrop body painted with soft diagonal pastel stripes (peach, cream, mint, lilac, blush), a honey-wood arched plank door with a round brass knob and a cream stone arch frame, a ribbed honey-brass gramophone-horn dome as its roof, grass tufts with tiny flowers at the base and two small striped boulders, a low cream stone step. Layout: low and wide, a wood porch roof on two posts over an off-centre door, one round window on the left, a short brass trumpet chimney-horn beside the dome, bunting under the porch. The house must NOT look like a face or a creature (no mirrored pair of windows beside a centred door). Use the design of the matching house in the first reference picture. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnVQmix4.webp",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11,
+   "note": "Tier B phase 7 cottage H: 3-view of the face-free candy cottage variant H (mix4 sheet) for Tripo saturnTCH",
+   "tier": "B",
+   "phase": 7
+  },
+  {
+   "id": "saturnTCH",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/cotH-front.jpg",
+    "scripts/profileart/saturn-refs/views/cotH-side.jpg",
+    "scripts/profileart/saturn-refs/views/cotH-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "favourite cottage H, <= 2.5k tris, 1 material, door on +z | needs the split of saturnVQcot3vH: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQcot3vH.webp scripts/profileart/saturn-refs/views/cotH row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 7,
+   "needsSplit": "saturnVQcot3vH"
   }
  ]
 }

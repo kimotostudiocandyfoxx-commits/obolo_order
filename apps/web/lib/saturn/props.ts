@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { propMaterial } from './propMaterial';
 import { SATURN_BASE } from './trike';
 
-export type PropName = 'my-record-house' | 'fav-cottage';
+export type PropName = 'my-record-house' | 'fav-cottage' | `fav-cottage-${'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h'}`;
 type V3 = [number, number, number];
 export type PropAnchors = { version: 1; unit: string; front: '+z'; size: V3; door: { pos: V3; width: number; height: number }; horn?: { mouth: V3; radius: number }; stepOff?: V3; budget: { tris: number; draws: number } } & Record<string, unknown>;
 export type Prop = { root: THREE.Group; mesh: THREE.Mesh; anchors: PropAnchors; dispose(): void };

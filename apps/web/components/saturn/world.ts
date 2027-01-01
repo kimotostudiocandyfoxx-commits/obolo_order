@@ -7,6 +7,7 @@ import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, SEAT, MY_PLATE, OSHI_PLATES,
 import { laneRadius } from '@/lib/saturnplay/lanes';
 import { blobTexture, paintGrooveOverlay, paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
+import { cottageGroups, cottagePropName } from '@/lib/saturnplay/cottageSet';
 import { LABEL_OF_GENRE, SKY_SPAN, type SaturnTextures } from './saturnTextures';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 
@@ -233,18 +234,24 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const rd = buildBridges(); for (const pc of rd.pieces) scene.add(pc.deck, pc.ramp); scene.add(rd.arm);
   const bendAll = (root: THREE.Object3D) => root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !(o as THREE.Sprite).isSprite) for (const x of Array.isArray(m.material) ? m.material : [m.material]) if (!(x as THREE.ShaderMaterial).isShaderMaterial && !x.userData.bent) { x.userData.bent = true; /* a material shared by several meshes (the 9 bridges' deck / ramp) is patched ONCE: patching twice redefines uBend and the program is invalid, nothing draws (found 2026-12-30: the ramps never rendered) */ bend(x as THREE.Material, 'sat'); } });
   bendAll(scene); sky.traverse(() => undefined);
-  const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false; let cottageInst: THREE.InstancedMesh | null = null; let cottageMats: THREE.Matrix4[] = [];
+  const base = { hemi: hemi.color.clone(), sun: sun.color.clone() }; let glbState: 'glb' | 'placeholder' = 'placeholder'; let gone = false; let cottageGroupsLive: { inst: THREE.InstancedMesh; ids: number[] }[] = []; let cottageMats: THREE.Matrix4[] = [];
   /** triangle budget: the 8 cottages (3.1k tris each) are drawn only for the records near the look-at (sorted instances, `count`) */
   const cullBridges = (fx: number, fz: number, race: boolean) => { for (const pc of rd.pieces) { const near = Math.hypot(pc.cx - fx, pc.cz + BRIDGES[pc.plateId].zFoot * 0.5 - fz) < (race ? 20 : 30); pc.deck.visible = pc.ramp.visible = near; } };
-  const cullCottages = (fx: number, fz: number, race: boolean) => { if (!cottageInst) return; const order = OSHI_PLATES.map((p, i) => ({ i, d: Math.hypot(p.cx - fx, p.cz - fz) })).sort((a, b) => a.d - b.d); const lim = race ? 22 : 30; let n = 0; for (const o of order) if (o.d < lim) cottageInst.setMatrixAt(n++, cottageMats[o.i]); cottageInst.count = n; cottageInst.instanceMatrix.needsUpdate = true; };
+  const cullCottages = (fx: number, fz: number, race: boolean) => { if (!cottageGroupsLive.length) return; const lim = race ? 22 : 30; for (const gr of cottageGroupsLive) { const order = gr.ids.map((i) => ({ i, d: Math.hypot(OSHI_PLATES[i].cx - fx, OSHI_PLATES[i].cz - fz) })).sort((p, q) => p.d - q.d); let n = 0; for (const o of order) if (o.d < lim) gr.inst.setMatrixAt(n++, cottageMats[o.i]); gr.inst.count = n; gr.inst.instanceMatrix.needsUpdate = true; } };
   /** world units per prop unit (1 unit = one rider figure height there): the house is a doll house, the cottage a small mic house */
   const HOUSE_S = 3.7, COTTAGE_S = 1.55;
   const useGlb = async () => {
     try {
       const [h, c] = await Promise.all([loadProp('my-record-house'), loadProp('fav-cottage')]); if (gone) { h.dispose(); c.dispose(); return; }
       h.root.position.set(MY_PLATE.cx, BRIDGES.my.plinthTop - 0.14, MY_PLATE.cz); h.root.scale.setScalar(HOUSE_S); bendAll(h.root); scene.remove(house); scene.add(h.root); house.visible = false; house.userData.horn = new THREE.Object3D(); world.house = h.root;
-      const inst = new THREE.InstancedMesh(c.mesh.geometry, c.mesh.material as THREE.Material, OSHI_PLATES.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-      cottageInst = inst; cottageMats = OSHI_PLATES.map((p) => { const mm = new THREE.Matrix4(); q.identity(); mm.compose(new THREE.Vector3(p.cx, BRIDGES[p.id].plinthTop - 0.1, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); return mm; }); cottageMats.forEach((mm, i) => inst.setMatrixAt(i, mm)); void m; bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.remove(cot); scene.add(inst); glbState = 'glb';
+      /* the 8 cottages: one instanced mesh per LOADED per-genre variant (COTTAGE_AVAILABLE) + one for everything that falls back to the shared fav-cottage */
+      const q = new THREE.Quaternion(); cottageMats = OSHI_PLATES.map((p) => { const mm = new THREE.Matrix4(); q.identity(); mm.compose(new THREE.Vector3(p.cx, BRIDGES[p.id].plinthTop - 0.1, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); return mm; });
+      const groups = cottageGroups(OSHI_PLATES.map((p) => p.genre)); const made: { inst: THREE.InstancedMesh; ids: number[] }[] = [];
+      for (const [k, ids] of groups) {
+        let prop = c; if (k !== 'fallback') { try { prop = await loadProp(cottagePropName(k)); } catch { prop = c; } } if (gone) return;
+        const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids });
+      }
+      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb';
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   const world: World = {
