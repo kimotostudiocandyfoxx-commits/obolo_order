@@ -945,3 +945,6 @@
 - 2027-01-01T04:44 venus: 1 job(s) to make: venusT9; estimate ¥46.5; run cap ¥60; ledger ¥932.78; total cap ¥1100
 - 2027-01-01T04:46 venus: venusT9: tripo ok 1137248 bytes, cost $0.3 = ¥46.5 (ledger ¥979.28)
 - 2027-01-01T04:46 venus: run done: ¥46.5; ledger ¥979.28 of ¥1100
+- 2027-01-01T04:46 venus: 1 job(s) to make: venusT10; estimate ¥46.5; run cap ¥60; ledger ¥979.28; total cap ¥1100
+- 2027-01-01T04:48 venus: venusT10: tripo ok 1189732 bytes, cost $0.3 = ¥46.5 (ledger ¥1025.78)
+- 2027-01-01T04:48 venus: run done: ¥46.5; ledger ¥1025.78 of ¥1100
