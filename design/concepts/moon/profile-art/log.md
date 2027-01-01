@@ -933,3 +933,6 @@
 - 2027-01-01T02:44 venus: venusF2: image ok ¥10.92 (cost field 0.070469) 1024x1024, 264058 bytes (ledger ¥831.91)
 - 2027-01-01T02:45 venus: venusF3: image ok ¥7.87 (cost field 0.050782) 1536x1024, 209816 bytes (ledger ¥839.78)
 - 2027-01-01T02:45 venus: run done: ¥28.0; ledger ¥839.78 of ¥1100
+- 2027-01-01T02:46 saturn: 1 job(s) to make: saturnT5b; estimate ¥46.5; run cap ¥50; ledger ¥1172.8; total cap ¥1650
+- 2027-01-01T02:47 saturn: saturnT5b: tripo ok 1081324 bytes, cost $0.3 = ¥46.5 (ledger ¥1219.3)
+- 2027-01-01T02:47 saturn: run done: ¥46.5; ledger ¥1219.3 of ¥1650
