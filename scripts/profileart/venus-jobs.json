@@ -904,6 +904,87 @@
     "scripts/profileart/venus-refs/views/donut-back.jpg"
    ],
    "note": "base DONUT hall shared by all 8 推しホール (retinted per theme). Views = split of venusY1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusY1.webp scripts/profileart/venus-refs/views/donut grid2 front,side,back,top (commit first). One Tripo job per run."
+  },
+  {
+   "id": "venusDH1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR variants (2 by 2) of a My Hall made from a STANDING upright giant donut like a big wheel or portal: (1) the donut stands on its edge on a stone base, the entrance is the hole itself with a stair up into it and a round room glimpsed through; (2) an upright donut with a small arched door cut in the dough at the bottom of the ring and a spiral stair; (3) two upright donuts leaning together like an arch with a door between; (4) an upright glazed donut with a round balcony inside the hole reached by a curved stair, soft shelves of discs visible through the hole. The round DJ booth donut lies in front. The donut look is the sweet pastel donut of the reference pictures (golden-brown dough, glaze, sprinkles, brass details, macaron speakers). Each design is an ENTERABLE My Hall landmark: a visible DOOR or entrance, stairs, and hints that the inside holds shelves of past radio programmes, standing next to a round donut DJ booth (from the references) in the middle of a soft cloud bowl. Same scale in every variant, plain cream background. Face-free designs: nothing may look like a face (no pair of round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall as a STANDING donut, 4 variants"
+  },
+  {
+   "id": "venusDH2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR variants (2 by 2) of a My Hall made from a giant SIDEWAYS lying donut you walk into: (1) a tunnel entrance cut through the side of the dough with a small step and a brass handrail, round portholes in the glaze; (2) a hatch-like round door on top of the ring reached by steps up the side; (3) a donut half sunk into the cloud with an arched door and a glazed roof ring; (4) a big donut with a bite-shaped entrance. Windows are single small round brass-rimmed portholes spread apart (never a face). Inside is a hollow donut room with shelves of past works (hinted by a cutaway corner). The donut look is the sweet pastel donut of the reference pictures (golden-brown dough, glaze, sprinkles, brass details, macaron speakers). Each design is an ENTERABLE My Hall landmark: a visible DOOR or entrance, stairs, and hints that the inside holds shelves of past radio programmes, standing next to a round donut DJ booth (from the references) in the middle of a soft cloud bowl. Same scale in every variant, plain cream background. Face-free designs: nothing may look like a face (no pair of round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall as a SIDEWAYS lying donut, 4 variants"
+  },
+  {
+   "id": "venusDH3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR variants (2 by 2) of a donut-related BUILDING standing beside the round donut DJ booth: (1) a donut shop house with a striped awning and a round door; (2) a giant cream-puff / cake house with a cream-swirl roof and an arched door; (3) an ice-cream cone tower house with a scoop roof and a spiral stair; (4) a macaron and cookie house with a cookie door and stacked macaron storeys. Each with a door, stairs, a couple of small windows placed so they do not form a face, a brass flag, and a growth hint (a small sprout version beside it). The donut look is the sweet pastel donut of the reference pictures (golden-brown dough, glaze, sprinkles, brass details, macaron speakers). Each design is an ENTERABLE My Hall landmark: a visible DOOR or entrance, stairs, and hints that the inside holds shelves of past radio programmes, standing next to a round donut DJ booth (from the references) in the middle of a soft cloud bowl. Same scale in every variant, plain cream background. Face-free designs: nothing may look like a face (no pair of round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall building beside the donut booth, 4 variants (donut shop, cream puff, cone tower, macaron)"
+  },
+  {
+   "id": "venusDH4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape establishing painting of MY HALL as a DONUT-themed hall: a gentle round cloud bowl (shallow, about 44 metres across) with the round chocolate donut DJ booth in the middle (the fox inside the hole, as in the reference pictures) and beside it a standing giant glazed donut with an arched door and a stair as the enterable landmark, pastel bunting on poles around the rim, pearl radio orbs floating above at three heights, soft layered apricot and lilac cloud sky. Face-free designs: nothing may look like a face (no pair of round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5",
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "full scene for the best idea: donut My Hall (standing donut + booth)"
+  },
+  {
+   "id": "venusDH5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE portrait interior concept of a donut hall: seen from just inside the door, a round warm room inside the hollow of a giant donut, curved walls of golden dough with glaze streaks, a spiral shelf running round the inside holding rows of upright pearly discs and small glossy orbs with tiny blank date tags, brass lamps, round portholes letting in soft cream light, a round cloud rug. Calm, cosy, like a tiny museum of past radio programmes. Face-free designs: nothing may look like a face (no pair of round windows above a mouth-like door). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusD4",
+    "@venusD5"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "interior concept of a donut hall"
   }
  ]
 }
