@@ -5,8 +5,8 @@ import { capsFor, type QualityTier } from '@/lib/perf/qualityTier';
  * Pluto's use of the SHARED quality tier (lib/perf/qualityTier.ts): which tier to start in and the Pluto knobs per tier (snowflakes, pines, ground grid).
  *   ?tier=high|mid|low forces it; light mode (data saver, slow net, <= 2 GB, <= 3 cores) is 'low'; a small device (<= 4 cores / <= 4 GB) is 'mid'; the rest 'high'. Pure (inputs injected, tested).
  */
-export type PlutoTierSettings = { maxDpr: number; flakes: number; pines: number; /** ground grid cell size in world units (bigger = fewer triangles) */ groundStep: number };
-const KNOBS: Record<QualityTier, Omit<PlutoTierSettings, 'maxDpr'>> = { high: { flakes: 900, pines: 90, groundStep: 2.4 }, mid: { flakes: 600, pines: 60, groundStep: 3 }, low: { flakes: 300, pines: 30, groundStep: 4 } };
+export type PlutoTierSettings = { maxDpr: number; flakes: number; pines: number; /** floating friend / oshi books drawn at most */ books: number; /** ground grid cell size in world units (bigger = fewer triangles) */ groundStep: number };
+const KNOBS: Record<QualityTier, Omit<PlutoTierSettings, 'maxDpr'>> = { high: { flakes: 900, pines: 90, books: 14, groundStep: 2.4 }, mid: { flakes: 600, pines: 60, books: 10, groundStep: 3 }, low: { flakes: 300, pines: 30, books: 6, groundStep: 4 } };
 export const plutoSettings = (t: QualityTier): PlutoTierSettings => ({ maxDpr: capsFor(t).dpr, ...KNOBS[t] });
 export type TierInputs = LightInputs & { dpr?: number };
 export function tierOf(i: TierInputs): QualityTier {

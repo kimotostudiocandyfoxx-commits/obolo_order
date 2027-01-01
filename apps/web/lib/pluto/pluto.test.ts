@@ -9,6 +9,7 @@ import { flakeAt, hash01 } from './snow';
 import { clampRow, colAngle, indexOf, slotOf, windowCells } from './archive';
 import { loadPage, paginate, savePage, swipeTurn, tasteOf, withinLimits, type KV } from './reader';
 import { fakePast, fakeSource } from './fakeFeed';
+import { AROUND, aroundCapacity, placeAround } from './around';
 import { plutoSettings, tierOf } from './tier';
 
 const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < sec * hz; i++) stepRide(r, 1 / hz, { stage }); };
@@ -106,6 +107,17 @@ describe('pluto reader and feed', () => {
     const past = fakePast(120); expect(past).toHaveLength(88); for (let i = 1; i < past.length; i++) expect(past[i].postedAt).toBeLessThan(past[i - 1].postedAt);
     const src = fakeSource({ past: 5 }); expect(await src.ownPast()).toHaveLength(5); const sh = await src.shelf('horror', 20); expect(sh).toHaveLength(8); expect(sh.every((b) => b.genre === 'horror')).toBe(true);
     await src.keep('a'); await src.keep('a'); expect(src.kept).toEqual(['a']); const e = fakeSource({ empty: true }); expect(await e.ownPast()).toEqual([]); expect(await e.shelf('poem', 4)).toEqual([]);
+  });
+});
+
+describe('pluto plaza of flying books', () => {
+  it('books float on two rings round My Library, newest innermost, capped, still in calm mode', async () => {
+    const books = await fakeSource().around(30); expect(aroundCapacity()).toBe(14);
+    const a = placeAround(books, 0, 99); expect(a).toHaveLength(14); expect(a[0].book.id).toBe(books[0].id);
+    for (const f of a) { const d = Math.hypot(f.x - MY_SITE.cx, f.z - MY_SITE.cz); expect(d).toBeGreaterThanOrEqual(AROUND.rings[0].r - 1e-6); expect(d).toBeLessThan(MY_SITE.R); }
+    expect(placeAround(books, 0, 3)).toHaveLength(3); expect(placeAround([], 0, 9)).toEqual([]);
+    const c0 = placeAround(books, 0, 14, true), c1 = placeAround(books, 50, 14, true); expect(c1[2].x).toBeCloseTo(c0[2].x, 9); expect(c1[2].y).toBeCloseTo(c0[2].y, 9);
+    const m0 = placeAround(books, 0, 14), m1 = placeAround(books, 5, 14); expect(m1[0].x).not.toBeCloseTo(m0[0].x, 3);
   });
 });
 

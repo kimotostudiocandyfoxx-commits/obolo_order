@@ -21,6 +21,7 @@ export function fakeSource(o: { past?: number; empty?: boolean; now?: number } =
     kept,
     ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 24, now)),
     shelf: async (g, limit) => (o.empty ? [] : Array.from({ length: Math.min(limit, 8) }, (_, i) => book(i, g, false, now))),
+    around: async (limit) => (o.empty ? [] : Array.from({ length: limit }, (_, i) => book(i, PLUTO_GENRES[i % 8].id, false, now))),
     keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
   };
 }

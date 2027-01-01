@@ -13,6 +13,7 @@
   ],
   [
    "plutoW1",
+   "plutoW3",
    "plutoW2",
    "plutoH1",
    "plutoH2"
@@ -23,6 +24,10 @@
    "plutoG1",
    "plutoG2",
    "plutoS1"
+  ],
+  [
+   "plutoV3",
+   "plutoV4"
   ],
   [
    "plutoO1",
@@ -125,17 +130,33 @@
    "id": "plutoW1",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide landscape concept painting of the world of Pluto, the planet of books, in falling snow at a lilac-pink dusk seen from a high three-quarter angle: a gentle snowfield with rounded drifts and snowy pine trees, in the middle a snow-globe-like round glade with the player's tall book-stack tower library, around it a ring of eight small storybook cottages (open-book A-frame houses with blank ribbon bookmarks) on separate snow clearings connected by soft snowy paths with lantern posts, a frozen pond, a sled track. Calm, quiet, cosy. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide landscape concept painting of MY PLUTO, the planet of books, in falling snow at a lilac-pink dusk, seen from a high three-quarter angle. THE COMPOSITION: in the exact MIDDLE of a round snow-globe-like glade stands the big enterable MUSHROOM-SHAPED LIBRARY (a cream stem with round windows showing shelves of colourful book spines, an arched wooden door with snowy steps, a pink spotted cap with thick snow on top, a brass flag). Around it, inside the glade, many colourful books FLOAT and drift gently through the snowfall (friends' and favourites' new books), a few small cute animals on little snow sleds glide between them. Around the glade in a neat RING stand EIGHT smaller mushroom libraries, each on its own snow clearing in a different pastel colour, each with a small blank ribbon bookmark, joined by soft snowy paths with lantern posts. Snowy pines, a frozen pond, lilac-pink sky. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/snowTower.jpg",
-    "scripts/profileart/pluto-refs/bookland.jpg"
+    "scripts/profileart/pluto-refs/mushroomNooks.jpg",
+    "scripts/profileart/pluto-refs/snowTower.jpg"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "Run 2. World overview A (book tower + book cottages)."
+   "note": "Run 2. THE composition the owner described: mushroom My Library in the centre, floating 88 h books around it, ring of 8 oshi libraries."
+  },
+  {
+   "id": "plutoW3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE portrait concept painting for a phone screen of MY PLUTO seen from the sled start: in the middle distance the big enterable MUSHROOM-SHAPED LIBRARY in a round snowy glade (cream stem, round windows with book spines inside, arched door, snow-capped pink cap, brass flag), colourful books floating in the snowy air around it, and far behind it a ring of smaller pastel mushroom libraries on snow clearings, lantern posts along a snowy sled track in the foreground, lilac-pink sky with falling snow. The bottom third stays calm and empty. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/mushroomNooks.jpg",
+    "scripts/profileart/pluto-refs/snowTower.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "Run 2. Phone view of the same composition."
   },
   {
    "id": "plutoW2",
@@ -212,6 +233,36 @@
    ],
    "estYen": 8.6,
    "note": "Run 3. Ride view with an animal on the sled (shows seat, scale and pose for the rider mount)."
+  },
+  {
+   "id": "plutoV3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft snow base with a little falling snow, no labels, no numbers, same scale and same viewing angle for all (3 columns by 2 rows): six variants of an OWL-SHAPED BATI, a cute rideable vehicle shaped like a soft round snowy owl for a library planet: a big round fluffy pastel body (cream, lilac, blush pink or pale blue), small soft folded wings at the sides, two little ear tufts, a tiny beak, a plain friendly simple face (two round eyes and a small mouth), stubby feet, a little snow dusting on the head, a tiny ribbon bookmark or scarf. On the broad back of each, a small cute FOX with a cream scarf sits in a riding pose: two views per design are not needed, just alternate between a front view and a three-quarter view across the six. Vary the proportions: very round, slightly tall, wide-winged, tiny-winged, with a book-shaped saddle, with a round lantern on its head. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/snowTower.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Run 3b. Owl-shaped Bati x6 with the fox rider seated (owner wants to SEE an owl pattern)."
+  },
+  {
+   "id": "plutoV4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw one clean sheet on cream paper showing seven separate designs in a neat grid, each on its own small soft snow base with a little falling snow, no labels, no numbers, same scale and same viewing angle for all (4 columns by 2 rows, the last cell left empty): seven OTHER ideas for the snowy library planet's rideable Bati vehicle, each with a small cute fox rider seated on or in it: (1) a snow sled made from an open book cover with a ribbon tail, (2) a round snowball Bati, (3) a book-boat gliding on snow with a page sail, (4) a penguin-like round Bati, (5) a reindeer-like Bati with soft small antlers, (6) a paper-plane / book glider Bati with page wings, (7) a lantern balloon Bati with a basket. Each Bati has a plain friendly simple face, soft pastel colours, a dusting of snow. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/snowTower.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Run 3b. Other vehicle ideas for comparison (the snow sled, snowball, book-boat, penguin, reindeer, glider, lantern balloon)."
   },
   {
    "id": "plutoG1",
