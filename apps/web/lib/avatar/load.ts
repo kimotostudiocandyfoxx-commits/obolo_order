@@ -36,9 +36,13 @@ const texLoader = new THREE.TextureLoader();
 const loadTex = (url: string) => new Promise<THREE.Texture>((res, rej) => texLoader.load(url, res, undefined, rej));
 const protos = new Map<string, Promise<AnimalProto>>();
 
+/** A-pose source bodies (TPOSE-EXPERIMENT.md): files in public/animal3d-next/<animal>.*, used ONLY with ?animalnext=1 in the page url (production avatars are untouched until the owner approves) */
+export const ANIMAL3D_NEXT = new Set<string>(['wolf']);
+const nextBase = (animal: string, base: string) => (typeof location !== 'undefined' && /[?&]animalnext=1(&|$)/.test(location.search) && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
+
 /** the shared prototype of one animal (cached per base url + animal) */
-export function loadAnimalProto(animal: ProfileAnimalId, base: string = ANIMAL3D_BASE): Promise<AnimalProto> {
-  const k = `${base}|${animal}`; let p = protos.get(k);
+export function loadAnimalProto(animal: ProfileAnimalId, baseIn: string = ANIMAL3D_BASE): Promise<AnimalProto> {
+  const base = nextBase(animal, baseIn); const k = `${base}|${animal}`; let p = protos.get(k);
   if (!p) {
     p = (async () => {
       const [stats, looksMeta, gltf, maskA, maskB, maskC] = await Promise.all([
