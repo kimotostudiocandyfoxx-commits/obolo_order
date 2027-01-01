@@ -986,3 +986,6 @@
 - 2027-01-01T05:19 a3d: wolfTsheet: image ok ¥7.78 (cost field 0.050177) 1536x1024, 195924 bytes (ledger ¥804.78)
 - 2027-01-01T05:19 a3d: wolfAsheet: image ok ¥7.77 (cost field 0.050157) 1536x1024, 221762 bytes (ledger ¥812.55)
 - 2027-01-01T05:19 a3d: run done: ¥15.6; ledger ¥812.55 of ¥910
+- 2027-01-01T07:19 a3d: 1 job(s) to make: wolfAtripo; estimate ¥47.0; run cap ¥50; ledger ¥812.55; total cap ¥910
+- 2027-01-01T07:20 a3d: wolfAtripo: tripo ok 1424688 bytes, cost $0.3 = ¥46.5 (ledger ¥859.05)
+- 2027-01-01T07:20 a3d: run done: ¥46.5; ledger ¥859.05 of ¥910

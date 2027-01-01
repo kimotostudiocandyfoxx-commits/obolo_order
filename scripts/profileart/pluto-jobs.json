@@ -47,6 +47,17 @@
    "plutoX2",
    "plutoF1",
    "plutoL1"
+  ],
+  [
+   "plutoX3",
+   "plutoI6"
+  ],
+  [
+   "plutoZ1",
+   "plutoZ2",
+   "plutoZ3",
+   "plutoZ4",
+   "plutoZ5"
   ]
  ],
  "jobs": [
@@ -132,8 +143,8 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide landscape concept painting of MY PLUTO, the planet of books, in falling snow at a lilac-pink dusk, seen from a high three-quarter angle. THE COMPOSITION: in the exact MIDDLE of a round snow-globe-like glade stands the big enterable MUSHROOM-SHAPED LIBRARY (a cream stem with round windows showing shelves of colourful book spines, an arched wooden door with snowy steps, a pink spotted cap with thick snow on top, a brass flag). Around it, inside the glade, many colourful books FLOAT and drift gently through the snowfall (friends' and favourites' new books), a few small cute animals on little snow sleds glide between them. Around the glade in a neat RING stand EIGHT smaller mushroom libraries, each on its own snow clearing in a different pastel colour, each with a small blank ribbon bookmark, joined by soft snowy paths with lantern posts. Snowy pines, a frozen pond, lilac-pink sky. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg",
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg",
+    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
    ],
    "size": [
     1536,
@@ -148,8 +159,8 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE portrait concept painting for a phone screen of MY PLUTO seen from the sled start: in the middle distance the big enterable MUSHROOM-SHAPED LIBRARY in a round snowy glade (cream stem, round windows with book spines inside, arched door, snow-capped pink cap, brass flag), colourful books floating in the snowy air around it, and far behind it a ring of smaller pastel mushroom libraries on snow clearings, lantern posts along a snowy sled track in the foreground, lilac-pink sky with falling snow. The bottom third stays calm and empty. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg",
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg",
+    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
    ],
    "size": [
     1024,
@@ -164,8 +175,8 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide landscape concept painting of the world of Pluto, the planet of books, in falling snow at a lilac-pink dusk seen from a high three-quarter angle: a village of MUSHROOM LIBRARIES: in the middle a big enterable mushroom library with a snowy cap and a spiral stair, around it eight smaller themed mushroom reading nooks on snow clearings connected by snowy paths with lantern posts, soft cloud-like snow puffs, snowy pines, a frozen pond. Calm, quiet, cosy. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg",
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg",
+    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
    ],
    "size": [
     1536,
@@ -346,7 +357,7 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE landscape concept painting of a single OSHI PLACE: a small mushroom reading nook on a snow clearing, with a snow bench in front and a fan of eight colourful standing books on a little snowy stand so a visitor could pick one, a lantern post, a brass flag, falling snow, a soft path leading in. No people, no animals. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
@@ -391,7 +402,7 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE landscape concept painting of the inside of a MUSHROOM LIBRARY: a round stem room with curved shelves of colourful books all around, soft gill ribs on the domed ceiling, a round window with falling snow, a spiral ladder, a cosy rug, warm lamp panes, a small table with a teacup. No people. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
@@ -451,7 +462,7 @@
    "model": "openai:gpt-image@2.5-sunburst",
    "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide sheet showing the GROWTH of a mushroom library in nine steps left to right in a 5 by 2 grid (the last cell is a sign-free empty cell left blank): 0 one tiny book on a small snow mound with a seed-sized mushroom, 1 a small mushroom with a tiny door, 2 a taller stem with one round window and a lantern, 3 a wider snowy cap, 4 an outside stair and a small balcony of books, 5 a second small annex mushroom, 6 a brass flag and lantern ring, 7 ribbon bookmark banners and more windows, 8 the grand library with a big cap, a spiral stair, several annexes and a flag. Each step keeps what the previous had and adds one thing. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/mushroomNooks.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
@@ -509,55 +520,88 @@
    "id": "plutoZ1",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME enterable snow-covered library building (REPLACE this sentence by the picked variant before running: edit the prompt with the chosen design from the concept rounds) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no shadows on the ground, no snowfall, no ground scene. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME enterable MUSHROOM LIBRARY, the top-left variant of the reference: a lilac cap with soft cream spots and a fluffy snow cap, a tall cream stem that widens toward the base, a round window low and a tall arched window higher (uneven, not a pair), an arched wooden door with a brass knob on a short snowy stone stair, a brass flag pole with a lilac flag on top of the cap, a timber spiral outside stair with a rail winding up the RIGHT side of the stem to a small round balcony under the cap, a few snowy ivy leaves, one hanging lantern by the door shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenLibrary.jpg",
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED: after the owner picks the My Library design. Edit the prompt first. Then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/pluto-plutoZ1.webp scripts/profileart/pluto-refs/views/library grid2 front,side,back,top",
+   "note": "GATED Z1: My Library 4-view. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/pluto-plutoZ1.webp scripts/profileart/pluto-refs/views/library grid2 front,side,back,top ; commit the views, then plutoT1.",
    "hold": true
   },
   {
    "id": "plutoZ2",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small oshi reading nook building (REPLACE by the picked design) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no shadows on the ground, no snowfall, no ground scene. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small mushroom library with a leaf-green cap with a vine pattern and a fluffy snow cap, a cream stem, ONE round window and an arched door (uneven), and a small timber BOOKSHELF ANNEX on the right side full of colourful books with a little balcony rail above it, a brass flag pole shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED: after the oshi look is picked; split to scripts/profileart/pluto-refs/views/nook",
+   "note": "GATED Z2: oshi base base1, top-right (leaf cap + bookshelf annex): fantasy and picture book. Split to scripts/profileart/pluto-refs/views/base1 grid2 front,side,back,top ; commit, then the Tripo job.",
    "hold": true
   },
   {
    "id": "plutoZ3",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME snow vehicle with a seat for a small animal rider, no face, no creature (REPLACE by the picked design) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no shadows on the ground, no snowfall, no ground scene. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small mushroom library with a wide peach SCALLOPED cap with a fluffy snow cap, a cream stem, one arched window left and one round window right placed at different heights, an arched door, a small book cart / bookshelf beside it, a brass flag pole shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED: after the vehicle is picked; split to scripts/profileart/pluto-refs/views/sled",
+   "note": "GATED Z3: oshi base base2, bottom-left (scalloped cap + book cart): romance and essay. Split to scripts/profileart/pluto-refs/views/base2 grid2 front,side,back,top ; commit, then the Tripo job.",
    "hold": true
   },
   {
    "id": "plutoZ4",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME interior library reading hall furniture set: round rug, reading chair, stove (REPLACE by the picked interior) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no shadows on the ground, no snowfall, no ground scene. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small mushroom library with a lilac spotted cap with a fluffy snow cap and a small brick CHIMNEY, a cream stem, one round window, an arched door, and a timber bookshelf LODGE annex with a pitched snowy roof on the right, a brass flag pole shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z4: oshi base base3, bottom-right (lodge + chimney): mystery and manga. Split to scripts/profileart/pluto-refs/views/base3 grid2 front,side,back,top ; commit, then the Tripo job.",
+   "hold": true
+  },
+  {
+   "id": "plutoZ5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small mushroom library with a blue cap with a fluffy snow cap, a cream stem, stacked round windows, an arched door, a short timber spiral stair up the right side to a tiny balcony, a brass flag pole shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z5: oshi base base4, bottom-middle (blue cap + stair): poem and horror. Split to scripts/profileart/pluto-refs/views/base4 grid2 front,side,back,top ; commit, then the Tripo job.",
+   "hold": true
+  },
+  {
+   "id": "plutoZ6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME snow vehicle with a seat for a small animal rider, no face, no creature (REPLACE this sentence by the picked vehicle from the sheets V1 to V4 before running) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
     "scripts/profileart/pluto-refs/snowTower.jpg"
    ],
@@ -566,8 +610,39 @@
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED optional",
+   "note": "GATED Z6: the picked vehicle 4-view. Edit the prompt first.",
    "hold": true
+  },
+  {
+   "id": "plutoX3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide sheet showing the GROWTH of MY LIBRARY, the chosen lilac-cap mushroom library with the spiral outside stair, in nine steps left to right in a 5 by 2 grid (the tenth cell left empty), each step keeping what the previous had and adding ONE thing, all on a small snow base: 0 a tiny bud mushroom on a snow mound, 1 a short cream stem with a small snowy cap, 2 the full stem and the wider lilac spotted cap, 3 the arched wooden door with snowy steps, 4 round and arched windows, 5 a small round balcony under the cap, 6 the spiral timber stair up the right side, 7 a small bookshelf annex on the left with colourful books, 8 the finished grand library with the brass flag, lanterns and a thick snow cap. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/chosenLibrary.jpg",
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Chosen My Library growth 0-8 (additive)."
+  },
+  {
+   "id": "plutoI6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE landscape concept painting of the inside of MY LIBRARY, the chosen mushroom house, in the same soft look: a round warm room inside the cream stem, a tall CURVED SHELF WALL all round full of colourful book spines in eight columns, a spiral wooden stair climbing along the wall, soft gill ribs on the ceiling under the cap, a round window with falling snow, a cosy reading chair with a soft rug and a small table with an open book (the reader) in the middle, lanterns on the wall. No people, no animals. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "scripts/profileart/pluto-refs/chosenM1.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Interior concept in the chosen style (shelf wall + reader)."
   },
   {
    "id": "plutoT1",
@@ -581,7 +656,7 @@
     "scripts/profileart/pluto-refs/views/library-side.jpg",
     "scripts/profileart/pluto-refs/views/library-back.jpg"
    ],
-   "note": "GATED Tripo: My Library building. One Tripo job per run; views split from plutoZ1 and committed first."
+   "note": "GATED Tripo: My Library (after Z1 views are split and committed)."
   },
   {
    "id": "plutoT2",
@@ -591,11 +666,11 @@
    "hold": true,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/pluto-refs/views/nook-front.jpg",
-    "scripts/profileart/pluto-refs/views/nook-side.jpg",
-    "scripts/profileart/pluto-refs/views/nook-back.jpg"
+    "scripts/profileart/pluto-refs/views/base1-front.jpg",
+    "scripts/profileart/pluto-refs/views/base1-side.jpg",
+    "scripts/profileart/pluto-refs/views/base1-back.jpg"
    ],
-   "note": "GATED Tripo: ONE oshi nook base mesh, rendered 8 times with per-instance tint (as the Venus donuts)."
+   "note": "GATED Tripo: oshi base 1 (fantasy, picture book), tint + topping variants in code."
   },
   {
    "id": "plutoT3",
@@ -603,13 +678,13 @@
    "model": "tripo:v3.1@0",
    "estYen": 46.5,
    "hold": true,
-   "faceLimit": 4000,
+   "faceLimit": 3000,
    "images": [
-    "scripts/profileart/pluto-refs/views/sled-front.jpg",
-    "scripts/profileart/pluto-refs/views/sled-side.jpg",
-    "scripts/profileart/pluto-refs/views/sled-back.jpg"
+    "scripts/profileart/pluto-refs/views/base2-front.jpg",
+    "scripts/profileart/pluto-refs/views/base2-side.jpg",
+    "scripts/profileart/pluto-refs/views/base2-back.jpg"
    ],
-   "note": "GATED Tripo: the snow vehicle body (the existing Bati face + animal go on top)."
+   "note": "GATED Tripo: oshi base 2 (romance, essay)."
   },
   {
    "id": "plutoT4",
@@ -619,11 +694,39 @@
    "hold": true,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/pluto-refs/views/library2-front.jpg",
-    "scripts/profileart/pluto-refs/views/library2-side.jpg",
-    "scripts/profileart/pluto-refs/views/library2-back.jpg"
+    "scripts/profileart/pluto-refs/views/base3-front.jpg",
+    "scripts/profileart/pluto-refs/views/base3-side.jpg",
+    "scripts/profileart/pluto-refs/views/base3-back.jpg"
    ],
-   "note": "GATED Tripo: optional second building (stage-8 hero or second candidate)."
+   "note": "GATED Tripo: oshi base 3 (mystery, manga)."
+  },
+  {
+   "id": "plutoT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/pluto-refs/views/base4-front.jpg",
+    "scripts/profileart/pluto-refs/views/base4-side.jpg",
+    "scripts/profileart/pluto-refs/views/base4-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi base 4 (poem, horror)."
+  },
+  {
+   "id": "plutoT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 4000,
+   "images": [
+    "scripts/profileart/pluto-refs/views/vehicle-front.jpg",
+    "scripts/profileart/pluto-refs/views/vehicle-side.jpg",
+    "scripts/profileart/pluto-refs/views/vehicle-back.jpg"
+   ],
+   "note": "GATED Tripo: the picked vehicle body (views from Z6 to scripts/profileart/pluto-refs/views/vehicle)."
   }
  ]
 }

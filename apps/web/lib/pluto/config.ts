@@ -61,3 +61,15 @@ export const SHELF = { cols: 8, rows: 11, cap: 88, view: { cols: 5, rows: 3 }, r
 export const READER = { maxPages: 100, maxChars: 40_000, charsPerPage: 420, tasteLines: 2, tasteSec: 3, fontSteps: [1, 1.2] as const } as const;
 /** snowfall: flakes per tier live in tier.ts; the box they fall through (world units) and their speeds */
 export const SNOW = { box: 70, height: 40, fall: 2.2, drift: 0.6, size: 0.22 } as const;
+
+/**
+ * The CHOSEN look (owner 2027-01-01, sheet plutoM1): My Library = the top-left variant (lilac cap, spiral stair up the right side, balcony, uneven windows). The 8 oshi libraries are 4 Tripo BASE shapes, each used twice with a tint and a topping
+ * (instanced like the Venus donuts): base1 leaf cap + bookshelf annex, base2 scalloped cap + book cart, base3 lodge + chimney, base4 blue cap + stair.
+ */
+export type OshiBase = 'base1' | 'base2' | 'base3' | 'base4';
+export const OSHI_LOOK: Record<PlutoGenreId, { base: OshiBase; topping: string }> = {
+  fantasy: { base: 'base1', topping: 'stars' }, picture: { base: 'base1', topping: 'stripes' },
+  romance: { base: 'base2', topping: 'bows' }, essay: { base: 'base2', topping: 'teacup' },
+  mystery: { base: 'base3', topping: 'lantern' }, manga: { base: 'base3', topping: 'panels' },
+  poem: { base: 'base4', topping: 'leaves' }, horror: { base: 'base4', topping: 'pumpkin' },
+};
