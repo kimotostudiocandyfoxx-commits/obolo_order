@@ -1,0 +1,136 @@
+name: Profile art lab PARALLEL (saturn / venus / pluto / a3d)
+
+# DISPATCH ONLY. Same scripts and caps as profileart-lab.yml, but every job id (or chunk of ids) runs on its own runner, max 4 at a time.
+# Cap safety: each paid job first pushes a reservation file to the branch (compare-and-swap on the branch head), see design/spec/moon-core/PAID-ART-PARALLEL.md
+# Dispatches of different tasks / different ids run at the same time; the same ids twice are serialised by the per-chunk concurrency group (and refused by the reservation / "already made" checks).
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'saturn | venus | pluto | a3d'
+        required: true
+        default: 'saturn'
+      ids:
+        description: 'comma list of job ids (required when dry=0), e.g. saturnT6,saturnT7,saturnT8. Empty with dry=1 = every job not made yet'
+        required: false
+        default: ''
+      per_job:
+        description: 'how many ids share one runner (1 = one runner per id)'
+        required: false
+        default: '1'
+      max_yen:
+        description: 'cap for the WHOLE dispatch (sum of the estimates of the ids must fit) and for each runner'
+        required: true
+        default: '60'
+      dry:
+        description: '1 = no API calls, no git writes, estimates only'
+        required: false
+        default: '0'
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/profileart
+            design/concepts/moon/profile-art
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Plan (validate, split ids into runner chunks)
+        id: p
+        env:
+          TASK: ${{ github.event.inputs.task }}
+          IDS: ${{ github.event.inputs.ids }}
+          PERJOB: ${{ github.event.inputs.per_job }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: node scripts/profileart/par-plan.mjs
+
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        chunk: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    concurrency:
+      group: profileart-par-${{ github.event.inputs.task }}-${{ matrix.chunk.key }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/profileart
+            design/style-ac/persona-system/concepts4/refs
+            design/style-ac/persona-system/concepts7/refs
+            design/concepts/moon/profile-art
+            design/concepts/saturn
+            design/concepts/venus
+            design/concepts/pluto
+            apps/web/public/lab/moon/bati-original.webp
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+      - name: Git identity
+        run: |
+          git config user.name "profileart-lab"
+          git config user.email "profileart-lab@users.noreply.github.com"
+      - name: Run
+        env:
+          TASK: ${{ github.event.inputs.task }}
+          MAX_YEN: ${{ github.event.inputs.max_yen }}
+          DRY: ${{ github.event.inputs.dry }}
+          ANIMALS: ${{ matrix.chunk.ids }}
+          PAR: '1'
+          RUNWARE_API_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ "$DRY" != 1 ] && [ -z "$RUNWARE_API_KEY" ]; then echo "RUNWARE_API_KEY secret is empty"; exit 1; fi
+          export M3D_TOOLS=$PWD/tools
+          OUTD=design/concepts/moon/profile-art; [ "$DRY" = 1 ] && OUTD=/tmp/profileart-dry
+          node scripts/profileart/make.mjs "$OUTD"
+          if [ "$DRY" = 1 ]; then echo "--- dry log (${{ matrix.chunk.key }}) ---"; cat /tmp/profileart-dry/log-par-*.md; fi
+      - name: Keep a copy of the results (safety net if the push below fails)
+        if: always() && github.event.inputs.dry != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: profileart-par-${{ github.event.inputs.task }}-${{ matrix.chunk.key }}
+          path: |
+            design/concepts/moon/profile-art/*.webp
+            design/concepts/moon/profile-art/log-par-*.md
+            design/concepts/moon/profile-art/spent-*-job-*.json
+            design/concepts/moon/profile-art/spent-*-model-*.json
+          if-no-files-found: ignore
+      - name: Save to the branch (own files only; serialised by git, retried, never forced)
+        if: always() && github.event.inputs.dry != '1'
+        env:
+          TASK: ${{ github.event.inputs.task }}
+        run: |
+          D=design/concepts/moon/profile-art
+          node scripts/profileart/par-lib.mjs settle "$TASK" "$D"
+          git restore --worktree "$D/log.md" 2>/dev/null || true
+          git add -f "$D"/*.webp "$D"/log-par-*.md "$D"/spent-"$TASK"-job-*.json "$D"/spent-"$TASK"-model-*.json 2>/dev/null || true
+          git add -u -- "$D" 2>/dev/null || true   # picks up the deleted (settled) reservation files
+          git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+          git commit -m "Profile art lab: $TASK ${{ matrix.chunk.key }} pictures and logs [skip ci]"
+          for i in $(seq 1 12); do
+            git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $(( (RANDOM % 5) + i * 3 ))
+          done
+          echo "::error::push failed after 12 tries; the results are in the uploaded artifact"; exit 1

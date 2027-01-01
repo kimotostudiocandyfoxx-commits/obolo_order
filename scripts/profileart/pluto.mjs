@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { openGuard } from './par-lib.mjs'; // parallel-safe cap accounting (PAR=1 -> own ledger file + reservation), see design/spec/moon-core/PAID-ART-PARALLEL.md
 
 const DRY = process.env.DRY === '1';
 const KEY = process.env.RUNWARE_API_KEY;
@@ -20,8 +21,9 @@ const CAP = Number(process.env.MAX_YEN || 40), TOTAL = Number(cfg.totalCapYen ||
 const ONLY = (process.env.ANIMALS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const FINAL = 'design/concepts/pluto'; // concept webp the owner kept may be moved here by hand; never pay for them twice
 const ledgerF = `${COMMITTED}/spent-pluto.json`;
-const ledger = existsSync(ledgerF) ? JSON.parse(readFileSync(ledgerF, 'utf8')) : { yen: 0, entries: [] };
-const log = (s) => { appendFileSync(`${OUT}/log.md`, `- ${new Date().toISOString().slice(0, 16)} pluto: ${DRY ? '[DRY] ' : ''}${s}\n`); console.log(s); };
+const G = openGuard({ task: 'pluto', COMMITTED, OUT, DRY, ledgerF, TOTAL, ids: ONLY });
+const ledger = G.ledger;
+const log = (s) => { appendFileSync(G.logFile, `- ${new Date().toISOString().slice(0, 16)} pluto: ${DRY ? '[DRY] ' : ''}${s}\n`); console.log(s); };
 const SAFE = (e) => (KEY ? String(e).split(KEY).join('***') : String(e)).slice(0, 500);
 const made = (j) => (j.kind === 'tripo' ? existsSync(`${COMMITTED}/spent-pluto-model-${j.id}.json`) : existsSync(`${COMMITTED}/pluto-${j.id}.webp`) || existsSync(`${FINAL}/${j.id}.webp`) || existsSync(`${FINAL}/pluto-${j.id}.webp`));
 // jobs with "hold": true (gated sheets / Tripo: the design is not picked yet) run only when named explicitly in ANIMALS
@@ -29,13 +31,8 @@ const todo = cfg.jobs.filter((j) => !made(j) && (ONLY.length ? ONLY.includes(j.i
 // PAID-RUN GUARDS: pluto-jobs.json "approved" must be true (owner OK, set in a commit) and a paid run needs an explicit id list (ANIMALS=plutoA,plutoB,...)
 if (!DRY && cfg.approved !== true) throw new Error('pluto-jobs.json approved is not true: the owner has not approved spending yet');
 if (!DRY && !ONLY.length) throw new Error('a paid pluto run needs ANIMALS=<comma list of job ids>');
-const save = () => { if (!DRY) writeFileSync(`${OUT}/spent-pluto.json`, JSON.stringify(ledger, null, 1)); };
-const api = async (body, ms = 240_000) => {
-  const res = await fetch('https://api.runware.ai/v1', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
-  const j = await res.json().catch(() => ({}));
-  if (j.errors?.length && !(j.data ?? []).some((d) => d.imageURL || d.outputs)) throw new Error(`${res.status} ${JSON.stringify(j.errors).slice(0, 400)}`);
-  return j;
-};
+const save = () => G.save();
+const api = (body, ms = 240_000) => G.api(body, KEY, ms); // retries HTTP 429 with backoff
 const waitFor = async (taskUUID, want, tries = 60, gap = 4000) => {
   for (let k = 0; k < tries; k++) {
     await new Promise((r) => setTimeout(r, gap));
@@ -51,25 +48,32 @@ const refPath = (r) => { if (!r.startsWith('@')) return r; const id = r.slice(1)
 
 let est = 0;
 for (const j of todo) est += j.estYen;
-log(`${todo.length} job(s) to make: ${todo.map((j) => j.id).join(', ') || '-'}; estimate ¥${est.toFixed(1)}; run cap ¥${CAP}; ledger ¥${ledger.yen}; total cap ¥${TOTAL}`);
+log(`${todo.length} job(s) to make: ${todo.map((j) => j.id).join(', ') || '-'}; estimate ¥${est.toFixed(1)}; run cap ¥${CAP}; ledger ¥${G.committed()} (incl. in-flight); total cap ¥${TOTAL}`);
 if (DRY) {
   for (const j of todo) log(`plan ${j.id} [${j.kind} ${j.model}] est ¥${j.estYen} ${j.kind === 'tripo' ? `images=${(j.images ?? []).map((p) => `${p}:${existsSync(p)}`).join(' ')}` : `refs=${(j.refs ?? []).map((p) => `${p}:${existsSync(refPath(p))}`).join(' ')} prompt ${j.prompt.length} chars`}`);
-  log(`estimate ¥${est.toFixed(1)}; fits run cap: ${est <= CAP}; fits total cap: ${ledger.yen + est <= TOTAL}`);
+  log(`estimate ¥${est.toFixed(1)}; fits run cap: ${est <= CAP}; fits total cap: ${G.committed() + est <= TOTAL}`);
   process.exit(0);
 }
 let spent = 0, stop = false;
 for (const j of todo) {
   if (stop) break;
   if (spent + j.estYen > CAP + 0.001) { log(`${j.id}: skipped, run cap ¥${CAP} would be exceeded (spent ¥${spent.toFixed(1)}, est ¥${j.estYen})`); continue; }
-  if (ledger.yen + j.estYen > TOTAL + 0.001) { log(`${j.id}: REFUSED, total cap ¥${TOTAL} would be exceeded (ledger ¥${ledger.yen}, est ¥${j.estYen})`); stop = true; continue; }
+  if (G.committed() + j.estYen > TOTAL + 0.001) { log(`${j.id}: REFUSED, total cap ¥${TOTAL} would be exceeded (committed ¥${G.committed().toFixed(1)} incl. in-flight, est ¥${j.estYen})`); stop = true; continue; }
+  if (!(await G.reserve(j, made))) { log(`${j.id}: NOT STARTED, ${G.why} (nothing paid)`); continue; } // PAR=1: pull, re-check made + cap, push a reservation file first
   try {
     if (j.kind === 'tripo') {
       const images = []; for (const p of j.images) images.push(await jpegOf(p));
-      const taskUUID = randomUUID();
       const settings = { pbr: false, textureAlignment: 'original_image', faceLimit: j.faceLimit ?? 12000, ...(j.settings ?? {}) };
-      const first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
-      let d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
-      if (!d) d = await waitFor(taskUUID, (r) => r?.outputs?.files?.length, 160, 5000);
+      let d, taskUUID; // a busy Tripo account answers HTTP 429 (at submit or as the task result, nothing charged): wait and submit again, up to 10 times
+      for (let att = 0; att < 10; att++) {
+        taskUUID = randomUUID();
+        try {
+          const first = await api([{ taskType: '3dInference', taskUUID, model: j.model ?? 'tripo:v3.1@0', inputs: { images }, settings, outputType: 'URL', outputFormat: 'GLB', deliveryMethod: 'async', includeCost: true }], 120_000);
+          d = (first.data ?? []).find((x) => x.taskUUID === taskUUID && x.outputs?.files?.length);
+          if (!d) d = await waitFor(taskUUID, (r) => r?.outputs?.files?.length, 160, 5000);
+          break;
+        } catch (e) { if (!/429/.test(String(e)) || att === 9) throw e; log(`${j.id}: tripo 429 (account busy, nothing charged), waiting 60 s (${att + 1}/10)`); await new Promise((r) => setTimeout(r, 60_000)); }
+      }
       const usd = d.cost ?? 0, yen = usd * YEN;
       spent += yen; ledger.yen = +(ledger.yen + yen).toFixed(2); ledger.entries.push({ id: j.id, kind: 'tripo', yen: +yen.toFixed(2), usd }); save();
       const file = d.outputs.files.find((f) => !f.role) ?? d.outputs.files[0];
@@ -97,7 +101,7 @@ for (const j of todo) {
       writeFileSync(`${OUT}/pluto-${j.id}.webp`, out);
       log(`${j.id}: image ok ¥${yen.toFixed(2)} (cost field ${d.cost}) ${w}x${h}, ${out.length} bytes (ledger ¥${ledger.yen})`);
     }
-  } catch (e) { log(`${j.id}: error ${SAFE(e)} (no retry: it may have been paid; check the ledger)`); stop = true; }
+  } catch (e) { log(`${j.id}: error ${SAFE(e)} (no blind retry: it may have been paid; the reservation stays until released by hand, check the ledger)`); stop = true; }
 }
 save();
 log(`run done: ¥${spent.toFixed(1)}; ledger ¥${ledger.yen} of ¥${TOTAL}`);
