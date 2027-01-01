@@ -1,5 +1,5 @@
 {
- "approved": false,
+ "approved": true,
  "totalCapYen": 600,
  "perRunCapYen": 150,
  "note": "PLUTO art (owner approved cap 600 yen, 2027-01-01). approved stays false until the coordinator flips it per run. Ledger design/concepts/moon/profile-art/spent-pluto.json. Run lists and order in design/spec/moon-core/PLUTO-DESIGN-V2.md section 15. Images est 8.6 yen (MAX_YEN >= 12 per image), Tripo 46.5, one Tripo job per run, views committed first.",
