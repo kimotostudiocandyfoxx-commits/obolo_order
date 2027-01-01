@@ -982,3 +982,7 @@
 - 2027-01-01T05:16 pluto: plutoO3: image ok ¥7.52 (cost field 0.048532) 1536x1024, 451784 bytes (ledger ¥166.24)
 - 2027-01-01T05:17 pluto: plutoO4: image ok ¥8.03 (cost field 0.05182) 1536x1024, 433596 bytes (ledger ¥174.27)
 - 2027-01-01T05:17 pluto: run done: ¥32.6; ledger ¥174.27 of ¥600
+- 2027-01-01T05:18 a3d: 2 job(s) to make: wolfTsheet, wolfAsheet; estimate ¥19.0; run cap ¥24; ledger ¥797; total cap ¥910
+- 2027-01-01T05:19 a3d: wolfTsheet: image ok ¥7.78 (cost field 0.050177) 1536x1024, 195924 bytes (ledger ¥804.78)
+- 2027-01-01T05:19 a3d: wolfAsheet: image ok ¥7.77 (cost field 0.050157) 1536x1024, 221762 bytes (ledger ¥812.55)
+- 2027-01-01T05:19 a3d: run done: ¥15.6; ledger ¥812.55 of ¥910
