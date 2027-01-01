@@ -1,0 +1,27 @@
+salute 1.4: triangles stretched > 2x: 6, > 3x: 0, > 5x: 0 (of 11000)
+   2.2x  L y0.50 x0.10 d_axis 0.097 s 0.07 sleeve underside / armpit strip
+   2.2x  L y0.49 x0.10 d_axis 0.098 s 0.08 sleeve underside / armpit strip
+   2.2x  L y0.52 x0.07 d_axis 0.128 s 0.04 shoulder root
+   2.2x  L y0.54 x0.08 d_axis 0.112 s 0.03 shoulder root
+   2.1x  L y0.54 x0.09 d_axis 0.099 s 0.04 shoulder root
+   2.1x  L y0.55 x0.09 d_axis 0.097 s 0.02 shoulder root
+   1.9x  L y0.50 x0.10 d_axis 0.099 s 0.07 sleeve underside / armpit strip
+   1.9x  L y0.51 x0.08 d_axis 0.117 s 0.05 shoulder root
+salute 1.9: triangles stretched > 2x: 12, > 3x: 0, > 5x: 0 (of 11000)
+   2.5x  L y0.50 x0.10 d_axis 0.097 s 0.07 sleeve underside / armpit strip
+   2.5x  L y0.49 x0.10 d_axis 0.098 s 0.08 sleeve underside / armpit strip
+   2.4x  L y0.52 x0.07 d_axis 0.128 s 0.04 shoulder root
+   2.4x  L y0.54 x0.08 d_axis 0.112 s 0.03 shoulder root
+   2.4x  L y0.54 x0.09 d_axis 0.099 s 0.04 shoulder root
+   2.4x  L y0.55 x0.09 d_axis 0.097 s 0.02 shoulder root
+   2.4x  L y0.50 x0.10 d_axis 0.099 s 0.07 sleeve underside / armpit strip
+   2.1x  L y0.51 x0.08 d_axis 0.117 s 0.05 shoulder root
+salute 2.3: triangles stretched > 2x: 25, > 3x: 0, > 5x: 0 (of 11000)
+   2.7x  L y0.50 x0.10 d_axis 0.097 s 0.07 sleeve underside / armpit strip
+   2.7x  L y0.49 x0.10 d_axis 0.098 s 0.08 sleeve underside / armpit strip
+   2.7x  L y0.50 x0.10 d_axis 0.099 s 0.07 sleeve underside / armpit strip
+   2.5x  L y0.54 x0.09 d_axis 0.099 s 0.04 shoulder root
+   2.5x  L y0.55 x0.09 d_axis 0.097 s 0.02 shoulder root
+   2.5x  L y0.52 x0.07 d_axis 0.128 s 0.04 shoulder root
+   2.5x  L y0.54 x0.08 d_axis 0.112 s 0.03 shoulder root
+   2.3x  L y0.49 x0.09 d_axis 0.117 s 0.07 sleeve underside / armpit strip

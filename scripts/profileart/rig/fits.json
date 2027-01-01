@@ -1205,7 +1205,8 @@
    }
   },
   "bindKind": "T",
-  "bindArmSkin": true
+  "bindArmSkin": true,
+  "armCoreR": 0.09
  },
  "wolfA": {
   "x0": -0.002,
@@ -1349,6 +1350,7 @@
    }
   },
   "bindKind": "A",
-  "bindArmSkin": true
+  "bindArmSkin": true,
+  "armCoreR": 0.09
  }
 }

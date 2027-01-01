@@ -1,0 +1,27 @@
+salute 1.4: triangles stretched > 2x: 42, > 3x: 28, > 5x: 26 (of 11000)
+   18.5x  L y0.39 x0.20 d_axis 0.059 s 0.21 sleeve top
+   18.5x  L y0.38 x0.20 d_axis 0.052 s 0.22 sleeve top
+   15.0x  L y0.44 x0.18 d_axis 0.064 s 0.16 sleeve top
+   15.0x  L y0.40 x0.21 d_axis 0.059 s 0.20 sleeve top
+   15.0x  L y0.39 x0.21 d_axis 0.059 s 0.21 sleeve top
+   14.3x  L y0.38 x0.19 d_axis 0.056 s 0.21 sleeve top
+   14.3x  L y0.38 x0.19 d_axis 0.054 s 0.22 sleeve top
+   11.5x  L y0.40 x0.19 d_axis 0.062 s 0.20 sleeve top
+salute 1.9: triangles stretched > 2x: 49, > 3x: 30, > 5x: 28 (of 11000)
+   22.0x  L y0.39 x0.20 d_axis 0.059 s 0.21 sleeve top
+   22.0x  L y0.38 x0.20 d_axis 0.052 s 0.22 sleeve top
+   17.9x  L y0.44 x0.18 d_axis 0.064 s 0.16 sleeve top
+   17.9x  L y0.40 x0.21 d_axis 0.059 s 0.20 sleeve top
+   17.6x  L y0.39 x0.21 d_axis 0.059 s 0.21 sleeve top
+   16.8x  L y0.38 x0.19 d_axis 0.056 s 0.21 sleeve top
+   16.8x  L y0.38 x0.19 d_axis 0.054 s 0.22 sleeve top
+   13.4x  L y0.40 x0.19 d_axis 0.062 s 0.20 sleeve top
+salute 2.3: triangles stretched > 2x: 52, > 3x: 31, > 5x: 28 (of 11000)
+   23.1x  L y0.39 x0.20 d_axis 0.059 s 0.21 sleeve top
+   23.1x  L y0.38 x0.20 d_axis 0.052 s 0.22 sleeve top
+   18.9x  L y0.44 x0.18 d_axis 0.064 s 0.16 sleeve top
+   18.9x  L y0.40 x0.21 d_axis 0.059 s 0.20 sleeve top
+   18.3x  L y0.39 x0.21 d_axis 0.059 s 0.21 sleeve top
+   17.5x  L y0.38 x0.19 d_axis 0.056 s 0.21 sleeve top
+   17.5x  L y0.38 x0.19 d_axis 0.054 s 0.22 sleeve top
+   13.9x  L y0.40 x0.19 d_axis 0.062 s 0.20 sleeve top
