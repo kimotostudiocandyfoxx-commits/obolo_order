@@ -5,7 +5,7 @@ const [base, out, animal = 'dog'] = process.argv.slice(2); mkdirSync(out + '/fra
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300))); page.on('console', (m) => { if (m.type() === 'error') console.log('ERR ' + m.text().slice(0, 200)); });
-await page.goto(`${base}/lab.html?animal=${animal}`); await page.waitForFunction(() => window.__cmp && window.__cmp.state().ready, null, { timeout: 120000 }); await page.waitForTimeout(1500);
+await page.goto(`${base}/lab.html?animal=${animal}${process.env.EXTRA ?? ""}`); await page.waitForFunction(() => window.__cmp && window.__cmp.state().ready, null, { timeout: 120000 }); await page.waitForTimeout(1500);
 console.log(JSON.stringify(await page.evaluate(() => window.__cmp.state())));
 const views = { side: [Math.PI / 2, 0.08, 3.4], three: [0.7, 0.2, 3.4], front: [0, 0.1, 3.4], back: [Math.PI, 0.12, 3.4] };
 let n = 0;

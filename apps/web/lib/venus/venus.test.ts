@@ -232,3 +232,16 @@ describe('door path', () => {
     for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { const p = doorPath(x, z); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }
   });
 });
+
+import { VENUS_CLOUD, mountFaceDir } from '../rider/venusCloudMount';
+import { MOUNT_TUNE } from '../rider/rider';
+import { GLASSES_TUNE } from '../rider/glasses';
+import { REGISTRY } from '../planet/registry';
+describe('venus cloud Bati mount (lib/rider form venuscloud)', () => {
+  it('the face ends on +z (the rider faces +z, the board travels +z), the tune, glasses and registry ride key all exist', () => {
+    const [fx, fz] = mountFaceDir([1, 0]); expect(fx).toBeCloseTo(0, 9); expect(fz).toBeCloseTo(1, 9);
+    expect(mountFaceDir([0, 1])[0]).toBeCloseTo(-1, 9); // the model's +z (its side) ends on the mount's -x
+    expect(MOUNT_TUNE.venuscloud.faceYaw).toBe(0); expect(MOUNT_TUNE.venuscloud.height).toBeGreaterThan(0.8); expect(VENUS_CLOUD.length).toBeGreaterThan(1); expect(GLASSES_TUNE.venuscloud.ey).toBeGreaterThan(0.2);
+    expect(REGISTRY.venus.ride).toBe('venuscloud');
+  });
+});

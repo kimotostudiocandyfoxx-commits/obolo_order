@@ -39,7 +39,7 @@ export type RegistryEntry = {
   /** how Bluena + Bati follow (lib/follower): the shared DOM layer, a 3D object inside an own scene, or not yet */
   followers: { mode: 'dom' | 'scene3d' | 'none'; scene: FollowerScene | null };
   /** the vehicle form of lib/rider (RideForm), null = none yet */
-  ride: 'jupiter' | 'mercury' | 'trike' | 'cloudboard' | null;
+  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | null;
   /** the 3D scene reports gl_ok / failures (lib/gl/report.ts reportGlOk) */
   glReport: boolean;
 };
@@ -75,7 +75,7 @@ export const REGISTRY = {
     available: false, scene: 'venus', server: 'closed', coreProvider: false,
     entry: { route: '/venus', area: 'venusHall' }, sky: null,
     rocket: { destination: 'never', landing: false, departure: false },
-    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'cloudboard', glReport: true,
+    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'venuscloud', glReport: true,
   },
   pluto: { available: false, scene: 'none', ...closed },
   mars: { available: false, scene: 'none', ...closed },
