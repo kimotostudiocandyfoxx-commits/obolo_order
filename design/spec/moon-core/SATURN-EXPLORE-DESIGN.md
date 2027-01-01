@@ -216,6 +216,24 @@ The INSIDE of every course is a plaza (hiroba) with ONE small building at its mi
 - **Budgets measured:** course race with plaza and a stage-8 hall: **24 draws / 58k triangles** (limit 36 / 60k; the hall is 2 draws); the sky stays inside 28 / 60k.
 
 
+### 4.11 Quality review of the course and sky scenes + the image pass (2027-01-01; findings only, art NOT changed until the owner picks)
+
+Owner: the race courses look low quality from the sky. Design is decided with images first: jobs **saturnXC1** (4 looks of one course rising from the cloud sea), **saturnXC2** (4 more shapes with the hall plaza: paperclip / kidney / stadium / clover), **saturnXC3** (3-frame rise-up strip) and **saturnXC4** (the iPhone sky-flight view) in `scripts/profileart/saturn-jobs.json` (8.6 yen each, 34.4 yen for the four; not run). The rise-up language to reuse is the Jupiter / Mercury island one (`lib/sky/rise.ts`): a new item RISES from below the cloud layer / sea with cream dry-brush strokes leading it (RISE_LEAD 0.13), overshoots a little and settles (1.15 s), a leaving one sinks (0.75 s); reduced motion = a short plain grow.
+
+Findings, most valuable first (each is cheap unless marked):
+1. **Sky miniature road is a flat tint** (`skyWorld.ts`): no groove, lane bands or cream dashes, so it reads as a paper strip. Fix: map the course road texture (lane bands, dashes) onto the miniature ribbon with the rim on a cream patch of the same texture (still 1 draw per course).
+2. **The course floats on nothing**: no base under it and no shadow on the clouds. Fix: a rounded candy-island slab under the ribbon (striped pastel sides, merged into the same mesh) + a soft shadow blob on the cloud sea (1 instanced draw for all).
+3. **Appearance is a plain scale-in** (`rangeScale`): replace with the island rise (rise from under the clouds with overshoot, cloud puffs curling round the base, the brush strokes) per XC3.
+4. **Infield reads empty from above**: only a small silhouette. Fix: plaza paving disc in the genre tint with the curb ring, the hall silhouette a little bigger, 3-4 instanced candy trees / flowers / hills round the course (one instanced draw, Tier A trees atlas).
+5. **No posts or pennants in the sky view**: add every 3rd post with a brass ball and a short pennant string (merged; 20-30 posts per course).
+6. **Cloud sea** is a flat pink plane with cream blobs: add a painted cloud layer (two layered alpha planes scrolling slowly, lilac belly shading), soft banks toward the horizon, darker cloud shadow under courses.
+7. **Distance**: courses pop in at the range edge and fog is short; fade by sinking into the clouds (rise in reverse) and raise the haze toward apricot.
+8. **Edges**: the 96-sample miniature shows polygon kinks on bends (128 samples for the nearest 2) and the rim is a hard extrusion: give the rim a rounded profile.
+9. **Race scene**: the road texture is a canvas (grooves read as streaks): use the Tier A vinyl groove + sheen; rim needs a bevel and a honey pipe rail; the ground outside the wall is bare sand: candy hills / trees / flowers (instanced) and an island edge with a soft cast shadow; the plaza floor is a stretched medallion: cream paving tile pattern with planters and a bench; distance haze toward apricot.
+10. **Hall**: primitive cylinders; replace by the Tripo candy-rock hall (saturnVQmesa3vD -> T11, growth kit) when approved; keep the stage pieces as the growth overlays.
+Budget note: 1, 2, 5 are inside one merged mesh per course (no extra draws); 2's shadows and 4's props are 2 instanced draws for the whole sky (sky is 24 draws / 47k triangles now, limit 28 / 60k).
+
+
 ---
 
 ## 5. Data and server
