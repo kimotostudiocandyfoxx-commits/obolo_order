@@ -1,0 +1,3 @@
+- 2027-01-01T07:52 a3d: 1 job(s) to make: koalaAsheet; estimate ¥9.5; run cap ¥80; ledger ¥938.2199999999999 (incl. in-flight); total cap ¥1310
+- 2027-01-01T07:53 a3d: koalaAsheet: image ok ¥7.67 (cost field 0.049472) 1536x1024, 216286 bytes (ledger ¥7.67)
+- 2027-01-01T07:53 a3d: run done: ¥7.7; ledger ¥7.67 of ¥1310
