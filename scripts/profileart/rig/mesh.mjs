@@ -33,7 +33,7 @@ export function components(adj) {
 }
 /** region id (REGION_NAMES order: 0 fixed,1 robe,2 trim,3 boot,4 ear,5 forehead,6 cheek,7 blush,8 tail) per vertex from the three mask atlases (argmax of the soft weights, 0 when all < 0.5) */
 export async function regionLabels(animal, uv) {
-  const S = sharp(); const rd = async (f) => { const { data, info } = await S(`${DATA}/${animal}.${f}.png`).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
+  const S = sharp(); const rd = async (f) => { const { data, info } = await S(`${process.env.RIG_MASKS ?? DATA}/${animal}.${f}.png`).removeAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
   const [A, B, C] = await Promise.all([rd('maskA'), rd('maskB'), rd('maskC')]); const n = uv.length / 2; const lab = new Uint8Array(n);
   const px = (M, u, v, c) => { const x = Math.min(M.w - 1, Math.max(0, Math.floor(u * M.w))), y = Math.min(M.h - 1, Math.max(0, Math.floor(v * M.h))); return M.data[(y * M.w + x) * 3 + c] / 255; };
   for (let i = 0; i < n; i++) { const u = uv[i * 2], v = uv[i * 2 + 1]; const w = [0, px(A, u, v, 0), px(A, u, v, 1), px(A, u, v, 2), px(B, u, v, 0), px(B, u, v, 1), px(B, u, v, 2), px(C, u, v, 0), px(C, u, v, 1)]; let best = 0, bw = 0.5; for (let k = 1; k < 9; k++) if (w[k] > bw) { bw = w[k]; best = k; } lab[i] = best; }
