@@ -47,6 +47,6 @@ for (const [name, base, deg, kind] of [['wolfT', 'wolf', 90, 'T'], ['wolfA', 'wo
   const th = (deg * Math.PI) / 180, dir = [Math.sin(th), -Math.cos(th), 0]; let p = a.shoulder; const pts = [p];
   for (const l of L) { p = [p[0] + dir[0] * l, p[1] + dir[1] * l, 0]; pts.push(p); }
   const bind = BIND[name] ?? { shoulder: pts[0], elbow: pts[1], wrist: pts[2], tip: pts[3] };
-  out[name] = { ...f, bind: { arm: bind }, bindKind: kind, arm: hangArm(bind) };
+  out[name] = { ...f, bind: { arm: bind }, bindKind: kind, arm: hangArm(bind), bindArmSkin: true, radii: { ...(f.radii ?? {}), arm: 0.06 } }; /* real A body (round 1): cloth-geodesic armSkin on the bind arm + slender arm radius: no flank / hem fins, T-pose bell sleeve */
 }
 writeFileSync(new URL('./fits.json', import.meta.url), JSON.stringify(out, null, 1));

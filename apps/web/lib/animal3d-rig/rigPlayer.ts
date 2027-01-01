@@ -22,8 +22,8 @@ export function createRigPlayer(sm: THREE.SkinnedMesh, tune?: Partial<GaitTune>)
   const bones = {} as Record<BoneName, THREE.Bone>; for (const b of sk.bones) bones[b.name as BoneName] = b;
   if (!BONE_NAMES.every((n) => bones[n])) return null;
   sm.frustumCulled = false;
-  // rest world positions from the bind inverse matrices (model space)
-  const rest: Record<string, V3> = {}; const v = new THREE.Vector3(); sk.bones.forEach((b, i) => { v.setFromMatrixPosition(sk.boneInverses[i].clone().invert()); rest[b.name] = [v.x, v.y, v.z]; });
+  // rest world positions (model space) = the node chain (identity rest rotations, translations only). NOT the bind inverse matrices: a T / A-pose source body (TPOSE-EXPERIMENT.md) binds its arm bones in the source pose while the nodes keep the standing layout.
+  const rest: Record<string, V3> = {}; sk.bones.forEach((b) => { let x = 0, y = 0, z = 0; for (let o: THREE.Object3D | null = b; o && (o as THREE.Bone).isBone; o = o.parent) { x += o.position.x; y += o.position.y; z += o.position.z; } rest[b.name] = [x, y, z]; });
   const tip = bones.footL.userData?.tip as V3 | undefined; if (tip) rest.footLtip = tip;
   const dims = dimsFromRest(rest, tune); const loco = new Locomotion(dims);
   const hipsRest = bones.hips.position.clone();
