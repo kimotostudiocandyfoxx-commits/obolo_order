@@ -1005,3 +1005,6 @@
 - 2027-01-01T07:27 pluto: plutoV6: image ok ¥12.91 (cost field 0.083266) 1536x1024, 358480 bytes (ledger ¥255.02)
 - 2027-01-01T07:28 pluto: plutoV7: image ok ¥12.91 (cost field 0.083306) 1536x1024, 365972 bytes (ledger ¥267.93)
 - 2027-01-01T07:28 pluto: run done: ¥38.7; ledger ¥267.93 of ¥600
+- 2027-01-01T07:29 pluto: 1 job(s) to make: plutoV8; estimate ¥8.6; run cap ¥12; ledger ¥267.93 (incl. in-flight); total cap ¥600
+- 2027-01-01T07:29 pluto: plutoV8: image ok ¥16.31 (cost field 0.105231) 1536x1024, 425570 bytes (ledger ¥284.24)
+- 2027-01-01T07:29 pluto: run done: ¥16.3; ledger ¥284.24 of ¥600
