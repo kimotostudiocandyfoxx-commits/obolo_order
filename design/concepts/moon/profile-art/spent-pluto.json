@@ -1,5 +1,5 @@
 {
- "yen": 229.2,
+ "yen": 267.93,
  "entries": [
   {
    "id": "plutoM1",
@@ -168,6 +168,24 @@
    "kind": "image",
    "yen": 7.64,
    "usd": 0.049287
+  },
+  {
+   "id": "plutoV5",
+   "kind": "image",
+   "yen": 12.91,
+   "usd": 0.083281
+  },
+  {
+   "id": "plutoV6",
+   "kind": "image",
+   "yen": 12.91,
+   "usd": 0.083266
+  },
+  {
+   "id": "plutoV7",
+   "kind": "image",
+   "yen": 12.91,
+   "usd": 0.083306
   }
  ]
 }
