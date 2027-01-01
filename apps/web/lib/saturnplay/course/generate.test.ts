@@ -114,7 +114,7 @@ describe('speed profile', () => {
       const lap = lapSeconds(p); expect(lap).toBeGreaterThan(c.length / COURSE_PLAY.cruise - 0.01); laps.push(lap);
     }
     laps.sort((a, b) => a - b); expect(laps[0]).toBeGreaterThan(44); expect(laps[Math.floor(laps.length / 2)]).toBeLessThan(70); expect(laps[Math.floor(laps.length * 0.95)]).toBeLessThan(85); // a lap is about 45-70 s
-  });
+  }, 60000); /* 400 courses x ~300 samples of expects: slow under CI / shared-CPU load (the 5 s default timed out) */
   it('the yaw cap holds in the lanes of a real offset path (left / middle / right at the worst bend)', () => {
     for (let i = 0; i < 60; i++) {
       const c = get(i), p = buildSpeedProfile(c); let worst = 0, wi = 0; for (let j = 0; j < c.n; j++) if (Math.abs(c.k[j]) > worst) { worst = Math.abs(c.k[j]); wi = j; }
