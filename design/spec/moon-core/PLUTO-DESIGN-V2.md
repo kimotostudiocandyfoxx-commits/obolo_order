@@ -5,6 +5,10 @@ Status: **DESIGN + closed lab skeleton, 2027-01-01. ¥0 spent, nothing connected
 Companions: `PLANET-RECIPE-V2.md` (the recipe), `PLANET-AUDIT-V2.md`, `VENUS-DESIGN-V2.md` (the template this follows), `RIDER.md`.
 Paths: `W/` = `apps/web/`, `C/` = `apps/core/src/`, `T/` = `packages/core-types/src/`.
 
+## 0a. Owner clarification 2027-01-01 (wins over everything below)
+
+Pluto is built **like every other planet**: Jupiter = pictures, Mercury = songs, **Pluto = books**, and the stage is a snowy Pluto. **In the middle of My Pluto stands the mushroom-shaped My Library** (enterable, past works inside). **Around it, friends' and oshi's posts from the last 88 hours (books) appear in the open world** as book objects (friends / oshi only while a book flies, no strangers, exactly like the Jupiter / Mercury plaza). **Around My Library stand the 8 oshi libraries in a ring.** The books are the member's own written works (stories, poems, essays, picture books, manga). The earlier "own scene vs plaza" wording is only about the code: the player sees the plaza described here.
+
 ## 0. The theme found in the specs, in plain words
 
 * **Pluto = books.** Kind `book` (`planetOfKind` already maps book -> pluto), magic name ブック魔法, planet colour 藤 (`fuji`, lilac), `consumedAt 'later'`: the tap card only shows a **taste** (cover + the first one or two lines, about 3 s), the book is read later in the rooms / on the Moon and kept or released (R-PLAY-12).
@@ -35,25 +39,27 @@ Units = plaza units (the animal is drawn `RIDER_H` 2.2 tall here; the plaza hero
 | Ground | a snowy lilac-pink plain with soft rounded drifts (height <= 0.4), ONE displaced grid, painted tile later (`plutoG1` / `G2`) | light, never navy; snow pines (instanced) and lantern posts around |
 | Sky | light lilac / pink / periwinkle dusk dome (`plutoS1` panel later); small flat white snowflakes falling | snow is flat white dots, no glow, no bloom |
 | **My place = the GLADE** | round, shallow hollow, rim radius **22**, depth **1.5**, flat floor radius **9**, cosine wall (slope under 8 deg); the library stands on the floor; snow falls thicker here | "snow-globe" feel, a cosy hollow, NOT a bowl you lie in (that is Venus) |
-| My Library (building) | footprint half-width **3.2**, about **9** tall at stage 8, entrance toward +z, door at (0, 3.4), stand spot (0, 5.6), tap radius 2.2 | the LOOK is open until the image rounds pick it (section 15): mushroom library, book tower, lantern cabin, ... |
-| **Oshi places x8** | each a small clearing: rim radius **9**, floor radius **4**, a tiny dip 0.5; a small book building + a **bench** at (0, 3.6); a blank ribbon bookmark with the genre word; ring of 8 at radius **58** from My Library, 45 degree steps, the first straight north (-z) | not enterable in v1 (section 4) |
+| My Library (building) | **the MUSHROOM library in the exact centre**: footprint half-width **3.2** (cap wider, about 4.6 at stage 8), about **9** tall at stage 8, entrance toward +z, door at (0, 3.4), stand spot (0, 5.6), tap radius 2.2 | stand-in is built as a mushroom; the final look is refined by the image rounds (M1 mushroom variants; B1 / B2 / B3 are comparison ideas only) |
+| **Plaza of flying books** | friends' / oshi's books posted < 88 h drift on two rings round the library inside the glade: inner ring radius **12** (6 books, height 3.4), outer radius **17** (8 books, height 4.6), slow orbit and a small bob (`lib/pluto/around.ts`, 14 at tier high / 10 mid / 6 low) | the newest takes the inner ring; tap a floating book = the taste card (same rule as the places) |
+| **Oshi libraries x8** | each a small mushroom library on a clearing: rim radius **9**, floor radius **4**, a tiny dip 0.5; a small book building + a **bench** at (0, 3.6); a blank ribbon bookmark with the genre word; ring of 8 at radius **58** from My Library, 45 degree steps, the first straight north (-z) | not enterable in v1 (section 4) |
 | Sled | cruise **6 u/s**, turn rate cap **1.5 rad/s**, brake about 0.6 s, walk **3 u/s** | tune in the lab, freeze after the owner's iPad pass |
 | Enter a glade | rim crossing (hysteresis 1.2) -> the sled folds into the Bati companion, the animal walks to the bench / the door (auto-walk, about 2.5 s, no loading) | |
 | Moon furniture | `PLANET_SLOTS.pluto` left of the library steps (provisional until seen on screen) | shared mount |
 
-## 4. My Library, the entrance building, the inside (past works), the eight places
+## 4. My Library (mushroom, centre), the entrance building, the inside (past works), the eight places
 
 **My place (マイ図書館)** = the glade + the library + lanterns; it **grows in 8 stages** (section 8). **The entrance building is enterable** (owner rule for every planet): walk to the arched door (usable from stage 2) -> the inside.
 
-**The inside (past works):** a round reading hall whose **wall is a curved shelf**: **8 columns x 11 rows = 88 = the My-plaza cap**. Past works (posted and inside, newest first) stand as **books with their spines out**, newest lowest and nearest the door (`lib/pluto/archive.ts`: slot = n % 8, row = n / 8); drag sideways turns the round wall, drag up/down climbs; the view shows 5 columns x 3 rows. Tap a spine = the **reader** opens (one page at a time, cream paper, horizontal text, 2 font sizes, swipe left/right turns pages, resume page remembered per work, close = back to the shelf). Spine colour = the genre colour, a tiny blank emblem, a small date tag. Exit button `でる` returns to the glade at the door. Moon furniture and followers present. The 88 h rule: works **flying** (< 88 h) are shown around the outside of the library (on the glade, as books floating up / a fan by the door), works **inside** (>= 88 h) are on the shelves; the split comes from the server (`flying` vs `inside`), never computed by the web.
+**The inside (past works):** a round reading hall whose **wall is a curved shelf**: **8 columns x 11 rows = 88 = the My-plaza cap**. Past works (posted and inside, newest first) stand as **books with their spines out**, newest lowest and nearest the door (`lib/pluto/archive.ts`: slot = n % 8, row = n / 8); drag sideways turns the round wall, drag up/down climbs; the view shows 5 columns x 3 rows. Tap a spine = the **reader** opens (one page at a time, cream paper, horizontal text, 2 font sizes, swipe left/right turns pages, resume page remembered per work, close = back to the shelf). Spine colour = the genre colour, a tiny blank emblem, a small date tag. Exit button `でる` returns to the glade at the door. Moon furniture and followers present. The 88 h rule: my own works that are **flying** (< 88 h) float round the library with the friends' books (mine marked by a small ribbon), works **inside** (>= 88 h) are on the shelves; the split comes from the server (`flying` vs `inside`), never computed by the web.
 Lab status: a CSS/DOM stand-in (`PlutoInterior.tsx`) exercises the logic; the real interior is a 3D room from the concept sheets `plutoI1..I5` (shelf wall on a cylinder, round window with snow, rug, reading chair, stove, ladder).
 
-**Eight oshi places (推し図書館):** small places on clearings. Interaction (tested in the lab): ride in -> dismount -> walk to the **bench** -> a **fan of up to 8 books** of that genre opens at the bottom of the screen (the friends' / oshi's books with a work **flying < 88 h**, newest first; owner rule 2026-12-30) -> tap a book = the **taste card** (cover colour, title, author, the first 1-2 lines, about 3 s on screen) -> **tap the same book again = keep it in Bluena** (explicit second tap, the Saturn / Venus rule; doing nothing keeps nothing; question 2) -> `のる` returns to the sled. The place itself is looked up from the image rounds: **book cottages** (open-book A-frame with a blank ribbon bookmark, the old spec), **mushroom reading nooks** (owner request), igloo / lantern huts, and so on (`plutoM2`, `O1`, `O2`). Not enterable in v1 (no per-place interior; an optional later door-less shelf beside the bench); each shows its word on a ribbon / flag and a small dim mark of the genre.
+**Eight oshi libraries (推し図書館):** small mushroom libraries on clearings in a ring round My Library. Interaction (tested in the lab): ride in -> dismount -> walk to the **bench** -> a **fan of up to 8 books** of that genre opens at the bottom of the screen (the friends' / oshi's books with a work **flying < 88 h**, newest first; owner rule 2026-12-30) -> tap a book = the **taste card** (cover colour, title, author, the first 1-2 lines, about 3 s on screen) -> **tap the same book again = keep it in Bluena** (explicit second tap, the Saturn / Venus rule; doing nothing keeps nothing; question 2) -> `のる` returns to the sled. The look of the small libraries is **mushroom** like My Library (the lab draws them as small mushrooms in the genre colour); other looks for comparison: **book cottages** (open-book A-frame with a blank ribbon bookmark, the old spec), **mushroom reading nooks** (owner request), igloo / lantern huts, and so on (`plutoM2`, `O1`, `O2`). Not enterable in v1 (no per-place interior; an optional later door-less shelf beside the bench); each shows its word on a ribbon / flag and a small dim mark of the genre.
 
 ## 5. Vehicle and the rider (animal on a Bati mount)
 
 * The user's **current animal** rides; the vehicle is a **snow sled form of the existing Bati body**: the Bati face and rig stay (`public/saturn/trike-body.glb` family and the glasses fit in `lib/rider/glasses.ts`), the sled part is a **new body** without a second face (lesson of Venus `venusH1`: the deck sheet drew a face; the sheets `plutoV1` are face-free on purpose).
-* Candidates (image round `plutoV1`, 6 ideas): **book-cover sled with a ribbon bookmark tail (recommended: it is the theme and is cute)**, snowball sled, ice-skate boot, hot-cocoa mug sled, paper-boat sled, page toboggan. `plutoV2` shows a fox on the book sled (side, front 3/4, back, getting off) to fix seat, scale and pose.
+* **Owl pattern (owner 2027-01-01, wants to SEE it):** a **soft round snowy-owl Bati** (round fluffy body, small wings, ear tufts, tiny beak; it keeps the Bati's own face) with the animal seated on its back; sheet `plutoV3` (6 variants, fox rider, front / 3/4) and `plutoV4` (snow sled, snowball, book-boat, penguin, reindeer, book glider, lantern balloon). The vehicle is chosen from these; the mount code (`lib/rider` form, seat node, hand anchors) is the same work whatever the body is, and an owl needs wing / tuft motion as rig-free procedural flaps.
+* Candidates (image round `plutoV1`, 6 face-free ideas): **book-cover sled with a ribbon bookmark tail (recommended: it is the theme and is cute)**, snowball sled, ice-skate boot, hot-cocoa mug sled, paper-boat sled, page toboggan. `plutoV2` shows a fox on the book sled (side, front 3/4, back, getting off) to fix seat, scale and pose.
 * New mount form **`sled`** in `lib/rider` (RegistryEntry `ride: 'sled'` is added; `RideForm` gets it when the mount is built): a SEATED pose on the sled body (sits like Jupiter / Mercury / trike), two hand anchors on the front curl, lean into turns (roll up to 8 degrees, bank <= 3 deg on the camera), scarf / tail / ear lag; `clipCheck` for all 8 animals. **Rig / pose lane needs:** a seated-on-sled pose (legs forward, hands on the rim), the dismount (0.8 s) and the mount (0.8 s), a **sitting-on-a-bench idle** for the oshi place (a seated idle exists for vehicles; the bench sit is a variant), and **reading idle** (book in hands) as a nice-to-have. No skin changes. The lab uses a standing idle on a box sled as a stand-in.
 * Crowd (friends/oshi in the glade): baked / instanced animal on a sled, not a new friend kit (the old `crescent` kit stays a fallback only; do not make more kits).
 
@@ -69,27 +75,27 @@ The plaza follow camera (FOV 38, no shake, no FOV push, bank <= 3 deg, about 1.4
 * **Where it is read:** the library interior (own past works), Bluena's shelf (kept books, with the resume page), the Moon (later). Picture books / manga use the same reader with image pages.
 * **Making books:** unchanged design: ブック魔法 in the Moon furniture flow (`POST /v1/works` + pages, post flies it from the Moon furniture); the maker (Bati make tool / a simple page editor) is a separate lane, not part of this scene.
 
-## 8. Growth: My Library, 8 stages (additive, thresholds 1-3-6-11-20-33-55-88)
+## 8. Growth: the My Library MUSHROOM, 8 stages (additive, thresholds 1-3-6-11-20-33-55-88)
 
-Same rule for every planet: each stage keeps the previous and adds a visible piece; stages 4 and 8 add a real new silhouette. The piece names are **look-neutral** (`lib/pluto/config.ts` `GROWTH_PIECES`), so any chosen building fits:
+Same rule for every planet: each stage keeps the previous and adds a visible piece; stages 4 and 8 add a real new silhouette. The piece names are **look-neutral** (`lib/pluto/config.ts` `GROWTH_PIECES`), and the lab draws them on the mushroom (built, stills 12-*):
 
 | Stage | Works | Beat (what it becomes per look) |
 |---|---|---|
-| 0 | 0 | a seed: one small book / one tiny mushroom / a stump on a snow mound |
-| 1 | 1 | the body: the first stack / the stem (no door yet) |
+| 0 | 0 | a seed: one tiny mushroom on a snow mound |
+| 1 | 1 | the stem and a small snow cap (no door yet) |
 | 2 | 3 | the **door** (arched, brass knob, two snowy steps): enterable from here |
 | 3 | 6 | round windows with warm lamp panes (spaced, face-free) |
-| 4 | 11 | the upper body: the second tier / the wider cap (a new silhouette) |
+| 4 | 11 | the wide spotted cap (a new silhouette) and a taller stem |
 | 5 | 20 | a balcony / outside stair with a rail |
-| 6 | 33 | an annex (a small second book stack / a small second mushroom) |
+| 6 | 33 | an annex: a small second mushroom beside it |
 | 7 | 55 | lantern posts, ribbon bookmark banners, more windows |
 | 8 | 88 | the crown: a star lantern + flag (no moon, no crescent) and the grand silhouette |
 
-Art: stages 0 / 4 / 8 as models from the chosen look, the rest as procedural add-ons (sheets `plutoX1` mushroom growth, `plutoX2` book-tower growth show the nine steps). The oshi places do not grow (snow, lamps and their word only).
+Art: stages 0 / 4 / 8 as Tripo models of the picked mushroom, the rest as procedural add-ons (sheet `plutoX1` mushroom growth shows the nine steps; `plutoX2` book-tower growth is a comparison only). The oshi libraries do not grow (snow, lamps and their word only).
 
 ## 9. Friends, oshi, the 88 h rule, followers, showtime, rocket, explore
 
-* **Who appears:** only members with a **book flying (< 88 h)**, friend or oshi, via the shared `GET /v1/me/around?planet=pluto` and the shared flying-work query (audit P1-5). Strangers: none at first (uniform rule; decision shared with Venus, question 3). They appear as sleds gliding round the glade (plaza crowd, <= 8 by tier) and as **books in the fan** of the matching place.
+* **Who appears:** only members with a **book flying (< 88 h)**, friend or oshi, via the shared `GET /v1/me/around?planet=pluto` and the shared flying-work query (audit P1-5). Strangers: none at first (uniform rule; decision shared with Venus, question 3). They appear as **floating book objects round My Library** (section 3, the plaza, 14 / 10 / 6 by tier), as sleds gliding round the glade (plaza crowd, <= 8 by tier), and as **books in the fan** of the matching oshi library.
 * **Moon furniture:** slot at the library's left (provisional); design synced from the Moon (the `books` piece).
 * **Followers:** Bluena floats over the shoulder, Bati is the sled (`mount` mode, like Jupiter / Mercury); hidden under the reader overlay.
 * **Showtime:** a **snow background** (`'snow'`, blurred snowfield + library) and a **book-stack armchair** seat; the show shows the cover and the first page for ~8 s per post (no audio), hands-free, friends' and oshi's books one after another (`showSec`). Not built in the lab.
@@ -136,7 +142,7 @@ Art: stages 0 / 4 / 8 as models from the chosen look, the rest as procedural add
 | snowfall (one Points, tier 300 / 600 / 900 flakes) | 1 | 0 |
 | FX / wake puffs / sprites | 2 | 1k |
 
-**Measured** (lab, software GL, 390x844 dsf 3, stage 8, ride): **8 draws, 30.9k / 43.5k / 59.9k triangles at tier low / mid / high** (the rider is 12.2k of that; the stand-in library 2k, the 8 cottages 2k). Real-device frame time is NOT measured. The quality tier is the shared `lib/perf/qualityTier.ts` (Pluto knobs in `lib/pluto/tier.ts`: flakes, pines, ground step).
+**Measured** (lab, software GL, 390x844 dsf 3, stage 8, ride, mushroom + floating books): **9 draws, 47.8k triangles at tier mid** (earlier book-stack stand-in: 30.9k / 43.5k / 59.9k at low / mid / high; the rider is 12.2k of that). Real-device frame time is NOT measured. The quality tier is the shared `lib/perf/qualityTier.ts` (Pluto knobs in `lib/pluto/tier.ts`: flakes, pines, ground step).
 
 ## 13. Procedural (¥0) vs image (¥) vs Tripo (¥)
 
@@ -147,13 +153,13 @@ Art: stages 0 / 4 / 8 as models from the chosen look, the rest as procedural add
 | ground tile, path tile, sky panel | image (3 jobs), then the free tiling script |
 | My Library hero (chosen look), ONE oshi base mesh (instanced x8 with tint), the sled body | Tripo about ¥46.5 each, only after the owner picks, views split + committed first |
 
-Estimate: 27 concept images about ¥232, 4 gated sheets about ¥34, up to 4 Tripo about ¥186 = about ¥452, under the **¥600 cap** with about ¥148 for re-rolls.
+Estimate: 30 concept images about ¥258, 4 gated sheets about ¥34, up to 4 Tripo about ¥186 = about ¥452, under the **¥600 cap** with about ¥148 for re-rolls.
 
 ## 14. Phases (Claude-only effort; S under 1 day, M 1 to 3 days, L a week+)
 
 | Phase | Content | Effort | Needs |
 |---|---|---|---|
-| **P0** | this design; the image rounds R1-R6 (section 15); the owner picks the library look, the oshi look, the sled; freeze section 3 numbers after a lab pass | S + owner (about ¥232) | owner picks |
+| **P0** | this design; the image rounds R1-R6 (section 15); the owner picks the library look, the oshi look, the sled; freeze section 3 numbers after a lab pass | S + owner (about ¥258) | owner picks |
 | **P1** | registry + area (**done**); `PLUTO_ENABLED`, `kindRules.book`, `work_pages`, positions, genre, shelf feed (core tests); migration number decided | M-L | audit P1-5 shared query helps |
 | **P2** | world shell in the lab (**built as stand-ins**); replace the stand-ins by the chosen designs (procedural first, GLB after P5); `sled` mount in `lib/rider` + its pose lab (seated, bench sit, dismount) | L | rig lane for poses |
 | **P3** | book places: fan, taste card, second-tap keep, real source behind the flag (the lab version **is built**); the reader on real pages; the interior as a 3D room | L | P1 server |
@@ -167,13 +173,14 @@ File `scripts/profileart/pluto-jobs.json` (dry run OK: `TASK=pluto DRY=1 ANIMALS
 | Run | Ids | MAX_YEN | What |
 |---|---|---|---|
 | **R1** | plutoM1, plutoM2, plutoB1, plutoB2, plutoB3 | 60 | **M1 mushroom LIBRARY x6** (cap = snowy roof, stem = shelves, arched door, stairs, flag; owner request), **M2 eight themed mushroom reading nooks** (oshi genres), **B1 six other ideas** (lantern cabin, igloo dome, book tower, tree house, cocoa hut, lighthouse of books), **B2 six more** (open-book house, conservatory, page windmill, teapot, paper-lantern pagoda, snow-globe hut), **B3 book-tower refresh x4** |
-| R2 | plutoW1, plutoW2, plutoH1, plutoH2 | 48 | world overview A (book tower + cottages) and B (mushroom village); **My place 4 variants** (snow-globe glade ideas); My place portrait view |
+| R2 | plutoW1, plutoW3, plutoW2, plutoH1, plutoH2 | 60 | **W1 = the owner's composition** (mushroom My Library in the centre, floating 88 h books, ring of 8 mushroom oshi libraries, snow, lilac sky), **W3 = the same as a phone portrait**, W2 = mushroom village alternative; **My place 4 variants** (snow-globe glade ideas); My place portrait view |
 | R3 | plutoV1, plutoV2, plutoG1, plutoG2, plutoS1 | 60 | **vehicle ideas x6** (face-free), fox-on-sled views, ground tile, path tile, sky panel |
+| **R3b** | plutoV3, plutoV4 | 24 | **owl-shaped Bati x6** with the fox rider seated (front / 3/4), and **other vehicle ideas x7** (snow sled, snowball, book-boat, penguin, reindeer, book glider, lantern balloon), all with a plain Bati face |
 | R4 | plutoO1, plutoO2, plutoO3, plutoO4 | 48 | 8 oshi **book cottages**, 8 oshi places in other shapes, one oshi place with the fan of books, 8 floating book objects |
 | R5 | plutoI1, plutoI2, plutoI3, plutoI4, plutoI5 | 60 | interior concepts (library hall, mushroom interior, shelf close-up, reader page mood, cocoa-hut interior) |
 | R6 | plutoX1, plutoX2, plutoF1, plutoL1 | 48 | growth strips 0-8 (mushroom, book tower), winged frame (book ring), rocket landing |
 
-Total images **27 = about ¥232**. **Gated** (`hold: true`, run only when named, after the owner picks): `plutoZ1` library 4-view, `plutoZ2` oshi nook 4-view, `plutoZ3` sled 4-view, `plutoZ4` interior set (edit the prompt to the picked design first; then `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/pluto-<id>.webp scripts/profileart/pluto-refs/views/<name> grid2 front,side,back,top` and commit the views); then Tripo `plutoT1` (library), `plutoT2` (ONE oshi base, 8 instances), `plutoT3` (sled body), `plutoT4` (optional second building). Run order recommendation: R1 first (the owner asked for the mushroom library and other ideas), R2 + R3 next, pick, then R4 (narrowed to the picked oshi style), R5, R6, then the gated sheets and Tripo.
+Total images **30 = about ¥258**. **Gated** (`hold: true`, run only when named, after the owner picks): `plutoZ1` library 4-view, `plutoZ2` oshi nook 4-view, `plutoZ3` sled 4-view, `plutoZ4` interior set (edit the prompt to the picked design first; then `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/pluto-<id>.webp scripts/profileart/pluto-refs/views/<name> grid2 front,side,back,top` and commit the views); then Tripo `plutoT1` (library), `plutoT2` (ONE oshi base, 8 instances), `plutoT3` (sled body), `plutoT4` (optional second building). Run order recommendation: R1 first (the owner asked for the mushroom library and other ideas), R2 + R3 next, pick, then R4 (narrowed to the picked oshi style), R5, R6, then the gated sheets and Tripo.
 
 ## 16. Registry, areas, status (built, closed)
 
@@ -184,21 +191,21 @@ Total images **27 = about ¥232**. **Gated** (`hold: true`, run only when named,
 
 | Piece | State | Where |
 |---|---|---|
-| pure logic: frozen numbers, terrain height + sites, sled / walk state machine (ride -> dismount -> walk -> nook / door -> mount), snowfall (deterministic, wraps round the camera, calm mode), shelf slots + view window, reader (paginate, taste, limits, resume, swipe), fake feed, tier | done, **20 unit tests** | `W/lib/pluto/*` |
-| scene: snow plain with 9 glades, dusk sky, pines, snowfall (1 Points), My Library stand-in (stacked books, grows 0..8 by `?stage=`), 8 book cottages (one merged mesh), sled stand-in + the user's animal standing on it, book fan + taste card + second-tap keep at a place, shelf-wall interior (DOM) + reader | done (procedural stand-ins, closed) | `W/components/pluto/*` |
+| pure logic: frozen numbers, terrain height + sites, sled / walk state machine (ride -> dismount -> walk -> nook / door -> mount), snowfall (deterministic, wraps round the camera, calm mode), shelf slots + view window, reader (paginate, taste, limits, resume, swipe), fake feed, tier | done, **21 unit tests** | `W/lib/pluto/*` |
+| scene: snow plain with 9 glades, dusk sky, pines, snowfall (1 Points), **My Library = the mushroom stand-in in the centre** (grows 0..8 by `?stage=`), **8 mushroom oshi libraries in the ring** (one merged mesh), **friends' / oshi's 88 h books floating round the library** (1 instanced draw, `around.ts`), sled stand-in + the user's animal standing on it, book fan + taste card + second-tap keep at a place, shelf-wall interior (DOM) + reader | done (procedural stand-ins, closed) | `W/components/pluto/*` |
 | lab route | done | `/lab/pluto` (`?animal= &color= &look= &manual=1 &stage=0..8 &start=ride|nook|door &calm=1 &tier=low|mid|high &norider=1 &own=N &inside=1 &empty=1`) |
 | QA harness | done | `scripts/plutoplay/{build.sh,entry.tsx,shots.mjs}`, `window.__pluto` (step, state, stats, go, tp, enter, leave, stage, tapBook, door), `window.__plutoIn` (state, scrollTo, open, turn, close) |
 | stills | iPhone 390x844 dsf 3, 360x780 calm low, iPad 820x1180: growth 0 / 2 / 5 / 8, riding, walking, a book place with the taste card and the kept toast, the shelf, the reader | `/tmp/claude-0/pluto-media1/` |
 
 **Not done (next):** the real looks (image rounds); the seated sled pose, bench sit and dismount pose (rig lane); the Bati face on the sled; followers seen on screen (the lab page mounts `PlanetFollowers scene="pluto"`, not checked by eye); Moon furniture mount in the scene; rocket landing / departure; Showtime; the core (flag, kind rules, pages, positions, shelf feed); the 3D interior; real cover / page images; crowd of sleds; painted ground / sky tiles (after R3); quality tier auto-downgrade controller wiring; real-device frame time.
 
-## 18. Open questions for the owner (recommended answers)
+## 18. Defaults decided (the owner found the questions confusing; these stand unless he says otherwise)
 
-1. **Reviews / recommendations:** are book reviews ("おすすめの本") a separate sub-kind? Recommended: **no new kind**: they are essays (エッセイ) with an optional "おすすめ" mark and a plain cover (no real book covers, section 11).
-2. **Keep rule:** recommended **explicit second tap** in the places (like Saturn / Venus); the old 3 s taste + auto-keep stays only for plaza-type planets. OK?
-3. **Who appears:** recommended **friends and oshi only while a book flies (< 88 h), no strangers** at first (same as Venus).
-4. **Library look:** decide after R1 (mushroom library vs book tower vs the new ideas); recommended to pick the mushroom library only if its shelves read clearly from outside, otherwise the book tower refresh (it is literally "books").
-5. **Vehicle:** recommended the **book-cover sled** with a ribbon bookmark tail (face comes from the Bati).
-6. **Oshi places enterable?** Recommended **no** in v1 (bench + fan only); a door later if wanted.
-7. **Length limit** 100 pages / 40,000 characters as in the old spec: keep?
-8. **Opening rules:** keep Pluto closed until the legal list (section 11) is reviewed; adults first when opened.
+1. Books = the member's own written works (stories, poems, essays incl. book reviews / recommendations, picture books, manga). No separate "recommendation" kind; no real commercial covers (procedural covers by default).
+2. Keeping a book from a place or from the floating books = tap it (taste card), **tap the same book again** (same as Saturn / Venus). Nothing is kept by doing nothing.
+3. Who appears: friends and oshi only while a book flies (< 88 h); no strangers.
+4. Centre building = the **mushroom My Library**; the other ideas (book tower, cabin, igloo, ...) are images for comparison only.
+5. Vehicle = decided after the sheets `plutoV1..V4`; default the **book-cover snow sled** on the existing Bati, the owl Bati is the main alternative.
+6. Oshi libraries are not enterable in v1 (bench + fan of books); a door later if wanted.
+7. Limit 100 pages / 40,000 characters.
+8. Pluto stays closed until the legal list (section 11) is reviewed; adults first when opened.

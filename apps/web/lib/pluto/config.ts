@@ -2,8 +2,8 @@ import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
 
 /**
  * PLUTO (冥王星, books): the frozen proposal numbers of design/spec/moon-core/PLUTO-DESIGN-V2.md. World units = the plaza's (the animal is drawn RIDER_H tall here).
- * Theme: snowfall, lilac-pink dusk, books. My Library (マイ図書館) stands in a shallow snow-globe GLADE; the 8 favourite places (推し図書館) are small book places on snow clearings in a ring.
- * Pure data, no three.js. The building LOOK is not decided (image rounds first): only its footprint, door, growth beats and the shelf grid are frozen here.
+ * Theme: snowfall, lilac-pink dusk, books. My Pluto: the mushroom-shaped My Library (マイ図書館) stands in the MIDDLE in a shallow snow-globe GLADE, friends' / oshi's 88 h books float round it (around.ts); the 8 favourite places (推し図書館) are small book places on snow clearings in a ring.
+ * Pure data, no three.js. The building is the MUSHROOM library (owner 2027-01-01); the final art comes from the image rounds, here its footprint, door, growth beats and the shelf grid are frozen.
  */
 export type PlutoGenreId = 'fantasy' | 'romance' | 'mystery' | 'poem' | 'essay' | 'picture' | 'horror' | 'manga';
 /** the 8 working words in their FIXED order: PLANETS.pluto.oshiWords is the same list (a test keeps them equal) */

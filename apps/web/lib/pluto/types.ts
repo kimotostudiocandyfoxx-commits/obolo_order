@@ -14,5 +14,7 @@ export interface PlutoSource {
   ownPast(): Promise<PlutoBook[]>;
   /** the books on an oshi place's shelf: that genre among friends / oshi with a work flying (< 88 h), newest first */
   shelf(genre: PlutoGenreId, limit: number): Promise<PlutoBook[]>;
+  /** friends' and oshi's books posted within 88 h (flying), newest first: they float round My Library */
+  around(limit: number): Promise<PlutoBook[]>;
   keep(id: string): Promise<void>;
 }

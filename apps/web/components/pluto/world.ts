@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ALL_SITES, LIBRARY, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SNOW, type GrowthPiece } from '@/lib/pluto/config';
 import { dipOf, groundHeight, siteAt } from '@/lib/pluto/terrain';
+import type { Floating } from '@/lib/pluto/around';
 import { flakeAt } from '@/lib/pluto/snow';
 import { plutoSettings, plutoTier } from '@/lib/pluto/tier';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -15,7 +16,7 @@ const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Ma
 const C = { snow: new THREE.Color('#f7f2f8'), shade: new THREE.Color('#dccdef'), pinkSnow: new THREE.Color('#f6e3ee'), cap: new THREE.Color('#fbf8fb'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), flag: new THREE.Color('#f09ab4'), cream: new THREE.Color('#f3e6d0'), pine: new THREE.Color('#9fb7d0') };
 const BOOKS = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type PlutoWorld = { scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean): void; tris(): number; dispose(): void };
+export type PlutoWorld = { setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 /** a painted box at a place (x, y of its bottom, z), with a yaw */
@@ -25,30 +26,35 @@ function box(w: number, h: number, d: number, x: number, y: number, z: number, c
 function cyl(r: number, h: number, x: number, y: number, z: number, c: THREE.Color, rotX = 0): THREE.BufferGeometry { const g = new THREE.CylinderGeometry(r, r, h, 10).toNonIndexed(); g.rotateX(rotX); g.translate(x, y, z); return paint(g, c); }
 const merge = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => { const g = mergeGeometries(parts, false)!; g.computeVertexNormals(); return g; };
 
-/** My Library stand-in at a stage: a stack of books (each a coloured slab with a snow cap), pieces per PIECES_AT. Returns the geometry (ONE draw) */
+const dome = (r: number, sx: number, sy: number, x: number, y: number, z: number, c: THREE.Color, seg = 14): THREE.BufferGeometry => { const g = new THREE.SphereGeometry(r, seg, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); g.scale(sx, sy, sx); g.translate(x, y, z); return paint(g, c); };
+const stem = (r0: number, r1: number, h: number, x: number, y: number, z: number, c: THREE.Color): THREE.BufferGeometry => { const g = new THREE.CylinderGeometry(r1, r0, h, 12).toNonIndexed(); g.translate(x, y + h / 2, z); return paint(g, c); };
+const CAPC = new THREE.Color('#f0a8bd'), STEMC = new THREE.Color('#f7ead8');
+/** My Library, the MUSHROOM (owner 2027-01-01) as a procedural stand-in at a stage: a cream stem under a snow-capped pink cap; pieces per PIECES_AT (seed, body, door, windows, upper cap, balcony, annex, lanterns, crown). ONE draw. The shelves
+ *  show through the round windows in the final art; the real look comes from the image rounds (plutoM1 ...). */
 export function buildLibrary(stage: number): THREE.BufferGeometry {
-  const has = (p: GrowthPiece) => PIECES_AT[Math.max(0, Math.min(8, stage))].includes(p); const P: THREE.BufferGeometry[] = []; let y = 0;
-  const slab = (w: number, d: number, h: number, i: number, yaw: number) => { P.push(box(w, h, d, 0, y, 0, BOOKS[i % BOOKS.length], yaw)); P.push(box(w * 0.98, 0.16, d * 0.98, 0, y + h, 0, C.cap, yaw)); y += h + 0.1; };
-  const mound = new THREE.SphereGeometry(2.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); mound.scale(1.3, 0.35, 1.3); P.push(paint(mound, C.cap));
-  slab(has('body') ? 6.4 : 2.4, has('body') ? 4.6 : 1.7, has('body') ? 1.3 : 0.5, 0, 0);
-  if (has('body')) { slab(5.8, 4.2, 1.1, 1, 0.12); slab(5.2, 3.8, 1.3, 2, -0.1); slab(4.6, 3.4, 1.0, 3, 0.08); }
-  if (has('door')) { P.push(box(1.3, 1.9, 0.3, LIBRARY.door.x, 0.05, 2.35, C.wood)); P.push(cyl(0.65, 0.3, LIBRARY.door.x, 1.95, 2.5, C.wood, Math.PI / 2)); for (let s = 0; s < 2; s++) P.push(box(2.6 - s * 0.4, 0.25, 1.0, 0, -0.05 + s * 0.22, 3.2 - s * 0.55, C.cap)); }
-  if (has('windows')) for (const [wx, wy] of [[-2.0, 2.3], [2.0, 2.3], [-1.4, 4.4], [1.4, 4.4]]) P.push(cyl(0.45, 0.2, wx, wy, 1.95, C.lamp, Math.PI / 2));
-  if (has('upper')) { slab(4.0, 3.0, 1.1, 4, -0.15); slab(3.4, 2.6, 1.0, 5, 0.1); slab(2.8, 2.2, 1.0, 6, -0.05); }
-  if (has('balcony')) { const by = 4.9; for (const [bx, bz, bw, bd] of [[0, 1.95, 4.2, 0.12], [-2.05, 0.9, 0.12, 2.2], [2.05, 0.9, 0.12, 2.2]] as const) P.push(box(bw, 0.5, bd, bx, by, bz, C.wood)); }
-  if (has('annex')) { P.push(box(2.6, 1.4, 2.2, -4.6, 0, 0.4, BOOKS[3], 0.2)); P.push(box(2.5, 0.14, 2.1, -4.6, 1.4, 0.4, C.cap, 0.2)); P.push(box(1.9, 1.1, 1.8, -4.6, 1.54, 0.4, BOOKS[1], -0.1)); P.push(box(1.8, 0.14, 1.7, -4.6, 2.64, 0.4, C.cap, -0.1)); }
-  if (has('lanterns')) for (const [lx, lz] of [[-3.4, 5.2], [3.4, 5.2], [-3.4, -3.4], [3.4, -3.4]] as const) { P.push(box(0.16, 1.7, 0.16, lx, 0, lz, C.wood)); P.push(box(0.5, 0.5, 0.5, lx, 1.7, lz, C.lamp)); P.push(box(0.6, 0.12, 0.6, lx, 2.2, lz, C.cap)); }
-  if (has('crown')) { slab(2.2, 1.8, 0.8, 0, 0.2); P.push(box(0.12, 2.6, 0.12, 0, y, 0, C.wood)); P.push(box(1.3, 0.8, 0.06, 0.7, y + 1.7, 0, C.flag)); }
+  const has = (p: GrowthPiece) => PIECES_AT[Math.max(0, Math.min(8, stage))].includes(p); const P: THREE.BufferGeometry[] = [];
+  const m = new THREE.SphereGeometry(2.4, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); m.scale(1.4, 0.3, 1.4); P.push(paint(m, C.cap));
+  let top = 0.9;
+  if (!has('body')) { P.push(stem(0.35, 0.3, 0.7, 0, 0, 0, STEMC)); P.push(dome(0.8, 1, 0.7, 0, 0.7, 0, CAPC)); return merge(P); }
+  const upper = has('upper'); const stemH = upper ? 6.2 : 4.4; P.push(stem(2.6, 2.0, stemH, 0, 0, 0, STEMC)); top = stemH;
+  const capR = upper ? 4.6 : 3.4; P.push(dome(capR, 1, upper ? 0.62 : 0.55, 0, top - 0.2, 0, CAPC, 18)); P.push(dome(capR * 0.93, 1, upper ? 0.62 : 0.55, 0, top + 0.02, 0, C.cap, 18));
+  for (let i = 0; i < (upper ? 7 : 4); i++) { const a = i * 2.4 + 0.5, r = capR * (0.45 + (i % 3) * 0.16); P.push(cyl(0.3, 0.1, Math.sin(a) * r, top - 0.2 + Math.sqrt(Math.max(0, 1 - (r / capR) ** 2)) * capR * 0.5 + 0.02, Math.cos(a) * r, C.cream)); }
+  if (has('door')) { P.push(box(1.3, 1.9, 0.3, 0, 0.05, 2.1, C.wood)); P.push(cyl(0.65, 0.3, 0, 1.95, 2.2, C.wood, Math.PI / 2)); for (let s = 0; s < 2; s++) P.push(box(2.6 - s * 0.4, 0.25, 1.0, 0, -0.05 + s * 0.22, 3.0 - s * 0.55, C.cap)); }
+  if (has('windows')) for (const [wx, wy] of [[-1.15, stemH * 0.62], [1.15, stemH * 0.62], [0, stemH * 0.82]]) P.push(cyl(0.42, 0.2, wx, wy, 1.75, C.lamp, Math.PI / 2));
+  if (has('balcony')) { const by = 2.7, R = 2.55; for (let i = 0; i < 12; i++) { const a = -1.1 + (i / 11) * 2.2; P.push(box(0.16, 0.5, 0.16, Math.sin(a) * R, by, Math.cos(a) * R, C.wood)); } P.push(box(3.6, 0.1, 0.12, 0, by + 0.5, 2.3, C.wood)); }
+  if (has('annex')) { P.push(stem(0.9, 0.7, 1.7, -4.4, 0, 0.8, STEMC)); P.push(dome(1.5, 1, 0.7, -4.4, 1.5, 0.8, new THREE.Color('#b9a6dd'))); P.push(dome(1.4, 1, 0.7, -4.4, 1.7, 0.8, C.cap)); P.push(box(0.5, 0.8, 0.08, -4.4, 0, 1.6, C.wood)); }
+  if (has('lanterns')) for (const [lx, lz] of [[-3.2, 4.6], [3.2, 4.6], [-3.4, -3.4], [3.4, -3.4]] as const) { P.push(box(0.16, 1.7, 0.16, lx, 0, lz, C.wood)); P.push(box(0.5, 0.5, 0.5, lx, 1.7, lz, C.lamp)); P.push(box(0.6, 0.12, 0.6, lx, 2.2, lz, C.cap)); }
+  if (has('crown')) { const cy = top - 0.2 + capR * (upper ? 0.62 : 0.55); P.push(box(0.12, 2.4, 0.12, 0, cy - 0.1, 0, C.wood)); P.push(box(1.3, 0.8, 0.06, 0.7, cy + 1.5, 0, C.flag)); }
   return merge(P);
 }
-/** the 8 book cottages (ONE merged geometry, hall-local pieces moved to each oshi site): an upright book with an A-frame cover roof, a door, a ribbon bookmark, a bench, in the genre colour */
+/** the 8 oshi libraries (ONE merged geometry): small mushroom libraries in the genre colour, each with a door, a lamp, a ribbon bookmark and a bench */
 export function buildCottages(): THREE.BufferGeometry {
   const P: THREE.BufferGeometry[] = [];
   for (const s of OSHI_SITES) {
-    const col = new THREE.Color(PLUTO_GENRES.find((g) => g.id === s.genre)!.hex); const at = (g: THREE.BufferGeometry) => { g.translate(s.cx, groundHeight(s.cx, s.cz), s.cz); P.push(g); };
-    at(box(3.4, 2.6, 2.6, 0, 0, 0, col)); at(box(3.5, 0.12, 2.7, 0, 0.0, 0, C.cream)); at(box(1.9, 0.14, 3.1, -0.85, 2.6, 0, col.clone().lerp(C.cap, 0.25), 0, 0.5)); at(box(1.9, 0.14, 3.1, 0.85, 2.6, 0, col.clone().lerp(C.cap, 0.25), 0, -0.5));
-    at(box(2.1, 0.16, 3.2, -0.85, 3.05, 0, C.cap, 0, 0.5)); at(box(2.1, 0.16, 3.2, 0.85, 3.05, 0, C.cap, 0, -0.5));
-    at(box(0.9, 1.4, 0.2, 0, 0, 1.32, C.wood)); at(box(0.22, 1.6, 0.06, 1.2, 0.2, 1.32, C.cap.clone().lerp(col, 0.6))); at(box(1.8, 0.3, 0.7, NOOK.bench.x - 0.4, 0, NOOK.bench.z - 0.9, C.wood)); at(box(1.9, 0.08, 0.8, NOOK.bench.x - 0.4, 0.3, NOOK.bench.z - 0.9, C.cap));
+    const col = new THREE.Color(PLUTO_GENRES.find((g) => g.id === s.genre)!.hex); const y0 = groundHeight(s.cx, s.cz); const at = (g: THREE.BufferGeometry) => { g.translate(s.cx, y0, s.cz); P.push(g); };
+    at(stem(1.3, 1.0, 2.0, 0, 0, 0, STEMC)); at(dome(2.3, 1, 0.62, 0, 1.8, 0, col, 12)); at(dome(2.15, 1, 0.62, 0, 2.0, 0, C.cap, 12));
+    at(box(0.9, 1.4, 0.2, 0, 0, 1.15, C.wood)); at(box(0.22, 1.6, 0.06, 1.0, 0.2, 1.1, C.cap.clone().lerp(col, 0.6))); at(cyl(0.3, 0.16, -0.7, 1.2, 1.0, C.lamp, Math.PI / 2));
+    at(box(1.8, 0.3, 0.7, NOOK.bench.x - 0.4, 0, NOOK.bench.z - 0.9, C.wood)); at(box(1.9, 0.08, 0.8, NOOK.bench.x - 0.4, 0.3, NOOK.bench.z - 0.9, C.cap));
     at(box(0.14, 1.6, 0.14, -2.4, 0, 1.9, C.wood)); at(box(0.4, 0.4, 0.4, -2.4, 1.6, 1.9, C.lamp));
   }
   return merge(P);
@@ -88,10 +94,17 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const cott = new THREE.Mesh(buildCottages(), new THREE.MeshLambertMaterial({ vertexColors: true })); cott.name = 'cottages'; scene.add(cott);
   const pn = pines(S.pines); if (pn) scene.add(pn);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
+  const bookG = new THREE.BoxGeometry(1.1, 0.16, 1.5).toNonIndexed(); const fl = new THREE.InstancedMesh(bookG, new THREE.MeshLambertMaterial(), Math.max(1, S.books)); fl.count = 0; fl.name = 'flyingBooks'; fl.frustumCulled = false; scene.add(fl);
+  const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const snowG = new THREE.BufferGeometry(); const sp = new Float32Array(S.flakes * 3); snowG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const tex = flakeTexture();
   const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ color: '#ffffff', size: SNOW.size * 2.4, sizeAttenuation: true, map: tex, transparent: true, alphaTest: 0.5, depthWrite: false, fog: true })); snow.frustumCulled = false; snow.name = 'snow'; scene.add(snow);
   const w: PlutoWorld = {
     scene, fog, stage: o.stage, tier,
+    setFloating(items) {
+      const n = Math.min(items.length, S.books); fl.count = n;
+      for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(1, 1, 1)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
+      fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
+    },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); },
     update(t, camera, reduced) {
       sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0];
