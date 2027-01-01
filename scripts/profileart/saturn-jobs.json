@@ -1596,6 +1596,74 @@
    "tier": "B",
    "phase": 7,
    "needsSplit": "saturnVQcot3vH"
+  },
+  {
+   "id": "saturnXC1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; everything plump, rounded and soft like pastel candy, pudding and mochi, nothing sharp. Draw ONE design SHEET of FOUR small paintings in a 2 x 2 grid on cream paper (thin cream gutters, no captions): four different looks of ONE record race course seen from high above at a steep top-down angle (60 to 80 degrees), each sitting above a soft sea of cream-and-lilac clouds with the course RISING up out of the clouds from below (the clouds still curling round its base, a few cream and pastel dry-brush strokes fading behind it, as a newly appearing island does). The course is a giant vinyl record stretched into a long ribbon road and bent into a closed loop: soft dusty-plum vinyl with fine lilac groove lines, three lane bands split by cream dashed dividers, a raised rounded cream rim on both edges, honey-brass posts with cream and pastel pennant strings, a checkered start strip under a slim brass tonearm arch. In the middle of the loop lies a round PLAZA (hiroba) of cream paving with a pastel genre medallion, a low curb ring with one opening toward the road, and ONE small round cream-and-honey hall (a cottage with a dome and a small brass flower horn) standing at its centre. Look 1: the ribbon road lies on a floating candy island with striped pastel sides, small candy hills, round bushes and flowers round it. Look 2: the record-disc look, the road winds over two or three stacked round record-shaped islands. Look 3: stacked ring terraces, the road climbs round three rounded cream-and-pastel ring terraces like a layer cake. Look 4: the bare ribbon road floats over the clouds on thin brass stilts with small paper lanterns hanging from the posts. The FIRST reference picture shows the sky and the courses, the SECOND the road style, the THIRD the candy world. Soft contact shadows, soft atmospheric depth, no glow, no bloom, no lens flare, no neon, no dark scary mood, no black outlines, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no people, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnEX1.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore sky course design: 4 looks of one course rising from the cloud sea (candy island / record-disc islands / ring terraces / lantern ribbon)"
+  },
+  {
+   "id": "saturnXC2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; everything plump, rounded and soft like pastel candy, pudding and mochi, nothing sharp. Draw ONE design SHEET of FOUR small paintings in a 2 x 2 grid on cream paper (thin cream gutters, no captions): four DIFFERENT course shapes seen from high above (about 65 degrees), each rising out of a soft cloud sea, in the same candy look. Shapes: (1) a PAPERCLIP, a long narrow loop with two rounded hairpin ends and two straights; (2) a KIDNEY, a soft bean-shaped loop with one gentle dent; (3) a STADIUM, two long straights joined by two wide half-circles; (4) a FIGURE-EIGHT-LIKE clover with three soft lobes (no road crossing another). The course is a giant vinyl record stretched into a long ribbon road and bent into a closed loop: soft dusty-plum vinyl with fine lilac groove lines, three lane bands split by cream dashed dividers, a raised rounded cream rim on both edges, honey-brass posts with cream and pastel pennant strings, a checkered start strip under a slim brass tonearm arch. In the middle of the loop lies a round PLAZA (hiroba) of cream paving with a pastel genre medallion, a low curb ring with one opening toward the road, and ONE small round cream-and-honey hall (a cottage with a dome and a small brass flower horn) standing at its centre. Each course has its own pastel road tint (blush pink, powder mint, butter yellow, lilac), a different small candy hill, tree or flower cluster at its edge, and the plaza and hall clearly visible in the infield. The FIRST reference picture shows the sky and the courses, the SECOND the road style, the THIRD the hall (a candy rock cottage). Soft contact shadows, soft atmospheric depth, no glow, no bloom, no lens flare, no neon, no dark scary mood, no black outlines, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no people, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnEX1.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore sky course design: 4 more shapes (paperclip, kidney, stadium, clover) each with the hall plaza"
+  },
+  {
+   "id": "saturnXC3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; everything plump, rounded and soft like pastel candy, pudding and mochi, nothing sharp. Draw ONE wide landscape STRIP of THREE frames side by side (thin cream gutters, no captions) showing the RISE-UP appearance of ONE record race course as seen from high above (about 60 degrees): frame 1, only a flat soft sea of cream-and-lilac clouds with a faint pastel ripple and a few cream dry-brush strokes where the course will appear; frame 2, the course is half way up, its road and rim and a rounded base just emerging from the clouds (clouds curling round it, cream and pastel brush strokes sweeping up past it, a slight overshoot), the plaza and hall only a soft rounded shape; frame 3, the full course standing in the sky, clouds parted, pennants fluttering on the brass posts, the plaza and the small hall complete, soft shadow on the clouds below. The course is a giant vinyl record stretched into a long ribbon road and bent into a closed loop: soft dusty-plum vinyl with fine lilac groove lines, three lane bands split by cream dashed dividers, a raised rounded cream rim on both edges, honey-brass posts with cream and pastel pennant strings, a checkered start strip under a slim brass tonearm arch. In the middle of the loop lies a round PLAZA (hiroba) of cream paving with a pastel genre medallion, a low curb ring with one opening toward the road, and ONE small round cream-and-honey hall (a cottage with a dome and a small brass flower horn) standing at its centre. Same course, same camera and same scale in all three frames. The FIRST reference picture shows the sky and the courses, the SECOND the soft rising brush-and-cloud feel, the THIRD the road style. Soft contact shadows, soft atmospheric depth, no glow, no bloom, no lens flare, no neon, no dark scary mood, no black outlines, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no people, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnEX1.webp",
+    "scripts/profileart/saturn-refs/refM.jpg",
+    "scripts/profileart/saturn-refs/refG.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "explore sky course design: 3-frame rise-up strip (cloud -> emerging -> full)"
+  },
+  {
+   "id": "saturnXC4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte light, delicate thin warm brown pencil lines (NO black outlines). Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; everything plump, rounded and soft like pastel candy, pudding and mochi, nothing sharp. Draw ONE portrait concept painting (tall phone screen) of what the player sees in the sky flight: the camera sits behind and above a small winged pink Bati-trike (only its back, soft pink wings and the rider's head with round sunglasses, low in the bottom third of the picture), looking ahead and steeply down at about 35 degrees over a cream-and-lilac cloud sea; three or four record race courses float ahead at different distances (near ones large and detailed, far ones small, softly faded into the apricot haze), the nearest rising up out of the clouds with a few brush strokes. The course is a giant vinyl record stretched into a long ribbon road and bent into a closed loop: soft dusty-plum vinyl with fine lilac groove lines, three lane bands split by cream dashed dividers, a raised rounded cream rim on both edges, honey-brass posts with cream and pastel pennant strings, a checkered start strip under a slim brass tonearm arch. In the middle of the loop lies a round PLAZA (hiroba) of cream paving with a pastel genre medallion, a low curb ring with one opening toward the road, and ONE small round cream-and-honey hall (a cottage with a dome and a small brass flower horn) standing at its centre. A small round cream word plate floats above each course (blank, no writing). Lavender-to-apricot sky with huge soft Saturn rings in the upper part. The FIRST reference picture shows the flying scooter, the SECOND the road close-up, the THIRD the sky and the courses. Soft contact shadows, soft atmospheric depth, no glow, no bloom, no lens flare, no neon, no dark scary mood, no black outlines, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, no people, never a photograph.",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnEX2.webp",
+    "design/concepts/moon/profile-art/saturn-saturnEX3.webp",
+    "design/concepts/moon/profile-art/saturn-saturnEX1.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "explore sky course design: what the player sees (iPhone portrait sky flight camera)"
   }
  ]
 }
