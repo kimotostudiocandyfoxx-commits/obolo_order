@@ -9,7 +9,7 @@ import { newWorldArea, type AreaId } from '@/lib/core/newWorldAreas';
  * Pure data, type-only imports of anything heavy: it must stay import-cycle free (planets.ts imports it).
  * A planet's id as a string literal belongs here, in its config entry and in its own folders; everywhere else read this table.
  */
-export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'none';
+export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'pluto' | 'none';
 export type SkyPlanetId = 'jupiter' | 'mercury';
 export type RegistryEntry = {
   /** the planet can be chosen (warp carousel, lab, furniture awake): the web switch that was PlanetConfig.available */
@@ -39,7 +39,7 @@ export type RegistryEntry = {
   /** how Bluena + Bati follow (lib/follower): the shared DOM layer, a 3D object inside an own scene, or not yet */
   followers: { mode: 'dom' | 'scene3d' | 'none'; scene: FollowerScene | null };
   /** the vehicle form of lib/rider (RideForm), null = none yet */
-  ride: 'jupiter' | 'mercury' | 'trike' | 'cloudboard' | null;
+  ride: 'jupiter' | 'mercury' | 'trike' | 'cloudboard' | 'sled' | null;
   /** the 3D scene reports gl_ok / failures (lib/gl/report.ts reportGlOk) */
   glReport: boolean;
 };
@@ -77,7 +77,14 @@ export const REGISTRY = {
     rocket: { destination: 'never', landing: false, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'cloudboard', glReport: true,
   },
-  pluto: { available: false, scene: 'none', ...closed },
+  pluto: {
+    // PLUTO-DESIGN-V2: My Library (the player's own enterable library in a snow-globe glade), 8 oshi book places, the snow sled, snowfall, books as the content. Own lab scene first (components/pluto, /lab/pluto), closed everywhere:
+    // not available, server closed (no PLUTO_ENABLED yet), area off, no sky entry, no rocket.
+    available: false, scene: 'pluto', server: 'closed', coreProvider: false,
+    entry: { route: '/pluto', area: 'plutoLibrary' }, sky: null,
+    rocket: { destination: 'never', landing: false, departure: false },
+    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'pluto' }, ride: 'sled', glReport: true,
+  },
   mars: { available: false, scene: 'none', ...closed },
   uranus: { available: false, scene: 'none', ...closed },
   neptune: { available: false, scene: 'none', ...closed },
