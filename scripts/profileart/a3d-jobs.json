@@ -432,7 +432,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "needs: a3d-split.mjs wolfA <sheet> --self --cw=1536 after wolfAsheet"
   }
  ]

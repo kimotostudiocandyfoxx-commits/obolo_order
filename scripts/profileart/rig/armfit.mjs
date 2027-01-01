@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'; import { readGlb } from './glb.mjs';
 const [file, name, sx = '0.165'] = process.argv.slice(2).filter((x) => !x.startsWith('--')); const m = readGlb(file); const P = m.position; const n = P.length / 3; const SX = +sx;
 const F = JSON.parse(readFileSync(new URL('./fits.json', import.meta.url))); const x0 = F[name]?.x0 ?? 0;
-let pts = []; for (let i = 0; i < n; i++) { const x = P[i * 3] - x0, y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x > 0.26 && y > 0.42 && y < 0.9 && Math.abs(z) < 0.3) pts.push([x, y, z]); }
+let pts = []; for (let i = 0; i < n; i++) { const x = P[i * 3] - x0, y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x > +(process.env.ARMFIT_X ?? 0.26) && y > +(process.env.ARMFIT_Y ?? 0.42) && y < 0.9 && Math.abs(z) < 0.3) pts.push([x, y, z]); }
 if (pts.length < 30) throw new Error(`only ${pts.length} arm vertices outside the torso slab: is the mesh a T / A body of height 1?`);
 let c, d; // trimmed PCA: 3 rounds, each drops the vertices > 0.07 from the current line (skirt hem, ears, tail leave the set)
 for (let it = 0; it < 4; it++) {

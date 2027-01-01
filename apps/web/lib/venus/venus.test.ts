@@ -241,7 +241,7 @@ describe('venus cloud Bati mount (lib/rider form venuscloud)', () => {
   it('the face ends on +z (the rider faces +z, the board travels +z), the tune, glasses and registry ride key all exist', () => {
     const [fx, fz] = mountFaceDir([1, 0]); expect(fx).toBeCloseTo(0, 9); expect(fz).toBeCloseTo(1, 9);
     expect(mountFaceDir([0, 1])[0]).toBeCloseTo(-1, 9); // the model's +z (its side) ends on the mount's -x
-    expect(MOUNT_TUNE.venuscloud.faceYaw).toBe(0); expect(MOUNT_TUNE.venuscloud.height).toBeGreaterThan(0.8); expect(VENUS_CLOUD.length).toBeGreaterThan(1); expect(GLASSES_TUNE.venuscloud.ey).toBeGreaterThan(0.2);
+    expect(MOUNT_TUNE.venuscloud.faceYaw).toBe(0); expect(MOUNT_TUNE.venuscloud.height).toBeGreaterThan(0.8); expect(VENUS_CLOUD.length).toBeGreaterThan(1); expect(GLASSES_TUNE.venuscloud.ey).toBeGreaterThan(0.2); expect(GLASSES_TUNE.venuscloud.scale ?? 1).toBeGreaterThanOrEqual(1); /* the lenses must cover the sculpted eyes (owner 2027-01-01) */
     expect(REGISTRY.venus.ride).toBe('venuscloud');
   });
 });

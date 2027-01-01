@@ -55,3 +55,11 @@ OLD (published wolf, built by the current rig) vs NEW (`<src>/<new>.glb` built w
 
 ## Decision wanted
 (1) cap 910 (or 817 for the two sheets only), (2) release the two sheets, (3) after the sheets: which pose goes to Tripo (recommend A40 first), (4) approve the small rigPlayer rest-position fix if the wolf A test is promising.
+
+## Result round 1: real wolfA (Tripo from the A-pose sheet), 2026-12-30
+Evidence: `tpose-experiment/wolfA-real-*.jpg` (OLD top row, NEW bottom row; all 9 poses in /tmp/claude-0/tpose-media2). Run: `qa/tpose-run.sh` + the fixes below.
+* Mesh: faces +z with yaw -90, 11k tris, 0.557 wide, real slender sleeves with intact cuff lattice, paws, tail hidden in front. The ARM LINE of the generated body is only ~21 deg from the body (the sheet drew ~30, not 40): an A20 body, so "lowering" costs only ~8 deg against the standing clips.
+* Rig: armfit (ARMFIT_X=0.2 ARMFIT_Y=0.36 for such a narrow A body) -> bindfits.json; plain tube weights left fins of hem / flank on the raised sleeve and a fat arm; with `bindArmSkin` (cloth-geodesic armSkin on the bind arm) + arm radius 0.06 (now in mkfits for wolfA) the sleeves follow cleanly. New fit key `armGateY` (weights.mjs) exists but was not needed.
+* Versus OLD (shipped): stand, idle, walk: NEW has real cuffs, no lilac / flat patches, no armhole gap, no sleeve-tube shading steps. T: NEW gets a natural bell sleeve (the source sleeve), no gap at the shoulder. Salute 1.4-2.3: sleeve follows the arm, but a few thin trailing triangles of the sleeve underside / flank remain at the raised cuff (shards, visible in salute1.9 side view) and the sleeve is wider than the old slim tube. Ride: OK, one brown slab at the hem on one side.
+* Head / face: same character (moon mark, swirl cheeks, glasses, cream muzzle) but NOT identical to the accepted wolf: larger sunglasses, rounder cheeks, different mouth / muzzle, ears. Looks / lenses / mouth decals need the bake chain on this mesh (masks here = colour transfer from the old wolf).
+* Not done: x0 / feet / ear / tail joints were the wolf's (walk and ride look right, no overlay pass), three.js path (rigPlayer rest fix is in: rest from the node chain, not the bind inverse matrices; unit tests not run), looks / lenses, recolour check of the 5 robe patterns.

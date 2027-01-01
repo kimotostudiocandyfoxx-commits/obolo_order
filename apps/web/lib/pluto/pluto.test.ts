@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PLANETS } from '@/lib/planet/planets';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
-import { ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
+import { OSHI_LOOK, ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
 import { dipOf, groundHeight, siteAt } from './terrain';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
 import { flakeAt, hash01 } from './snow';
@@ -35,6 +35,10 @@ describe('pluto config', () => {
     expect(REGISTRY.pluto).toMatchObject({ available: false, scene: 'pluto', server: 'closed', coreProvider: false, ride: 'sled' });
     expect(REGISTRY.pluto.entry).toEqual({ route: '/pluto', area: 'plutoLibrary' }); expect(REGISTRY.pluto.sky).toBeNull(); expect(REGISTRY.pluto.rocket.destination).toBe('never');
     expect(PLANETS.pluto.available).toBe(false); expect(newWorldArea('plutoLibrary')).toBe(false); expect(newWorldArea('plutoLibrary', { master: true })).toBe(false);
+  });
+  it('the 8 oshi libraries are 4 bases used twice each (tint + topping)', () => {
+    const by: Record<string, number> = {}; for (const g of PLUTO_GENRES) by[OSHI_LOOK[g.id].base] = (by[OSHI_LOOK[g.id].base] ?? 0) + 1;
+    expect(Object.values(by)).toEqual([2, 2, 2, 2]); expect(Object.keys(by).sort()).toEqual(['base1', 'base2', 'base3', 'base4']);
   });
   it('the shelf is 8 x 11 = the 88 cap', () => { expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap); expect(SHELF.cap).toBe(88); });
 });

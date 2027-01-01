@@ -209,3 +209,28 @@ Total images **30 = about ¥258**. **Gated** (`hold: true`, run only when named,
 6. Oshi libraries are not enterable in v1 (bench + fan of books); a door later if wanted.
 7. Limit 100 pages / 40,000 characters.
 8. Pluto stays closed until the legal list (section 11) is reviewed; adults first when opened.
+
+## 19. CHOSEN look (owner 2027-01-01: "this feeling, make My Library and the surrounding oshi libraries")
+
+Reference: the M1 sheet (`scripts/profileart/pluto-refs/chosenM1.jpg`; the chosen variant crop `chosenLibrary.jpg`): six snowy mushroom libraries with fluffy snow caps, cream stems, arched wooden doors on snowy stone steps, round / arched windows, brass flag poles, lanterns.
+
+**My Library = the top-left variant** (lilac spotted cap, tall cream stem widening to the base, a timber SPIRAL STAIR with a rail up the right side to a small balcony under the cap, a round window low and a tall arched one higher, arched door, flag). Why: it is the only one that is **enterable by an outside stair** (the walk to the door and the balcony give growth beats and a path), its windows are **uneven and stacked, so they do not read as a face**, and it has the tallest silhouette, readable from the whole ring. Runner-up: the bottom-middle blue one (also a spiral stair). **Avoid the top-middle** (two mirrored arched windows beside a centred door and an awning read as a face; if ever used, break the symmetry). The prompts for every sheet say: small round or arched windows, unevenly placed, never a mirrored pair.
+
+**The 8 oshi libraries = 4 Tripo base shapes used twice each** (tint + topping variants in code, instanced, like the Venus donuts and the Saturn hybrid plan): `OSHI_LOOK` in `lib/pluto/config.ts` (tested).
+
+| Genre | Base (from the sheet) | Tint (genre hex) | Topping |
+|---|---|---|---|
+| ファンタジー fantasy | base1: leaf-green cap + bookshelf annex (top-right) | #8f9be0 | stars |
+| 絵本 picture book | base1 | #f3cf7a | stripes / awning |
+| 恋愛 romance | base2: scalloped peach cap + book cart (bottom-left) | #f09ab4 | bows |
+| エッセイ essay | base2 | #d9c3a0 | teacup |
+| ミステリー mystery | base3: lodge + chimney (bottom-right) | #9a7fc8 | lantern |
+| マンガ manga | base3 | #9fd4b8 | panels |
+| 詩 poem | base4: blue cap + stair (bottom-middle) | #86c0e6 | leaves |
+| ホラー horror | base4 | #a7a0bd | pumpkin lantern |
+
+Budget: one base = about 3k triangles; 8 instances are 2 to 4 draws, about 24k (LOD 1k beyond 40 u); My Library 3k + growth add-ons. The lab keeps the procedural mushrooms as the stand-in and the growth kit; the GLBs replace them behind `?glb=0|1` like Venus (house at stage >= 4, oshi bases at once).
+
+**Growth of My Library (additive, sheet `plutoX3`):** 0 bud on a snow mound, 1 stem + small cap, 2 full stem + wide cap, 3 door + steps, 4 windows, 5 balcony, 6 spiral stair, 7 bookshelf annex, 8 flag + lanterns + thick snow. (The engine's `GROWTH_PIECES` beats map onto these; the stair becomes its own piece when the GLB lands.)
+
+**Jobs (all `hold: true` Z / T jobs run only when named):** `plutoZ1` My Library 4-view; `plutoZ2..Z5` one 4-view sheet per oshi base; `plutoX3` growth strip; `plutoI6` interior concept in this style; ground / sky are `plutoG1 G2 S1` (R3); then Tripo `plutoT1` (library), `plutoT2..T5` (bases 1-4). Views are split with `saturn-split.mjs ... grid2 front,side,back,top` and committed before each Tripo job; one Tripo per run until the parallel workflow lands. Run lists: section 15 (runs R7 `plutoX3,plutoI6`, R8 `plutoZ1..Z5`).
