@@ -42,11 +42,12 @@ out.koala.tubeCapChest = 0.25; out.deer.tubeCapChest = 0.25; /* round 22: root k
 // `arm` = those joints hung down (hangArm: same segment lengths, standing directions), so nodes / clips / gait stay the common contract. Measured bind arms: rig/bindfits.json { wolfT: { shoulder, elbow, wrist, tip } } (made by armfit.mjs from the real mesh);
 // without a measurement the wolf's own arm lengths are rotated about the shoulder (placeholder, good enough for a synthetic T body baked from the published wolf).
 const BIND = existsSync(new URL('./bindfits.json', import.meta.url)) ? JSON.parse(readFileSync(new URL('./bindfits.json', import.meta.url))) : {};
-for (const [name, base, deg, kind] of [['wolfT', 'wolf', 90, 'T'], ['wolfA', 'wolf', 40, 'A']]) {
+for (const [name, base, deg, kind] of [['wolfT', 'wolf', 90, 'T'], ['wolfA', 'wolf', 40, 'A'], ...['dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox'].map((an) => [`${an}A`, an, 40, 'A'])]) {
   const f = JSON.parse(JSON.stringify(out[base])); const a = f.arm; const len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const L = [len(a.shoulder, a.elbow), len(a.elbow, a.wrist), len(a.wrist, a.tip)];
   const th = (deg * Math.PI) / 180, dir = [Math.sin(th), -Math.cos(th), 0]; let p = a.shoulder; const pts = [p];
   for (const l of L) { p = [p[0] + dir[0] * l, p[1] + dir[1] * l, 0]; pts.push(p); }
   const bind = BIND[name] ?? { shoulder: pts[0], elbow: pts[1], wrist: pts[2], tip: pts[3] };
-  out[name] = { ...f, bind: { arm: bind }, bindKind: kind, arm: hangArm(bind), bindArmSkin: true, armCoreR: 0.09, radii: { ...(f.radii ?? {}), arm: 0.06 } }; /* real A body (round 1): cloth-geodesic armSkin on the bind arm + slender arm radius: no flank / hem fins, T-pose bell sleeve */
+  const sd = { upper: a.elbow.map((v, i) => v - a.shoulder[i]), fore: a.wrist.map((v, i) => v - a.elbow[i]), hand: a.tip.map((v, i) => v - a.wrist[i]) }; // the animal's own standing arm directions
+  out[name] = { ...f, bind: { arm: bind }, bindKind: kind, arm: hangArm(bind, sd), bindArmSkin: true, armCoreR: 0.09, radii: { ...(f.radii ?? {}), arm: 0.06 } }; /* real A body (round 1): cloth-geodesic armSkin on the bind arm + slender arm radius: no flank / hem fins, T-pose bell sleeve */
 }
 writeFileSync(new URL('./fits.json', import.meta.url), JSON.stringify(out, null, 1));
