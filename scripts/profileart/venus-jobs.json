@@ -1185,6 +1185,53 @@
     "scripts/profileart/venus-refs/views/crepe-back.jpg"
    ],
    "note": "oshi base: crepe stack (chat honey; retinted sky-blue for study). Views = split of venusS2F: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2F.webp scripts/profileart/venus-refs/views/crepe grid2 front,side,back,top (commit first). One Tripo per run. FULL-PLAN EXTRA: needs cap about 1090; by default procedural."
+  },
+  {
+   "id": "venusF1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR looks for the GROUND of the sweets world of Venus (2 by 2), each seen from a low third-person phone ride camera over a soft terrain of FLUFFY MOKOMOKO cloud lumps like cotton candy and whipped cream: (1) cumulus-lump ground of rounded cream and pink puffs with soft valleys between them; (2) whipped-cream swirl ground with small peaks and a few pastel sprinkles-like dots; (3) cotton-candy ground in pink, lavender and cream with feathery fluffy edges; (4) a close-up of the puffy lumps at ground level showing the painted fluffy texture. Each includes a tiny glazed donut bowl or a small sweet building in the distance for scale, and a cloud-scooter track. Soft pastel, matte, cute, no harsh shadows. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusG1",
+    "@venusX10"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Venus floor looks, 4 options (mokomoko cloud)"
+  },
+  {
+   "id": "venusF2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SQUARE seamless TILEABLE painted texture (left edge continues into right, top into bottom, no seam) of a fluffy MOKOMOKO cotton-cloud ground seen from above at a slant: rounded soft puffs in cream, pale pink and lavender with tiny soft darker valleys, painterly gouache texture, no objects, no horizon, no shadows of things. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusG1",
+    "@venusX10"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "tileable cotton-cloud ground texture"
+  },
+  {
+   "id": "venusF3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape sprite SHEET of NINE separate fluffy cloud-puff CLUMPS (3 by 3 grid, each a distinct small cluster of 3 to 6 round cream, pink and lavender puffs with soft edges, slightly different sizes and shapes, seen from the side at a low angle), each fully separate on a plain flat warm cream background with wide empty space, for cutting out as billboard sprites. Painterly, matte, cute. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "@venusG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "puff clump atlas, 9 sprites"
   }
  ]
 }
