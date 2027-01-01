@@ -1,5 +1,5 @@
 {
- "totalCapYen": 910,
+ "totalCapYen": 1310,
  "jobs": [
   {
    "id": "dogsheet",
@@ -448,7 +448,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "dog A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -478,7 +478,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "cat A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -508,7 +508,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "rabbit A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -538,7 +538,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "deer A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -568,7 +568,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "hamster A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -598,7 +598,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "fox A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
@@ -628,7 +628,7 @@
     1024
    ],
    "estYen": 9.5,
-   "approved": false,
+   "approved": true,
    "note": "koala A-pose source body (TPOSE-EXPERIMENT.md)"
   },
   {
