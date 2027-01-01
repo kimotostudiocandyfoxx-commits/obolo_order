@@ -1,0 +1,48 @@
+# My Saturn: polish backlog (art-direction audit, 2027-01-01)
+
+Goal (owner): bring the whole Saturn world closer to OUR soft candy-pastel storybook look (concept paintings saturnA..., VQ*, the mix sheets) and keep lifting it. Audit from fresh iPhone 390x844 dsf3 stills (home sky view, race, showtime, interior, cottages, hills / trees). Hard budgets: <= 45 draws, <= 80k triangles in race mode, texture memory per tier, CI green.
+
+Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: `todo` / `done (batch n)`.
+
+## A. Ground, sky, light (biggest visible area)
+1. **Sand: orange-saturated dunes -> pale cream-peach with a lilac haze in the distance**, because the concept sand is butter-cream and the orange fights the pastel UI chips | H | ¥0 | no | **done (batch 1)** (mix to cream 0.6).
+2. **Far sand / horizon: add a soft lilac-to-cream gradient band and faint cloud-puff silhouettes at the horizon** so the world edge reads as a painted backdrop, not a fog cut | H | ¥0 (shader) | no | todo.
+3. **Light grading: warm sun + lilac shadow tint (hemi ground slightly violet), lower contrast**, because the current light is flat-warm and the Tripo props wash out or go grey | M | ¥0 | no | todo (props already have `candyBoost`).
+4. **Sky painting is good; add 2-3 slow drifting cloud puffs (sprites) on a layer above the mesas** for life | M | ¥0 | optional cloud atlas image ~¥11 | todo.
+5. **Soft contact shadows for hills / trees / cottages** (we have blobs for the house + cottages only) | M | ¥0 | no | todo.
+
+## B. The big record, plinth, house
+6. **Plinth + bridge deck are flat colour next to the richly painted house GLB -> use the wood / cream-stone texture atlases (UVs on the merged bridge + plinth geometry)**, because the contrast between a painted house and flat slabs is the main "unfinished" tell | H | ¥0 engine (UV generation) | wood-atlas exists | todo (biggest next engine item).
+7. **Bridge underside reads dark ochre in the race view (normal faces down, only the hemisphere ground colour lights it)** -> lighter underside colour + a little emissive, or a painted underside | M | ¥0 | no | partly (colour lightened; still dark) todo.
+8. **Record grooves: the purple vinyl is good; add a faint pastel rainbow sheen ring and a soft rim highlight** | M | ¥0 (texture paint) | no | todo.
+9. **House (My Record): gramophone GLB is strong; candy stripe / growth pieces (saturnVQgrow1, kit3v) still to come** | H | paid | saturnVQgrow1, kit3v, T7 queued | todo.
+
+## C. Cottages, plates, signs
+10. **Eight candy cottages** (done: a-h GLBs, face-free). **Next: one shared pastel plinth ring per genre colour and a little grass/flower skirt** so each sits in a tiny garden | M | ¥0 | no | todo.
+11. **Sign plates: wood posts + label atlas** (done). **Next: make the plate a soft rounded pillow shape with a scalloped edge** | M | ¥0 | no | todo.
+12. **Cottage colours still pale in the lab (fog-free, light-washed)**: `candyBoost` k 0.8 / sat 1.7 (done); consider per-genre tint from the genre colour | M | ¥0 | no | todo.
+
+## D. Scatter and details
+13. **Hills: 238-tri candy GLB (done).** Add 2 more silhouettes (tall gumdrop mesaD, wide low) so the skyline varies | H | paid | saturnT4b / mesaD Tripo (~¥46.5 each) | todo.
+14. **Trees: gumdrop tree re-roll (done, near only).** Add 2 bush / flower-clump GLBs near the bridges, replacing flat sprites near the camera | M | paid | Tripo ~¥46.5 | todo.
+15. **Sprinkle details: lollipop posts (have 1), cloud puffs, sugar-cube rocks, tiny flower patches scattered on the sand** as instanced low-poly props | H | ¥0 first (procedural), paid later | todo.
+16. **Petals / dust: gentle drifting pastel petals round the camera (1 draw)** | M | ¥0 | no | **done (batch 1)**.
+17. **Rim posts + pennants: brass posts are plain cylinders; use a candy-stripe pole with a round cap** | M | ¥0 | no | todo.
+
+## E. Race, interior, showtime
+18. **Race: track is a flat purple ribbon; add painted edge kerbs (pastel dashes), soft vignette, and lane glow only on the current lane** | H | ¥0 | no | todo.
+19. **Race: the huge bridge slab overhead (brown) is the loudest thing on screen** -> lighter + translucent underside, see item 7 | H | ¥0 | no | todo.
+20. **Showtime: near trees used to stand in the first-person view of the sofa** -> trees and bushes now keep 22 / 12 u away from the seat | H | ¥0 | no | **done (batch 1)**.
+21. **Interior (house): candy-stripe walls + wood floor textures, painted props (saturnVQin1-3, orb1)** | H | paid | in1-3, orb1 queued | todo.
+
+## F. UI chips, sound, motion
+22. **UI chips (ゆったり, はしる, いえ, すわる): consistent rounded-pill style already; add a tiny 1 px cream outline glow and a soft press squish** | L | ¥0 | no | todo.
+23. **Sound cues: soft needle-drop tick, petal chime on orb pick, low wind bed** | M | ¥0 (existing sfx lib) | optional | todo.
+24. **Camera: add a gentle idle sway in the sky view and slower ease on mode changes** | L | ¥0 | no | todo.
+
+## Paid-art shortlist (for the coordinator, in value order)
+1. saturnVQgrow1 + saturnVQkit3v + T7 (house growth pieces).  2. saturnVQin1-3 + orb1 (interior).  3. Tripo: hill silhouette 2 (tall gumdrop from mesa3vD), bush / flower clump.  4. cloud-puff atlas image.  5. sign plate pillow (image + optional Tripo).
+
+---
+## Batch log (done / learned)
+**Batch 1 (2027-01-01):** sand moved to cream-peach (mix 0.6), bridge underside colour lightened, trees / bushes kept away from the sofa, drifting petals (1 draw). Learned: sand + deck now sit close in value, so the bridge deck needs its wood texture (item 6) next; the dark race slab is lighting, not colour (item 7). Stills: /tmp/claude-0/satm12/{before,after}.
