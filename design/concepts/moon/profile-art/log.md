@@ -920,3 +920,7 @@
 - 2027-01-01T02:38 venus: venusS2A: image ok ¥7.62 (cost field 0.049187) 1536x1024, 384242 bytes (ledger ¥774.22)
 - 2027-01-01T02:39 venus: venusS2B: image ok ¥7.59 (cost field 0.048957) 1536x1024, 351070 bytes (ledger ¥781.81)
 - 2027-01-01T02:39 venus: run done: ¥37.9; ledger ¥781.81 of ¥1100
+- 2027-01-01T02:40 venus: 2 job(s) to make: venusS2C, venusS2D; estimate ¥17.2; run cap ¥30; ledger ¥781.81; total cap ¥1100
+- 2027-01-01T02:40 venus: venusS2C: image ok ¥7.50 (cost field 0.048392) 1536x1024, 294374 bytes (ledger ¥789.31)
+- 2027-01-01T02:40 venus: venusS2D: image ok ¥7.49 (cost field 0.048352) 1536x1024, 258308 bytes (ledger ¥796.8)
+- 2027-01-01T02:40 venus: run done: ¥15.0; ledger ¥796.8 of ¥1100
