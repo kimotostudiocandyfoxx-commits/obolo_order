@@ -434,6 +434,216 @@
    "estYen": 47,
    "approved": true,
    "note": "needs: a3d-split.mjs wolfA <sheet> --self --cw=1536 after wolfAsheet"
+  },
+  {
+   "id": "dogAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a DOG with soft floppy brown ears, brown felt-like fur, a cream muzzle and chest, and a fluffy curled tail (brown with a lighter tip) that curls up at the side behind the robe. Green robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/dog-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "dog A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "dogAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/dogA-front.jpg",
+    "scripts/profileart/a3d-refs/views/dogA-side.jpg",
+    "scripts/profileart/a3d-refs/views/dogA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs dogA <sheet> --self --cw=1536 after dogAsheet"
+  },
+  {
+   "id": "catAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a CAT with big pointed ears with lavender insides, a white face with thin lavender-grey tabby stripes on the forehead and cheeks, and a long ringed (striped) tail with a pale tip that hangs down behind the robe and curves out at the side. Lavender-blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/cat-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "cat A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "catAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/catA-front.jpg",
+    "scripts/profileart/a3d-refs/views/catA-side.jpg",
+    "scripts/profileart/a3d-refs/views/catA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs catA <sheet> --self --cw=1536 after catAsheet"
+  },
+  {
+   "id": "rabbitAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a RABBIT with two long upright white ears with pink insides (one ear tip bends a little), white fluffy fur and a small round white cotton-ball tail at the back at hip height. Pink robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/rabbit-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "rabbit A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "rabbitAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/rabbitA-front.jpg",
+    "scripts/profileart/a3d-refs/views/rabbitA-side.jpg",
+    "scripts/profileart/a3d-refs/views/rabbitA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs rabbitA <sheet> --self --cw=1536 after rabbitAsheet"
+  },
+  {
+   "id": "deerAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a DEER FAWN with a tan head with white spots on the forehead and cheeks, big leaf-shaped ears with pale mint insides, two tiny antler nubs, spotted paws and a short small spotted tail at the back. Teal-mint robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/deer-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "deer A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "deerAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/deerA-front.jpg",
+    "scripts/profileart/a3d-refs/views/deerA-side.jpg",
+    "scripts/profileart/a3d-refs/views/deerA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs deerA <sheet> --self --cw=1536 after deerAsheet"
+  },
+  {
+   "id": "hamsterAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a golden HAMSTER with big round ears with pale pink-yellow insides, golden-orange fur, a cream muzzle, long thin whiskers, and only a tiny tuft of a tail at the back. Yellow robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/hamster-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "hamster A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "hamsterAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/hamsterA-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamsterA-side.jpg",
+    "scripts/profileart/a3d-refs/views/hamsterA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs hamsterA <sheet> --self --cw=1536 after hamsterAsheet"
+  },
+  {
+   "id": "foxAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a white FOX (story character) with big pointed ears with blue insides and cream tufts, a fluffy white face with a blue leaf-shaped mark on the forehead and a blue swirl mark on each cheek, white paws with tiny dark claws, and ONE big bushy white tail with a blue tip (the reference shows several tails: ignore them, the 3D character has exactly ONE tail). Blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  TAIL RULE: in the FRONT view the tail is COMPLETELY HIDDEN behind the robe (nothing sticks out at the sides or below the hem); in the BACK view ONE single tail is seen in the CENTRE behind the robe; in the SIDE view it is seen behind the robe.",
+   "refs": [
+    "scripts/profileart/a3d-refs/fox-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "fox A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "foxAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/foxA-front.jpg",
+    "scripts/profileart/a3d-refs/views/foxA-side.jpg",
+    "scripts/profileart/a3d-refs/views/foxA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs foxA <sheet> --self --cw=1536 after foxAsheet"
+  },
+  {
+   "id": "koalaAsheet",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft pastel storybook gouache and watercolour look of the reference picture: felt-like fluffy fur, thin warm brown ink outlines, matte colours, gentle paper grain. TURNAROUND SHEET of ONE character for 3D modelling. The reference picture is the approved FRONT view of the character (a KOALA with a grey head, two very big round fluffy cream ears with pink insides, grey paws, and NO visible tail. Pale blue robe.). The character wears round gold-rimmed black sunglasses, a hooded open robe with a cream and gold lattice trim and a pearl clasp with two tassels at the neck, dark trousers, and white boots with coloured cuffs. Keep EXACTLY the same character: same colours, same proportions (big head, small body), same face, ears, robe, trousers, boots and sunglasses, same style, same line weight. ONE landscape image with THREE full-body views of the SAME character in one row, evenly spaced, each centred in its own third with clear white margins between them. POSE = A-POSE: BOTH ARMS STRAIGHT (elbows not bent) and held OUT from the body so that each arm makes a clear angle of 40 DEGREES with the body side (NOT hanging down: the paws are far outside the robe hem line, about a hand-width away from it), legs straight and slightly apart. A clear triangular white gap between each arm and the robe; the arms never touch the body. The robe sleeves are SLENDER STRAIGHT TUBES (not wide bells) ending in the cream and gold lattice cuff with the paw coming out of it, palm down. LEFT third = the FRONT view as in the reference but in this pose; MIDDLE third = an exact orthographic SIDE view facing LEFT (head in profile with one sunglasses lens edge-on, hood folded behind the neck, robe seen from the side with its hem trim, the near arm angled outward towards the viewer, foreshortened, trousers, boots, tail seen from the side); RIGHT third = the BACK view (back of the head and ears with NO face, folded hood, plain robe back with trim along the hem and cuffs, arms in the same pose, trousers, boots, tail). Same height and scale in all three, boots on one ground line, flat orthographic elevation, no three-quarter turns. Plain flat white background, flat even soft light, NO cast shadow, NO ground line, no labels, no text, no arrows, no glow.  The character has NO tail.",
+   "refs": [
+    "scripts/profileart/a3d-refs/koala-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 9.5,
+   "approved": false,
+   "note": "koala A-pose source body (TPOSE-EXPERIMENT.md)"
+  },
+  {
+   "id": "koalaAtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/views/koalaA-front.jpg",
+    "scripts/profileart/a3d-refs/views/koalaA-side.jpg",
+    "scripts/profileart/a3d-refs/views/koalaA-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "needs: a3d-split.mjs koalaA <sheet> --self --cw=1536 after koalaAsheet"
   }
  ]
 }
