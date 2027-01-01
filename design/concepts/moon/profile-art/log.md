@@ -889,3 +889,6 @@
 - 2027-01-01T01:03 saturn: saturnVQcot3vD: image ok ¥10.60 (cost field 0.068411) 1536x1024, 243360 bytes (ledger ¥790.2)
 - 2027-01-01T01:04 saturn: saturnVQcot3vG: image ok ¥10.60 (cost field 0.068366) 1536x1024, 261066 bytes (ledger ¥800.8)
 - 2027-01-01T01:04 saturn: run done: ¥42.4; ledger ¥800.8 of ¥1650
+- 2027-01-01T01:07 saturn: 1 job(s) to make: saturnTCA; estimate ¥46.5; run cap ¥50; ledger ¥800.8; total cap ¥1650
+- 2027-01-01T01:08 saturn: saturnTCA: tripo ok 1042908 bytes, cost $0.3 = ¥46.5 (ledger ¥847.3)
+- 2027-01-01T01:08 saturn: run done: ¥46.5; ledger ¥847.3 of ¥1650
