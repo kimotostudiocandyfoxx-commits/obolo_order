@@ -1,0 +1,3 @@
+- 2027-01-01T07:51 a3d: 1 job(s) to make: catAsheet; estimate ¥9.5; run cap ¥80; ledger ¥905.55 (incl. in-flight); total cap ¥1310
+- 2027-01-01T07:51 a3d: catAsheet: image ok ¥7.73 (cost field 0.049867) 1536x1024, 217182 bytes (ledger ¥7.73)
+- 2027-01-01T07:51 a3d: run done: ¥7.7; ledger ¥7.73 of ¥1310
