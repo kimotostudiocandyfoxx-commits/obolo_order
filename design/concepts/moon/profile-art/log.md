@@ -936,3 +936,6 @@
 - 2027-01-01T02:46 saturn: 1 job(s) to make: saturnT5b; estimate ¥46.5; run cap ¥50; ledger ¥1172.8; total cap ¥1650
 - 2027-01-01T02:47 saturn: saturnT5b: tripo ok 1081324 bytes, cost $0.3 = ¥46.5 (ledger ¥1219.3)
 - 2027-01-01T02:47 saturn: run done: ¥46.5; ledger ¥1219.3 of ¥1650
+- 2027-01-01T02:48 venus: 1 job(s) to make: venusT7; estimate ¥46.5; run cap ¥60; ledger ¥839.78; total cap ¥1100
+- 2027-01-01T02:49 venus: venusT7: tripo ok 1047508 bytes, cost $0.3 = ¥46.5 (ledger ¥886.28)
+- 2027-01-01T02:49 venus: run done: ¥46.5; ledger ¥886.28 of ¥1100
