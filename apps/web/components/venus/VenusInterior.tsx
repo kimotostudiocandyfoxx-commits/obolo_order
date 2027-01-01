@@ -19,6 +19,12 @@ export type InteriorApi = { step(sec: number, hz?: number): void; state(): Recor
 const T = { out: 'でる', open: 'ひらく', empty: 'まだ ばんぐみが ないよ', hint: 'うえへ ひっぱると ふるい ばんぐみ' };
 const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
 
+/** the waffle-cone honeycomb of the My Hall building (the ice-cream cone tower): a tiny canvas texture, tan with darker diagonal grooves */
+function waffle(rx: number, ry: number): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; g.fillStyle = '#efc995'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#d29a5f'; g.lineWidth = 5;
+  for (let k = -128; k <= 256; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 128, 128); g.stroke(); g.beginPath(); g.moveTo(k + 128, 0); g.lineTo(k, 128); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 export function VenusInterior(p: VenusInteriorProps) {
   const host = useRef<HTMLDivElement>(null); const api = useRef<{ open: (i: number) => void } | null>(null);
   const [items, setItems] = useState<PastWork[] | null>(null); const [front, setFront] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null);
@@ -33,12 +39,12 @@ export function VenusInterior(p: VenusInteriorProps) {
     scene.add(new THREE.HemisphereLight('#fff1e2', '#d9a08e', 1.5)); scene.add(new THREE.AmbientLight('#fff0e4', 0.9)); const sun = new THREE.DirectionalLight('#fff0d4', 1.4); sun.position.set(-3, 10, 4); scene.add(sun);
     const own: { geo: THREE.BufferGeometry; mat: THREE.Material }[] = []; const add = (m: THREE.Mesh) => { scene.add(m); own.push({ geo: m.geometry, mat: m.material as THREE.Material }); return m; };
     // the wall of the stem (soft cream-pink, lighter toward the top) and the floor
-    { const g = new THREE.CylinderGeometry(R, R, H, 40, 1, true); g.translate(0, H / 2, 0); const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color(); for (let i = 0; i < pos.count; i++) { const t = pos.getY(i) / H; c.set('#f6dccb').lerp(new THREE.Color('#f2c6c0'), t); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.BackSide }))); }
+    { const g = new THREE.CylinderGeometry(R, R, H, 40, 1, true); g.translate(0, H / 2, 0); const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color(); for (let i = 0; i < pos.count; i++) { const t = pos.getY(i) / H; c.set('#ffffff').lerp(new THREE.Color('#fbd3d6'), Math.max(0, (t - 0.55) / 0.45)); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ map: waffle(16, 7), vertexColors: true, side: THREE.BackSide }))); }
     add(new THREE.Mesh(new THREE.CircleGeometry(R, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#fbefe0' })));
     // the cap above: a pink dome with radial gill ribs (one merged mesh)
     { const g = new THREE.SphereGeometry(R, 40, 8, 0, Math.PI * 2, 0, Math.PI / 2); g.translate(0, H, 0); g.scale(1, 0.5, 1); add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#eab3bf', side: THREE.BackSide })));
       const ribs: THREE.BufferGeometry[] = []; for (let k = 0; k < 36; k++) { const b = new THREE.BoxGeometry(0.1, 0.12, R * 0.9).toNonIndexed(); b.deleteAttribute('uv'); b.translate(0, 0, -R * 0.45); b.rotateY((k / 36) * Math.PI * 2); b.translate(0, H + 0.02, 0); ribs.push(b); } const merged = mergeGeometries(ribs.map((b) => { b.deleteAttribute('normal'); return b; }), false)!; merged.computeVertexNormals(); add(new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ color: '#f6e1d0', side: THREE.DoubleSide }))); }
-    add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, H, 20).translate(0, H / 2, 0), new THREE.MeshLambertMaterial({ color: '#fbf0e0' }))); // the central column (the mushroom's inner stem)
+    add(new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.5, H, 20).translate(0, H / 2, 0), new THREE.MeshLambertMaterial({ map: waffle(9, 4), color: '#ffffff' }))); // the central column (the cone tower's inner core)
     // the spiral shelf: a ribbon along the helix (inner radius 3.5, outer 5.0), a little thick, one mesh
     { const segs = Math.max(8, Math.ceil((n / ARCHIVE.perTurn) * 14) + 14); const pos: number[] = []; const idx: number[] = []; const turns = n / ARCHIVE.perTurn + 0.6; for (let s = 0; s <= segs; s++) { const a = (s / segs) * turns * Math.PI * 2 - 0.25; const y = (a / (Math.PI * 2)) * ARCHIVE.rise - 0.1; for (const r of [3.5, 5.0]) pos.push(Math.sin(a) * r, y, -Math.cos(a) * r); if (s > 0) { const b = s * 2; idx.push(b - 2, b - 1, b, b - 1, b + 1, b); } }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: '#e8c9a0', side: THREE.DoubleSide }))); }

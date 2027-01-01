@@ -1,0 +1,3 @@
+- 2027-01-01T08:13 a3d: 1 job(s) to make: catAtripo; estimate ¥47.0; run cap ¥190; ledger ¥959.5899999999999 (incl. in-flight); total cap ¥1310
+- 2027-01-01T08:14 a3d: catAtripo: tripo ok 1461460 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-01T08:14 a3d: run done: ¥46.5; ledger ¥46.5 of ¥1310

@@ -1,4 +1,4 @@
-import { MOVE, LIE, HOUSE, hallById, houseHasDoor, ALL_HALLS, type Hall } from './config';
+import { MOVE, LIE, HOUSE, DONUT, hallById, houseHasDoor, ALL_HALLS, type Hall } from './config';
 import { groundHeight, lieSpotOf } from './bowl';
 
 /**
@@ -32,6 +32,18 @@ export function doorPath(x: number, z: number): { x: number; z: number }[] {
   for (let k = 1; k <= steps; k++) { const a = a0 + ((aT - a0) * k) / steps; if (r0 >= RR - 0.3 && k === 0) continue; out.push({ x: Math.sin(a) * RR, z: Math.cos(a) * RR }); }
   for (const q of HOUSE.stair) out.push({ x: q.x, z: q.z });
   out.push({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); return out;
+}
+/**
+ * The way into a donut hall (推しホール): the ring is solid except the stair gap on the side that faces My Hall, so the rider (dismounted just outside the ring) walks round outside it the shorter way to the gate, through the gate and in to the hole.
+ * Waypoints only (the lying spot is the last target). Pure, tested: never inside the ring's wall (radius innerR..outerR) except at the gate.
+ */
+export function oshiPath(h: Hall, x: number, z: number): { x: number; z: number }[] {
+  const out: { x: number; z: number }[] = []; const a0 = Math.atan2(x - h.cx, z - h.cz); const aG = Math.atan2(-h.cx, -h.cz); // the gate faces My Hall (0 = +z)
+  let d = wrap(aG - a0); const steps = Math.max(1, Math.ceil(Math.abs(d) / (Math.PI / 6)));
+  const r0 = Math.hypot(x - h.cx, z - h.cz); if (r0 > DONUT.walkR + 0.4 || r0 < DONUT.walkR - 0.4) out.push({ x: h.cx + Math.sin(a0) * DONUT.walkR, z: h.cz + Math.cos(a0) * DONUT.walkR });
+  for (let k = 1; k <= steps; k++) { const a = a0 + (d * k) / steps; out.push({ x: h.cx + Math.sin(a) * DONUT.walkR, z: h.cz + Math.cos(a) * DONUT.walkR }); }
+  out.push({ x: h.cx + Math.sin(aG) * DONUT.gateR, z: h.cz + Math.cos(aG) * DONUT.gateR }); out.push({ x: h.cx + Math.sin(aG) * (DONUT.innerR - 0.6), z: h.cz + Math.cos(aG) * (DONUT.innerR - 0.6) });
+  return out;
 }
 const setDoorSpot = (r: Ride): void => { r.spot = { x: HOUSE.doorStand.x, z: HOUSE.doorStand.z, bodyYaw: Math.PI }; r.path = doorPath(r.x, r.z); };
 export function setTarget(r: Ride, x: number, z: number): void { if (r.mode === 'ride') r.target = { x, z }; }
@@ -79,7 +91,7 @@ export function stepRide(r: Ride, dt: number, o: { reduced?: boolean } = {}): vo
     if (r.lock) { const h = hallById(r.lock); if (!h || Math.hypot(r.x - h.cx, r.z - h.cz) > h.R + MOVE.rimHyst) r.lock = null; }
     for (const h of ALL_HALLS) {
       if (h.id === r.lock) continue;
-      if (Math.hypot(r.x - h.cx, r.z - h.cz) < h.R - 0.2) { r.mode = 'dismount'; r.t = 0; r.hall = h.id; r.target = null; if (r.wantDoor && h.id === 'my') { r.toDoor = true; setDoorSpot(r); } else { r.wantDoor = false; r.spot = lieSpotOf(h, { x: r.x, z: r.z }, LIE.rest); } break; }
+      if (Math.hypot(r.x - h.cx, r.z - h.cz) < h.R - 0.2) { r.mode = 'dismount'; r.t = 0; r.hall = h.id; r.target = null; if (r.wantDoor && h.id === 'my') { r.toDoor = true; setDoorSpot(r); } else { r.wantDoor = false; r.spot = lieSpotOf(h, { x: r.x, z: r.z }, LIE.rest); r.path = h.kind === 'oshi' ? oshiPath(h, r.x, r.z) : []; } break; }
     }
     return;
   }

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ALL_HALLS, HOUSE, MY_HALL, OSHI_HALLS, OSHI_RING_R, VENUS_GENRES } from '@/lib/venus/config';
 import { bowlDepthAt, groundHeight, lumpAt } from '@/lib/venus/bowl';
 import { buildBooth, buildSmallBooths, type Booth } from './booth';
 import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
-import { donutHalls, glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
+import { glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
+import { buildSweets, NEAR_HALLS, type Sweets } from './sweets';
 
 /** the chosen GLB models replace the procedural shells from this stage up (below it the procedural bud / cap / door kit grows); ?glb=0 = procedural only */
-export const GLB_FROM = { house: 4, booth: 5 } as const;
+export const GLB_FROM = { house: 2, booth: 5 } as const;
 const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
 
 /**
@@ -91,38 +91,40 @@ function puffs(count: number, rand: () => number, farOnly = false): THREE.Instan
   im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; return im;
 }
 /**
- * Fluffy cloud-puff CLUSTERS (one InstancedMesh, one draw): each instance is a clump of three soft spheres; they sit along the bowl rims, round the house and the booth, and scattered over the plain.
- * Every instance grows in softly as the camera comes within `appear.full` and shrinks away to `appear.gone`, so nothing pops. Low tier has none (ground texture only).
- * Stand-in look (soft Lambert spheres tinted cotton-candy cream / pink / lilac / peach); the painted sprites of venusF3 replace them when generated.
+ * Fluffy cloud-puff SPRITES (one InstancedMesh, ONE draw, 2 tris each): the 9 painted clumps of venusF3 (public/venus/puffs.webp, a 3 by 3 atlas with soft alpha, made by scripts/profileart/venus-puffs.mjs) as yaw billboards
+ * on the bowl rims, round the house and scattered over the plain. Each grows in softly as the camera comes within `appear.full` and shrinks away to `appear.gone` (nothing pops); only the visible ones are drawn (packed at the front, `count`).
+ * Low tier has none (ground texture only).
  */
-export const PUFF_FIELD = { mid: 24, high: 40, low: 0, appear: { full: 70, gone: 115 } } as const;
-type PuffInst = { p: THREE.Vector3; q: THREE.Quaternion; s: number; sy: number };
+export const PUFF_FIELD = { mid: 72, high: 110, low: 0, appear: { full: 70, gone: 120 } } as const;
+type PuffInst = { p: THREE.Vector3; s: number; sy: number; cell: number };
 export type PuffField = { mesh: THREE.InstancedMesh; inst: PuffInst[]; update(camera: THREE.Camera): void; tris: number };
-function clusterGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = []; const put = (x: number, y: number, z: number, r: number) => { const g = new THREE.SphereGeometry(1, 7, 5); g.scale(r, r * 0.8, r); g.translate(x, y, z); parts.push(g); };
-  put(0, 0.7, 0, 1.0); put(1.05, 0.5, 0.25, 0.75); put(-0.9, 0.45, -0.3, 0.7);
-  const m = mergeGeometries(parts)!; parts.forEach((g) => g.dispose()); return m;
-}
 function puffField(count: number, rand: () => number): PuffField | null {
   if (count <= 0) return null;
-  const geo = clusterGeometry(); const mat = new THREE.MeshLambertMaterial({ color: 0xffffff }); const im = new THREE.InstancedMesh(geo, mat, count); im.name = 'puffClusters'; im.frustumCulled = false;
-  const inst: PuffInst[] = []; const col = new THREE.Color(); const fits = (x: number, z: number, margin: number) => ALL_HALLS.every((h) => Math.hypot(x - h.cx, z - h.cz) > h.R - 1 + margin) && Math.hypot(x - HOUSE.x, z - HOUSE.z) > HOUSE.padR + 1.5 && !(Math.abs(x) < 7 && z > 12 && z < 60);
-  const add = (x: number, z: number, sc: number) => { if (inst.length >= count) return; inst.push({ p: new THREE.Vector3(x, groundHeight(x, z) - 0.15, z), q: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rand() * 6.28, 0)), s: sc, sy: 0.85 + rand() * 0.3 }); };
-  // rims: two clusters on every small bowl, a few on My Hall
-  for (const h of ALL_HALLS) { const n = h.kind === 'oshi' ? 2 : 6; for (let k = 0; k < n; k++) { const a = rand() * 6.28; const x = h.cx + Math.sin(a) * (h.R + 2.2), z = h.cz + Math.cos(a) * (h.R + 2.2); if (!(Math.abs(x) < 7 && z > 12 && z < 60)) add(x, z, 1.5 + rand() * 1.0); } }
-  // round the house: behind and beside it (the door side stays open)
-  for (let k = 0; k < 4; k++) { const a = Math.PI * (0.55 + k * 0.3) + 0.2; add(HOUSE.x + Math.sin(a) * 6.4, HOUSE.z - Math.cos(a) * 6.4 * 0.9 - 1.5, 1.3 + rand() * 0.7); }
-  // scattered over the plain between the halls
-  for (let g = 0; g < 400 && inst.length < count; g++) { const a = rand() * 6.28, r = 26 + rand() * 62; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (fits(x, z, 3)) add(x, z, 1.6 + rand() * 2.2); }
-  const tints = ['#fff1f0', '#fbd6df', '#f4dcf0', '#ffe6d2'].map((h) => new THREE.Color(h)); const tintOf = inst.map(() => tints[Math.floor(rand() * tints.length)]); tintOf.forEach((c, i) => im.setColorAt(i, c));
-  const M = new THREE.Matrix4(), S = new THREE.Vector3();
-  const update = (camera: THREE.Camera): void => {
-    const cx = camera.position.x, cz = camera.position.z;
-    let n = 0; // only the visible ones are packed at the front and drawn (im.count), colours follow
-    inst.forEach((it, i) => { const d = Math.hypot(it.p.x - cx, it.p.z - cz); const k = 1 - Math.min(1, Math.max(0, (d - PUFF_FIELD.appear.full) / (PUFF_FIELD.appear.gone - PUFF_FIELD.appear.full))); if (k <= 0.01) return; const e = k * k * (3 - 2 * k) * it.s; S.set(e, e * it.sy, e); M.compose(it.p, it.q, S); im.setMatrixAt(n, M); im.setColorAt(n, tintOf[i]); n++; });
-    im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(count * 2); const cellAttr = new THREE.InstancedBufferAttribute(cells, 2); geo.setAttribute('aCell', cellAttr);
+  const mat = new THREE.MeshBasicMaterial({ transparent: false, alphaTest: 0.4, side: THREE.DoubleSide }); mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.3333333, 0.3333333) + aCell;\n#endif');
   };
-  return { mesh: im, inst, update, tris: inst.length * (geo.index ? geo.index.count : geo.attributes.position.count) / 3 };
+  const im = new THREE.InstancedMesh(geo, mat, count); im.name = 'puffSprites'; im.frustumCulled = false; im.visible = false; im.count = 0;
+  loadArt('/venus/puffs.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
+  const inst: PuffInst[] = []; const col = new THREE.Color(); const fits = (x: number, z: number, margin: number) => ALL_HALLS.every((h) => Math.hypot(x - h.cx, z - h.cz) > h.R + margin) && Math.hypot(x - HOUSE.x, z - HOUSE.z) > HOUSE.padR + 2.5 && !(Math.abs(x) < 9 && z > 10 && z < 60);
+  const add = (x: number, z: number, sc: number) => { if (inst.length >= count) return; inst.push({ p: new THREE.Vector3(x, groundHeight(x, z), z), s: sc, sy: 0.85 + rand() * 0.3, cell: Math.floor(rand() * 9) }); };
+  // rims: a few on My Hall and one or two on every small bowl (out of the entrance sides)
+  for (const h of ALL_HALLS) { const n = h.kind === 'oshi' ? 3 : 9; for (let k = 0; k < n; k++) { const a = rand() * 6.28; const x = h.cx + Math.sin(a) * (h.R + 3.5), z = h.cz + Math.cos(a) * (h.R + 3.5); if (!(Math.abs(x) < 9 && z > 10 && z < 60)) add(x, z, 2.6 + rand() * 1.6); } }
+  // behind and beside the house (the door side stays open)
+  for (let k = 0; k < 6; k++) { const a = Math.PI * (0.5 + k * 0.2); add(HOUSE.x + Math.sin(a) * 7.5, HOUSE.z - Math.cos(a) * 7.2 - 1.5, 2.2 + rand() * 1.2); }
+  // scattered over the plain between the halls
+  for (let g = 0; g < 900 && inst.length < count; g++) { const a = rand() * 6.28, r = 28 + rand() * 66; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (fits(x, z, 4)) add(x, z, 2.4 + rand() * 3.0); }
+  const tints = ['#ffffff', '#ffeef0', '#f8e8ff', '#fff0e2'].map((h) => new THREE.Color(h)); const tintOf = inst.map(() => tints[Math.floor(rand() * tints.length)]); tintOf.forEach((c, i) => im.setColorAt(i, c));
+  const M = new THREE.Matrix4(), S = new THREE.Vector3(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const update = (camera: THREE.Camera): void => {
+    const cx = camera.position.x, cz = camera.position.z; let n = 0;
+    inst.forEach((it, i) => {
+      const dx = cx - it.p.x, dz = cz - it.p.z, d = Math.hypot(dx, dz); const k = 1 - Math.min(1, Math.max(0, (d - PUFF_FIELD.appear.full) / (PUFF_FIELD.appear.gone - PUFF_FIELD.appear.full))); if (k <= 0.01) return;
+      const e = k * k * (3 - 2 * k) * it.s; const w = e * 3.0, h = (w / 1.5) * it.sy; Q.setFromAxisAngle(Y, Math.atan2(dx, dz)); M.compose(P.set(it.p.x, it.p.y + h * 0.36, it.p.z), Q, S.set(w, h, 1)); im.setMatrixAt(n, M); im.setColorAt(n, tintOf[i]); cells[n * 2] = (it.cell % 3) / 3; cells[n * 2 + 1] = 1 - (Math.floor(it.cell / 3) + 1) / 3; n++;
+    });
+    im.count = n; im.instanceMatrix.needsUpdate = true; cellAttr.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+  };
+  return { mesh: im, inst, update, tris: count * 2 };
 }
 /** a ring of antenna poles with pennant strings between them (the radio-town look): poles are one instanced mesh, the pennants one merged mesh */
 function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
@@ -170,20 +172,20 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const useGlb = glbOn();
   const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
   const flags = wordFlags(); scene.add(flags.mesh);
-  let glbHouse: VenusGlb | null = null, glbBooth: VenusGlb | null = null; let donuts: THREE.InstancedMesh | null = null;
-  const glbShell = <T extends House | Booth>(g: VenusGlb, x: number, z: number, st: number): T => { const grp = new THREE.Group(); const mesh = new THREE.Mesh(g.geometry, glbMaterial(g.map)); mesh.name = 'glb'; grp.add(mesh); grp.position.set(x, groundHeight(x, z), z); return { group: grp, stage: st, tris: g.tris, draws: 1, dispose() { (mesh.material as THREE.Material).dispose(); } } as T; };
+  let glbHouse: VenusGlb | null = null, glbBooth: VenusGlb | null = null; let sweets: Sweets | null = null;
+  const glbShell = <T extends House | Booth>(g: VenusGlb, x: number, z: number, st: number, k = 1): T => { const grp = new THREE.Group(); grp.scale.setScalar(k); const mesh = new THREE.Mesh(g.geometry, glbMaterial(g.map)); mesh.name = 'glb'; grp.add(mesh); grp.position.set(x, groundHeight(x, z), z); return { group: grp, stage: st, tris: g.tris, draws: 1, dispose() { (mesh.material as THREE.Material).dispose(); } } as T; };
   const w: VenusWorld = {
     scene, fog, sky, booth: null, house: null, stage: -1, tier,
     setStage(n) {
       const st = Math.max(0, Math.min(8, Math.round(n))); if (st === w.stage) return; w.stage = st;
       if (w.booth) { scene.remove(w.booth.group); w.booth.dispose(); }
       if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
-      if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
+      if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st, 0.4 + 0.6 * (st - GLB_FROM.house) / (8 - GLB_FROM.house)); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
       scene.add(w.house.group);
       if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
       scene.add(w.booth.group);
     },
-    update(_t, camera) { sky.position.copy(camera.position); pfield?.update(camera); },
+    update(_t, camera) { sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); },
     tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
     dispose() {
       w.booth?.dispose(); w.house?.dispose(); smalls.dispose(); flags.tex.dispose();
@@ -192,11 +194,10 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   };
   w.setStage(o.stage ?? 8);
   if (useGlb) {
-    loadVenusGlb('house').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
+    loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     loadVenusGlb('booth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
-    if (tier !== 'low') loadVenusGlb('donut').then((g) => { /* low tier keeps the cheap radio-shaped halls (the 8 donuts are about 23k tris) */
-      scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); /* the word banners float above the donut ring (about 20 wide, sunk 1.4 into the bowl) */
-      donuts = donutHalls(g, OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz) - 1.9, z: h.cz, hex: VENUS_GENRES.find((q) => q.id === h.genre)!.hex, yaw: Math.atan2(-h.cx, -h.cz) }))); scene.add(donuts);
+    if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */
+      scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); sweets = sw; scene.add(sw.group);
     }).catch(() => undefined);
   }
   return w;
