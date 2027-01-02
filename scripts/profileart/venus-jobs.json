@@ -1784,6 +1784,22 @@
     "scripts/profileart/venus-refs/views/donutstage-back.jpg"
    ],
    "note": "ONE donut stage for all 8 oshi halls (glaze recoloured by mask). Views = split of venusDS1 (prefix donutstage). Needs the split first."
+  },
+  {
+   "id": "venusOR1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE wide interior concept painting (landscape, a slightly wider-than-tall room to be scrolled sideways on a phone) of the INSIDE OF A FAVOURITE'S HALL (a small programme room): a cosy, SMALLER round room inside a plump pastel sweets building, soft cream-and-pink walls with a gentle scalloped trim, a low whipped-cream DOME ceiling with a little swirl and one cherry, ONE round window with the painted pastel cloud sky outside (periwinkle blue, pink and lavender clouds), a small round pink-and-white gingham rug with two plump macaron cushions on a cream floor, one brass lamp. It must be easy to recolour: keep the walls in soft neutral cream with ONE coloured accent (trim and awning) that can be tinted. LAYOUT: a small arched wooden DOOR at the far left (about 12 percent from the left edge, empty in front); in the centre a curved CREAM SHELF WALL made of 2 rows of 8 round niches (each niche an empty round dish of equal size, evenly spaced, left empty so record cookies can be placed on them later); on the right a little cookie-radio on a brass stand with a round speaker grille and a round dial. ONE small PROP at the far right beside the radio chosen to be swapped per genre: a plump teacup on a little round table. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg",
+    "design/concepts/moon/profile-art/venus-venusIN1.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall room (smaller, two rows of 8 niches, cookie radio, one swappable prop); recoloured per genre by tint"
   }
  ]
 }

@@ -15,8 +15,8 @@ describe('venus config', () => {
     expect(OSHI_HALLS.map((h) => h.genre)).toEqual(VENUS_GENRES.map((g) => g.id));
     expect(new Set(VENUS_GENRES.map((g) => g.hex)).size).toBe(8);
   });
-  it('the halls are pancake platforms (My Hall foot 13.6 (the Tripo platform), top 5.29; small halls foot 16.5, top 1.4) on a ring that clears My Hall and each other', () => {
-    expect(OSHI_BOWL).toMatchObject({ R: 16.5, lift: 1.4 }); expect(MY_BOWL).toMatchObject({ R: 13.6, lift: 5.29 });
+  it('the halls are pancake platforms (My Hall foot 13.6 (the Tripo platform), top 5.29; small halls foot 16.5, top 3.0) on a ring that clears My Hall and each other', () => {
+    expect(OSHI_BOWL).toMatchObject({ R: 16.5, lift: 3.0 }); expect(MY_BOWL).toMatchObject({ R: 13.6, lift: 5.29 });
     for (const a of ALL_HALLS) for (const b of ALL_HALLS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R + 3);
   });
   it('the start is outside every bowl; growth thresholds are the template ones', () => {
