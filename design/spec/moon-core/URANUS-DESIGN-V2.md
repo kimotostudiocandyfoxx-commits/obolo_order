@@ -99,6 +99,7 @@ Code: `lib/uranusBalloon/*` (pure, tested), `components/uranusBalloon/*`, `lib/r
 * **Size:** `tier=high` and `mid`, 6 standing points each: at most 67k triangles on a phone, 76k on an iPad (limit 80k), 25 draws. Floating works share a budget of 6000 triangles (`FLY_TRIS`).
 
 * **Sound** (`lib/uranusBalloon/cues.ts`, `components/uranusBalloon/sound.ts`): the planets' existing effects bus, no new files. Code-made effects: tick, puff, poyo, bell, chime, flutter, bubble, chip, page, and a soft wind that follows the speed. One recording: `/sfx/lab/sparkle.mp3` (効果音ラボ, listed in docs/sfx/LICENSES.md) when a work is kept. Silent before the first tap and at volume オフ. The おと button is the app-wide 効果音の音量.
+* **Layout (owner rule for every planet, 2027-01-02; replaces any earlier placing of the oshi balloons in this file):** `oshiRingAt`, 8 places, 45 degrees apart, one radius 40 = 25/9 x My Balloon up to its deck rail (14.4; only the telescope and the flag pole, 18, are higher). Each balloon floats straight above its own place at height 18-20 and comes down there; it is never moved to fill the start picture. A balloon drifts up only when it would stand in front of, or straight behind, the one being visited. The visitor starts at z 21.5, inside the south gap, so that My Balloon keeps its size in the start view.
 * **Plants:** hedges round all 8 landing places; a card that stands between the camera and the visitor folds down.
 
 Open: a real iPhone / iPad pass, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.

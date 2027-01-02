@@ -39,6 +39,7 @@ import { SHOW_BLEND, armPose, blendStep, createPlayer, endPlay, feedPlayer, need
 import { dateLabel } from '@/lib/saturnplay/interiorLayout';
 import { drawSilhouette } from './paint';
 import { HouseInterior } from './HouseInterior';
+import { HousePainted } from './HousePainted';
 import { loadTrikeRider } from './trike';
 import { createTakeoffAddon } from './takeoffAddon'; // SATURN EXPLORE (P2): hook 1/5
 
@@ -246,7 +247,8 @@ export function SaturnPlay(p: SaturnPlayProps) {
       {showUi.on && showUi.empty && <div data-testid="show-empty" className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '32%' }}><div className="rounded-2xl px-5 py-3 text-[16px] font-bold" style={pill}>{T.showEmpty}</div></div>}
       {showBluena && <BluenaButton shared hideButton />}
       <style>{`@keyframes satspeak { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }`}</style>
-      {ui.houseSheet && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
+      {ui.houseSheet && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('room') === '1' && <HousePainted source={p.source} manual={p.manual} onExit={() => P('closeHouse')} />}
+      {ui.houseSheet && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('room') === '1') && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
     </div>
   );
 }

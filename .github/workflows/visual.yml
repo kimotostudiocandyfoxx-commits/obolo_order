@@ -28,9 +28,9 @@ on:
 
 # A newer push no longer cancels a RUNNING screen test (2027-01-02: on a branch pushed every few minutes nothing ever finished, so no tip had a verdict). GitHub keeps at most one run going and the newest
 # one waiting per group, so the cost stays bounded: the run in progress completes, then the latest tip runs. A pull request still cancels its own older run. A dispatched run (scripts/tipcheck.sh)
-# has its own group and always completes.
+# has its own group per run (never queued behind or replaced by another dispatch) and always completes.
 concurrency:
-  group: visual-${{ github.ref }}-${{ github.event_name }}
+  group: visual-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}-${{ github.event_name }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -112,6 +112,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
+      max-parallel: 4   # keeps runner slots free for other workflows
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
     env:

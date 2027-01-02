@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { uranusBatiFromQuery, uranusForm } from '@/lib/rider/uranusBatiMount';
+import { MIN_RADIUS_PER_HEIGHT, isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { SLOTS, clampTurn, workAt } from '@/components/uranusBalloon/room';
-import { ALL_SITES, GENRES, GROWTH_PARTS, GROWTH_SCALE, MY, MY_SITE, OSHI_SITES, START, hasDoor, hasPart, landed, siteAt, stageOfWorks } from './config';
+import { ALL_SITES, GENRES, GROWTH_PARTS, GROWTH_SCALE, MY, OSHI, MY_SITE, OSHI_SITES, START, hasDoor, hasPart, landed, siteAt, stageOfWorks } from './config';
 import { PATHS, cards, stoneDist } from './layout';
 import { createRide, goalOf, leave, setTarget, stepRide, walkVia } from './ride';
 import { fakeSource, flying } from './works';
@@ -17,6 +18,7 @@ describe('My Uranus', () => {
     GENRES.forEach((g, i) => expect(g.base).not.toBe(GENRES[(i + 1) % 8].base)); expect(new Set(GENRES.map((g) => g.patches.join())).size).toBe(8);
     expect(siteAt(START.x, START.z)).toBeNull();
   });
+  it('the eight stand evenly round My Balloon on one wide ring (owner 2027-01-02), each floating over its own place at a similar height', () => { expect(isEvenOshiRing(OSHI_SITES)).toBe(true); expect(OSHI.ringR).toBeGreaterThanOrEqual(MY.deck * MIN_RADIUS_PER_HEIGHT - 1e-9); const h = OSHI_SITES.map((s) => s.sky[1]); expect(Math.max(...h) - Math.min(...h)).toBeLessThan(2); for (const s of OSHI_SITES) { expect(s.sky[0]).toBe(s.cx); expect(s.sky[2]).toBe(s.cz); } });
   it('an oshi balloon floats far away and is down where the visitor stops', () => { for (const s of OSHI_SITES) { expect(landed(s, START.x, START.z)).toBeLessThan(0.05); const g = goalOf(s, 8)!; expect(landed(s, g.x, g.z)).toBe(1); } });
   it('grows: scale never shrinks, the door opens at stage 2, every part comes once', () => { for (let i = 1; i < GROWTH_SCALE.length; i++) expect(GROWTH_SCALE[i]).toBeGreaterThan(GROWTH_SCALE[i - 1]); expect(GROWTH_PARTS).toHaveLength(9); expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true); expect(hasPart(6, 'deck')).toBe(false); expect(hasPart(8, 'flag')).toBe(true); expect([0, 1, 3, 6, 11, 20, 33, 55, 88].map(stageOfWorks)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]); });
   it('rides to the door and away again without falling back in', () => { const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 4); expect(run(r, 20, () => r.mode === 'door')).toBe(true); expect(r.doorDone).toBe(true); leave(r); expect(run(r, 3, () => r.mode === 'ride')).toBe(true); setTarget(r, 0, 30); run(r, 12); expect(r.mode).toBe('ride'); expect(r.z).toBeGreaterThan(MY.R); });

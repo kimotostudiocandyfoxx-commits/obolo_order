@@ -10,11 +10,10 @@ export function dipOf(s: Site, d: number): number {
 }
 /** soft snow drifts: two slow sines, never more than 0.35 high, faded out inside every glade so floors stay flat */
 function drift(x: number, z: number): number { return 0.18 * Math.sin(x * 0.11 + 0.7) * Math.cos(z * 0.09) + 0.12 * Math.sin((x + z) * 0.23); }
-/** terraces under the oshi libraries (the sphere drops far ground below the horizon, so instead of flattening it the oshi places are LIFTED: the two beside the library by 2.6, the two behind it by 4.4) and a slope rising behind the library up to the mountains */
+/** equal small mounds under the 8 oshi places (the same for all eight; no terraces, no back slope: the ring is even) */
 export function liftOf(x: number, z: number): number {
   let h = 0;
-  for (const s of ALL_SITES) { if (s.kind !== 'oshi') continue; const top = Math.hypot(s.cx, s.cz) < 14 ? 2.6 : Math.hypot(s.cx, s.cz) < 22 ? 4.4 : 0; if (!top) continue; const d = Math.hypot(x - s.cx, z - s.cz); h += top * (1 - sm((d - 3.2) / 7.5)); }
-  const r = Math.hypot(x, z); h += Math.min(9, 0.3 * Math.max(0, r - 15)) * sm((6 - z) / 10);
+  for (const s of ALL_SITES) { if (s.kind !== 'oshi') continue; const d = Math.hypot(x - s.cx, z - s.cz); h += 0.6 * (1 - sm((d - 3.2) / 5)); }
   return h;
 }
 /** the ground height at (x, z): drifts plus the 9 glades' dips plus the terraces and the back slope */

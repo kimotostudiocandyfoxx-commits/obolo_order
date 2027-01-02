@@ -2,7 +2,7 @@
 # One command, a reliable verdict for the tip of a branch (default: the current branch's remote head):
 #   scripts/tipcheck.sh [branch]        needs the GitHub CLI (`gh`), logged in
 # It runs CI (install, build, every test, typecheck, web build: ci.yml) and Visual (screens, 6 behaviour shards, playthrough, one verdict job: visual.yml) on the tip and waits.
-# A run for the SAME sha (a push run or an earlier dispatch) is reused, never started twice. Dispatched runs are not cancelled by newer pushes.
+# A run for the SAME sha (push or dispatch) is reused, never started twice; it dispatches only when there is none. A push run that a newer push replaced ends NO VERDICT, not RED. Dispatched runs are not cancelled by newer pushes.
 # Per workflow: GREEN (success) / RED (a job failed: its name and the failed step are printed) / NO VERDICT (cancelled, timed out or never finished: nothing failed, nothing is proven).
 # Exit 0 = both green, 1 = at least one RED, 2 = no red but at least one NO VERDICT. Core CI (apps/core) runs by itself on every push that touches the core.
 set -euo pipefail
@@ -10,10 +10,12 @@ REPO="${REPO:-kimotostudiocandyfoxx-commits/obolo_order}"
 BR="${1:-$(git rev-parse --abbrev-ref HEAD)}"
 SHA="$(gh api "repos/$REPO/commits/$BR" --jq .sha)"
 echo "tip of $BR: ${SHA:0:8}"
-find_run() { # newest run of $1 on this sha that is not cancelled/skipped
-  gh api "repos/$REPO/actions/workflows/$1/runs?head_sha=$SHA&per_page=20" \
-    --jq '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped")] | sort_by(.created_at) | reverse | .[0].id // empty'
+find_run() { # newest run of $1 for this sha (a push run or a dispatch) that is not cancelled/skipped, or a dispatch started since $START
+  gh api "repos/$REPO/actions/workflows/$1/runs?branch=$BR&per_page=30" \
+    --jq "[.workflow_runs[] | select(.conclusion != \"cancelled\" and .conclusion != \"skipped\") | select(.head_sha == \"$SHA\" or (.event == \"workflow_dispatch\" and .created_at >= \"$START\"))] | sort_by(.created_at) | reverse | .[0].id // empty"
 }
+START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# an existing run for the sha is reused; only if there is none one run is dispatched
 for wf in ci.yml visual.yml; do
   [ -n "$(find_run "$wf")" ] || gh workflow run "$wf" --repo "$REPO" --ref "$BR" >/dev/null
 done

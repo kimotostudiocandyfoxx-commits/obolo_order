@@ -1,4 +1,4 @@
-import { LIBRARY, MY_SITE, NOOK, OSHI_SITES, START } from './config';
+import { LIBRARY, MY_SITE, NOOK, OSHI_RING_R, OSHI_SITES, START } from './config';
 
 /**
  * The TRAILS of My Pluto (owner 2027-01-01: the sphere must READ like Jupiter's, whose path runs up and over the hill): a winding start trail to the library door, a spoke from the library glade to each oshi library and a ring trail round the
@@ -20,7 +20,7 @@ export const FENCE_OFF = 0.75;
 const START_SWAY = 0;
 export function startCenterX(z: number): number { const z0 = START.z + 16, z1 = MY_SITE.cz + LIBRARY.doorStand.z, t = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); return START.x + START_SWAY * Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI); }
 export const TRAIL_W = { start: 4.6, spoke: 3.8, ring: 3 } as const;
-export const RING_TRAIL_R = 25;
+export const RING_TRAIL_R = OSHI_RING_R;
 export const TRAILS: readonly Trail[] = (() => {
   const t: Trail[] = [{ id: 'start', pts: (() => { const z0 = START.z + 16, z1 = MY_SITE.cz + LIBRARY.doorStand.z, out: [number, number][] = []; for (let i = 0; i <= 22; i++) { const t = i / 22; out.push([START.x + START_SWAY * Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI), z0 + (z1 - z0) * t]); } return out; })(), w: TRAIL_W.start }];
   for (const s of OSHI_SITES) {

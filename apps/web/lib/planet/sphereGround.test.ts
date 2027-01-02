@@ -8,9 +8,9 @@ describe('sphere ground', () => {
     for (const [x, z] of [[3, -2], [10, 5], [-40, 22]]) expect(bendDropAt(x - 3, z + 2, 0.004)).toBeCloseTo(bendY(x, z), 9);
     expect(bendDrop(0, 0.01)).toBe(-0); expect(bendDrop(100, 0.01)).toBeCloseTo(-1, 9);
   });
-  it('k scales with the hero height so the look is the same; Pluto has the Jupiter hero-relative curve and the oshi ring (34) stays within one library height of drop', () => {
+  it('k scales with the hero height so the look is the same; Pluto has the Jupiter hero-relative curve and the oshi ring (52) drops as much relative to the library as Jupiter 25 does to its tree', () => {
     expect(kFor(2.9)).toBeCloseTo(JUPITER_K, 9); expect(kFor(2.2)).toBeGreaterThan(JUPITER_K); expect(kFor(2.2, 0.5)).toBeCloseTo((JUPITER_K * 2.9) / 2.2 / 2, 9);
-    expect(PLUTO_K).toBeCloseTo(kFor(2.2, 1.2), 12); expect(-bendDropAt(31, 0, PLUTO_K)).toBeLessThan(10); expect(sphereRadius(PLUTO_K)).toBeCloseTo(52.7, 0);
+    expect(PLUTO_K).toBeCloseTo(JUPITER_K * (9 / 18.3), 12); expect(-bendDropAt(52, 0, PLUTO_K) / 18.3).toBeCloseTo(-bendDropAt(25, 0, JUPITER_K) / 9, 1); expect(sphereRadius(PLUTO_K)).toBeCloseTo(169.4, 0);
   });
   it('the horizon: nearest-grazing distance sqrt(h/k), dip atan(2 sqrt(hk)); a higher eye sees further and the dip grows', () => {
     const a = horizonOf(17, PLUTO_K), b = horizonOf(30, PLUTO_K); expect(a.d).toBeCloseTo(Math.sqrt(17 / PLUTO_K), 9); expect(a.dip).toBeCloseTo(Math.atan(2 * Math.sqrt(17 * PLUTO_K)), 9);

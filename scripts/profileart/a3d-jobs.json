@@ -704,6 +704,56 @@
    "estYen": 47,
    "approved": true,
    "note": "needs: a3d-split.mjs foxA2 <sheet> --self --cw=1536 after foxAsheet2"
+  },
+  {
+   "id": "wolfNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the WOLF of the first reference: same head shape and size, same pointed ears with cream insides, blue-grey upper head, the same clear cream-white muzzle and cheek shape, small cream crescent mark on the forehead, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. THREE THINGS ARE DIFFERENT and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO lashes, NO mouth, NO nose line, NO blush, NO spiral cheek marks. Where they were there is only clean smooth continuous fur in its natural colours: the blue-grey fur comes down between and around the eye area and meets the cream-white muzzle in one soft clean border, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no blue, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down; legs straight and slightly apart, feet flat.\nThe tail hangs hidden behind the robe or shows only its tip. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin.",
+   "refs": [
+    "scripts/profileart/a3d-refs/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "note": "REBUILD v3 (owner 2027-01-02): bare face, neutral robe, A-pose. Glasses, mouth, blush and swirl become separate parts."
+  },
+  {
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "id": "wolfNside",
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a WOLF with bare face (no glasses, no eyes, no mouth, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and a tiny dark nose tip, the near ear seen from the side, clear soft border between the blue-grey upper head and the cream cheek and muzzle; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; the big bushy blue-grey tail with a cream tip hangs down BEHIND the robe, clearly separate from it. The second reference shows an older side view of the same character for the shapes only. The face stays completely bare: NO glasses, NO eyes, NO mouth, NO blush, NO spirals. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/views/wolfA-side.jpg"
+   ],
+   "note": "REBUILD v3: made from the approved bare front."
+  },
+  {
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "id": "wolfNback",
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a WOLF with bare face (no glasses, no eyes, no mouth, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears in blue-grey fur with NO face; the folded hood lying on the upper back with its lattice band; plain back of the robe with the lattice band along hem and cuffs; backs of trousers and boots; the big bushy blue-grey tail with a clean cream tip hangs straight down in the middle over the robe, smooth outline. The second reference shows an older back view of the same character for the shapes only. The face stays completely bare: NO glasses, NO eyes, NO mouth, NO blush, NO spirals. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/views/wolfA-back.jpg"
+   ],
+   "note": "REBUILD v3: made from the approved bare front."
   }
  ]
 }
