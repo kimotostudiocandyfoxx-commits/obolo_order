@@ -53,6 +53,9 @@
    "neptZ2f",
    "neptZ2g",
    "neptZ2h"
+  ],
+  [
+   "neptD1"
   ]
  ],
  "jobs": [
@@ -839,6 +842,22 @@
     "scripts/profileart/neptune-refs/views/oshi-h-back.jpg"
    ],
    "note": "GATED Tripo: oshi bubble sim (views/oshi-h from Z2h)."
+  },
+  {
+   "id": "neptD1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing TWELVE separate small props in a neat grid, each on a tiny sandy base, no labels, no numbers, same scale (4 columns by 3 rows): (1) a soft leafy KELP clump, (2) a tall twisted kelp stalk pair, (3) a round pink BRAIN-CORAL mound, (4) a branching lilac coral fan, (5) a peach tube-coral clump, (6) a big pastel SEA FLOWER (anemone) with cream petals, (7) a small flower cluster in pink and white, (8) a scallop shell pair, (9) a spiral seashell with pearls, (10) a round grey-blue sea stone with tiny flowers, (11) a brass lamp post with a warm round lantern, (12) three round pearl bubbles. Soft rounded painterly forms, each prop readable from a distance.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "D1. Sea dressing props sheet: kelp clumps, coral clumps, sea flowers, shells, stone lamp posts, pearl bubbles: the look target and the Tripo source for 3-4 instanced props."
   }
  ]
 }

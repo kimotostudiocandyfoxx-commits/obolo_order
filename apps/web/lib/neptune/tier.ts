@@ -6,7 +6,7 @@ import { capsFor, type QualityTier } from '@/lib/perf/qualityTier';
  *   ?tier=high|mid|low forces it; light mode is 'low'; a small device (<= 4 cores / <= 4 GB) is 'mid'; the rest 'high'. Pure (inputs injected, tested).
  */
 export type NeptuneTierSettings = { maxDpr: number; bubbles: number; snow: number; kelp: number; coral: number; /** floating friend / oshi game capsules drawn at most */ capsules: number; groundStep: number };
-const KNOBS: Record<QualityTier, Omit<NeptuneTierSettings, 'maxDpr'>> = { high: { bubbles: 260, snow: 500, kelp: 90, coral: 60, capsules: 14, groundStep: 3 }, mid: { bubbles: 160, snow: 300, kelp: 55, coral: 36, capsules: 10, groundStep: 3.6 }, low: { bubbles: 80, snow: 140, kelp: 28, coral: 18, capsules: 6, groundStep: 4.6 } };
+const KNOBS: Record<QualityTier, Omit<NeptuneTierSettings, 'maxDpr'>> = { high: { bubbles: 260, snow: 500, kelp: 110, coral: 70, capsules: 14, groundStep: 3.4 }, mid: { bubbles: 160, snow: 300, kelp: 70, coral: 44, capsules: 10, groundStep: 4.2 }, low: { bubbles: 80, snow: 140, kelp: 36, coral: 24, capsules: 6, groundStep: 5 } };
 export const neptuneSettings = (t: QualityTier): NeptuneTierSettings => ({ maxDpr: capsFor(t).dpr, ...KNOBS[t] });
 export type TierInputs = LightInputs & { dpr?: number };
 export function tierOf(i: TierInputs): QualityTier {
