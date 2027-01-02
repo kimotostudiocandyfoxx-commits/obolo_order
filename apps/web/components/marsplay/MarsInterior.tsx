@@ -1,5 +1,5 @@
 'use client';
-// The inside of My Theatre: the painted room marsI1 (public/mars/inside.webp) as a wide picture to drag sideways. My own past films hang in the painted frames (the 4 newest), the shelves open the list of all of them (newest first, the 88 cap), the big screen plays them one after another.
+// The inside of My Theatre: the painted room marsC9 (public/mars/inside.webp) as a wide picture to drag sideways. My own past films hang in the painted frames (the 6 newest), the shelves open the list of all of them (newest first, the 88 cap), the big screen plays them one after another.
 // The picture has no animal in it. Hotspots and frames are measured on the painting (1536 x 1024) and written in percent.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { NAMES, WALL } from '@/lib/marsplay/config';
@@ -9,9 +9,9 @@ import { FONT, INK, PILL } from './MarsPlay';
 
 const W = 1536, H = 1024; const pc = (x: number, of: number) => `${(x / of) * 100}%`;
 type Quad = readonly (readonly [number, number])[];
-/** the picture areas of the four painted frames and of the big screen (corner points, clockwise from the top left) */
-export const FRAMES: readonly Quad[] = [[[335, 371], [425, 378], [423, 458], [334, 455]], [[1189, 358], [1254, 346], [1252, 447], [1189, 448]], [[103, 302], [195, 318], [192, 420], [104, 415]], [[1047, 460], [1103, 458], [1103, 529], [1047, 529]]];
-export const SCREEN = { x: 561, y: 327, w: 359, h: 219 } as const;
+/** the picture areas of the six painted frames and of the big screen (corner points, clockwise from the top left) */
+export const FRAMES: readonly Quad[] = [[[361, 332], [450, 341], [448, 418], [361, 412]], [[1039, 340], [1121, 332], [1120, 413], [1040, 416]], [[366, 454], [446, 455], [445, 517], [367, 515]], [[1043, 460], [1118, 457], [1118, 516], [1043, 518]], [[129, 267], [229, 291], [228, 390], [130, 377]], [[1210, 318], [1289, 297], [1290, 391], [1210, 407]]];
+export const SCREEN = { x: 558, y: 313, w: 373, h: 216 } as const;
 const box = (q: Quad) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y; return { x, y, w, h, clip: `polygon(${q.map((p) => `${((p[0] - x) / w) * 100}% ${((p[1] - y) / h) * 100}%`).join(',')})` }; };
 const T = { out: 'でる', empty: 'まだ映像がないよ', list: 'いままでの映像', stop: 'とじる', play: 'さいせい', pause: 'とめる' };
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -30,12 +30,12 @@ export function MarsInterior({ source, onExit }: { source: MarsSource; onExit: (
   const zoom = useMemo(() => Math.max(1, Math.min(2.6, (box2.w * 0.94) / ((SCREEN.w / W) * pw))), [box2.w, pw]); const cx = ((SCREEN.x + SCREEN.w / 2) / W) * pw, cy = ((SCREEN.y + SCREEN.h / 2) / H) * ph; const on = !!film;
   const at = (x: number, y: number, w: number, h: number): React.CSSProperties => ({ position: 'absolute', left: pc(x, W), top: pc(y, H), width: pc(w, W), height: pc(h, H) }); const hot: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, borderRadius: 20 };
   return (
-    <div data-testid="mars-inside" style={{ position: 'fixed', inset: 0, background: '#e9b9b4', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden' }}>
+    <div data-testid="mars-inside" style={{ position: 'fixed', inset: 0, background: '#f3c3cf', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden' }}>
       <div ref={sc} data-scroll style={{ position: 'absolute', inset: 0, overflowX: on ? 'hidden' : 'auto', overflowY: 'hidden', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x' }}>
         <div style={{ position: 'relative', width: pw, height: ph, marginTop: Math.min(0, (box2.h - ph) / 2), background: 'url(/mars/inside.webp) 0 0 / 100% 100%', transformOrigin: `${cx}px ${cy}px`, transform: on ? `translateY(${Math.round(box2.h * 0.4 - cy - Math.min(0, (box2.h - ph) / 2))}px) scale(${zoom})` : 'none', transition: 'transform .6s ease' }}>
           {FRAMES.map((q, i) => { const b = box(q), f = films?.[i]; return f ? <button key={f.id} data-testid={`frame-${i}`} aria-label={f.title} onClick={() => play(i)} style={{ ...at(b.x, b.y, b.w, b.h), border: 'none', padding: 0, clipPath: b.clip, background: `center/cover url(${f.poster})`, filter: 'saturate(.92) brightness(.97)' }} /> : null; })}
-          <button data-testid="shelf-left" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(30, 460, 420, 190), ...hot }} /><button data-testid="shelf-right" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(1030, 535, 290, 90), ...hot }} />
-          <button data-testid="projector" aria-label={T.play} onClick={() => play(0)} style={{ ...at(240, 470, 170, 210), ...hot }} /><button data-testid="inside-door" aria-label={T.out} onClick={onExit} style={{ ...at(1395, 350, 110, 380), ...hot }} />
+          <button data-testid="shelf-left" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(60, 400, 290, 130), ...hot }} /><button data-testid="shelf-right" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(1130, 420, 200, 120), ...hot }} />
+          <button data-testid="projector" aria-label={T.play} onClick={() => play(0)} style={{ ...at(185, 470, 150, 200), ...hot }} /><button data-testid="inside-door" aria-label={T.out} onClick={onExit} style={{ ...at(1415, 320, 110, 390), ...hot }} />
           {film ? <div style={{ ...at(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h) }}><Film film={film} playing={playing} muted={false} onTime={(t, d) => setTime([t, d])} onEnd={() => step(1)} style={{ position: 'absolute', inset: 0 }} /><button aria-label={playing ? T.pause : T.play} onClick={() => setPlaying((v) => !v)} style={{ position: 'absolute', inset: 0, ...hot }} /></div> : <button data-testid="screen" aria-label={T.play} onClick={() => play(0)} style={{ ...at(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h), ...hot }} />}
         </div>
       </div>
