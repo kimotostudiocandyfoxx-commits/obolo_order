@@ -1,27 +1,27 @@
 {
   "_doc": "Shared sunglasses design (same model on every animal), head-width units, sampled from the original art: rose-brown gold band with a light upper edge, warm charcoal lens with a soft cloud of light at the upper left, thick arched bridge, short thick temple stubs with a step and a round end cap. Used by the 3D model (faceV3.ts) and by the 2D proof renderer (scripts/profileart/v3/face2d.mjs).",
-  "rimWidth": 0.0088,
+  "rimWidth": 0.0072,
   "outlineW": 0.0013,
   "ring": {
     "top": [
-      255,
-      214,
-      140
+      250,
+      216,
+      172
     ],
     "mid": [
-      240,
-      176,
-      88
+      236,
+      186,
+      128
     ],
     "bot": [
-      196,
-      118,
-      52
+      192,
+      130,
+      84
     ],
     "edge": [
       150,
-      80,
-      36
+      84,
+      46
     ]
   },
   "lens": {
@@ -73,5 +73,5 @@
     "arm": 0.16,
     "armThick": 0.45
   },
-  "edgeW": 0.0013
+  "edgeW": 0.0012
 }
