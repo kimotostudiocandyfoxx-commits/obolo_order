@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
+export type GlbKind = 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'swirlHi' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
@@ -21,6 +21,8 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
   /** My Hall's goal-picture pieces (venusT13-T17): the pancake platform (stairs toward +z), a whipped-cream swirl, a macaron speaker on a brass stand, the rug with cushions, a cake stand pair */
   platform: { url: '/venus/platform.glb', height: 4.6, yaw: -Math.PI / 2 },
   swirl: { url: '/venus/swirl.glb', height: 2.8, yaw: -Math.PI / 2 },
+  /** the full 2.9k-tri swirl for the two near ones of the start view */
+  swirlHi: { url: '/venus/swirlHi.glb', height: 2.8, yaw: -Math.PI / 2 },
   speaker: { url: '/venus/speaker.glb', height: 2.8, yaw: -Math.PI / 2 },
   speakerMint: { url: '/venus/speakerMint.glb', height: 2.8, yaw: -Math.PI / 2 }, /* the speaker with the pink texels hue-shifted to mint */
   /** far LOD of the sweets halls (meshopt, about 1k tris, 512 px texture) */

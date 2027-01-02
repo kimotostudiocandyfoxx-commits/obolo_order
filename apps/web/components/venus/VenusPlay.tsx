@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
-import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, RIDER_H, START, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
+import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, OSHI_HALLS, RIDER_H, START, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
 import { groundHeight, groundSlope, houseLift } from '@/lib/venus/bowl';
 import { createRide, goDoor, relocate, setTarget, standAtDoor, stepRide, standUp } from '@/lib/venus/ride';
 import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
@@ -94,6 +94,10 @@ export function VenusPlay(p: VenusPlayProps) {
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 5)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
       const ap = G.camKind === 'follow' && ride.mode === 'ride' ? Math.max(0, Math.min(1, (G.cz - 8) / 14)) : 0; // on the approach to My Hall: a raised 3/4 view with the whole stack, booth and tower top in frame
       const tp = new THREE.Vector3(G.cx, G.cy + up + 7 * ap, G.cz + back - 5 * ap), tl = new THREE.Vector3(G.cx, G.cy + 1.2 + 4.6 * ap, G.cz - 3 - 8 * ap); fov += 3 * ap;
+      // arriving at a favourite's hall: the camera swings behind the My Hall side of the hall and rises, so the whole place is in frame: the donut stage in front and its sweets building upright behind it
+      if (G.camKind === 'follow') { let best: { cx: number; cz: number; d: number } | null = null; for (const h of OSHI_HALLS) { const d = Math.hypot(ride.x - h.cx, ride.z - h.cz); if (!best || d < best.d) best = { cx: h.cx, cz: h.cz, d }; }
+        if (best && best.d < 27.5) { const t = Math.max(0, Math.min(1, (27.5 - best.d) / 9)); const oa = t * t * (3 - 2 * t); const out = Math.hypot(best.cx, best.cz), ux = best.cx / out, uz = best.cz / out; const hy = groundHeight(best.cx, best.cz);
+          tp.lerp(new THREE.Vector3(best.cx - ux * 36, hy + 17, best.cz - uz * 36), oa); tl.lerp(new THREE.Vector3(best.cx + ux * 10, hy + 1.4, best.cz + uz * 10), oa); fov += 11 * oa; } }
       stepLook(look, dt, G.reduced); const ld = lookDir(look, G.bodyYaw);
       const ef = new THREE.Vector3(Math.sin(G.bodyYaw), 0, Math.cos(G.bodyYaw)); const ex = ride.x + ef.x * RIDER_H * 0.38, ez = ride.z + ef.z * RIDER_H * 0.38; G.eye.set(ex, groundHeight(ex, ez) + 0.34 + LOOK.eye, ez);
       const fl = new THREE.Vector3().copy(G.eye).add(v3.set(ld.x, ld.y, ld.z).multiplyScalar(10));

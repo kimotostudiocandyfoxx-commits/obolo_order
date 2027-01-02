@@ -88,7 +88,7 @@ export const REGISTRY = {
   mars: { available: false, scene: 'none', ...closed },
   uranus: {
     // URANUS-DESIGN-V2 section 5: My Balloon (the enterable patchwork balloon with the past 3D works inside), 8 oshi balloons with planet rings, 3D makings as the content. Own lab scene first (components/uranusBalloon, /lab/uranus-balloon), closed everywhere:
-    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` is a placeholder until the owner picks one of the two Bati candidates (?bati=top | saucer).
+    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
     available: false, scene: 'uranus', server: 'closed', coreProvider: false,
     entry: { route: '/uranus', area: 'uranusBalloon' }, sky: null,
     rocket: { destination: 'never', landing: false, departure: false },

@@ -34,9 +34,9 @@ export async function buildSweets(near: number): Promise<Sweets> {
     const sorted = [...OSHI_HALLS].sort((a, b) => Math.hypot(a.cx - camera.position.x, a.cz - camera.position.z) - Math.hypot(b.cx - camera.position.x, b.cz - camera.position.z));
     const nearH = sorted.slice(0, near), farH = sorted.slice(near);
     donut.fill(nearH.map((h) => ({ x: h.cx, y: groundY(h) - DONUT.sink, z: h.cz, yaw: hallPose(h).yaw, tint: null })));
-    for (const b of BASES) bld[b].fill(nearH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h) }; }));
+    for (const b of BASES) bld[b].fill(nearH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 1.9 }; }));
     donutLo.fill(farH.map((h) => ({ x: h.cx, y: groundY(h) - DONUT.sink, z: h.cz, yaw: hallPose(h).yaw, tint: null })));
-    for (const b of BASES) bldLo[b].fill(farH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h) }; }));
+    for (const b of BASES) bldLo[b].fill(farH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 1.9 }; }));
     void C; void E; void M; void Q; void P; void S; void hexOf;
   };
   return { group, update, tris() { const c = nearCount(); return Math.round(donutLo.mesh.count * glbLo[0].tris + Object.entries(bldLo).reduce((n, [k, v]) => n + v.mesh.count * glbLo[BASES.indexOf(k as never) + 1].tris, 0) + c.d * glb[0].tris + Object.entries(bld).reduce((n, [k, v]) => n + v.mesh.count * glb[BASES.indexOf(k as never) + 1].tris, 0) + c.p * 260); }, dispose() { donutLo.dispose(); Object.values(bldLo).forEach((x) => x.dispose()); donut.dispose(); Object.values(bld).forEach((x) => x.dispose()); torus.dispose(); bGeo.dispose(); (proxyD.material as THREE.Material).dispose(); (proxyB.material as THREE.Material).dispose(); } };

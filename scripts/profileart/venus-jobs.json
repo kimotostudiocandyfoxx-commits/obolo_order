@@ -1723,6 +1723,38 @@
    ],
    "estYen": 8.6,
    "note": "radio player background: cookie radio body around an empty dial window; the dial and buttons are overlaid in DOM"
+  },
+  {
+   "id": "venusOA1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painting (tall, 2 by 3, for a phone held upright) of ARRIVING AT A FAVOURITE'S HALL in the world of the reference picture (the cloud-sea, goal picture): the camera stands low on a little cream path looking at ONE whole place: in the front-centre a big round CHOCOLATE-ICED DONUT STAGE lying flat on the clouds with a round hole in the middle (a soft cushioned hollow to lie in) and a tiny cream stair notch facing us, behind and a little above it, standing UPRIGHT and fully in frame, a charming SWEETS BUILDING of about the same height as the whole picture's middle third: a DONUT SHOP with a striped awning, a big pink-iced donut on its roof and a round door, above the building's door a blank rounded wooden NAME PLATE board hanging on two brass chains (completely empty, no writing), round pastel pearl orbs with brass rings hanging in the sky, plump painted cloud banks and big soft whipped-cream swirls with pastel pearls around the edges, a narrow cream path winding back toward a small distant platform of pancake tiers on the horizon (the home hall), and two tiny far-off neighbouring donut halls in the clouds. Everything ROUND, smooth, plump and hand-painted, same warm painted look as the reference; the lower fifth of the picture is calm cloud floor (empty, for UI cards). NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg",
+    "scripts/profileart/venus-refs/uranus-oshi-bar.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall arrival goal (donut shop); composition bar = uranus oshi dock view"
+  },
+  {
+   "id": "venusOA2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painting (tall, 2 by 3, for a phone held upright) of ARRIVING AT A FAVOURITE'S HALL in the world of the reference picture (the cloud-sea, goal picture): the camera stands low on a little cream path looking at ONE whole place: in the front-centre a big round CHOCOLATE-ICED DONUT STAGE lying flat on the clouds with a round hole in the middle (a soft cushioned hollow to lie in) and a tiny cream stair notch facing us, behind and a little above it, standing UPRIGHT and fully in frame, a charming SWEETS BUILDING of about the same height as the whole picture's middle third: a giant pastel MACARON building (two fat macaron shells with a cream layer, a round arched door and a round window), above the building's door a blank rounded wooden NAME PLATE board hanging on two brass chains (completely empty, no writing), round pastel pearl orbs with brass rings hanging in the sky, plump painted cloud banks and big soft whipped-cream swirls with pastel pearls around the edges, a narrow cream path winding back toward a small distant platform of pancake tiers on the horizon (the home hall), and two tiny far-off neighbouring donut halls in the clouds. Everything ROUND, smooth, plump and hand-painted, same warm painted look as the reference; the lower fifth of the picture is calm cloud floor (empty, for UI cards). NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg",
+    "scripts/profileart/venus-refs/uranus-oshi-bar.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall arrival goal (macaron variant)"
   }
  ]
 }
