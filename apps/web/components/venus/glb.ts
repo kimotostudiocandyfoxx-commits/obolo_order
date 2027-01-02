@@ -10,7 +10,7 @@ export type GlbKind = 'donutstage' | 'donutstageLo' | 'donut' | 'donutbooth' | '
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   /** the painted donut stage (venusT20): 24 wide like the old ring (outer radius 12), low plump; the Lo copy is meshopt 726 tris with a 512 px texture */
-  donutstage: { url: '/venus/donutstage.glb', height: 8.2, yaw: -0.45 }, donutstageLo: { url: '/venus/donutstageLo.glb', height: 8.2, yaw: -0.45 },
+  donutstage: { url: '/venus/donutstage.glb', height: 5.75, yaw: -0.45 }, donutstageLo: { url: '/venus/donutstageLo.glb', height: 5.75, yaw: -0.45 },
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
   /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
   /** the chocolate donut DJ booth of My Hall (venusT12): height 2.8 (the ring is about 2.2 tall plus the arch and flag), the footprint about 6.6 wide like the old booth */
@@ -62,10 +62,12 @@ export function tintedSet(glb: VenusGlb, capacity: number, name: string, mode: '
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
     if (mode === 'glaze') { /* the donut stage: only the chocolate GLAZE texels (dark, brown, saturated) take the hall's glaze colour; dough, sprinkles, cream and the cloud bed keep their painted colours; a white tint = the painted chocolate as is */
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
-      { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float sat = (mx - mn) / max(mx, 0.001);
-        float glaze = (1.0 - smoothstep(0.42, 0.52, lu)) * smoothstep(0.25, 0.4, sat) * step(diffuseColor.b, diffuseColor.g) * step(diffuseColor.g, diffuseColor.r);
-        float on = clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0); vec3 g = vTint * clamp(0.55 + lu * 1.2, 0.8, 1.35);
-        diffuseColor.rgb = mix(diffuseColor.rgb, g, glaze * on) * vec3(0.97, 0.95, 0.94); }`);
+      { vec3 c = diffuseColor.rgb; vec3 cs = pow(max(c, vec3(0.0)), vec3(0.4545)); float lu = dot(cs, vec3(0.299, 0.587, 0.114)); float rr = max(cs.r, 0.001); /* hue tests in display (sRGB) values: the painted map arrives linear */
+        /* glaze texels only: dark warm brown (green about 0.45-0.75 of red, blue about 0.55-0.95 of green); cherries (red), sprinkles, hearts, cream and dough are excluded */
+        float hg = smoothstep(0.38, 0.5, cs.g / rr) * (1.0 - smoothstep(0.72, 0.82, cs.g / rr)); float hb = smoothstep(0.45, 0.6, cs.b / max(cs.g, 0.001)) * (1.0 - smoothstep(0.92, 1.0, cs.b / max(cs.g, 0.001)));
+        float glaze = (1.0 - smoothstep(0.66, 0.76, lu)) * smoothstep(0.2, 0.3, lu) * hg * hb;
+        float on = clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0); vec3 g = vTint * (0.5 + 1.0 * lu);
+        diffuseColor.rgb = mix(c, g, glaze * on); }`);
       return;
     }
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
