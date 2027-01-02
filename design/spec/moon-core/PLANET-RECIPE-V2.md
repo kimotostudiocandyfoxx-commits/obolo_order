@@ -275,3 +275,11 @@ Both マイ〜 and every 推しの〜 are buildings you go INTO, and inside you 
 | Pluto (books) | books on the curved shelf wall | pull a book by its spine | the cover shows, the book opens on the rug, you turn the pages |
 
 **推しの〜 inside:** smaller and simpler than マイ〜, the same kind of display. One painted room per planet, recoloured for the eight genres with one or two genre props. Not eight separate paintings.
+
+### No card row at the oshi places (owner 2027-01-02)
+
+On no planet does a row, fan, strip or grid of work cards appear on the screen when you arrive at a 推しの〜. It hid the buildings and was one more thing to learn. Arriving shows only: the whole building with its door, its name, the rider, and one button はいる (plus the ride-on button).
+
+* Works within 88 h: they float round the place as that planet's own THINGS in the 3D world (voice orb, cookie, framed film, small craft, closed shell, small book), a few at a time, never in front of the door. Tap one: it comes near for the taste, tap again to keep.
+* Everything else: inside, on the shelves (the inside rule above).
+* The taste card itself is small and sits low; it never covers the building.
