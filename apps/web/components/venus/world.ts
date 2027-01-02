@@ -9,7 +9,7 @@ import { glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
 import { buildSweets, NEAR_HALLS, type Sweets } from './sweets';
 
 /** the chosen GLB models replace the procedural shells from this stage up (below it the procedural bud / cap / door kit grows); ?glb=0 = procedural only */
-export const GLB_FROM = { house: 2, booth: 5 } as const;
+export const GLB_FROM = { house: 2, booth: 2 } as const;
 const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
 
 /**
@@ -217,7 +217,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
       if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
       if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st, 0.4 + 0.6 * (st - GLB_FROM.house) / (8 - GLB_FROM.house)); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
       scene.add(w.house.group);
-      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
+      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st, 0.55 + 0.45 * (st - GLB_FROM.booth) / (8 - GLB_FROM.booth)); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
       scene.add(w.booth.group); bendScene(w.house.group); bendScene(w.booth.group);
     },
     update(_t, camera) { sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); },
@@ -231,7 +231,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   w.setStage(o.stage ?? 8);
   if (useGlb) {
     loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
-    loadVenusGlb('booth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
+    loadVenusGlb('donutbooth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */
       scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); sweets = sw; scene.add(sw.group); bendScene(sw.group);
     }).catch(() => undefined);
