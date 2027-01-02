@@ -9,7 +9,7 @@ export type Mode = 'ride' | 'dismount' | 'walk' | 'watch' | 'door' | 'sit' | 'mo
 export type Ride = { mode: Mode; x: number; z: number; heading: number; speed: number; yawRate: number; target: { x: number; z: number } | null; site: string | null; t: number; rideK: number; doorDone: boolean; /** walking to / sitting on the cushion of `site`, not to its door */ seat: boolean; /** the rest of the way along the paths; null = not looked up yet */ route: { x: number; z: number }[] | null; /** how the target was given: `free` = a place, not a theatre's door (only a tapped door leads in), `path` = along the paths, `dash` = faster */ how: RideHow };
 export type RideHow = { free?: boolean; path?: boolean; dash?: boolean; /** to the cushion of this theatre */ seat?: string };
 export const createRide = (x: number, z: number, heading: number): Ride => ({ mode: 'ride', x, z, heading, speed: 0, yawRate: 0, target: null, site: null, t: 0, rideK: 1, doorDone: false, seat: false, route: null, how: {} });
-export const setTarget = (r: Ride, x: number, z: number, how: RideHow = { dash: true }): void => { if (r.mode === 'ride') { r.target = { x, z }; r.route = null; r.how = how; } };
+export const setTarget = (r: Ride, x: number, z: number, how: RideHow = {}): void => { if (r.mode === 'ride') { r.target = { x, z }; r.route = null; r.how = how; } };
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const goalOf = (s: Site, stage: number): { x: number; z: number } => { const p = s.kind === 'my' ? myStand(stage) : s.stand; return { x: s.cx + p.x, z: s.cz + p.z }; };
 /** the heading toward (tx, tz) that goes round a theatre standing in the way (tangent on the shorter side; dead centre goes round clockwise) */
