@@ -35,7 +35,7 @@
   },
   "bold": {
    "projection": "lenses",
-   "tint": null,
+   "tint": "swirl",
    "texelsA": 537,
    "texelsB": 0,
    "fixes": {
