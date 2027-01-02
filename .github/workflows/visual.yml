@@ -49,8 +49,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             /*
-            !/apps/*
-            /apps/web
+            /apps
             /packages
             /.github
             /design/visual
@@ -125,8 +124,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             /*
-            !/apps/*
-            /apps/web
+            /apps
             /packages
             /.github
             /design/concepts/moon/stickers
@@ -154,8 +152,7 @@ jobs:
           filter: blob:none
           sparse-checkout: |
             /*
-            !/apps/*
-            /apps/web
+            /apps
             /packages
             /.github
             /docs/journey
