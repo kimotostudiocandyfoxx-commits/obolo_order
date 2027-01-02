@@ -509,6 +509,7 @@ Draw calls on mid are now 25 (was 30): the garden, the whipped-cream peaks and j
 Everything below is pushed on `claude/solar-system-home-planets-ew766y`. Venus is still closed in the registry (`available: false`); it lives in the lab (`/lab/venus`, `lab.html` in the harness).
 
 ### What works
+- **Measured** (`scripts/planetfeel`): animal 11.3 % riding, 5.9 s to the next hall, sky 40 %, pitch 19. Rebuilt animals (`?animalv3=1`) checked on the cloud and lying: wolf, sheep, dog, no tail or robe clips.
 - **Mechanism as Jupiter (shared plaza layer):** hold = ride, let go = stop, keys and focus ring; halls are solid and nothing starts by riding close. Tap a cookie = dash there, the card opens (5 s taste, then the 3 s). Tap a door = My Hall: on foot through the tower's door; a favourite's: to the front of its steps, the view flies over the donut to the door, cream puff, room. Tap the rug or a donut's cloud bed = walk up, lie down, Showtime. No のる, no おき上がる, no labels.
 - **Cookies:** 8 round My Hall at all times (`MY_COOKIES`), 8 round the favourite's hall the rider is at; a kept one leaves, the others stay in place. Friends ride round the halls in painted clouds with their own animal and carry one of their programmes: tap = the rider follows them and it opens.
 - **Visit:** the guest's own fresh programmes float round the hall, their older ones stand in the tower (`useMyPlace` with `owner: false`, no owner tools), their growth stage.
@@ -517,7 +518,20 @@ Everything below is pushed on `claude/solar-system-home-planets-ew766y`. Venus i
 - **Look:** feel targets (`lib/planet/feel.ts`): bend 0.006 / flat core 22, camera back 20, up 10, fov 42, cruise 6; lower half of the start picture with swirls, macarons, cake, cupcake, lollipop and cloud cards; the code-built radio (Moon furniture) is gone; whiter cloud Bati; clear lane (`LANE`: what stands between camera and rider dissolves); pastel wipe colours (`PLANETS.venus.paint.wipe`).
 
 ### Open
-@@OPEN@@
+Start picture against the goal picture (`scripts/profileart/venus-refs/owner-goal.jpg`), what still differs:
+1. The cloud plain is a flat painted tile with cloud cards on it; in the goal it is heaped cotton clouds and swirls everywhere. More relief costs triangles (start 79.2-79.5k of 80k on mid).
+2. The goal is wide: both outer oshi halls and the side speakers are in frame. On a phone in portrait the ring's halls are outside the picture at the start (they must not be moved).
+3. The platform's texture (image-to-3D, 1024 px) is softer than the painting when the rider is close, and its cream is greyer.
+4. The sky is full of pink and lilac cloud banks; the goal has more open blue-lilac between them.
+No paid picture is needed for these; the budget is the limit, not the art.
+
+Other open points:
+5. The donut at an oshi hall has no notch for its steps (needs a mesh edit); the visitor walks over the wall (`oshiWallLift`).
+6. Shared Moon furniture at the entrance is not shown on Venus (the code-built radio did not fit); it needs painted models before it can come back.
+7. Sounds of the scene are not made (only the shared UI sounds).
+8. No e2e test of the scene itself; `e2e/plaza-kit.spec.ts` passes 4 of 4 with `PLAZA_PLANET=venus` in the harness.
+9. Explore (step 5) is not started: `EDGE` in `config.ts` is where the plaza ends.
+10. 39-40 draws on mid at the start (the old goal was 25).
 
 ### File map
 - Scene: `apps/web/components/venus/world.ts` (ground, sky, props, oshi signs, path stones, deco posts, cloud cards, cookies), `sweets.ts` (halls, buildings, stage sets), `glb.ts` (GLB loader + tint shaders), `VenusPlay.tsx` (ride, camera, taps, seats, doors, rocket), `cookieField.ts` (all record cookies, one draw), `crowdField.ts` (friends riding round, one draw), `VenusShow.tsx` (Showtime), `ui.tsx` (colours, the cookie), `VenusLab.tsx` (lab page, visit, rooms, followers), `VenusInteriorPainted.tsx` (My Hall inside), `VenusOshiRoom.tsx` (oshi room), `RadioPlayer.tsx`.
@@ -526,8 +540,8 @@ Everything below is pushed on `claude/solar-system-home-planets-ew766y`. Venus i
 - Harness: `scripts/venusplay/` (`build.sh`, `entry.tsx`, `entry-glb.tsx`, `glb-views.mjs`, `stub-unread.tsx`).
 
 ### How to build the lab, shoot and film
-- Worktree (sparse, under /dev/shm, never touch /home/user/obolo_order): currently `/dev/shm/venus28`, branch `venus-work28`. Make a new one with `git worktree add`, then `git sparse-checkout init --no-cone; git sparse-checkout set '/apps/web/' '/apps/core/src/planets/' '/scripts/' '/packages/' '/design/spec/' '/design/concepts/moon/profile-art/' '/package.json'`. Never `git sparse-checkout disable`. Link node_modules from an existing checkout for vitest/tsc.
-- Build: `WT=<worktree> bash scripts/venusplay/build.sh /dev/shm/venus-out28` (esbuild, needs TOOLS dir with esbuild/three/react; default `/tmp/claude-0/a3d-tools`). Serve: `python3 -m http.server 8931 -d /dev/shm/venus-out28 &` (kill by pid, never pkill). Open `lab.html?manual=1&animal=dog`. GLB lab: `ENTRY=entry-glb.tsx` build, then `glb-views.mjs`.
+- Worktree (sparse, never touch /home/user/obolo_order): currently `/tmp/claude-0/venuswt41`, branch `venus-work41`; /dev/shm is emptied by a restart, so commit and push often. Make a new one with `git worktree add`, then `git sparse-checkout init --no-cone; git sparse-checkout set '/apps/web/' '/apps/core/src/planets/' '/scripts/' '/packages/' '/design/spec/moon-core/' '/package.json'`. Never `git sparse-checkout disable`. Link node_modules from an existing checkout for vitest/tsc.
+- Build: `WT=<worktree> bash scripts/venusplay/build.sh /tmp/claude-0/venus-out41` (esbuild, needs TOOLS dir with esbuild/three/react; default `/tmp/claude-0/a3d-tools`). Serve: `python3 -m http.server 8931 -d /tmp/claude-0/venus-out41 &` (kill by pid, never pkill). Open `lab.html?manual=1&animal=dog`. GLB lab: `ENTRY=entry-glb.tsx` build, then `glb-views.mjs`.
 - Shoot / film: Playwright chromium at `/opt/pw-browsers/chromium-1243`, `playwright-core` from `/opt/node-tools`, flags `--use-angle=swiftshader --enable-unsafe-swiftshader`. `window.__venus` (step, state, stats, parts, go, tp, seat, door, stand, cam, stage; `state()` gives the screen points of cookies, doors, seats and riders), `window.__venusScene`, `window.__venusCamera`, `window.__venusShot(x,y,z,lx,ly,lz,fov)`, `window.__venusRocket`, `window.__venusOshiRoom`. Manual clock: `__venus.step(1/15)` per frame, screenshot each, `ffmpeg -f concat` with durations. URL flags: `?rocketarrive=1`, `?start=oshi-<genre>`, `?oshiroom=<genre>`, `?inside=1&own=40`, `?plaza=mio`, `?followers=1`.
 - Paid art: the coordinator dispatches; I only prepare jobs and ids. Tipcheck: `bash scripts/tipcheck.sh <branch>` (run it in the background with a long timeout; it often hits the time limit).
 
