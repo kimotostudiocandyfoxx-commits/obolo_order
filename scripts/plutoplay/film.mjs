@@ -13,9 +13,9 @@ const outside = async (sec, each) => { for (let i = 0; i < Math.round(sec * 15);
 const wall = async (ms, every = 120) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const t = Date.now(); await snap(0); frames[frames.length - 1][1] = (Date.now() - t) / 1000; await page.waitForTimeout(every); frames[frames.length - 1][1] += every / 1000; } };
 await outside(2.2);                                                   // the start view, the library, the books floating round it
 await page.evaluate(() => window.__pluto.tapBook(0)); await outside(1.6); await page.evaluate(() => window.__pluto.tapBook(0)); await outside(1.4); // a floating book tapped: its taste card, tapped again: kept
-await page.evaluate(() => window.__pluto.tp(26, -2, 0.9)); await page.evaluate(() => window.__pluto.go(48.5, -19.9)); await outside(6.5); // ride to the romance library (it starts half way: the full ride is 50 units)
-await page.evaluate(() => window.__pluto.step(4, 60)); await outside(1.0);
-await page.touchscreen.tap(175, 470); await page.waitForFunction(() => window.__plutoIn, null, { timeout: 20000 }).catch(() => undefined); await wall(1500); // tap the building: inside
+await page.evaluate(() => window.__pluto.go(48.5, -19.9));                                              // the full, uncut ride to the romance library (about 50 units)
+for (let i = 0; i < 40; i++) { await outside(0.5); if (await page.evaluate(() => window.__pluto.state().mode === 'nook')) break; }
+await outside(1.0); await page.touchscreen.tap(170, 450); await page.waitForFunction(() => window.__plutoIn, null, { timeout: 20000 }).catch(() => undefined); await wall(1500); // tap the building: inside
 await page.evaluate(() => window.__plutoIn.scrollTo(1)); await wall(800);
 await page.evaluate(() => window.__plutoIn.cover(4)); await wall(2000, 60);                                        // the book slides out, shows its cover, opens
 await page.evaluate(() => window.__plutoIn.turn(1)); await wall(900); await page.evaluate(() => window.__plutoIn.turn(1)); await wall(900);
