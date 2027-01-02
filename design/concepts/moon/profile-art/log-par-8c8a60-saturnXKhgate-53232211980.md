@@ -1,0 +1,3 @@
+- 2027-01-02T01:55 saturn: 1 job(s) to make: saturnXKhgate; estimate ¥12.0; run cap ¥175; ledger ¥1732.51 (incl. in-flight); total cap ¥2000
+- 2027-01-02T01:56 saturn: saturnXKhgate: image ok ¥11.43 (cost field 0.073728) 1536x1024, 235456 bytes (ledger ¥11.43)
+- 2027-01-02T01:56 saturn: run done: ¥11.4; ledger ¥11.43 of ¥2000
