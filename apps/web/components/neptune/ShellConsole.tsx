@@ -10,6 +10,9 @@ import { emptyInput, KEY_OF_CODE, OPEN_SEC, press, shellTurn, stepOpen, type Key
 import type { NeptuneGame } from '@/lib/neptune/types';
 import { genreOf } from '@/lib/neptune/config';
 import { realGameOf } from '@/lib/neptune/games';
+import { Art, loadAtlas } from '@/lib/neptune/games/art';
+import { avatarThumb } from '@/lib/avatar/thumb';
+import { avatarSpecOf } from '@/lib/avatar/spec';
 import { Runner, localBest } from '@/lib/neptune/games/runner';
 import { botCtl } from '@/lib/neptune/games/bots';
 import { emptyCtl, type Ctl, type GameSound, type Pointer } from '@/lib/neptune/games/types';
@@ -22,7 +25,7 @@ const T = { close: 'とじる', keep: 'ブルーナ' };
 /** the app's own effects, loaded the first time a game asks (silent before the first tap, when muted, or without Web Audio) */
 const playGameSound = (k: GameSound): void => { void import('@/lib/planetTemplate/sfx').then((m) => m.playSfx(k)).catch(() => undefined); };
 
-export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
+export function ShellConsole(p: { avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
   const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
   const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>('opening');
@@ -37,14 +40,19 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const shell = (await createShellGlb()) ?? createShell(); if (disposed) { shell.dispose(); return; } scene.add(shell.root); const front = shell.view === 'front';
     const cam: THREE.PerspectiveCamera | THREE.OrthographicCamera = front ? new THREE.PerspectiveCamera(30, 1, 0.1, 100) : new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); if (!front) { cam.position.set(0, 20, 0); cam.up.set(0, 0, -1); }
     const realGame = realGameOf(p.game.genre); let auto = new URLSearchParams(window.location.search).get('auto') === '1'; /* QA: an autopilot plays (?auto=1, or __neptuneShell.auto(true)) */ runnerRef.current = realGame ? new Runner(realGame, localBest(), p.manual ? 7 : (Date.now() & 0xffff) + 1) : null;
+    if (runnerRef.current) { // the painted sprites (atlases cut from the sheets, when they exist) and the member's own animal as the hero
+      const art = new Art(); runnerRef.current.setArt(art); void loadAtlas(art, '/neptune/games/a'); void loadAtlas(art, '/neptune/games/b'); const spec = p.avatar ? avatarSpecOf(p.avatar) : null; if (spec) void avatarThumb(spec, 128, { framing: 'bust' }).then((bm) => { art.hero = bm; }).catch(() => undefined);
+    }
     const S = { t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
+    /** PLAY BIG: the camera zooms (about the middle of screen + keys) so the upper shell fills the width with the keys still in thumb reach; in while a game is open, out on close */
+    const Z = { cur: 1, want: 1, max: 1, px: 0, py: 0, ready: false, baseOff: 0 };
     const fit = () => {
       const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); const turn = shellTurn(w, h); S.turn = turn;
       if (front && shell.bounds) { // the Tripo clam: seen from the front and a little above (perspective); the distance is the smallest that keeps every corner of the open shell inside the view
         const pc = cam as THREE.PerspectiveCamera; pc.aspect = w / h; pc.updateProjectionMatrix(); const b = shell.bounds, tgt = new THREE.Vector3(0, 0.05 * b.max.y, 0), el0 = THREE.MathUtils.degToRad(FRONT_ELEV); const cs: THREE.Vector3[] = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) cs.push(new THREE.Vector3(x, y, z));
         for (let d = 4; d < 60; d += 0.25) { pc.position.set(tgt.x, tgt.y + Math.sin(el0) * d, tgt.z + Math.cos(el0) * d); pc.lookAt(tgt); pc.updateMatrixWorld(true); if (cs.every((c) => { const q = c.clone().project(pc); return Math.abs(q.x) < 0.93 && Math.abs(q.y) < 0.8; })) break; }
         // centre the picture vertically (the open shell sits low in the frame from this angle): shift the image window by the middle of the projected corners
-        pc.clearViewOffset(); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); const ys = cs.map((c) => c.clone().project(pc).y); const mid = (Math.min(...ys) + Math.max(...ys)) / 2; pc.setViewOffset(w, h, 0, (-mid * h) / 2, w, h); pc.updateProjectionMatrix();
+        pc.clearViewOffset(); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); const ys = cs.map((c) => c.clone().project(pc).y); const mid = (Math.min(...ys) + Math.max(...ys)) / 2; Z.baseOff = (-mid * h) / 2; pc.zoom = Z.cur; pc.setViewOffset(w, h, 0, Z.baseOff, w, h); pc.updateProjectionMatrix();
         S.turn = 0; shell.root.rotation.y = 0; return { w, h };
       }
       shell.root.rotation.y = turn ? Math.PI / 2 : 0; shell.root.position.set(0, 0, 0); shell.root.updateMatrixWorld(true);
@@ -59,7 +67,11 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const layoutNow = () => {
       const c = shell.screenCorners().map((v) => toPx(v, size.w, size.h)); const x0 = Math.min(...c.map((q) => q.x)), x1 = Math.max(...c.map((q) => q.x)), y0 = Math.min(...c.map((q) => q.y)), y1 = Math.max(...c.map((q) => q.y));
       const rpx = (k: KeyPos) => { const a = toPx(k.p, size.w, size.h), b = toPx(k.p.clone().add(new THREE.Vector3(k.r, 0, 0)), size.w, size.h); return Math.hypot(a.x - b.x, a.y - b.y); };
-      const keys = shell.keys().map((k: KeyPos) => { const q = toPx(k.p, size.w, size.h); return { id: k.id, x: q.x, y: q.y, s: Math.max(40, rpx(k) * 1.8) }; });
+      const keys = shell.keys().map((k: KeyPos) => { const q = toPx(k.p, size.w, size.h); return { id: k.id, x: q.x, y: q.y, s: Math.max(44, rpx(k) * 1.8) }; });
+      if (front && S.t >= 1 && Z.cur === 1 && !Z.ready) { // measure once, at normal size: where to zoom about and how far (screen <= the width, screen + keys inside the free band between the title and the close button)
+        const xs = [x0, x1, ...keys.map((k) => k.x - k.s * 0.3), ...keys.map((k) => k.x + k.s * 0.3)], ys = [y0, y1, ...keys.map((k) => k.y - k.s * 0.3), ...keys.map((k) => k.y + k.s * 0.3)]; const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+        Z.px = (bx0 + bx1) / 2; Z.py = (by0 + by1) / 2; Z.max = Math.max(1, Math.min((size.w - 8) / (bx1 - bx0), (size.h - 150) / (by1 - by0), (size.w - 8) / (x1 - x0), 3.2)); Z.ready = true;
+      }
       setLayout({ screen: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, keys, turn: S.turn });
     };
     const rnd = () => { S.seed = (S.seed * 16807) % 2147483647; return S.seed / 2147483647; };
@@ -81,6 +93,7 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     };
     const tick = (dt: number) => {
       S.time += dt; const before = S.t; S.t = stepOpen(S.t, S.opening, dt, !!p.reduced); shell.setOpen(S.t);
+      if (front && Z.ready) { Z.want = S.opening && S.t >= 1 && runnerRef.current ? Z.max : 1; const z0 = Z.cur; Z.cur += (Z.want - Z.cur) * (p.reduced ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(Z.want - Z.cur) < 0.004) Z.cur = Z.want; if (Z.cur !== z0) { const pc = cam as THREE.PerspectiveCamera; pc.zoom = Z.cur; pc.setViewOffset(size.w, size.h, Z.cur * (Z.px - size.w / 2), Z.baseOff + Z.cur * (Z.py - size.h / 2), size.w, size.h); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); S.laid = 0; } }
       if (S.t !== before || !S.laid) { layoutNow(); S.laid = 1; }
       if (S.t >= 1 && phaseRef.current === 'opening') { phaseRef.current = 'open'; setPhase('open'); }
       if (S.t <= 0 && !S.opening) { disposed = true; p.onClose(); return; }
@@ -93,7 +106,7 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const onKey = (e: KeyboardEvent, down: boolean) => { const k = KEY_OF_CODE[e.code]; if (k) { press(inputRef.current, k, down); e.preventDefault(); } if (down && e.code === 'Escape') closeRef.current(); };
     const kd = (e: KeyboardEvent) => onKey(e, true), ku = (e: KeyboardEvent) => onKey(e, false); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const w = window as unknown as { __neptuneShell?: ShellApi };
-    w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ t: S.t, opening: S.opening, turn: S.turn, score: S.score, game: runnerRef.current ? { genre: runnerRef.current.game.genre, phase: runnerRef.current.phase, t: runnerRef.current.t, best: runnerRef.current.best } : null, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), auto: (v) => { auto = v; }, fast: (sec) => { const rn = runnerRef.current; if (!rn) return; for (let i = 0; i < sec * 20; i++) { const ctl = emptyCtl(); if (rn.phase === 'play') Object.assign(ctl, botCtl(rn.game)); else if (i < 10) ctl.hit.a = true; rn.update(0.05, ctl); rn.sounds(); } const a0 = auto; auto = false; tick(1 / 60); auto = a0; },  close: () => closeRef.current() };
+    w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ zoom: Z.cur, zoomMax: Z.max, t: S.t, opening: S.opening, turn: S.turn, score: S.score, game: runnerRef.current ? { genre: runnerRef.current.game.genre, phase: runnerRef.current.phase, t: runnerRef.current.t, best: runnerRef.current.best } : null, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), auto: (v) => { auto = v; }, fast: (sec) => { const rn = runnerRef.current; if (!rn) return; for (let i = 0; i < sec * 20; i++) { const ctl = emptyCtl(); if (rn.phase === 'play') Object.assign(ctl, botCtl(rn.game)); else if (i < 10) ctl.hit.a = true; rn.update(0.05, ctl); rn.sounds(); } const a0 = auto; auto = false; tick(1 / 60); auto = a0; },  close: () => closeRef.current() };
     cleanup = () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); shell.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneShell; };
     };
     void boot();
