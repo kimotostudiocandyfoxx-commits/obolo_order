@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useKeyNav } from '@/lib/input/parity';
 import type { MeadowView } from '../MeadowCanvas';
+/** what the focus ring needs of a scene (any planet may give it; lib/planet/plaza) */
+export type FocusView = { frames(): { id: number; x: number; y: number; d: number }[]; doors?: MeadowView['doors']; skyDisc?: MeadowView['skyDisc'] };
 import { warpHostOn } from '@/lib/planet/warp';
 
 /**
@@ -16,19 +18,19 @@ import { warpHostOn } from '@/lib/planet/warp';
 const DOOR_NEAR = 6;
 type Target = { key: string; x: number; y: number; d: number; door?: { uid: number; kind: 'home' | 'tree' } };
 /** the planet carousel's way in (planet-warp.md): the HUD planet token when the sky planet is hidden, else the sky planet itself */
-const skyTarget = (v: MeadowView | null): Target[] => {
+const skyTarget = (v: FocusView | null): Target[] => {
   if (!warpHostOn()) return [];
   const tok = document.querySelector('[data-sky-planet-token]')?.getBoundingClientRect();
   if (tok) return [{ key: 'sky', x: tok.x + tok.width / 2, y: tok.y + tok.height / 2, d: tok.width }];
   const s = v?.skyDisc?.();
   return s ? [{ key: 'sky', x: s.x, y: s.y, d: Math.max(56, s.d) }] : [];
 };
-const targets = (v: MeadowView | null): Target[] => [
+const targets = (v: FocusView | null): Target[] => [
   ...skyTarget(v),
   ...(v?.frames() ?? []).map((f) => ({ key: 'f' + f.id, x: f.x, y: f.y, d: f.d })),
   ...(v?.doors?.() ?? []).filter((o) => o.x > 0 && o.x < innerWidth && o.y > 0 && o.y < innerHeight).map((o) => ({ key: 'd' + o.uid, x: o.x, y: o.y, d: Math.max(48, Math.max(o.w, o.h) * 1.05), door: { uid: o.uid, kind: o.kind } })),
 ];
-export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView | null> }) {
+export function MeadowFocus({ view }: { view: React.RefObject<FocusView | null> }) {
   const [on, setOn] = useState(false);
   const [open, setOpen] = useState(false);
   const idRef = useRef<string | null>(null);
