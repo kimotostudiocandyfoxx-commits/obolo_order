@@ -1,0 +1,3 @@
+- 2027-01-02T09:53 neptune: 1 job(s) to make: neptT4; estimate ¥46.5; run cap ¥50; ledger ¥773.9599999999998 (incl. in-flight); total cap ¥950
+- 2027-01-02T09:55 neptune: neptT4: tripo ok 963340 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T09:55 neptune: run done: ¥46.5; ledger ¥46.5 of ¥950
