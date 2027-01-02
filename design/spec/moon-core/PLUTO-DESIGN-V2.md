@@ -303,3 +303,19 @@ Side by side (`/tmp/claude-0/pluto-media9/a3-vs-goal.jpg`: phone | goal `plutoW3
 
 ### 29a. Layout rule (owner 2027-01-02, later that day)
 The 8 oshi places stand in ONE even ring (`oshiRingAt`, 45 degrees, half-step offset) at radius 52 (2.8 x the library's drawn height of about 18.3), all the same size (scale 1.15, about a third of the main height), with equal small mounds (0.6) and no terraces or back slope; `isEvenOshiRing(OSHI_SITES)` is in the Pluto test. The curvature is Jupiter's RELATIVE value (`PLUTO_K = JUPITER_K * 9 / 18.3`, so the ring drops as much relative to the library as Jupiter's 25 does to its tree). The ring trail runs through the eight places, a spoke leads from the library to each. The start stays close to the library (z 17) and its view is filled with forest, bushes, lamps and the fence arc, not with libraries. QA: arrival views at all 8 (`pluto-media14/w-all8.jpg`) and a top view (`v4-top.png`, `?fog=0&cam=210,1,0,0,75`).
+
+## 30. STATE (handover, 2027-01-02, evening; replaces section 29 where they differ)
+
+**What plays in `/lab/pluto`** (closed everywhere else; lab feed):
+* **Ride:** hold = ride, let go = stop, tap a house / book / bench = the penguin goes there by itself. Houses are solid: the way bends round them (`aimOf` in `lib/pluto/ride.ts`), the rider parks left of the door, walks over and goes in. A point inside a house = that house.
+* **Clear sight:** the forest is planted so that nothing stands on a trail and nothing tall stands just south of one (`roomFor` in `lib/pluto/paths.ts`, camera numbers in `SIGHT`: change them together with the riding camera). Away from the trails a card that would hide the rider, or where the rider will be in 0.7 s, fades out softly (`Cards.clear` in `components/pluto/cards.ts`: a small sorted transparent pass). No dither. Behind My Library or an oshi house the building turns to glass.
+* **Arrival:** the camera leaves the rider about 20 units before the house and glides to the picture of the place (`PLACE` in `PlutoPlay.tsx`); the rider is never outside the picture.
+* **Cover:** `SnowCover` (lilac evening, painted trees, falling snow) until models, sheets, feed and rider are complete; the same one in front of a room until its painting is decoded. The old stand-in models are deleted. The outside stays alive (paused) behind a room, so coming out shows at once.
+* **Shared layer, steps 1 to 4:** card with automatic keep, dash, maker and visiting, pouch, map, home, keys, benches with Showtime (`BookShow.tsx`: cover, then the book opens and turns its pages), sleeping seat line, followers outside and in rooms, rocket landing and departure (`rocket.landing: true`), Moon furniture left of the steps (`FURNITURE_AT`).
+* **Rooms:** painted, as accepted. New: a tap on somebody else's open book keeps it (a line at the foot says so), a tap beside it closes it, every page fits its sheet (`paginateFit`; before, the last lines were cut off), other people's rooms can be read but not rearranged.
+* **Growth:** stages 0 to 3 are a small painted mushroom that grows, 4 to 8 the big one.
+* **Sheets:** trees, props and books lost their grey outline (`scripts/plutoplay/clean-edges.py`).
+
+**Tools:** `scripts/plutoplay/build.sh <dir>`, serve it, `lab.html?manual=1&tier=mid` with `window.__pluto` (step, door, seat, tapBook, tp, stage, stats, parts); `film.mjs` steps every clock by hand; `scripts/planetfeel` for the feel.
+
+**Weak or open:** see the list at the end of this section.
