@@ -6,7 +6,7 @@ set -e
 A=${1:?animal}; W=${2:?workdir}; AX=${3:-0.2}; AY=${4:-0.33}; ID=${A}A; H=$(cd "$(dirname "$0")" && pwd); R=$H/..; P=$R/..
 mkdir -p $W/raw $W/src $W/out $W/media $W/next
 node $P/a3d-unpack.mjs $W/raw >/dev/null
-node $P/a3d-process.mjs $W/raw/${ID}tripo.raw.glb $W/src/$ID.glb --yaw -90 --tris 11000
+node $P/a3d-process.mjs $W/raw/${RAWID:-${ID}tripo}.raw.glb $W/src/$ID.glb --yaw -90 --tris 11000
 ARMFIT_Y=$AY node $R/armfit.mjs $W/src/$ID.glb $ID 0.165
 node $R/mkfits.mjs
 node $P/a3d-masks-xfer.mjs $A $W/src/$ID.glb $W/src $ID

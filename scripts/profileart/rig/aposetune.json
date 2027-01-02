@@ -46,19 +46,19 @@
  },
  "deerA": {
   "armCoreR": 0.14,
-  "nearA": 0.09,
-  "nearB": 0.13,
-  "radii": {
-   "arm": 0.1
-  },
-  "capHi": 0.2
- },
- "foxA": {
-  "armCoreR": 0.14,
   "nearA": 0.12,
   "nearB": 0.16,
   "radii": {
    "arm": 0.08
+  },
+  "capHi": 0.2
+ },
+ "foxA": {
+  "armCoreR": 0.09,
+  "nearA": 0.09,
+  "nearB": 0.13,
+  "radii": {
+   "arm": 0.1
   },
   "capHi": 0.2
  },
