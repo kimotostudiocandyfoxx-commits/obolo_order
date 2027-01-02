@@ -35,7 +35,7 @@ describe('pluto config', () => {
     expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 200].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
     expect(GROWTH_PIECES).toHaveLength(9);
     for (let s = 1; s <= 8; s++) { expect(PIECES_AT[s].length).toBe(PIECES_AT[s - 1].length + 1); expect(PIECES_AT[s].slice(0, s)).toEqual(PIECES_AT[s - 1]); }
-    expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true);
+    expect(hasDoor(0)).toBe(true); expect(hasDoor(1)).toBe(true);
   });
   it('closed everywhere: registry, area and planet config', () => {
     expect(REGISTRY.pluto).toMatchObject({ available: false, scene: 'pluto', server: 'closed', coreProvider: false, ride: 'penguin' });
@@ -79,8 +79,8 @@ describe('pluto ride', () => {
     setTarget(r, s.cx * 1.6, s.cz * 1.6); run(r, 8); expect(Math.hypot(r.x - s.cx, r.z - s.cz)).toBeGreaterThan(s.R); expect(r.mode).toBe('ride');
     setTarget(r, s.cx, s.cz); run(r, 8); expect(['dismount', 'walk', 'nook']).toContain(r.mode); // and riding back in gets off again
   });
-  it('My Library: no door before stage 2 (the rider rides through), a door from stage 2 (walks to it, doorDone)', () => {
-    const a = createRide(0, 20, Math.PI); setTarget(a, 0, 0); run(a, 10, 1); expect(['ride']).toContain(a.mode); expect(a.doorDone).toBe(false);
+  it('My Library: the door works at every stage (walks to it, doorDone)', () => {
+    const a = createRide(0, 20, Math.PI); setTarget(a, 0, 0); run(a, 14, 0); expect(a.mode).toBe('door'); expect(a.doorDone).toBe(true);
     const b = createRide(0, 20, Math.PI); setTarget(b, 0, 0); run(b, 14, 2); expect(b.mode).toBe('door'); expect(b.doorDone).toBe(true);
     expect(Math.hypot(b.x - LIBRARY.doorStand.x, b.z - LIBRARY.doorStand.z)).toBeLessThan(0.4);
   });

@@ -2,11 +2,12 @@
 // Everything is placed from FACE_TABLE in head-width units; the head width is measured on the mesh at the eye line. Parts live in ROOT space and are attached to the head bone (rig.attach subtracts the bone rest position).
 import * as THREE from 'three';
 import type { AvatarModel } from '@/lib/avatar/load';
-import { FACE_TABLE, type FaceSpec } from './animalFace';
+import { FACE_TABLE, type FaceSpec, type V3AnimalId } from './animalFace';
+import G from './glasses.json';
 
 export type V3Look = 'normal' | 'bold' | 'soft';
-export type V3Opts = { /** test bench only: a flat clean fur / skin fill drawn under the marks to hide the face baked into the current body texture */ bench?: boolean; look?: V3Look; tint?: string; glasses?: boolean; marks?: boolean; /** base url of the extracted marks (public/animal3d-v3/marks) */ marksBase?: string };
-export type MarkInfo = { name: string; kind: string; u: number; dy: number; w: number; h: number; file: string };
+export type V3Opts = { /** test bench only: a flat clean fur / skin fill drawn under the marks to hide the face baked into the current body texture */ bench?: boolean; look?: V3Look; tint?: string; glasses?: boolean; marks?: boolean; /** base url of the extracted marks (public/animal3d-v3/marks) */ marksBase?: string; /** 'art' (default): glasses / marks keep the ORIGINAL art size (head width of the art / art scale), 'mesh': scale with the head width measured on the mesh */ size?: 'art' | 'mesh' };
+export type MarkInfo = { name: string; kind: string; u: number; dy: number; w: number; h: number; file: string; ellipse?: { u: number; dy: number; rx: number; ry: number; peak: number[]; profile: number[] } };
 export type MarksFile = { marks: MarkInfo[]; lens?: { side: 'L' | 'R'; file: string; u: number; dy: number; r: number }[] };
 export const MARKS_BASE = '/animal3d-v3/marks';
 const loadImg = (url: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -41,41 +42,48 @@ export class HeadSurface {
   }
 }
 
-const gold = (s: FaceSpec) => new THREE.MeshStandardMaterial({ color: new THREE.Color(s.gold), roughness: 0.32, metalness: 0.35, emissive: new THREE.Color(s.gold), emissiveIntensity: 0.34 });
 
-export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE, o: V3Opts = {}): V3Face {
+export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = {}): V3Face {
   const S = FACE_TABLE[animal]; const root = model.root; const surf0 = (() => { const a = S.art; return { eyeY: (a.feetY - a.eyeY) / a.pxPerUnit }; })(); const eyeY = surf0.eyeY;
   const surf = new HeadSurface(model.mesh, root, { x: 0.45, y0: eyeY - 0.3, y1: eyeY + 0.3 });
   // head width on the mesh at the eye line: outermost x over the depth range of the skull (z 0 .. 0.2)
   let xr = 0, xl = 0; for (let z = -0.1; z <= 0.2; z += 0.02) { const a = surf.side(1, eyeY, z), b = surf.side(-1, eyeY, z); if (a !== null) xr = Math.max(xr, a); if (b !== null) xl = Math.min(xl, b); }
-  const hw = xr - xl || S.art.hw / S.art.pxPerUnit; const cxm = (xr + xl) / 2; const Y = (dy: number) => eyeY - dy * hw, Xv = (u: number) => cxm + u * hw;
-  let lensMatRef: THREE.MeshBasicMaterial[] = []; let marksData: { file: MarksFile; imgs: Map<string, HTMLImageElement> } | null = null; let redraw: () => void = () => undefined; let marksReady: Promise<void> = Promise.resolve();
+  const hwMesh = xr - xl; const hw = o.size === 'mesh' && hwMesh > 0 ? hwMesh : S.art.hw / S.art.pxPerUnit; const cxm = (xr + xl) / 2; const Y = (dy: number) => eyeY - dy * hw, Xv = (u: number) => cxm + u * hw;
+  let marksData: { file: MarksFile; imgs: Map<string, HTMLImageElement> } | null = null; let redraw: () => void = () => undefined; let marksReady: Promise<void> = Promise.resolve();
   const group = new THREE.Group(); group.name = 'animalV3'; const disposables: { dispose(): void }[] = [];
-  const info: Record<string, number> = { hw, eyeY, cx: cxm };
+  const info: Record<string, number> = { hw, eyeY, cx: cxm, hwMesh };
   const front = (u: number, dy: number) => surf.front(Xv(u), Y(dy));
 
   if (o.glasses !== false) {
-    const gm = gold(S); disposables.push(gm); const lensMs = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: 0x1a1512, transparent: true, depthWrite: true })); lensMs.forEach((m) => disposables.push(m)); lensMatRef = lensMs; const rimOutM = new THREE.MeshBasicMaterial({ color: 0x9a6a34 }); disposables.push(rimOutM); const hiM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }); disposables.push(hiM);
-    const L = S.lens; const planeZ: number[] = [], tilt: number[] = [];
-    for (const s of [-1, 1]) {
-      const cu = s * L.du, cy = L.dy; let zf = -9; const samp: { x: number; z: number }[] = [];
-      for (let a = -1; a <= 1.001; a += 0.25) for (let b = -1; b <= 1.001; b += 0.25) { if (a * a + b * b > 1.1) continue; const h = front(cu + a * L.rim, cy + b * L.rim); if (h) { zf = Math.max(zf, h.z); if (b === 0 && Math.abs(a) === 0.5) samp.push({ x: Math.sign(a), z: h.z }); } }
-      const zr = samp.filter((p) => p.x > 0).map((p) => p.z)[0], zl = samp.filter((p) => p.x < 0).map((p) => p.z)[0]; const tl = zr !== undefined && zl !== undefined ? Math.atan2(zr - zl, 1.2 * L.r * hw) : 0; planeZ.push(zf + L.gap * hw); tilt.push(tl);
-    }
-    const zP = planeZ[0] * 0 + Math.max(planeZ[0], planeZ[1]);
+    // shared glasses design (glasses.json, sampled from the original): rose-brown gold band with a light upper edge + thin dark edge line, soft charcoal lens with a cloud of light at the upper left, thick arched bridge with flared ends, short thick temple stubs with a step and a round end cap, arms back along the head
+    const L = S.lens, B = S.bridge, TP = S.temple; const c3 = (a: number[]) => new THREE.Color(a[0] / 255, a[1] / 255, a[2] / 255).convertSRGBToLinear();
+    const goldMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 }); const edgeMat = new THREE.MeshBasicMaterial({ color: c3(G.ring.edge) }); const capMat = new THREE.MeshBasicMaterial({ color: c3(G.temple.cap.color) }); const goldFlat = new THREE.MeshStandardMaterial({ color: c3(G.ring.mid), roughness: 0.4, metalness: 0.15 }); disposables.push(goldMat, goldFlat, edgeMat, capMat);
+    const lensTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d')!; const q = (a: number[], al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`; c.fillStyle = q(G.lens.base); c.fillRect(0, 0, 256, 256); const cl = c.createRadialGradient(128 + G.lens.cloudAt[0] * 128, 128 + G.lens.cloudAt[1] * 128, 0, 128 + G.lens.cloudAt[0] * 128, 128 + G.lens.cloudAt[1] * 128, G.lens.cloudR * 128); cl.addColorStop(0, q(G.lens.cloud, G.lens.cloudA)); cl.addColorStop(1, q(G.lens.cloud, 0)); c.fillStyle = cl; c.fillRect(0, 0, 256, 256); const vg = c.createRadialGradient(128, 128, 90, 128, 128, 128); vg.addColorStop(0, q(G.lens.edge, 0)); vg.addColorStop(1, q(G.lens.edge, 0.7)); c.fillStyle = vg; c.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })(); disposables.push(lensTex);
+    const lensMs = [0, 1].map(() => new THREE.MeshBasicMaterial({ map: lensTex })); lensMs.forEach((m) => disposables.push(m));
+    // vertex gradient top -> bottom on a geometry whose local y is the up axis of the part
+    const paint = (g: THREE.BufferGeometry, yr: number) => { const p = g.getAttribute('position'); const col = new Float32Array(p.count * 3); const top = c3(G.ring.top), mid = c3(G.ring.mid), bot = c3(G.ring.bot); const t = new THREE.Color(); for (let i = 0; i < p.count; i++) { const v = Math.max(0, Math.min(1, 0.5 - p.getY(i) / (2 * yr))); if (v < 0.45) t.copy(top).lerp(mid, v / 0.45); else t.copy(mid).lerp(bot, (v - 0.45) / 0.55); col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
+    // lens plane: least-squares plane z = a + b x + c y through the face surface under each lens (median-based), lifted above the 85th percentile of the residuals; the lens turns with the slope (yaw `wrap` + measured pitch)
+    const planeZ: number[] = [], pitch: number[] = [];
+    for (const s of [-1, 1]) { const cu = s * L.du; const P: { x: number; y: number; z: number }[] = []; for (let a = -1; a <= 1.001; a += 0.25) for (let b = -1; b <= 1.001; b += 0.25) { if (a * a + b * b > 1.1) continue; const h = front(cu + a * L.rim, L.dy + b * L.rim); if (h) P.push({ x: a * L.rim * hw, y: -b * L.rim * hw, z: h.z }); }
+      let sz = 0, sy = 0, syy = 0, szy = 0; for (const p of P) { sz += p.z; sy += p.y; syy += p.y * p.y; szy += p.z * p.y; } const n = P.length || 1; const mz = sz / n, my = sy / n; const c = (szy - n * mz * my) / ((syy - n * my * my) || 1); const res = P.map((p) => p.z - (mz + c * (p.y - my))).sort((u, v) => u - v); const lift = res.length ? res[res.length - 1] : 0; // above EVERY sample: the lens never sinks into the fur / muzzle
+      planeZ.push(mz + c * (0 - my) + Math.max(0, lift) + L.gap * hw); pitch.push(Math.atan(Math.max(-0.6, Math.min(0.6, c)))); }
+    const zP = Math.max(planeZ[0], planeZ[1]); const tube = L.wire * hw;
     [-1, 1].forEach((s, k) => {
-      const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.y = s * S.lens.wrap; void tilt[k]; group.add(g);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(L.r * hw, 64), lensMs[k]); g.add(lens);
-      const hi = new THREE.Mesh(new THREE.CircleGeometry(L.r * hw * 0.26, 24), hiM); hi.position.set(-L.r * hw * 0.38, L.r * hw * 0.42, 0.0006); hi.scale.set(1, 0.6, 1); hi.rotation.z = 0.6; g.add(hi);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry((L.rim - L.wire) * hw, L.wire * hw, 10, 72), gm); rim.position.z = 0.0008; g.add(rim);
-      const rimO = new THREE.Mesh(new THREE.TorusGeometry((L.rim - L.wire) * hw, L.wire * hw * 1.25, 8, 72), rimOutM); rimO.position.z = -L.wire * hw * 1.2; g.add(rimO); // thin warm-brown edge like the painted rim, keeps it visible at small size
-      // temple: from the rim side, out and back along the head side surface at ear height
-      const y0 = Y(L.dy + S.temple.dy), start = new THREE.Vector3(Xv(s * (L.du + L.rim - L.wire)), y0, zP); const pts = [start.clone()]; const outX = Xv(s * S.temple.outU); pts.push(new THREE.Vector3(outX, y0, zP - 0.02 * hw));
-      for (let i = 1; i <= 5; i++) { const z = zP - 0.02 * hw - (i / 5) * S.temple.len * hw; let x = surf.side(s, y0, z); if (x === null) x = outX; const xo = x + s * 0.012 * hw; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, outX - 0.0) : Math.min(xo, outX - 0.0), y0, z)); }
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, L.wire * hw * 0.85, 8), gm));
+      const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.order = 'YXZ'; g.rotation.y = s * L.wrap; g.rotation.x = pitch[k] * 0.5; group.add(g);
+      g.add(new THREE.Mesh(new THREE.CircleGeometry(L.r * hw, 64), lensMs[k]));
+      const rc = (L.rim - L.wire) * hw; const rim = new THREE.Mesh(paint(new THREE.TorusGeometry(rc, tube, 12, 80), rc + tube), goldMat); rim.position.z = 0.0008; g.add(rim);
+      const rimO = new THREE.Mesh(new THREE.TorusGeometry(rc, tube + G.outlineW * hw, 8, 80), edgeMat); rimO.position.z = -tube * 0.9; g.add(rimO);
+      // temple stub at the rim's outer side (short, thick, with a step and a round end cap), then the arm back along the head
+      const y0 = Y(L.dy + TP.dy); const ax = Xv(s * (L.du + Math.sqrt(Math.max(0, L.rim * L.rim - TP.dy * TP.dy)))); const len = TP.len * hw, th = TP.thick * hw;
+      const stub = new THREE.Mesh(paint(new THREE.CylinderGeometry(th / 2, th / 2, len, 14), len / 2), goldMat); stub.rotation.z = Math.PI / 2; stub.position.set(ax + s * len / 2, y0, zP - 0.0006); group.add(stub);
+      const step = new THREE.Mesh(new THREE.CylinderGeometry(TP.stepThick * hw / 2, TP.stepThick * hw / 2, th * 0.55, 14), goldFlat); step.rotation.z = Math.PI / 2; step.position.set(ax + s * len * TP.stepAt, y0, zP - 0.0006); group.add(step);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(th / 2 + TP.capExtra * hw, 14, 10), capMat); cap.position.set(ax + s * len, y0, zP - 0.0006); cap.scale.set(0.7, 1, 1); group.add(cap);
+      const endX = ax + s * len; const pts = [new THREE.Vector3(endX, y0, zP - 0.0006)]; for (let i = 1; i <= 6; i++) { const z = zP - 0.004 * hw - (i / 6) * TP.arm * hw; let x = surf.side(s, y0, z); if (x === null) x = endX; const xo = x + s * 0.010 * hw; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, endX) : Math.min(xo, endX), y0, z)); }
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, th * 0.36, 8), goldFlat));
     });
-    // bridge: a small arch between the two rims
-    const bx = L.du - L.rim + L.wire, by = Y(S.bridge.dy); const br = new THREE.QuadraticBezierCurve3(new THREE.Vector3(Xv(-bx), by, zP), new THREE.Vector3(Xv(0), by + S.bridge.rise * hw, zP + 0.002), new THREE.Vector3(Xv(bx), by, zP)); group.add(new THREE.Mesh(new THREE.TubeGeometry(br, 16, L.wire * hw * 0.9, 8), gm));
+    // bridge: thick arch, flared ends, sitting above the lens middle
+    const bx = L.du - L.rim + L.wire * 0.3; const yE = Y(B.endDy), yP = Y(B.peakDy); const yC = 2 * yP - yE; const br = new THREE.QuadraticBezierCurve3(new THREE.Vector3(Xv(-bx), yE, zP), new THREE.Vector3(Xv(0), yC, zP + 0.003), new THREE.Vector3(Xv(bx), yE, zP));
+    group.add(new THREE.Mesh(new THREE.TubeGeometry(br, 24, (B.thick * hw) / 2, 10), goldFlat)); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry((B.thick * B.flare * hw) / 2, 12, 10), goldFlat); f.position.set(Xv(s * bx), yE, zP); group.add(f); }
     info.glassesZ = zP;
   }
 
@@ -83,11 +91,6 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
   if (o.marks !== false) {
     const W = o.bench ? { u: 0.5, top: -0.4, bottom: 0.36 } : S.window; const SC = 2048 / (2 * W.u); const cw = 2048, ch = Math.round((W.bottom - W.top) * SC); const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d')!; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
     const CX = (u: number) => (u + W.u) * SC, CY = (dy: number) => (dy - W.top) * SC;
-    const spiral = (su: number, look: V3Look, tint: string) => { // one cheek swirl, mirrored by `su` (+1 right, -1 left)
-      const P = S.swirl; const cx = CX(su * P.du), cy = CY(P.dy); const R = P.r * SC; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = tint; c.lineWidth = P.stroke * SC; c.beginPath(); const N = 120, T = P.turns * Math.PI * 2;
-      for (let i = 0; i <= N; i++) { const t = i / N; const a = -su * (t * T) + Math.PI * 0.9; const r = R * (0.16 + 0.84 * t) ; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i ? c.lineTo(x, y) : c.moveTo(x, y); }
-      c.stroke(); c.restore(); void look;
-    };
     const draw = (look: V3Look, tint = '#9bb0dc') => {
       c.clearRect(0, 0, cw, ch);
       if (o.bench) { // flat clean fur above / skin below the eye line (bench only)
@@ -99,12 +102,8 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
       const MK = marksData?.file.marks ?? []; const has = (p: string) => MK.some((m) => m.name.startsWith(p));
       // cheek marks by look: normal = pink swirl, bold = member-tinted swirl (as painted), soft = blush; marks come from the ORIGINAL art (public/animal3d-v3/marks), the vector shapes below are only the fallback
       if (marksData && has('swirl') && look !== 'soft') { for (const m of MK) if (m.name.startsWith('swirl')) stamp(m, look === 'normal' ? '#f08aa8' : null); }
-      else if (marksData && has('blush') && look === 'soft') { for (const m of MK) if (m.name.startsWith('blush')) stamp(m); }
-      else if (look === 'soft') { for (const s of [-1, 1]) { const B = S.blush, cx = CX(s * B.du), cy = CY(B.dy), R = B.r * SC; const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,140,150,0.75)'); g.addColorStop(0.6, 'rgba(255,140,150,0.45)'); g.addColorStop(1, 'rgba(255,140,150,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, R, R * 0.8, 0, 0, Math.PI * 2); c.fill(); } }
-      else if (!marksData) for (const s of [-1, 1]) spiral(s, look, look === 'bold' ? tint : '#f08aa8');
+      else if (marksData && has('blush') && look === 'soft') { const bl = MK.filter((m) => m.ellipse); const avg = (k: 'dy' | 'rx' | 'ry') => bl.reduce((a, m) => a + (m.ellipse as NonNullable<MarkInfo['ellipse']>)[k], 0) / bl.length; const uA = bl.reduce((a, m) => a + Math.abs((m.ellipse as NonNullable<MarkInfo['ellipse']>).u), 0) / bl.length; const e0 = bl[0].ellipse as NonNullable<MarkInfo['ellipse']>; const peak = [0, 1, 2].map((k) => Math.round(bl.reduce((a, m) => a + (m.ellipse as NonNullable<MarkInfo['ellipse']>).peak[k], 0) / bl.length)); for (const s of [-1, 1]) { const cx = CX(s * uA), cy = CY(avg('dy')), rx = avg('rx') * 1.5 * SC, ry = avg('ry') * 1.5 * SC; const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); e0.profile.forEach((_, i) => g.addColorStop(Math.min(1, ((i + 0.5) * 0.15) / 1.5), `rgba(${peak[0]},${peak[1]},${peak[2]},${(bl.reduce((a, m) => a + (m.ellipse as NonNullable<MarkInfo['ellipse']>).profile[i], 0) / bl.length).toFixed(3)})`)); g.addColorStop(1, `rgba(${peak[0]},${peak[1]},${peak[2]},0)`); c.save(); c.translate(cx, cy); c.scale(rx, ry); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore(); } }
       if (marksData) for (const m of MK) if (/^(moon|petals|spiral|lash|mouth|whisk)/.test(m.name)) stamp(m);
-      if (!marksData || !has('mouth')) { // vector fallback: closed omega mouth
-        const M = S.mouth; const mx = CX(M.du), my = CY(M.dy), w = M.w * SC, h = M.h * SC; c.strokeStyle = S.ink; c.lineWidth = M.stroke * SC; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(mx - w / 2, my - h * 0.5); c.bezierCurveTo(mx - w * 0.5, my + h * 0.55, mx - w * 0.06, my + h * 0.7, mx, my - h * 0.32); c.bezierCurveTo(mx + w * 0.06, my + h * 0.7, mx + w * 0.5, my + h * 0.55, mx + w / 2, my - h * 0.5); c.stroke(); }
       tex.needsUpdate = true;
     };
     // shrink-wrapped grid over the face window
@@ -114,11 +113,11 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }); const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 2; group.add(mesh); disposables.push(geo, mat, tex);
     decal = { mat, tex, draw }; let curLook: V3Look = o.look ?? 'bold', curTint = o.tint; redraw = () => draw(curLook, curTint); draw(curLook, curTint);
-    const base = o.marksBase ?? MARKS_BASE; marksReady = (async () => { try { const file = (await (await fetch(`${base}/${animal}.marks.json`)).json()) as MarksFile; const imgs = new Map<string, HTMLImageElement>(); await Promise.all([...file.marks.map((m) => m.file), ...(file.lens ?? []).map((l) => l.file)].map(async (f) => { imgs.set(f, await loadImg(`${base}/${f}`)); })); marksData = { file, imgs }; redraw();
-      (file.lens ?? []).forEach((l, i) => { const im = imgs.get(l.file); const m = lensMatRef[i]; if (im && m) { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; disposables.push(t); } }); } catch { /* fallback vector shapes stay */ } })();
+    const base = o.marksBase ?? MARKS_BASE; marksReady = (async () => { try { const file = (await (await fetch(`${base}/${animal}.marks.json`)).json()) as MarksFile; const imgs = new Map<string, HTMLImageElement>(); await Promise.all([...file.marks.map((m) => m.file), ].map(async (f) => { imgs.set(f, await loadImg(`${base}/${f}`)); })); marksData = { file, imgs }; redraw();
+       } catch { /* fallback vector shapes stay */ } })();
   }
   return { ready: marksReady, group, hw, eyeY, info, setLook: (l, t) => { decal?.draw(l, t); redraw = () => decal?.draw(l, t); }, dispose: () => { disposables.forEach((d) => d.dispose()); group.removeFromParent(); } };
 }
 
 /** attach the v3 parts to a loaded avatar's head bone (no-op for an unskinned model) */
-export function attachFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE, o: V3Opts = {}): V3Face { const f = buildFaceV3(model, animal, o); model.attach(f.group, 'head'); return f; }
+export function attachFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = {}): V3Face { const f = buildFaceV3(model, animal, o); model.attach(f.group, 'head'); return f; }

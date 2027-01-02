@@ -23,7 +23,7 @@ describe('neptune config', () => {
   it('growth: thresholds 1-3-6-11-20-33-55-88, additive, door from stage 2', () => {
     expect([0, 1, 2, 3, 5, 6, 11, 20, 33, 55, 88, 200].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 8]);
     for (let i = 1; i < PIECES_AT.length; i++) expect(PIECES_AT[i].slice(0, PIECES_AT[i - 1].length)).toEqual(PIECES_AT[i - 1]);
-    expect(PIECES_AT[8]).toHaveLength(9); expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true); expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap);
+    expect(PIECES_AT[8]).toHaveLength(9); expect(hasDoor(0)).toBe(true); expect(hasDoor(2)).toBe(true); expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap);
   });
   it('registry: closed, own scene, area off, the whale ride form', () => { expect(REGISTRY.neptune).toMatchObject({ available: false, scene: 'neptune', server: 'closed', ride: 'whale' }); });
 });
@@ -42,7 +42,7 @@ describe('neptune around, sea, swim', () => {
   it('capsules fill the inner ring first, cap respected, calm mode is static', () => {
     const g = fakeSource();
     return g.around(30).then((games) => {
-      expect(aroundCapacity()).toBe(12); const a = placeAround(games, 3, 14); expect(a).toHaveLength(12); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(9.5, 5);
+      expect(aroundCapacity()).toBe(10); const a = placeAround(games, 3, 14); expect(a).toHaveLength(10); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(11, 5);
       expect(placeAround(games, 3, 6)).toHaveLength(6); expect(games.some((x) => x.mine)).toBe(true); expect(games.some((x) => !x.mine)).toBe(true); expect(new Set(games.map((x) => x.genre)).size).toBeGreaterThan(5); const c1 = placeAround(games, 1, 12, true), c2 = placeAround(games, 99, 12, true); expect(c1.map((f) => [f.x, f.y])).toEqual(c2.map((f) => [f.x, f.y]));
     });
   });
@@ -58,7 +58,7 @@ describe('neptune around, sea, swim', () => {
     expect(r.mode).toBe('dock'); expect(r.site).toBe(s.id); const g = goal(s, 8)!; expect(Math.hypot(r.x - g.x, r.z - g.z)).toBeLessThan(0.4);
     leave(r); expect(r.mode).toBe('swim'); expect(r.cool).toBeGreaterThan(0); stepSwim(r, 1 / 60, { stage: 8 }); expect(r.mode).toBe('swim');
   });
-  it('My Bubble has no dock goal before stage 2, the door stand after', () => { expect(goal(MY_SITE, 1)).toBeNull(); expect(goal(MY_SITE, 2)).toEqual({ x: 0, z: BUBBLE.doorStand.z }); });
+  it('My Bubble has the door stand at every growth stage', () => { expect(goal(MY_SITE, 0)).toEqual({ x: 0, z: BUBBLE.doorStand.z }); expect(goal(MY_SITE, 2)).toEqual({ x: 0, z: BUBBLE.doorStand.z }); });
   it('turn rate is capped', () => { const r = createSwim(0, 0, 0); setTarget(r, -50, -1); stepSwim(r, 0.5, { stage: 8 }); expect(Math.abs(r.yawRate)).toBeLessThanOrEqual(MOVE.turnRate + 1e-6); });
   it('tiers: light mode low, small device mid, forced by ?tier', () => {
     expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(neptuneSettings('low').capsules).toBeLessThan(neptuneSettings('high').capsules);
