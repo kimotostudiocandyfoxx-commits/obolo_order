@@ -16,14 +16,14 @@ The reference is the 3D plaza (ML and its two rooms), at `/lab/trip-jupiter?worl
 
 | Topic | Docs say | Jupiter's code does |
 |---|---|---|
-| **Keeping outside** | The recipe: "tap again to keep, doing nothing keeps nothing" | The opposite: the card stays 3 s, then the work is **kept by itself** unless you swipe it away (Card:44, 157-181; owner 2026-12-19). See doubt D1 |
+| **Keeping outside** | Older specs: a second tap keeps | The card stays 3 s, then the work is **kept by itself** unless you swipe it away (Card, owner 2026-12-19). **Decided 2027-01-02 for all planets**; the recipe now says the same |
 | Undo of a keep | 2 s もどす (mytree §1) | No undo (Card:116-123) |
 | First-visit hand hints | Both room specs describe them | Removed 2026-12-29 (Room:101, Oshi:86). Only Showtime still has one |
 | Long pull to leave from any floor | The gallery spec says both rooms share the gestures | Only oshi rooms (Oshi:209, 242), not マイツリー (Room:483-495) |
 | Oshi room "rises to the top" | Header comment Oshi:34 | Opens on the lowest floor and stays (Oshi:113) |
 | Long press = round / square | Header comments of both rooms | A small corner icon, かたち (Room:848, Oshi:385) |
 | Tap on the sky planet | Planet carousel (planet-warp spec) | The rocket destination card (ML:137-139, 745) |
-| My own works under 88 h float round MY place | The recipe ("me, friends, oshi"), mytree §3, and the owner for Neptune | **Missing.** Only other people float there (World:239-240; core `plazas/service.ts` `aroundFriends`). See D3 |
+| My own works under 88 h float round MY place | The recipe ("me, friends, oshi"), mytree §3, and the owner for Neptune | **Missing.** Only other people float there (World:239-240; core `plazas/service.ts` `aroundFriends`). Decided: they will |
 | No words on buttons | The recipe: few words | One: そとへ出る at the south gate (ML:768) |
 
 ## 1. Jupiter's functions
@@ -40,7 +40,7 @@ The reference is the 3D plaza (ML and its two rooms), at `/lab/trip-jupiter?worl
 
 7. **Who and how many:** 6 round MY place, 3 round each oshi place, drawn only when near. A kept one leaves, a new one comes. `lib/planet/planets.ts:143, 174`; World:199-205, 318-332. Real server: mutual friends and the people you 推す, no strangers.
 8. **Tap a thing:** you dash to it and its work opens as one card. World:379; Card:196-231
-9. **Keep** to Bluena (see section 0 and D1): a tap keeps at once; **any swipe throws the card away**; no undo. Card:104-147
+9. **Keep** to Bluena: by itself after 3 s; a tap keeps at once; **any swipe throws the card away**; no undo. With sound, the 3 s start when the sound ends. Content started from the card (game, film, book): kept when it is closed. Card:104-181; all planets: `lib/planet/plaza/card.ts`
 10. **For sale (8 yen):** wrapped; the first tap unwraps; never kept by itself. Card:110-115, 164-169
 11. **Visit:** the card shows a small figure of the maker; tap it = fly to their plaza. A ダチのみ plaza opens only for their ダチ. Card:273-292; ML:634-706; `lib/planet/visit.ts:34-47`
 12. **As a guest:** their trees, growth stage and room, to look at only. The owner waits by the door if online. Phone back = one step back, おうち = home, a name banner for 3 s. ML:251-261, 670-722, 792
@@ -88,7 +88,7 @@ same · diff = there, but works another way · miss = not there. Last column: wh
 | 7a | Things round MY place | same | diff | diff | same | same | same | same | fix; how they move good to differ |
 | 7b | Things round each oshi place | same | diff | miss | miss | miss | miss | diff | fix |
 | 8 | Tap a thing: dash + card | same | diff | diff | diff | miss | miss | diff | fix; look of the card good to differ |
-| 9a | Keep rule | same | diff | diff | diff | diff | diff | diff | D1 first |
+| 9a | Keep by itself after 3 s | same | diff | diff | diff | diff | diff | diff | fix (decided) |
 | 9b | Swipe the card away | same | same | miss | miss | miss | miss | miss | fix |
 | 10 | For-sale works | same | miss | miss | miss | miss | miss | miss | fix |
 | 11 | Visit the maker | same | miss | miss | miss | miss | miss | miss | fix |
@@ -108,7 +108,7 @@ same · diff = there, but works another way · miss = not there. Last column: wh
 | 24 | Followers | same | diff | diff | diff | diff | diff | diff | fix |
 | 25 | Rocket arrival | miss | miss | miss | miss | miss | miss | miss | fix |
 | 26 | Rocket departure | same | miss | miss | miss | miss | miss | miss | fix |
-| 27 | Trip off the rim | same | diff | miss | miss | miss | miss | miss | good to differ (D7) |
+| 27 | Trip off the rim | same | diff | miss | miss | miss | miss | miss | good to differ, later |
 | 28 | Moon furniture | same | same | same | miss | miss | miss | miss | fix |
 | 29 | Reduced motion from the phone | same | same | same | same | same | same | same | - |
 
@@ -129,28 +129,30 @@ Notes. 15: no new scene checks 88 h; it shows whatever its source returns, and S
 | List button or list sheet inside | Saturn B, Venus, Mars, Neptune | fix (the recipe: move along the shelf instead) |
 | でる not at the top left | Saturn A, Venus, Mars, Uranus (そとへ) at the bottom | fix (place only) |
 | Race, lanes, jump, はしる, おりる | Saturn | good to differ (owner approved) |
-| Lying down and looking up | Venus | good to differ, needs the owner's yes (D2) |
+| Lying down and looking up | Venus | good to differ (decided: as Showtime) |
 | Everything about how a work is shown and opened inside | all | good to differ |
 
 `lib/planet/insideUi.ts`: its でる (top left) fits the recipe and Pluto uses it. Its いちらん does not fit; remove that part.
 
 ## 3. To do
 
-### 3.0 Build once, for all six
+### 3.0 The shared layer: how to use it
 
-The missing functions are the same on every planet. Put them in one shared layer instead of writing them six times.
+Everything that must be the same on every planet lives in `lib/planet/plaza/` (rules, no drawing) and `components/planet/plaza/` (small pieces you colour). Use it; do not write your own. Jupiter and Mercury keep their own files, which hold the same rules. Uranus is the worked example (`components/uranusBalloon/UranusInterior.tsx`, `UranusLab.tsx`, `readCraft` in `lib/uranusBalloon/works.ts`).
 
-1. **Name the planet.** None of the six labs calls `setCurrentPlanet(id)` (`lib/planet/current.ts`), so any shared part would show Jupiter's words and colours.
-2. **Take the shared layer out of ML**: screen items (5), Card, focus ring, visit flow, Showtime, followers, rocket card. Each scene gives what `MeadowView` gives (`pick`, `frames`, `doors`, `anchor`, `obstacles`). Card already accepts a planet's own works (`workOf`). Serves 3, 5, 8-12, 22-24, 26.
-3. **Rules for movement and things:** World (`stepMeadow`, `startMeadow`, `dashTo`, `crowdOf`), with each planet's own speed, vehicle and ground. Serves 2, 4, 7.
-4. **Data for the inside, without a room:** `galleryOf` for the 88; `lib/interior/rings.ts` + `store.ts` for order, pin, groups, back to the Moon; one 88 h filter. Each planet draws the result its own way. Serves 15-19.
-5. **One heart** taken out of Oshi. Serves 20.
-6. **Rocket arrival:** remove the Jupiter-only check at MC:1788 and make landing usable outside MC. Serves 25.
+**1. First line of the planet's page:** `usePlazaPlanet('uranus')`.
 
-Each planet below lists only what is its own. Order: remove, change, add.
+**2. Say once how to read your work:** a `WorkReader` gives id, title, cover, postedAt, author, keeps, price. Your own type stays.
 
+**3. Data inside**
+- マイ〜: `const place = useMyPlace({ planet, read, now }, () => source.ownPast())`, then draw `place.works()` (or `place.groups()`) your own way. 88 h and the 88 limit are done for you: pass all works, also the young ones.
+- Owners: `place.step`, `place.place`, `place.togglePin`, `place.rename`, `place.toMoon`, `place.undo`. Use your own gesture, or the ready icons `<OwnerTools>` and `<MoonUndo>`. My own works cannot be kept.
+- Moving in: `place.arrivals()` gives the works to show coming in.
+- 推しの〜: `oshi88(works, read, now)`.
+- 推す: `const pushed = usePushed(planet)` and `<Heart on={pushed.has(id)} onPush={() => pushed.toggle(id)} />`. A server route goes in as `remote`.
+<!-- STEP2 -->
 ### 3.1 Mercury
-1. Add: rocket arrival (3.0, step 6), and a 3D branch at `/mercury` when it opens. Nothing to remove.
+1. Add: rocket arrival (3.0), and a 3D branch at `/mercury` when it opens. Nothing to remove.
 
 ### 3.2 Saturn (`components/saturn/SaturnPlay.tsx`)
 1. **Fix first: you can never get into an oshi record.** はいる rides to the door and then opens the genre panel (line 117). Build its inside with `galleryOf`.
@@ -219,15 +221,15 @@ The recipe already lists the inside, the ride's feel, how things float, the door
 
 Keep these identical, because people learn them once: tap, keep, swipe away, the door, おうち, the pouch, the heart, visiting, 88 h.
 
-## 6. Doubts only the owner can settle
+## 6. Decided (2027-01-02)
 
-| # | Question | Recommended answer |
+| # | Question | Decision |
 |---|---|---|
-| D1 | **Keep.** Jupiter really keeps a work by itself after 3 s. The recipe says "doing nothing keeps nothing", and Saturn was built that way on the owner's word (2026-12-29). Which one? | Jupiter's way on all planets, with a swipe to refuse, because the owner named Jupiter as right. With sound, count the 3 s from the end of the voice. If the owner prefers the recipe, Jupiter and Mercury must change too. **Do not change any planet before this is answered** |
-| D2 | Venus: keep lying down? | Yes, as Venus's Showtime. Finding works must not need it |
-| D3 | My own works under 88 h float round MY place? | Yes. Add it to Jupiter and Mercury first, since they lack it |
-| D4 | Remove ゆったり and おと? | Yes. The phone's setting calms the motion; sound goes in the app's settings |
-| D5 | Getting off and walking to the door: allowed? | Yes, as part of the door moment, if it is short and needs no のる button |
-| D6 | Should Jupiter's rooms also get a visible でる? The recipe wants one in every room; Jupiter has none | Leave Jupiter as built |
-| D7 | Rocket and a trip off the rim before a planet opens? | Rocket both ways: yes. The trip: later |
-| D8 | `/jupiter` still shows the old common home. Switch to the plaza? | Yes, after an iPad check. It is the reference |
+| D1 | Keep outside | The owner: as Jupiter, automatic, on all planets (see function 9) |
+| D2 | Venus: lying down | Stays, as Venus's Showtime |
+| D3 | My own works under 88 h float round MY place | Yes |
+| D4 | ゆったり and おと | Go |
+| D5 | Walking to the door | Fine when short and without a button |
+| D6 | A visible でる in Jupiter's rooms | No, Jupiter's rooms stay as built |
+| D7 | Before a planet opens | Rocket both ways. The trip off the rim comes later |
+| D8 | `/jupiter` shows the plaza for everyone | **Open**, waits for the owner |

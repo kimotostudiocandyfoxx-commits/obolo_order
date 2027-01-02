@@ -17,7 +17,6 @@ import { armPlanetSound, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { reportGlOk } from '@/lib/gl/report';
 import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
 import { rayOnPlanet } from '@/components/uranusBalloon/kit';
-import { VolumeButton } from '@/components/uranusBalloon/VolumeButton';
 import { createWorld } from './world';
 import { loadCart } from './cart';
 import { Film } from './Film';
@@ -79,7 +78,6 @@ export function MarsPlay(p: MarsPlayProps) {
       <img src="/mars/branch.webp" alt="" draggable={false} style={{ position: 'absolute', left: -14, top: -10, width: 'min(42vw, 240px)', pointerEvents: 'none', opacity: ui.mode === 'ride' ? 1 : 0, transition: 'opacity .5s' }} />
       {p.onExit && <button data-ui style={{ ...PILL, position: 'absolute', left: 12, top, padding: '6px 16px' }} onClick={p.onExit} aria-label="もどる">‹</button>}
       <button data-ui data-testid="calm" style={{ ...PILL, position: 'absolute', right: 12, top, padding: '6px 14px', fontSize: 14, opacity: ui.reduced ? 1 : 0.75 }} onClick={() => P('calm')} aria-pressed={ui.reduced}>{T.calm}</button>
-      <VolumeButton style={{ ...PILL, position: 'absolute', right: 110, top, padding: '6px 14px', fontSize: 14, opacity: 0.9 }} />
       {word && ui.mode !== 'ride' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(56px, calc(env(safe-area-inset-top) + 44px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,246,0.92)', color: INK, borderRadius: 999, padding: '5px 18px', fontWeight: 700 }}><span style={{ fontSize: 12, opacity: 0.8, marginRight: 8 }}>{NAMES.oshi}</span>{word}</div></div>}
       {card && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: ui.mode === 'watch' ? 'max(182px, calc(env(safe-area-inset-bottom) + 170px))' : 'max(92px, calc(env(safe-area-inset-bottom) + 80px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
         <button data-ui data-testid="card-tap" aria-label={card.film.title} onClick={() => api.current?.tap(card.film)} style={{ pointerEvents: 'auto', border: 'none', padding: 10, width: 'min(78vw, 300px)', background: 'rgba(255,250,246,0.97)', color: INK, borderRadius: 20, textAlign: 'center', fontFamily: 'inherit', boxShadow: '0 8px 24px rgba(150,80,100,0.28)' }}>
