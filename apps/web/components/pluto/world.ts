@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { ALL_SITES, LIBRARY, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SNOW, type GrowthPiece, type Site } from '@/lib/pluto/config';
 import { dipOf, groundHeight, siteAt } from '@/lib/pluto/terrain';
 import type { Floating } from '@/lib/pluto/around';
+import { TRAILS, lampSpots, trailDist } from '@/lib/pluto/paths';
 import { flakeAt } from '@/lib/pluto/snow';
 import { plutoSettings, plutoTier } from '@/lib/pluto/tier';
 import { BEND, bend } from '@/components/meadow/look';
@@ -64,30 +65,75 @@ export function buildCottages(sites: readonly Site[] = OSHI_SITES): THREE.Buffer
   }
   return merge(P);
 }
-function skyDome(): THREE.Mesh {
-  const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count, a = new Float32Array(n * 3);
-  const top = new THREE.Color('#b6b8ec'), mid = new THREE.Color('#dcc0ee'), hor = new THREE.Color('#f8d4e0'); const c = new THREE.Color();
-  for (let i = 0; i < n; i++) { const y = pos.getY(i) / 900; if (y > 0.2) c.copy(mid).lerp(top, Math.min(1, (y - 0.2) / 0.7)); else c.copy(hor).lerp(mid, Math.max(0, y) / 0.2); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.name = 'sky'; m.renderOrder = -10; return m;
+/** the painted sky panel (plutoS1: periwinkle to blush, flat white snow dots, cloud banks): u = |azimuth| (mirrored, no seam), v = elevation -40..+60 degrees, so the panel's pink / cloud band sits at the horizon and the far pine hills are hidden behind the sphere's limb */
+function skyDome(): { mesh: THREE.Mesh; load(): void } {
+  const g = new THREE.SphereGeometry(900, 32, 20); const pos = g.attributes.position, n = pos.count, a = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+  const top = new THREE.Color('#aab0ec'), mid = new THREE.Color('#dcc0ee'), hor = new THREE.Color('#f8d4e0'); const c = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const x = pos.getX(i), y = pos.getY(i) / 900, z = pos.getZ(i); const yy = Math.max(0, y); if (yy > 0.2) c.copy(mid).lerp(top, Math.min(1, (yy - 0.2) / 0.7)); else c.copy(hor).lerp(mid, yy / 0.2); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b;
+    uv[i * 2] = (Math.abs(Math.atan2(x, z)) / Math.PI) * 2.5; uv[i * 2 + 1] = Math.max(0, Math.min(1, (Math.asin(Math.max(-1, Math.min(1, y))) * 57.2958 + 40) / 100));
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -10;
+  return { mesh, load() { new THREE.TextureLoader().load('/pluto/sky.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; m.vertexColors = false; m.map = t; m.needsUpdate = true; }, undefined, () => undefined); } };
 }
-function groundMesh(step: number, half: number): THREE.Mesh {
+/** the painted ground (plutoG1 snow drifts, plutoG2 trampled trail with footprints, both seamless tiles; a world-sized mask says where the trails run) on top of the vertex shading; a radial shading gradient makes the sphere read: brighter under the player, cooler toward the limb */
+function trailMask(): THREE.Texture {
+  const N = 1024, H = 130; const cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d')!; g.fillStyle = '#000'; g.fillRect(0, 0, N, N);
+  g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round'; g.filter = 'blur(5px)';
+  for (const tr of TRAILS) { g.lineWidth = tr.w * (N / (2 * H)) * 1.05; g.beginPath(); tr.pts.forEach((p, i) => { const x = ((p[0] + H) / (2 * H)) * N, y = ((p[1] + H) / (2 * H)) * N; if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.flipY = false; t.anisotropy = 4; return t;
+}
+function groundMaterial(): { mat: THREE.MeshLambertMaterial; load(): void } {
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const one = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); one.needsUpdate = true;
+  const U = { uG: { value: one as THREE.Texture }, uP: { value: one as THREE.Texture }, uM: { value: trailMask() as THREE.Texture } };
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;\nvarying float vDist;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz; vDist = length(position.xz - uFocus);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG;\nuniform sampler2D uP;\nuniform sampler2D uM;\nvarying vec2 vW;\nvarying float vDist;').replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 gt = texture2D(uG, vW / 15.0).rgb; vec3 pt = texture2D(uP, vW / 11.0).rgb; float pm = texture2D(uM, (vW + 130.0) / 260.0).r;
+        pm = smoothstep(0.15, 0.85, pm); float edge = pm * (1.0 - pm) * 4.0; vec3 tex = mix(gt * vec3(0.93, 0.91, 1.0), pt * vec3(1.4, 1.3, 1.12), pm); tex *= mix(vec3(1.0), vec3(0.78, 0.8, 0.96), edge * 0.5); diffuseColor.rgb *= tex * 1.1;
+        float limb = smoothstep(26.0, 92.0, vDist); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.52, 0.86), limb * 0.55);
+        diffuseColor.rgb *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 50.0, vDist)); }`);
+  };
+  return { mat, load() { const L = new THREE.TextureLoader(); for (const [k, url] of [['uG', '/pluto/ground.webp'], ['uP', '/pluto/path.webp']] as const) L.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; U[k].value = t; }, undefined, () => undefined); } };
+}
+function groundMesh(step: number, half: number, mat: THREE.Material): THREE.Mesh {
   const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2); const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y); const s = siteAt(x, z); let dip = 0; if (s) dip = -dipOf(s, Math.hypot(x - s.cx, z - s.cz)) / s.depth;
-    c.copy(C.snow).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.8)) * 0.6).lerp(C.pinkSnow, 0.25 + 0.15 * Math.sin(x * 0.05 + z * 0.04)); if (s && s.kind === 'my') c.lerp(C.cap, dip * 0.5);
+    c.setRGB(1, 1, 1).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.8)) * 0.35); if (s && s.kind === 'my') c.lerp(C.cap, dip * 0.3);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam')); m.name = 'ground'; return m;
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.name = 'ground'; return m;
 }
 function pines(count: number): THREE.InstancedMesh | null {
   if (count <= 0) return null;
   const a = new THREE.ConeGeometry(1.5, 3.2, 7).toNonIndexed(); a.translate(0, 2.4, 0); paint(a, C.pine); const b = new THREE.ConeGeometry(1.0, 2.4, 7).toNonIndexed(); b.translate(0, 4.4, 0); paint(b, C.cap); const t = new THREE.CylinderGeometry(0.22, 0.28, 1, 6).toNonIndexed(); t.translate(0, 0.5, 0); paint(t, C.wood);
   const im = new THREE.InstancedMesh(merge([a, b, t]), curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'), count); const r = mul(7), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
   while (k < count && guard++ < count * 40) {
-    const ang = r() * Math.PI * 2, rad = 26 + r() * 90, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2)) continue; if (Math.abs(x) < 10 && z > -8) continue; // keep the start lane and the camera behind it free
+    const ang = r() * Math.PI * 2, rad = 20 + r() * 95, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2)) continue; if (Math.abs(x) < 10 && z > 24) continue; if (trailDist(x, z).d < 4.5) continue; // keep the start lane and the camera behind it free, and the trails
     const sc = 0.8 + r() * 0.9; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m);
   }
   im.count = k; im.instanceMatrix.needsUpdate = true; im.name = 'pines'; return im;
+}
+/** soft snow mounds scattered over the whole visible sphere (the far ones drop below the limb): one instanced draw */
+function mounds(count: number): THREE.InstancedMesh | null {
+  if (count <= 0) return null;
+  const g = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); paint(g, new THREE.Color('#fbf5fb'));
+  const im = new THREE.InstancedMesh(g, curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'), count); const r = mul(23), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
+  while (k < count && guard++ < count * 40) {
+    const ang = r() * Math.PI * 2, rad = 10 + Math.sqrt(r()) * 105, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2.5)) continue; if (trailDist(x, z).d < 3.5) continue; if (Math.abs(x) < 9 && z > 24) continue;
+    const w = 1.6 + r() * 3.4, h = w * (0.28 + r() * 0.16); e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - h * 0.15, z), q, new THREE.Vector3(w, h, w * (0.8 + r() * 0.4))); im.setMatrixAt(k++, m);
+  }
+  im.count = k; im.instanceMatrix.needsUpdate = true; im.name = 'mounds'; return im;
+}
+/** lamp posts along the start trail and the ring trail (one instanced draw): a brown post, a warm flat lamp box, a snow cap */
+function lamps(max: number): THREE.InstancedMesh | null {
+  const spots = lampSpots(8).slice(0, max); if (!spots.length) return null;
+  const geo = merge([box(0.16, 1.9, 0.16, 0, 0, 0, C.wood), box(0.5, 0.5, 0.5, 0, 1.9, 0, C.lamp), box(0.62, 0.12, 0.62, 0, 2.4, 0, C.cap)]);
+  const im = new THREE.InstancedMesh(geo, curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'), spots.length); const m = new THREE.Matrix4();
+  spots.forEach(([x, z], i) => { m.makeTranslation(x, groundHeight(x, z), z); im.setMatrixAt(i, m); }); im.instanceMatrix.needsUpdate = true; im.name = 'lamps'; return im;
 }
 function flakeTexture(): THREE.Texture { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(16, 16, 13, 0, Math.PI * 2); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
@@ -95,11 +141,11 @@ function flakeTexture(): THREE.Texture { const c = document.createElement('canva
 const curve = <M extends THREE.Material>(m: M, key: string): M => bend(m, 'pl-' + key);
 export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorld {
   const tier = o.tier ?? plutoTier(); const S = plutoSettings(tier); BEND.uBend.value = PLUTO_K; const scene = new THREE.Scene(); scene.background = new THREE.Color('#e7d3ee');
-  const fog = new THREE.Fog('#ecd9ef', 40, 190); scene.fog = fog;
+  const fog = new THREE.Fog('#e2d6f3', 35, 150); scene.fog = fog;
   scene.add(new THREE.HemisphereLight('#fdf2fa', '#cfc2e8', 0.95)); scene.add(new THREE.AmbientLight('#f6eefa', 0.55)); const sun = new THREE.DirectionalLight('#fff1e6', 1.7); sun.position.set(-40, 60, 50); scene.add(sun);
-  const sky = skyDome(); scene.add(sky); /* past ~100 units the sphere has dropped below the horizon (sphereGround.ts), so the plane ends at 130 */ const ground = groundMesh(S.groundStep, 130); scene.add(ground);
+  const skyD = skyDome(); const sky = skyD.mesh; scene.add(sky); skyD.load(); /* past ~100 units the sphere has dropped below the horizon (sphereGround.ts), so the plane ends at 130 */ const gm = groundMaterial(); gm.load(); const ground = groundMesh(S.groundStep, 130, curve(gm.mat, 'ground')); scene.add(ground);
   const cott = new THREE.Mesh(buildCottages(), curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam')); cott.name = 'cottages'; scene.add(cott);
-  const pn = pines(S.pines); if (pn) scene.add(pn);
+  const pn = pines(S.pines); if (pn) scene.add(pn); const mn = mounds(S.mounds); if (mn) { mn.frustumCulled = false; scene.add(mn); } const lp = lamps(S.lamps); if (lp) { lp.frustumCulled = false; scene.add(lp); }
   const mat = curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
   const disposers: (() => void)[] = []; const lods: { items: { x: number; y: number; z: number; yaw: number; tint: string | null }[]; hi: TintedSet; lo: TintedSet; key: string; tris: { hi: number; lo: number } }[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
