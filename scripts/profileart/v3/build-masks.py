@@ -21,51 +21,49 @@ x, y, z = p.T; ax = np.abs(x)
 paw = [];
 for sg in (1, -1): k = (sg * P[:, 0] > .15) & (P[:, 1] > .33) & (P[:, 1] < .62) & (np.abs(P[:, 2]) < .25); q = P[k]; q = q[np.argsort(-sg * q[:, 0])][:max(8, int(.02 * k.sum()))]; paw.append(np.abs(q.mean(0)) * [1, 1, 0] + [0, 0, q[:, 2].mean()])
 tip = np.mean(paw, 0); sh = np.array([.165, .63, tip[2]]); ad = (tip - sh) / np.linalg.norm(tip - sh); rel = np.stack([ax, y, z], 1) - sh; s = rel @ ad; dr = np.linalg.norm(rel - s[:, None] * ad, axis=1); arm = (ax > .15) & (dr < .12) & (y < .62)
-neck = {'dog': .715, 'sheep': .70}.get(A, .66)  # the robe never reaches above this
-hoodtop = y < neck + .03
-# ---- seeds
-cool = (rb < 10) & (G - R > -7); grey = cool & (lum > 165); tan = (rb > 24) & (rb < 92) & (lum > 150) & (lum < 236) & (R - G > 6) & (R - G < 52); cream = (lum > 222) & (rb >= 9) & (rb < 70)
-lab = np.full(len(p), -1)  # -1 open, 0 fixed, 1 robe, 2 trim, 3 boot, 4 ear, 5 forehead, 6 cheek, 8 tail
-legs = (y < .245); body = (y > .185) & hoodtop
-# paws: beyond the sleeve's trim. The trim's far end along the arm = the cuff
-cs = s[arm & tan]; cuff = np.percentile(cs, 97.5) if len(cs) > 50 else .2; hand = arm & (s > cuff - .035)
-tassel = (z > .05) & (ax < .085) & (y > .47) & (y < neck - .01)
-robe_seed = body & grey & ~hand; robe_seed |= hand & grey & (dr > .035) & (lum > 200) & (s < cuff)
-dark = (lum < 105) & (np.abs(rb) < 46)
-front_gold = tassel & (rb > 34) & (y < .62)
-tcore = body & tan & ~(hand & (s > cuff + .004)) & ~front_gold
-# tail: everything behind the robe that is not robe cloth
-fur = {'dog': (rb > 60), 'deer': (rb > 60), 'hamster': (rb > 60), 'wolf': (B - R > 12)}.get(A, np.zeros(len(p), bool)); tcore &= ~(fur & (rb > 75))
-d2, _ = tree.query(p, k=12); sp = np.median(d2[:, 5])
-tc = cKDTree(p[tcore]) if tcore.any() else None
-# a tan texel counts as trim only inside a broad tan patch along the surface (outline browns are thin)
-cnt = np.array([len(q) for q in tc.query_ball_point(p, .010)]) ; tot = np.array([len(q) for q in tree.query_ball_point(p, .010)]); dens = cnt / np.maximum(1, tot); core = tcore & (dens > .32)
-# the robe's reach: near robe cloth or core trim
-lab[robe_seed] = 1; lab[core] = 2
-tc2 = cKDTree(p[core]); dt = tc2.query(p, k=1)[0]; edge = body & cream & (dt < .0125) & ~(hand & (s > cuff + .006)) & (lab < 0) & ~front_gold; lab[edge] = 2
-lab[body & dark & (ax < .17) & (y < .6) & (lab < 0) & (z > -.05)] = 0  # shirt / trousers
-lab[front_gold] = 0; lab[tassel & (R - G > 38) & (lum > 120)] = 0  # tassels, beads, pearl clasp stay
-lab[y >= neck + .03] = 0
-lab[hand & (s > cuff + .006)] = 0
-# boots: cuff, laces and the sole's line are cool grey (hamster: tan laces); the boot itself is cream
-low = y < .185; lab[low] = 0; lab[low & (rb < 11) & (lum > 120) & (lum < 246)] = 3
+# chin: going down the middle of the face the surface drops back to the neck; the robe never reaches above it
+mid = ax < .012; prof = [(yy, z[mid & (np.abs(y - yy) < .003)].max() if (mid & (np.abs(y - yy) < .003)).any() else -1) for yy in np.arange(.80, .58, -.004)]; zf = max(v for _, v in prof); chin = next(yy for yy, v in prof if v < zf - .055 and yy < .74) + .004
+# ---- colours
+cool = (rb < 11) & (G - R > -8); tan = (rb > 24) & (rb < 92) & (lum > 150) & (lum < 236) & (R - G > 6) & (R - G < 52); cream = (lum > 215) & (rb >= 9) & (rb < 75); dark = (lum < 112) & (np.abs(rb) < 50); body = (y > .185) & (y < chin)
+NB = tree.query_ball_point(p, .010, return_length=True, workers=2)
+def dens(m): o = np.zeros(len(p)); i = np.where(m)[0]; t = cKDTree(p[i]); o[:] = t.query_ball_point(p, .010, return_length=True, workers=2); return o / np.maximum(1, NB)
+fur_rb = {'dog': 62, 'deer': 62, 'hamster': 62}.get(A, 92); core0 = body & tan & (rb < fur_rb); core = core0 & (dens(core0) > .36)
+# cuff end along the arm: the last ring where the lattice still fills the sleeve's outer side
+cuff = .15
+for t in np.arange(.10, .30, .005):
+    k = arm & (np.abs(s - t) < .004) & (dr > .035)
+    if k.sum() > 30 and core[k].mean() > .33: cuff = t
+hand = arm & (s > cuff + .016); core &= ~hand
+# tail: beyond the robe's back surface
+tail = np.zeros(len(p), bool); last = -.13
+for yy in np.arange(.50, .0, -.01):
+    row = np.abs(y - yy) < .006; rk = row & (ax > .095) & (ax < .125) & (z < 0) & cool & (lum > 150)
+    zb = np.percentile(z[rk], 4) if yy > .22 and rk.sum() > 15 else last
+    last = zb; tail |= row & (ax < .1) & (z < zb - .016)
+tassel = (ax < .085) & (y > .46) & (y < chin - .04) & (z > .06); gold = tassel & ((rb > 62) | (R - G > 40)) & (lum > 110); gem = (ax < .04) & (np.abs(y - (chin - .075)) < .05) & (z > .06) & (R - G > 30) & (R - B < 70); gold |= gem; gold = gold & (dens(gold) > .3)
+# neck fur: inside the V of the front trim
+neck = np.zeros(len(p), bool)
+for yy in np.arange(chin - .11, chin, .006):
+    row = (np.abs(y - yy) < .0035) & (z > .02); k = row & core & (ax < .14)
+    if k.sum() > 8: e = np.percentile(ax[k], 6); neck |= row & (ax < e - .0095) & (rb > 8)
+neck |= (y > chin - .05) & (ax < .05) & (z > 0) & (rb > 8) & ~core
+dt = cKDTree(p[core]).query(p, k=1)[0]; edge = body & cream & (dt < .012) & ~hand & ~tail & ~neck & ~gold
+inner = body & dark & ~tail & ~hand & (((y < .5) & (ax < .05 + np.maximum(0, .5 - y) * .22) & (z > -.02)) | (y < .2)) & (R - G < 22)
+# ---- labels: in the body zone everything that is not something else is robe cloth (also its dark folds)
+lab = np.zeros(len(p), int); lab[body] = 1; lab[core | edge] = 2; lab[inner | neck | hand | tail | gold] = 0
+wool = body & (rb > 12) & (lum > 185) & (dt > .016) & ~core; lab[wool & (dens(wool) > .5)] = 0
+low = y <= .185; cu = low & (rb < 15) & (lum > 120) & (lum < 250) & ~tail; lab[low] = 0; lab[cu & (dens(cu) > .3)] = 3
 if A == 'hamster': lab[(y < .15) & (y > .04) & (rb > 48) & (lum > 120) & (z > 0)] = 3
-# warm fur in the body zone (neck, tail, belly wool): fixed seeds away from any trim core
-warm = body & (rb > 9) & (lab < 0) & (dt > .02); lab[warm] = 0
-if A in ('wolf', 'koala'): lab[body & (B - R > 14) & (lum < 215) & ((z < -.11) | (y > neck - .05) | hand)] = 0
 # ---- vote: every open texel, then two smoothing rounds, neighbours on the same side of the surface only
-def vote(lb, sel, k, w0=0.0):
+def vote(lb, sel, k):
+    return np.concatenate([vote1(lb, q, k) for q in np.array_split(sel, max(1, len(sel) // 60000))])
+def vote1(lb, sel, k):
     dd, ii = tree.query(p[sel], k=k); same = (n[ii] * n[sel][:, None]).sum(-1) > .2; w = same / (dd + .002); dc = np.abs(lum[ii] - lum[sel][:, None]) ; w = w * np.exp(-dc / 60); o = np.zeros((len(ii), 9)); L = lb[ii]
     for r in range(9): o[:, r] = (w * (L == r)).sum(1)
     return o
-open_ = np.where(lab < 0)[0]
-for it in range(6):
-    if not len(open_): break
-    o = vote(lab, open_, 40); m = o.sum(1) > 0; lab[open_[m]] = o[m].argmax(1); open_ = np.where(lab < 0)[0]
-lab[lab < 0] = 0
-for it in range(2): sel = np.where(body | low)[0]; o = vote(lab, sel, 24); lab[sel] = o.argmax(1)
+for it in range(2): sel = np.where((body | low) & ~gold)[0]; o = vote(lab, sel, 20); lab[sel] = o.argmax(1)
 # ---- head marks that live in the fur
-H = y > neck + .03; hs = {}
+H = y > chin; hs = {}
 if A == 'wolf': hs[4] = H & (y > .84) & (rb > 52) & (R > G + 14) & (lum > 95) & (z > -.02)
 if A == 'dog': hs[4] = H & (y > .82) & (R - G > 78) & (B > G - 22)
 if A == 'cat': hs[4] = H & (y > .8) & (R - G > 14) & (B - G > 18); hs[5] = H & (B - R > -4) & (G < R + 3) & (lum < 226) & (ax < .13) & (y > .82) & (z > -.4) ; hs[6] = H & (B - R > -4) & (lum < 226) & (ax >= .09) & (y < .86)
@@ -76,13 +74,13 @@ if A == 'deer': hs[4] = H & (y > .78) & (G > R + 2) & (ax > .12); hs[5] = H & (l
 if A == 'sheep': hs[4] = H & (R - G > 62) & (lum > 130) & (ax > .17) & (y < .9)
 if A == 'fox': hs[4] = H & (B - R > 22) & (y > .76)
 for k, m in hs.items(): lab[m] = k
-if A == 'cat': lab[(y < .5) & (z < -.13) & (B - R > -2) & (lum < 232) & (lab != 1) & (lab != 2)] = 8
+if A == 'cat': lab[tail & (B - R > -2) & (lum < 232)] = 8
 if hs: sel = np.where(H)[0]; o = vote(lab, sel, 10); o[:, 0] *= 1.0; lab[sel] = o.argmax(1)
 if A == 'deer':  # spots only: the cream muzzle and brows are not spots -> small blobs
     for k in (5, 6):
         ii = np.where(lab == k)[0]
         if len(ii):
-            tr = cKDTree(p[ii]); big = np.array([len(q) for q in tr.query_ball_point(p[ii], .02)]); al = np.array([len(q) for q in tree.query_ball_point(p[ii], .02)]); lab[ii[big / al > .42]] = 0
+            tr = cKDTree(p[ii]); big = tr.query_ball_point(p[ii], .02, return_length=True); al = tree.query_ball_point(p[ii], .02, return_length=True); lab[ii[big / al > .42]] = 0
 # ---- maps
 def plane(k): m = np.zeros((S, S)); m[ty, tx] = (lab == k); return m
 ci = distance_transform_edt(~cov, return_distances=False, return_indices=True); out = {k: gaussian_filter(plane(k)[ci[0], ci[1]], .8) for k in (1, 2, 3, 4, 5, 6, 8)}; MS = 1024
@@ -96,6 +94,6 @@ for k, nm in names.items():
     m = lab == k
     if m.sum() < 25: continue
     o = oklab(c[m]); v = o[:, 0] > np.percentile(o[:, 0], 50) - .28; o = o[v].mean(0); C = float(np.hypot(o[1], o[2])); st[nm] = dict(L=round(float(o[0]), 4), C=0 if k in (1, 3) else round(C, 4), h=round(float(np.degrees(np.arctan2(o[2], o[1])) % 360), 2), texels=int(m.sum()))
-json.dump(dict(animal=A, v3=1, atlas=[S, S], maskSize=MS, outline=dict(lo=.5, hi=.36), stats=st), open(f'{OUT}/{A}.stats.json', 'w'), indent=1); print(A, 'cuff s', round(float(cuff), 3), {k: (v['L'], v['C'], v['texels']) for k, v in st.items()})
+json.dump(dict(animal=A, v3=1, atlas=[S, S], maskSize=MS, outline=dict(lo=.5, hi=.36), stats=st), open(f'{OUT}/{A}.stats.json', 'w'), indent=1); print(A, 'cuff', round(float(cuff), 3), 'chin', round(float(chin), 3), {k: (v['L'], v['C'], v['texels']) for k, v in st.items()})
 if len(sys.argv) > 4:  # label colours as a texture on the same mesh
     CL = np.array([[90, 90, 90], [230, 60, 60], [255, 215, 40], [50, 210, 255], [255, 110, 255], [255, 255, 255], [110, 255, 110], [0, 0, 0], [150, 110, 255]]); L = np.zeros((S, S), int); L[ty, tx] = lab; L = L[ci[0], ci[1]]; v = CL[L] * .72 + T.mean(-1, keepdims=True) * .28; b = io.BytesIO(); Image.fromarray(np.clip(v, 0, 255).astype('uint8')).save(b, 'PNG'); write(sys.argv[4], P, g['N'], U, I, b.getvalue(), 'image/png')
