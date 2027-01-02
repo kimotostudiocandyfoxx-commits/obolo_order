@@ -1,3 +1,4 @@
+import type { Art } from './art';
 import { clamp, emptyCtl, LH, LW, noKeys, PAL, roundRect, text, type Ctl, type GameSound, type MiniGame } from './types';
 
 /** where the best score is kept: one number per genre, on the device only (the shell console passes localStorage wrapped in try / catch) */
@@ -17,6 +18,7 @@ const T = { start: 'タップでスタート', again: 'もういちど', score: 
 export class Runner {
   phase: Phase = 'ready'; t = 0; best: number; newBest = false; private over = 0; private seed = 1; private prev: Ctl = emptyCtl(); private sfx: GameSound[] = [];
   constructor(readonly game: MiniGame, private store: BestStore, seed = 1) { this.best = store.get(game.genre); this.seed = seed; game.init(seed); }
+  setArt(a: Art): void { this.game.setArt?.(a); }
   /** keys that went down now = held now and not held last frame */
   private edges(c: Ctl): Ctl {
     const p = this.prev, k = noKeys(); for (const id of ['left', 'right', 'up', 'down', 'a', 'b'] as const) k[id] = c[id] && !p[id] || c.hit[id];
@@ -42,8 +44,8 @@ export class Runner {
     const s = Math.min(w / LW, h / LH); g.save(); g.clearRect(0, 0, w, h); g.translate((w - LW * s) / 2, (h - LH * s) / 2); g.scale(s, s); g.beginPath(); g.rect(0, 0, LW, LH); g.clip();
     this.game.draw(g);
     if (this.phase === 'play') {
-      text(g, String(this.game.score()), 8, 9, 12, PAL.pearl, 'left');
-      const f = clamp(1 - this.t / this.game.duration, 0, 1); g.fillStyle = 'rgba(255,255,255,0.35)'; roundRect(g, 60, 5, LW - 68, 5, 2.5); g.fill(); g.fillStyle = PAL.lamp; roundRect(g, 60, 5, (LW - 68) * f, 5, 2.5); g.fill();
+      text(g, String(this.game.score()), 24, 14, 13, '#ffffff', 'left');
+      const f = clamp(1 - this.t / this.game.duration, 0, 1); g.fillStyle = 'rgba(255,255,255,0.4)'; roundRect(g, 74, 10, LW - 100, 5, 2.5); g.fill(); g.fillStyle = PAL.lamp; roundRect(g, 74, 10, (LW - 100) * f, 5, 2.5); g.fill();
     } else this.card(g);
     g.restore();
   }

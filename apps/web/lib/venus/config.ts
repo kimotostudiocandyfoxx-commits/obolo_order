@@ -1,4 +1,5 @@
 import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
+import { oshiRingAt } from '@/lib/planet/oshiRing';
 
 /**
  * VENUS (金星, radio): the frozen numbers of design/spec/moon-core/VENUS-DESIGN-V2.md. World units = the plaza's (the hero animal is 2.9 tall on Jupiter / Mercury; the rider here is drawn at RIDER_H).
@@ -40,12 +41,10 @@ export const SWEETS_OUT = 22;
 
 export type Hall = BowlSpec & { id: string; kind: HallKind; genre: VenusGenreId | null; cx: number; cz: number };
 export const MY_HALL: Hall = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_BOWL };
-/** the ring is turned by 15 degrees so that one hall (and its sweets building) stands beside the platform in the start view instead of hiding behind it */
-export const OSHI_RING_ROT = 0.26;
-/** 8 small halls on a ring, 45 degrees apart, the first one 15 degrees east of straight ahead (north, -z) of My Hall */
+/** 8 small halls in the one even ring of every planet (lib/planet/oshiRing.ts): 45 degrees apart, one radius, half-step offset so the south (the start) is a gap */
 export const OSHI_HALLS: readonly Hall[] = VENUS_GENRES.map((g, i) => {
-  const a = (i * Math.PI) / 4 + OSHI_RING_ROT;
-  return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_BOWL };
+  const r = oshiRingAt(i, OSHI_RING_R);
+  return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: r.x, cz: r.z, ...OSHI_BOWL };
 });
 export const ALL_HALLS: readonly Hall[] = [MY_HALL, ...OSHI_HALLS];
 export const hallById = (id: string | null): Hall | null => ALL_HALLS.find((h) => h.id === id) ?? null;

@@ -1,4 +1,5 @@
 import type { NeptuneGenreId } from '../config';
+import type { Art } from './art';
 
 /**
  * The small GAMES behind the seashell console's screen (one per genre). Every game works in one LOGICAL screen of LW x LH units (the console's screen is a small wide rounded rectangle, about 2:1; the runner scales and centres it, so any canvas size
@@ -33,6 +34,8 @@ export interface MiniGame {
   done(): boolean;
   /** a short line for the end card (for example the place in a race) */
   extra(): string;
+  /** the painted sprites and the member's own animal (optional: every game draws its own simple shapes without them) */
+  setArt?(art: Art): void;
   /** the sounds asked for since the last call (drained) */
   sounds(): GameSound[];
 }

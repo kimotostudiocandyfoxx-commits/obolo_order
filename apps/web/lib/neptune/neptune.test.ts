@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { ALL_SITES, BUBBLE, MOVE, MY_SITE, NEPTUNE_GENRES, OSHI_RING_R, OSHI_SITES, PIECES_AT, SHELF, hasDoor, stageOfWorks, siteById } from './config';
 import { PLANETS } from '@/lib/planet/planets';
 import { groundHeight, siteAt, dipOf, bendDrop } from './terrain';
@@ -15,6 +16,7 @@ describe('neptune config', () => {
   it('9 sites: My Bubble in the middle and a ring of 8 at radius 30 with a gate to the south', () => {
     expect(ALL_SITES).toHaveLength(9); expect(OSHI_SITES).toHaveLength(8);
     for (const s of OSHI_SITES) expect(Math.hypot(s.cx, s.cz)).toBeCloseTo(OSHI_RING_R, 5);
+    expect(isEvenOshiRing(OSHI_SITES)).toBe(true); expect(OSHI_RING_R / BUBBLE.height).toBeGreaterThanOrEqual(2.8); // the owner's layout rule: even ring, not tighter than 2.8 x the centre building
     expect(OSHI_SITES.every((o) => Math.abs(o.cx) > 5 || o.cz < 0)).toBe(true); // a gate: no bubble on the south lane (x about 0, z > 0)
     expect(siteById('my')).toBe(MY_SITE);
   });

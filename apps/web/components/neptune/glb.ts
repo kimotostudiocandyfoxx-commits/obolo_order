@@ -21,8 +21,8 @@ const H = 5.2, Y = -Math.PI / 2; // measured on the turntable (scripts/neptunepl
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number; span?: number }> = {
   bubble: { url: '/neptune/bubble.glb', height: 12.8, yaw: Y },
   coral: { url: '/neptune/coral.glb', height: 2.8, yaw: Y }, lamp: { url: '/neptune/lamp.glb', height: 3.4, yaw: Y },
-  'oshi-a': { url: '/neptune/oshi-a.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-b': { url: '/neptune/oshi-b.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-c': { url: '/neptune/oshi-c.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-d': { url: '/neptune/oshi-d.glb', height: H, yaw: Y, span: 9.2 },
-  'oshi-e': { url: '/neptune/oshi-e.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-f': { url: '/neptune/oshi-f.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-g': { url: '/neptune/oshi-g.glb', height: H, yaw: Y, span: 9.2 }, 'oshi-h': { url: '/neptune/oshi-h.glb', height: H, yaw: Y, span: 9.2 },
+  'oshi-a': { url: '/neptune/oshi-a.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-b': { url: '/neptune/oshi-b.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-c': { url: '/neptune/oshi-c.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-d': { url: '/neptune/oshi-d.glb', height: H, yaw: Y, span: 7.8 },
+  'oshi-e': { url: '/neptune/oshi-e.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-f': { url: '/neptune/oshi-f.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-g': { url: '/neptune/oshi-g.glb', height: H, yaw: Y, span: 7.8 }, 'oshi-h': { url: '/neptune/oshi-h.glb', height: H, yaw: Y, span: 7.8 },
 };
 /** My Bubble shows the GLB (the whole tower: three bubble rooms, the spiral stair) from this growth stage up; below it the procedural bubble-by-bubble kit grows */
 export const GLB_FROM = { bubble: 6 } as const;

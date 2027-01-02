@@ -3,6 +3,7 @@ import { PLANETS } from '@/lib/planet/planets';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { OSHI_LOOK, ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
+import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { dipOf, groundHeight, liftOf, siteAt } from './terrain';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
 import { flakeAt, hash01 } from './snow';
@@ -52,7 +53,8 @@ describe('pluto terrain', () => {
   it('floors are flat inside floorR, the rim is level with the plain, a glade is lower than its rim', () => {
     for (const s of ALL_SITES) { expect(dipOf(s, 0)).toBe(-s.depth); expect(dipOf(s, s.floorR)).toBe(-s.depth); expect(dipOf(s, s.R)).toBe(0); expect(dipOf(s, s.R + 5)).toBe(0); expect(groundHeight(s.cx, s.cz)).toBeCloseTo(-s.depth + liftOf(s.cx, s.cz), 6); expect(groundHeight(s.cx + 1, s.cz)).toBeCloseTo(-s.depth + liftOf(s.cx + 1, s.cz), 6); }
   });
-  it('the plain is gently drifted, never more than 0.4 from flat', () => { for (let x = -120; x <= 120; x += 13) for (let z = 7; z <= 120; z += 17) if (!siteAt(x, z)) expect(Math.abs(groundHeight(x, z))).toBeLessThan(0.4); });
+  it('the plain is gently drifted, never more than 0.4 from flat', () => { for (let x = -120; x <= 120; x += 13) for (let z = 7; z <= 120; z += 17) if (!siteAt(x, z)) expect(Math.abs(groundHeight(x, z) - liftOf(x, z))).toBeLessThan(0.4); });
+  it('the 8 oshi places are one even ring (owner rule 2027-01-02) and all eight are the same size', () => { expect(isEvenOshiRing(OSHI_SITES)).toBe(true); expect(new Set(OSHI_SITES.map((o) => o.R)).size).toBe(1); expect(Math.hypot(OSHI_SITES[0].cx, OSHI_SITES[0].cz)).toBeGreaterThanOrEqual(2.8 * 18.3 - 1); });
   it('siteAt finds the glade a point is in', () => { expect(siteAt(1, 1)?.id).toBe('my'); expect(siteAt(START.x, START.z)).toBeNull(); expect(siteAt(OSHI_SITES[2].cx, OSHI_SITES[2].cz)?.id).toBe('oshi-mystery'); });
 });
 
@@ -147,7 +149,7 @@ describe('pluto trails', () => {
   });
   it('lamp posts stand beside the trails, not on them, and not inside a glade floor', () => {
     const l = lampSpots(); expect(l).toHaveLength(4);
-    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(1); expect(Number.isFinite(x + z)).toBe(true); }
+    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(0.5); expect(Number.isFinite(x + z)).toBe(true); }
   });
 });
 

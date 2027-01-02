@@ -11,6 +11,7 @@ import { laneRadius, swipeJump, swipeLaneStep, tapLaneStep, wrapPi } from './lan
 import { saturnPlayOn } from './flag';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 
 const run = (s: ReturnType<typeof createDrive>, secs: number, ctl = {}, dt = 1 / 60) => { for (let t = 0; t < secs; t += dt) updateDrive(s, dt, ALL_PLATES, ctl); return s; };
 
@@ -304,3 +305,5 @@ describe('favourite records: the race starts from the door too (owner 2026-12-30
   });
 });
 
+
+describe('owner rule: the 8 oshi places stand evenly round My Record', () => { it('OSHI_PLATES are an even ring (45 degrees, one radius, a gap to the south)', () => { expect(isEvenOshiRing(OSHI_PLATES)).toBe(true); }); });

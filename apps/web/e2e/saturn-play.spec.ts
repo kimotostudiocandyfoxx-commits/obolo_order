@@ -205,3 +205,16 @@ test('showtime: nothing plays unless the needle is down; an empty feed stays cal
   await open(page, '&pages=0'); await step(page, 0.3); await call(page, 'sit'); for (let i = 0; i < 160 && !(await shSt(page)).on; i++) await step(page, 0.25); await step(page, 4); let s = await shSt(page); expect(s.empty).toBe(true); expect(s.playing).toBeNull(); expect(s.omega).toBeGreaterThan(0.1); await expect(page.getByTestId('show-empty')).toBeVisible(); await call(page, 'stand'); for (let i = 0; i < 24; i++) await step(page, 0.25); expect((await shSt(page)).phase).toBe('off');
   await open(page, '&calm=1'); await step(page, 0.3); await call(page, 'sit'); for (let i = 0; i < 160 && !(await shSt(page)).on; i++) await step(page, 0.25); for (let i = 0; i < 60 && !(await shSt(page)).playing; i++) await step(page, 0.25); s = await shSt(page); expect(s.omega).toBe(0); expect(s.plateRot).toBeCloseTo(0, 9); expect(s.playing).not.toBeNull(); expect(s.w).toBe(1);
 });
+
+// ---- the PAINTED room inside the house (?inside=room): the member's own past voices on the record shelves ----
+test('painted room: shelf sleeves play, the gramophone plays the newest, the shelf lists, the door leaves', async ({ page }) => {
+  await page.goto(`${LAB}${LAB.includes('?') ? '&' : '?'}inside=room&manual=1`); await page.waitForFunction(() => (window as unknown as { __saturnRoom?: { state(): { voices: number } } }).__saturnRoom?.state().voices! > 0, null, { timeout: 30000 });
+  const rs = () => page.evaluate(() => (window as unknown as { __saturnRoom: { state(): Record<string, unknown> } }).__saturnRoom.state());
+  expect(((await rs()).voices as number)).toBeGreaterThan(5);
+  await page.getByTestId('room-sleeve-0').click(); expect((await rs()).playing).not.toBeNull(); await expect(page.getByTestId('room-now')).toBeVisible();
+  await page.getByTestId('room-stop').click(); expect((await rs()).playing).toBeNull();
+  await page.getByTestId('room-gramophone').click(); expect((await rs()).playing).not.toBeNull(); await page.getByTestId('room-stop').click();
+  await page.getByTestId('room-shelf').click(); await expect(page.getByTestId('room-list')).toBeVisible(); await page.getByTestId('room-past-1').click(); expect((await rs()).playing).not.toBeNull();
+  await page.getByTestId('room-list-close').click(); await expect(page.getByTestId('room-list')).toHaveCount(0);
+  await expect(page.getByTestId('room-door')).toBeVisible(); await expect(page.getByTestId('room-exit')).toBeVisible();
+});
