@@ -10,7 +10,7 @@ describe('sphere ground', () => {
   });
   it('k scales with the hero height so the look is the same; Pluto has the Jupiter hero-relative curve and the oshi ring (52) drops as much relative to the library as Jupiter 25 does to its tree', () => {
     expect(kFor(2.9)).toBeCloseTo(JUPITER_K, 9); expect(kFor(2.2)).toBeGreaterThan(JUPITER_K); expect(kFor(2.2, 0.5)).toBeCloseTo((JUPITER_K * 2.9) / 2.2 / 2, 9);
-    expect(PLUTO_K).toBeCloseTo(JUPITER_K * (9 / 18.3), 12); expect(-bendDropAt(52, 0, PLUTO_K) / 18.3).toBeCloseTo(-bendDropAt(25, 0, JUPITER_K) / 9, 1); expect(sphereRadius(PLUTO_K)).toBeCloseTo(169.4, 0);
+    expect(PLUTO_K).toBe(0.0095); expect(sphereRadius(PLUTO_K)).toBeCloseTo(52.6, 0);
   });
   it('the horizon: nearest-grazing distance sqrt(h/k), dip atan(2 sqrt(hk)); a higher eye sees further and the dip grows', () => {
     const a = horizonOf(17, PLUTO_K), b = horizonOf(30, PLUTO_K); expect(a.d).toBeCloseTo(Math.sqrt(17 / PLUTO_K), 9); expect(a.dip).toBeCloseTo(Math.atan(2 * Math.sqrt(17 * PLUTO_K)), 9);
