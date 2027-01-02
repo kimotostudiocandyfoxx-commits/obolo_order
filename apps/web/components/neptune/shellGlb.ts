@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { ease } from '@/lib/neptune/shellInput';
-import { SHELL_MODEL, splitTriangles } from '@/lib/neptune/shellSplit';
+import { SHELL_MODEL, splitByPieces } from '@/lib/neptune/shellSplit';
 import type { Shell, KeyPos } from './shell';
 
 /**
@@ -16,7 +16,7 @@ export async function createShellGlb(): Promise<(Shell & { view: 'front'; bounds
   const src = (mesh as THREE.Mesh).geometry.clone().toNonIndexed(); src.applyMatrix4(new THREE.Matrix4().makeRotationY(-Math.PI / 2)); // the screen faced +x: now +z
   const map = ((mesh as THREE.Mesh).material as THREE.MeshStandardMaterial).map ?? null; if (map) { map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; }
   const sp = src.attributes.position.array as Float32Array, su = (src.attributes.uv?.array ?? new Float32Array((sp.length / 3) * 2)) as Float32Array;
-  const { lid, base } = splitTriangles(sp, su, SHELL_MODEL.isLid);
+  const { lid, base } = splitByPieces(sp, su); // two separate bodies: a clean cut (no rim sliver)
   const H = SHELL_MODEL.hinge; const geo = (a: { pos: Float32Array; uv: Float32Array }, dy: number, dz: number): THREE.BufferGeometry => { const g = new THREE.BufferGeometry(); const p = new Float32Array(a.pos); for (let i = 0; i < p.length; i += 3) { p[i + 1] -= dy; p[i + 2] -= dz; } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(a.uv, 2)); return g; };
   const mat = new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide });
   const root = new THREE.Group(); root.name = 'seashellConsoleGlb'; const S = SHELL_GLB.width / 0.986; root.scale.setScalar(S);

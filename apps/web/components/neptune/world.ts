@@ -90,22 +90,68 @@ function groundMesh(step: number, half: number): THREE.Mesh {
     c.copy(C.sand).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.7)) * 0.4).lerp(C.mint, 0.12 + 0.1 * Math.sin(x * 0.05 + z * 0.04)).lerp(PINK, Math.max(0, Math.sin(x * 0.09 + 1.3) * Math.cos(z * 0.07)) * 0.28); if (s && s.kind === 'my') c.lerp(C.cream, dip * 0.4);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, lambert('sea-ground')); m.name = 'ground'; return m;
+  // uv: one painted tile per 14 world units; colour (near white) only tints the hollows and the far field; unlit like the buildings (the tile already carries the painted light)
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 14, pos.getZ(i) / 14);
+  for (let i = 0; i < pos.count; i++) { const k = 0.93 + 0.07 * col[i * 3]; col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k; }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const mat = bend(new THREE.MeshBasicMaterial({ vertexColors: true, map: tileTex('/neptune/ground.webp') }), 'sea-ground-tex'); const m = new THREE.Mesh(g, mat); m.name = 'ground'; return m;
 }
+const texCache = new Map<string, THREE.Texture>();
+/** a repeating painted tile (public/neptune/*.webp); a flat sand colour shows until it has loaded */
+function tileTex(url: string, mirrored = false): THREE.Texture {
+  const hit = texCache.get(url); if (hit) return hit; const t = new THREE.Texture(); t.wrapS = t.wrapT = mirrored ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache.set(url, t);
+  const img = new Image(); img.onload = () => { t.image = img; t.needsUpdate = true; }; img.src = url; return t;
+}
+/** the SAND PATHS: eight ribbons from My Bubble's hollow to each oshi bubble, textured with the painted stepping-stone tile and faded at both edges by an alpha map; ONE draw; the ribbon follows the sea floor */
+function pathsMesh(): THREE.Mesh {
+  const P: number[] = [], U: number[] = [], I: number[] = []; const W = 6.5; let base = 0;
+  for (const s of OSHI_SITES) {
+    const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, nx = -dz, nz = dx, r0 = MY_SITE.R * 0.55, r1 = len - 5.5, n = Math.max(2, Math.round((r1 - r0) / 3));
+    for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 6.5); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    base += (n + 1) * 2;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  const c = document.createElement('canvas'); c.width = 64; c.height = 4; const cx = c.getContext('2d')!; const gr = cx.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, '#000'); gr.addColorStop(0.22, '#fff'); gr.addColorStop(0.78, '#fff'); gr.addColorStop(1, '#000'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 4); const am = new THREE.CanvasTexture(c);
+  const map = tileTex('/neptune/path.webp'); map.repeat.set(0.46, 1);
+  const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
+}
+/** the painted WATER COLUMN round the whole scene (surface light far above, soft reef silhouettes at the bottom): an open cylinder textured with the painted panel, mirrored so it wraps without a seam; it follows the camera */
+function waterWall(): THREE.Mesh {
+  const t = tileTex('/neptune/water.webp', true); t.repeat.set(6, 1);
+  const g = new THREE.CylinderGeometry(850, 850, 1500, 48, 1, true); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = -80; m.renderOrder = -9; m.name = 'water'; /* y -830 .. 670: the camera looks 15 degrees down, so it sees -34 .. +4 degrees: the panel's middle water fills the screen and its painted reef band (bottom 15 %) lands at the far edge of the sea floor */ return m;
+}
+/** the floating GAME POSTS as painted billboards: the 8 painted game objects of the sheet (atlas 4 x 2) cut to a soft round window, one instanced draw; which object a game shows follows its genre */
+function postsMesh(capacity: number): THREE.InstancedMesh {
+  const g = new THREE.PlaneGeometry(1, 1); const cell = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity)), 1); g.setAttribute('cell', cell);
+  const tex = tileTex('/neptune/posts.webp'); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: tex }, uBend: BEND.uBend, uFocus: BEND.uFocus, uSize: { value: 2.8 } },
+    vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; uniform float uSize; varying vec2 vUv; varying float vCell;
+      void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float sc = length(instanceMatrix[0].xyz); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; mv.xy += position.xy * uSize * sc; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vCell;
+      void main(){ float cx = mod(vCell, 4.); float cy = floor(vCell / 4.); vec2 q = vUv; float r = length(q - .5); float a = smoothstep(.5, .3, r); vec2 c = vec2((cx + .06 + q.x * .88) / 4., 1. - (cy + .06 + (1. - q.y) * .88) / 2.); vec4 t = texture2D(map, c); gl_FragColor = vec4(t.rgb, t.a * a); if (gl_FragColor.a < .02) discard; }` });
+  const im = new THREE.InstancedMesh(g, mat, Math.max(1, capacity)); im.count = 0; im.frustumCulled = false; im.name = 'gamePosts'; im.renderOrder = 3; return im;
+}
+/** is (x, z) on one of the eight sand paths (|lateral| < w)? so the dressing keeps them clear and gathers along them */
+function pathDist(x: number, z: number): { lateral: number; t: number } { let best = { lateral: 1e9, t: 0 }; for (const s of OSHI_SITES) { const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, along = x * dx + z * dz, lat = Math.abs(-x * dz + z * dx); if (along > 8 && along < len - 6 && lat < best.lateral) best = { lateral: lat, t: along / len }; } return best; }
 /** kelp clumps, coral clumps and sea flowers as three instanced meshes, in CLUSTERS (a few stalks / heads together, like the paintings), kept out of every hollow and the start lane; coral and flowers take a per-instance pastel colour */
 const CORALS = ['#f2a08f', '#f4b3c6', '#c9b6ea', '#f6c9a8', '#9fdcc0'].map((c) => new THREE.Color(c)), FLOWERS = ['#f7b6cc', '#fdf3e8', '#c4b3ea', '#f9d6a0'].map((c) => new THREE.Color(c));
 function scatter(count: number, kind: 'kelp' | 'coral' | 'flower', seed: number): THREE.InstancedMesh | null {
   if (count <= 0) return null;
   const W = new THREE.Color('#ffffff');
-  const geo = kind === 'kelp' ? merge([paint(new THREE.CylinderGeometry(0.08, 0.2, 5, 5).toNonIndexed().translate(0, 2.5, 0), C.kelp), paint(new THREE.SphereGeometry(0.45, 6, 4).toNonIndexed().translate(0, 5.1, 0), new THREE.Color('#a9e0c8'))])
+  const blade = (h: number, w0: number, x: number, z: number, yaw: number, c1: string, c2: string): THREE.BufferGeometry => { const g = new THREE.PlaneGeometry(w0, h, 1, 7).toNonIndexed(); const p = g.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color(c1), b = new THREE.Color(c2), t = new THREE.Color(); for (let i = 0; i < p.count; i++) { const f = (p.getY(i) + h / 2) / h; const k = 1 - 0.75 * f * f; p.setX(i, p.getX(i) * k + Math.sin(f * 2.6) * 0.45 * f); p.setY(i, p.getY(i) + h / 2); t.copy(a).lerp(b, f); col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.rotateY(yaw); g.translate(x, 0, z); return g; };
+  const geo = kind === 'kelp' ? merge([blade(4.6, 0.7, 0, 0, 0, '#5fae8e', '#b5e2c4'), blade(3.8, 0.6, 0.3, 0.2, 1.2, '#6bb895', '#c1e8cc'), blade(3.0, 0.55, -0.3, 0.1, 2.4, '#5fae8e', '#aee0c0'), blade(4.2, 0.65, 0.1, -0.3, 3.6, '#6bb895', '#bfe8cb')])
     : kind === 'coral' ? merge([paint(new THREE.SphereGeometry(1.2, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), W), paint(new THREE.SphereGeometry(0.7, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(1.0, 0, 0.3), W), paint(new THREE.ConeGeometry(0.3, 1.8, 6).toNonIndexed().translate(-0.9, 0.9, 0.2), W)])
     : merge([paint(new THREE.CylinderGeometry(0.05, 0.08, 1.4, 5).toNonIndexed().translate(0, 0.7, 0), C.kelp), paint(new THREE.SphereGeometry(0.55, 8, 6).toNonIndexed().scale(1, 0.4, 1).translate(0, 1.45, 0), W), paint(new THREE.SphereGeometry(0.2, 6, 5).toNonIndexed().translate(0, 1.6, 0), C.lamp)]);
-  const im = new THREE.InstancedMesh(geo, lambert('sea-' + kind), count); const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
+  const im = new THREE.InstancedMesh(geo, kind === 'kelp' ? lambert('sea-kelp2', { side: THREE.DoubleSide }) : lambert('sea-' + kind), count); const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
   const per = kind === 'kelp' ? 4 : kind === 'coral' ? 3 : 5; const centres: { x: number; z: number }[] = [];
-  while (centres.length < Math.ceil(count / per) && guard++ < count * 60) { const ang = r() * Math.PI * 2, rad = r() < 0.5 ? 24 + r() * 32 : 24 + r() * 115, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 3)) continue; if (Math.abs(x) < 8 && z > 8) continue; centres.push({ x, z }); }
+  while (centres.length < Math.ceil(count / per) && guard++ < count * 80) {
+    let x: number, z: number;
+    if (r() < 0.6) { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 14 + r() * (len - 24), off = (r() < 0.5 ? -1 : 1) * (5 + r() * 7); x = dx * d - dz * off; z = dz * d + dx * off; } // along the paths
+    else { const ang = r() * Math.PI * 2, rad = 10 + r() * 120; x = Math.cos(ang) * rad; z = Math.sin(ang) * rad; }
+    if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 9 : 5.5))) continue; if (Math.abs(x) < 6 && z > 8) continue; if (pathDist(x, z).lateral < 4.2) continue; centres.push({ x, z });
+  }
   guard = 0;
   while (k < count && guard++ < count * 40 && centres.length) {
-    const c0 = centres[Math.floor(r() * centres.length)], x = c0.x + (r() - 0.5) * 5, z = c0.z + (r() - 0.5) * 5; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 1)) continue;
+    const c0 = centres[Math.floor(r() * centres.length)], x = c0.x + (r() - 0.5) * 5, z = c0.z + (r() - 0.5) * 5; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 8 : 5))) continue; if (pathDist(x, z).lateral < 3.6) continue;
     const sc = (kind === 'flower' ? 0.9 : 0.7) + r() * 0.9; e.set(kind === 'kelp' ? (r() - 0.5) * 0.3 : 0, r() * 6.28, kind === 'kelp' ? (r() - 0.5) * 0.3 : 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k, m);
     if (kind !== 'kelp') im.setColorAt(k, (kind === 'coral' ? CORALS : FLOWERS)[Math.floor(r() * (kind === 'coral' ? CORALS.length : FLOWERS.length))]); k++;
   }
@@ -117,16 +163,15 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const tier = o.tier ?? neptuneTier(); const S = neptuneSettings(tier); const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9dcec');
   const fog = new THREE.Fog('#a8d9e8', 55, 300); scene.fog = fog;
   scene.add(new THREE.HemisphereLight('#f2fcff', '#f0dfc8', 1.15)); scene.add(new THREE.AmbientLight('#f3fbf8', 0.55)); const sun = new THREE.DirectionalLight('#fffbe8', 1.3); sun.position.set(-30, 80, 40); scene.add(sun);
-  const sky = skyDome(); scene.add(sky); const ground = groundMesh(S.groundStep, 170); scene.add(ground);
+  const sky = skyDome(); scene.add(sky); const wall = waterWall(); scene.add(wall); const paths = pathsMesh(); scene.add(paths); const ground = groundMesh(S.groundStep, 170); scene.add(ground);
   const oshi = buildOshi(); const oi = new THREE.Mesh(oshi.inner, lambert('sea-oshi')); oi.name = 'oshiBubbles'; scene.add(oi); const os = new THREE.Mesh(oshi.shell, shellMat('sea-oshi-shell')); os.name = 'oshiShells'; os.renderOrder = 2; scene.add(os);
   const kelp = scatter(S.kelp, 'kelp', 7); if (kelp) scene.add(kelp); const coral = scatter(S.coral, 'coral', 11); if (coral) scene.add(coral); const flowers = scatter(Math.round(S.coral * 1.3), 'flower', 19); if (flowers) scene.add(flowers);
-  // flat translucent light bands from the surface (painted look, no glow): six tall thin quads far behind, they follow the camera
-  const rays = new THREE.Group(); rays.name = 'rays'; for (let i = 0; i < 6; i++) { const g = new THREE.PlaneGeometry(14 + (i % 3) * 6, 240); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#f4fdf8', transparent: true, opacity: 0.09 + (i % 2) * 0.03, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.position.set((i - 2.5) * 55, 110, -420); m.rotation.z = 0.32; m.renderOrder = -5; rays.add(m); } scene.add(rays);
+
   const my = buildBubble(o.stage); const bi = new THREE.Mesh(my.inner, lambert('sea-my')); bi.name = 'myBubble'; const bs = new THREE.Mesh(my.shell, shellMat('sea-my-shell')); bs.name = 'myBubbleShell'; bs.renderOrder = 2;
   const y0 = groundHeight(MY_SITE.cx, MY_SITE.cz); bi.position.set(MY_SITE.cx, y0, MY_SITE.cz); bs.position.copy(bi.position); scene.add(bi); scene.add(bs);
   // ---- the Tripo GLBs (public/neptune/*.glb) when they exist: My Bubble's whole tower from stage GLB_FROM.bubble, each oshi building in its place (the genre -> building table OSHI_BUILDING); the procedural stand-ins stay for whatever did not load
   let towerGlb: THREE.Mesh | null = null; const oshiDone = new Set<string>(); const glbInfo = { bubble: false, oshi: 0 }; const disposers: (() => void)[] = []; const glbSkins = new Map<string, THREE.BufferGeometry[]>(); let glbRebuild: ((fx: number, fz: number) => void) | null = null; const G0 = { fx: 0, fz: 40 };
-  const syncBubble = () => { const on = !!towerGlb && w.stage >= GLB_FROM.bubble; if (towerGlb) towerGlb.visible = on; bi.visible = !on; };
+  const syncBubble = () => { const on = !!towerGlb && w.stage >= GLB_FROM.bubble; if (towerGlb) towerGlb.visible = on; bi.visible = !on; bs.visible = !on; };
   if (glbOn() && typeof window !== 'undefined') {
     void loadNeptuneGlb('bubble').then((g) => { if (!g) return; towerGlb = new THREE.Mesh(g.geometry, bend(glbMaterial(g.map), 'sea-glb')); towerGlb.name = 'myBubbleGlb'; towerGlb.position.copy(bi.position); scene.add(towerGlb); glbInfo.bubble = true; syncBubble(); });
     // the 8 oshi models: one atlas texture + two merged meshes (near = full detail, far = simplified), see glb.ts; skins (translucent pearly spheres) replace the stand-in shell of every building that loaded
@@ -153,25 +198,21 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       });
     }
   }
-  const capG = new THREE.SphereGeometry(0.7, 12, 8); const capM = bend(new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 'sea-cap'); const caps = new THREE.InstancedMesh(capG, capM, Math.max(1, S.capsules)); caps.count = 0; caps.frustumCulled = false; caps.name = 'capsules'; caps.renderOrder = 2; scene.add(caps);
-  const cartG = new THREE.BoxGeometry(0.5, 0.62, 0.16); const carts = new THREE.InstancedMesh(cartG, bend(new THREE.MeshLambertMaterial(), 'sea-cart'), Math.max(1, S.capsules)); carts.count = 0; carts.frustumCulled = false; carts.name = 'cartridges'; scene.add(carts);
+  const posts = postsMesh(S.capsules); scene.add(posts); const cellOf = (g: string) => Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g)) % 8;
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
   const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
   const w: NeptuneWorld = {
     scene, fog, stage: o.stage, tier,
     setFloating(items) {
-      const n = Math.min(items.length, S.capsules); caps.count = n; carts.count = n;
-      for (let i = 0; i < n; i++) {
-        const f = items[i]; const s = f.game.mine ? 1.3 : 1; fe.set(0, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); fm.compose(new THREE.Vector3(f.x, f.y + groundHeight(f.x, f.z), f.z), fq, new THREE.Vector3(s, s, s)); caps.setMatrixAt(i, fm);
-        fc.set(NEPTUNE_GENRES.find((g) => g.id === f.game.genre)?.hex ?? '#ffffff'); caps.setColorAt(i, fc.clone().lerp(new THREE.Color('#ffffff'), 0.4)); carts.setMatrixAt(i, fm); carts.setColorAt(i, fc);
-      }
-      caps.instanceMatrix.needsUpdate = true; carts.instanceMatrix.needsUpdate = true; if (caps.instanceColor) caps.instanceColor.needsUpdate = true; if (carts.instanceColor) carts.instanceColor.needsUpdate = true;
+      const n = Math.min(items.length, S.capsules); posts.count = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
+      for (let i = 0; i < n; i++) { const f = items[i]; const k = f.game.mine ? 1.3 : 1; fm.compose(new THREE.Vector3(f.x, f.y + groundHeight(f.x, f.z), f.z), fq.identity(), new THREE.Vector3(k, k, k)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game.genre)); }
+      posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },
     glb: () => ({ ...glbInfo }),
     update(t, camera, reduced, focus) {
-      sky.position.copy(camera.position); rays.position.set(camera.position.x, 0, camera.position.z); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
+      sky.position.copy(camera.position); wall.position.x = camera.position.x; wall.position.z = camera.position.z; const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
       for (let i = 0; i < S.snow; i++) { particleAt(i + 1000, t, cx, cz, 'snow', reduced, p); snow.arr[i * 3] = p[0]; snow.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); snow.arr[i * 3 + 2] = p[2]; }
       G0.fx = focus.x; G0.fz = focus.z; glbRebuild?.(focus.x, focus.z);
