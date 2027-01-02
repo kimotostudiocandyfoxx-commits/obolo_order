@@ -39,7 +39,7 @@ export type RegistryEntry = {
   /** how Bluena + Bati follow (lib/follower): the shared DOM layer, a 3D object inside an own scene, or not yet */
   followers: { mode: 'dom' | 'scene3d' | 'none'; scene: FollowerScene | null };
   /** the vehicle form of lib/rider (RideForm), null = none yet */
-  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | 'penguin' | null;
+  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | 'penguin' | 'whale' | null;
   /** the 3D scene reports gl_ok / failures (lib/gl/report.ts reportGlOk) */
   glReport: boolean;
 };
@@ -88,12 +88,12 @@ export const REGISTRY = {
   mars: { available: false, scene: 'none', ...closed },
   uranus: { available: false, scene: 'none', ...closed },
   neptune: {
-    // NEPTUNE-DESIGN-V2: My Bubble (the player's own enterable soap-bubble house on the sea floor), 8 oshi bubbles, a sea-going Bati (form not picked yet: ride null), games as the content. Own lab scene first (components/neptune, /lab/neptune), closed everywhere:
+    // NEPTUNE-DESIGN-V2: My Bubble (the player's own enterable soap-bubble house on the sea floor), 8 oshi bubbles, the WHALE Bati (ride 'whale', owner 2027-01-02), games as the content. Own lab scene first (components/neptune, /lab/neptune), closed everywhere:
     // not available, server closed (no NEPTUNE_ENABLED yet), area off, no sky entry, no rocket.
     available: false, scene: 'neptune', server: 'closed', coreProvider: false,
     entry: { route: '/neptune', area: 'neptuneBubble' }, sky: null,
     rocket: { destination: 'never', landing: false, departure: false },
-    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: null, glReport: true,
+    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: 'whale', glReport: true,
   },
 } as const satisfies Record<string, RegistryEntry>;
 

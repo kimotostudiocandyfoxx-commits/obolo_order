@@ -41,7 +41,11 @@ export const START = { x: 0, z: 40, heading: Math.PI } as const;
 export const RIDER_H = 2.2;
 
 /** My Bubble: footprint and door (local units, entrance toward +z) */
-export const BUBBLE = { halfW: 3.6, door: { x: 0, z: 3.6 }, doorStand: { x: 0, z: 6.4 }, tap: 2.4, height: 8.5 } as const;
+export const BUBBLE = { halfW: 3.9, door: { x: 0, z: 3.6 }, doorStand: { x: 0, z: 6.4 }, tap: 2.4, height: 10.7 } as const;
+/** My Bubble = the STACKED BUBBLE TOWER (owner 2027-01-02, sheet neptB2 top-middle): three joined bubble rooms that appear one by one (stage 1 the lower room, 4 the middle room, 6 the top room), a spiral stair up the right side (from stage 5). Centres / radii in bubble-local units (y from the sand); the GLB carries the solid parts, these spheres are the translucent skins in both cases */
+export const ROOMS: readonly { piece: GrowthPiece; x: number; y: number; z: number; r: number }[] = [
+  { piece: 'body', x: 0, y: 3.1, z: 0, r: 2.6 }, { piece: 'upper', x: 1.9, y: 6.4, z: -0.6, r: 2.0 }, { piece: 'annex', x: -0.9, y: 9.0, z: -0.8, r: 1.7 },
+];
 /** an oshi bubble: a small bubble plus a coral bench; the Bati docks at the bench spot */
 export const NOOK = { bench: { x: 0, z: 3.8 }, tap: 2.4, games: 8 } as const;
 

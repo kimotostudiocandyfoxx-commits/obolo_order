@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bend, BEND } from '@/components/meadow/look';
-import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
+import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, ROOMS, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
+import { GLB_FROM, OSHI_BUILDING, glbMaterial, glbOn, loadNeptuneGlb } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import type { Floating } from '@/lib/neptune/around';
 import { particleAt } from '@/lib/neptune/sea';
@@ -15,10 +16,10 @@ import type { QualityTier } from '@/lib/perf/qualityTier';
  * No glow, no post-process, no textures except two tiny canvas dots.
  */
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const C = { sand: new THREE.Color('#f1e5cc'), shade: new THREE.Color('#b7cbe0'), mint: new THREE.Color('#cdeee4'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), cream: new THREE.Color('#fbf5ea'), flag: new THREE.Color('#f09ab4'), shell: new THREE.Color('#f6dcd8'), coral: new THREE.Color('#f2a08f'), kelp: new THREE.Color('#7fc9b0'), screen: new THREE.Color('#9fd8f0') };
+const C = { floor: new THREE.Color('#f4ece0'), sand: new THREE.Color('#f1e5cc'), shade: new THREE.Color('#b7cbe0'), mint: new THREE.Color('#cdeee4'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), cream: new THREE.Color('#fbf5ea'), flag: new THREE.Color('#f09ab4'), shell: new THREE.Color('#f6dcd8'), coral: new THREE.Color('#f2a08f'), kelp: new THREE.Color('#7fc9b0'), screen: new THREE.Color('#9fd8f0') };
 const CART = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type NeptuneWorld = { setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus: { x: number; z: number }): void; tris(): number; dispose(): void };
+export type NeptuneWorld = { glb(): { bubble: boolean; oshi: number }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus: { x: number; z: number }): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 function box(w: number, h: number, d: number, x: number, y: number, z: number, c: THREE.Color, yaw = 0): THREE.BufferGeometry { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(0, h / 2, 0); g.rotateY(yaw); g.translate(x, y, z); return paint(g, c); }
@@ -28,29 +29,35 @@ const merge = (parts: THREE.BufferGeometry[]): THREE.BufferGeometry => { const g
 const lambert = (key: string, o: THREE.MeshLambertMaterialParameters = {}) => bend(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), key);
 const shellMat = (key: string) => lambert(key, { transparent: true, opacity: 0.32, depthWrite: false });
 
-/** My Bubble at a stage: { inner: solid things (sand mound, shell base, door, steps, shelves of cartridges, arcade cabinet, lamps, balcony, posts, flag), shell: the translucent soap-bubble spheres } */
+/** My Bubble at a stage, the STACKED BUBBLE TOWER: { inner: solid things (sand mound, shell base, door, steps, spiral stair, shelves of cartridges and an arcade cabinet inside each room, lamps, posts, flag), shell: the translucent pearly skins, one sphere per room that exists } */
 export function buildBubble(stage: number): { inner: THREE.BufferGeometry; shell: THREE.BufferGeometry } {
   const has = (p: GrowthPiece) => PIECES_AT[Math.max(0, Math.min(8, stage))].includes(p); const I: THREE.BufferGeometry[] = [], S: THREE.BufferGeometry[] = [];
-  const mound = new THREE.SphereGeometry(2.6, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); mound.scale(1.3, 0.22, 1.3); I.push(paint(mound, C.sand));
+  const mound = new THREE.SphereGeometry(2.6, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); mound.scale(1.4, 0.22, 1.4); I.push(paint(mound, C.sand));
   const shellTint = new THREE.Color('#d8f0ee');
   if (!has('body')) { S.push(paint(new THREE.SphereGeometry(0.8, 14, 10).toNonIndexed().translate(0, 0.9, 0), shellTint)); I.push(ball(0.22, 0, 0.55, 0, C.lamp, 8)); return { inner: merge(I), shell: merge(S) }; }
-  const upper = has('upper'); const r = upper ? 3.6 : 2.5; const base = upper ? 0.7 : 0.35; const cy = base + r * 0.92;
-  if (upper) { const sb = new THREE.CylinderGeometry(r * 0.95, r * 1.1, base, 16).toNonIndexed(); sb.translate(0, base / 2, 0); I.push(paint(sb, C.shell)); }
-  S.push(paint(new THREE.SphereGeometry(r, 20, 14).toNonIndexed().translate(0, cy, 0), shellTint));
-  // inside, seen through the film: a ring of cartridge shelves and a little arcade cabinet
-  const shelves = upper ? 16 : 8; for (let i = 0; i < shelves; i++) { const a = (i / shelves) * Math.PI * 2 + 0.3, rr = r * 0.62; if (Math.abs(Math.sin(a)) < 0.15 && Math.cos(a) > 0) continue; I.push(box(0.5, 0.7, 0.3, Math.sin(a) * rr, cy - r * 0.35 + (i % 2) * 0.85, Math.cos(a) * rr, CART[i % CART.length], a)); }
-  I.push(box(0.9, 1.5, 0.8, 0, base, -r * 0.45, new THREE.Color('#a8a0d8'))); I.push(box(0.62, 0.5, 0.05, 0, base + 0.75, -r * 0.45 + 0.42, C.screen));
-  if (has('door')) { const dz = r * 0.8; I.push(box(1.3, 1.9, 0.3, 0, base, dz, C.wood)); I.push(cyl(0.65, 0.3, 0, base + 1.9, dz + 0.02, C.wood, Math.PI / 2)); for (let s = 0; s < 2; s++) I.push(box(2.6 - s * 0.4, 0.25, 1.0, 0, base - 0.3 + s * 0.22, dz + 0.9 - s * 0.55, C.cream)); }
-  if (has('windows')) for (const [a, h] of [[-0.9, 0.55], [0.75, 0.75], [2.3, 0.6]] as const) I.push(cyl(0.34, 0.2, Math.sin(a) * r * 0.93, cy + r * h * 0.5, Math.cos(a) * r * 0.93, C.lamp, Math.PI / 2 - a * 0));
-  if (has('balcony')) { const by = base + 1.4, R = r * 0.9; for (let i = 0; i < 12; i++) { const a = -1.1 + (i / 11) * 2.2; I.push(box(0.14, 0.5, 0.14, Math.sin(a) * R, by, Math.cos(a) * R, C.wood)); } I.push(box(3.4, 0.1, 0.12, 0, by + 0.5, R * 0.95, C.wood)); }
-  if (has('annex')) { S.push(paint(new THREE.SphereGeometry(1.4, 14, 10).toNonIndexed().translate(-r - 1.2, 1.5, 0.8), shellTint)); I.push(box(0.5, 0.8, 0.08, -r - 1.2, 0.2, 2.1, C.wood)); I.push(ball(0.3, -r - 1.2, 1.2, 0.8, C.lamp, 8)); }
-  if (has('lanterns')) for (const [lx, lz] of [[-3.4, 4.8], [3.4, 4.8], [-3.6, -3.4], [3.6, -3.4]] as const) { I.push(box(0.16, 1.7, 0.16, lx, 0, lz, C.wood)); I.push(ball(0.3, lx, 1.95, lz, C.lamp, 8)); I.push(box(0.14, 1.2, 0.05, lx + 0.4, 0.6, lz, C.flag)); }
-  if (has('crown')) { const top = cy + r; I.push(box(0.1, 1.6, 0.1, 0, top - 0.2, 0, C.wood)); I.push(box(1.2, 0.7, 0.05, 0.65, top + 0.7, 0, C.flag)); I.push(ball(0.34, 0, top + 1.5, 0, C.lamp, 8)); }
+  const base = new THREE.CylinderGeometry(2.3, 2.6, 0.4, 16).toNonIndexed(); base.translate(0, 0.2, 0); I.push(paint(base, C.shell));
+  let n = 0;
+  for (const rm of ROOMS) {
+    if (!has(rm.piece)) continue;
+    S.push(paint(new THREE.SphereGeometry(rm.r, 20, 14).toNonIndexed().translate(rm.x, rm.y, rm.z), shellTint));
+    I.push(cyl(rm.r * 0.72, 0.16, rm.x, rm.y - rm.r * 0.55, rm.z, C.floor, 0, 16)); // the round floor plate of the room
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + n; const rr = rm.r * 0.55; if (Math.cos(a) > 0.75 && rm === ROOMS[0]) continue; I.push(box(0.4, 0.55, 0.26, rm.x + Math.sin(a) * rr, rm.y - rm.r * 0.5 + (i % 2) * 0.7, rm.z + Math.cos(a) * rr, CART[(i + n) % CART.length], a)); }
+    I.push(box(0.7, 1.2, 0.6, rm.x, rm.y - rm.r * 0.5, rm.z - rm.r * 0.4, new THREE.Color('#a8a0d8'))); I.push(box(0.46, 0.4, 0.05, rm.x, rm.y - rm.r * 0.5 + 0.6, rm.z - rm.r * 0.4 + 0.32, C.screen)); n += 2;
+  }
+  const A = ROOMS[0];
+  if (has('door')) { const dz = A.r * 0.78; I.push(box(1.3, 1.9, 0.3, 0, 0.4, dz, C.wood)); I.push(cyl(0.65, 0.3, 0, 2.3, dz + 0.02, C.wood, Math.PI / 2)); for (let s = 0; s < 2; s++) I.push(box(2.6 - s * 0.4, 0.25, 1.0, 0, 0.1 + s * 0.22, dz + 0.9 - s * 0.55, C.cream)); I.push(box(0.14, 1.5, 0.14, 1.5, 0.4, dz + 0.4, C.wood)); I.push(ball(0.22, 1.5, 2.1, dz + 0.4, C.lamp, 8)); }
+  if (has('windows')) for (const rm of ROOMS) if (has(rm.piece)) I.push(cyl(0.3, 0.2, rm.x + Math.sin(0.9 + rm.x) * rm.r * 0.92, rm.y + rm.r * 0.25, rm.z + Math.cos(0.9 + rm.x) * rm.r * 0.92, C.lamp, Math.PI / 2));
+  if (has('balcony')) { // the spiral stair up the right side to the middle room
+    const B = ROOMS[1]; for (let i = 0; i < 13; i++) { const f = i / 12, a = 0.15 + f * 1.5, R = 3.1 + f * 0.3; I.push(box(1.0, 0.16, 0.6, Math.sin(a) * R, 0.2 + f * (B.y - B.r * 0.5), Math.cos(a) * R, C.cream, a)); if (i % 3 === 0) I.push(box(0.1, 0.8, 0.1, Math.sin(a) * (R + 0.55), 0.4 + f * (B.y - B.r * 0.5), Math.cos(a) * (R + 0.55), C.lamp)); }
+  }
+  if (has('lanterns')) for (const [lx, lz] of [[-3.4, 3.8], [3.6, 3.4], [-3.8, -2.4], [4.0, -2.6]] as const) { I.push(box(0.16, 1.7, 0.16, lx, 0, lz, C.wood)); I.push(ball(0.3, lx, 1.95, lz, C.lamp, 8)); I.push(box(0.14, 1.2, 0.05, lx + 0.4, 0.6, lz, C.flag)); }
+  if (has('crown')) { const T = ROOMS[2], top = T.y + T.r; I.push(box(0.1, 1.4, 0.1, T.x, top - 0.1, T.z, C.wood)); I.push(box(1.1, 0.6, 0.05, T.x + 0.6, top + 0.8, T.z, C.flag)); I.push(ball(0.3, T.x, top + 1.5, T.z, C.lamp, 8)); }
   return { inner: merge(I), shell: merge(S) };
 }
 /** the 8 oshi bubbles: a small bubble in the genre colour, a round door, a lamp, a coral bench and a few cartridges / a hint of the genre inside. inner + shell, each ONE merged geometry */
 export function buildOshi(sites: readonly Site[] = OSHI_SITES): { inner: THREE.BufferGeometry; shell: THREE.BufferGeometry } {
   const I: THREE.BufferGeometry[] = [], S: THREE.BufferGeometry[] = [];
+  if (!sites.length) { const z = () => new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3)); return { inner: z(), shell: z() }; }
   for (const s of sites) {
     const col = new THREE.Color(NEPTUNE_GENRES.find((g) => g.id === s.genre)!.hex); const y0 = groundHeight(s.cx, s.cz); const at = (g: THREE.BufferGeometry) => { g.translate(s.cx, y0, s.cz); I.push(g); };
     const tint = col.clone().lerp(new THREE.Color('#ffffff'), 0.55); const sh = paint(new THREE.SphereGeometry(2.2, 16, 12).toNonIndexed().translate(0, 2.3, 0), tint); sh.translate(s.cx, y0, s.cz); S.push(sh);
@@ -99,6 +106,18 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const kelp = scatter(S.kelp, 'kelp', 7); if (kelp) scene.add(kelp); const coral = scatter(S.coral, 'coral', 11); if (coral) scene.add(coral);
   const my = buildBubble(o.stage); const bi = new THREE.Mesh(my.inner, lambert('sea-my')); bi.name = 'myBubble'; const bs = new THREE.Mesh(my.shell, shellMat('sea-my-shell')); bs.name = 'myBubbleShell'; bs.renderOrder = 2;
   const y0 = groundHeight(MY_SITE.cx, MY_SITE.cz); bi.position.set(MY_SITE.cx, y0, MY_SITE.cz); bs.position.copy(bi.position); scene.add(bi); scene.add(bs);
+  // ---- the Tripo GLBs (public/neptune/*.glb) when they exist: My Bubble's whole tower from stage GLB_FROM.bubble, each oshi building in its place (the genre -> building table OSHI_BUILDING); the procedural stand-ins stay for whatever did not load
+  let towerGlb: THREE.Mesh | null = null; const oshiDone = new Set<string>(); const glbInfo = { bubble: false, oshi: 0 }; const disposers: (() => void)[] = [];
+  const syncBubble = () => { const on = !!towerGlb && w.stage >= GLB_FROM.bubble; if (towerGlb) towerGlb.visible = on; bi.visible = !on; };
+  if (glbOn() && typeof window !== 'undefined') {
+    void loadNeptuneGlb('bubble').then((g) => { if (!g) return; towerGlb = new THREE.Mesh(g.geometry, bend(glbMaterial(g.map), 'sea-glb')); towerGlb.name = 'myBubbleGlb'; towerGlb.position.copy(bi.position); scene.add(towerGlb); glbInfo.bubble = true; syncBubble(); });
+    for (const s of OSHI_SITES) {
+      const b = OSHI_BUILDING[s.genre!]; void loadNeptuneGlb(b.kind).then((g) => {
+        if (!g) return; const m = new THREE.Mesh(g.geometry, bend(glbMaterial(g.map), 'sea-glb')); m.name = b.kind + 'Glb'; m.position.set(s.cx, groundHeight(s.cx, s.cz), s.cz); m.rotation.y = Math.atan2(-s.cx, -s.cz); scene.add(m); disposers.push(() => m.geometry.dispose());
+        oshiDone.add(s.id); glbInfo.oshi = oshiDone.size; const rest = buildOshi(OSHI_SITES.filter((x) => !oshiDone.has(x.id))); oi.geometry.dispose(); oi.geometry = rest.inner;
+      });
+    }
+  }
   // game capsules: pearl shells (translucent, tinted by genre) holding a small cartridge; my own flying games are a little bigger
   const capG = new THREE.SphereGeometry(0.7, 12, 8); const capM = bend(new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 'sea-cap'); const caps = new THREE.InstancedMesh(capG, capM, Math.max(1, S.capsules)); caps.count = 0; caps.frustumCulled = false; caps.name = 'capsules'; caps.renderOrder = 2; scene.add(caps);
   const cartG = new THREE.BoxGeometry(0.5, 0.62, 0.16); const carts = new THREE.InstancedMesh(cartG, bend(new THREE.MeshLambertMaterial(), 'sea-cart'), Math.max(1, S.capsules)); carts.count = 0; carts.frustumCulled = false; carts.name = 'cartridges'; scene.add(carts);
@@ -115,7 +134,8 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       }
       caps.instanceMatrix.needsUpdate = true; carts.instanceMatrix.needsUpdate = true; if (caps.instanceColor) caps.instanceColor.needsUpdate = true; if (carts.instanceColor) carts.instanceColor.needsUpdate = true;
     },
-    setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; },
+    setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },
+    glb: () => ({ ...glbInfo }),
     update(t, camera, reduced, focus) {
       sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
@@ -125,8 +145,8 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       const br = reduced ? 1 : 1 + Math.sin(t * 1.1) * 0.012; bs.scale.set(br, 1 / br, br); os.scale.set(1, 1, 1); void focus;
     },
     tris() { let n = 0; scene.traverse((m) => { const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g && (m as THREE.Mesh).isMesh) { const c = (g.index ? g.index.count : g.attributes.position.count) / 3; n += m instanceof THREE.InstancedMesh ? c * m.count : c; } }); return Math.round(n); },
-    dispose() { bub.tex.dispose(); snow.tex.dispose(); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); },
+    dispose() { disposers.forEach((d) => d()); bub.tex.dispose(); snow.tex.dispose(); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); },
   };
-  void GLOBE; void BUBBLE;
+  void GLOBE; void BUBBLE; void ROOMS;
   return w;
 }
