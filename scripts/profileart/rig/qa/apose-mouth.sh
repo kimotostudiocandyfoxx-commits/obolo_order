@@ -4,7 +4,7 @@ set -e
 A=${1:?}; W=${2:?}; O=${3:?}; H=$(cd "$(dirname "$0")" && pwd); R=$H/..; PORT=${PORT:-8988}; S=$W/stage
 node $R/serve.mjs $PORT $S/root $S/harness >/dev/null 2>&1 & SP=$!; trap "kill $SP" EXIT; sleep 1
 node $H/stagecmp.mjs $S/mouth.json $A mouth; node $H/stagecmp.mjs $S/looks.json $A looks
-for f in off on; do q=""; [ $f = on ] && q="&animalnext=1"; STAGE_QS="$q" node $H/stageshots.mjs $S/mouth-$f $S/mouth.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; STAGE_QS="$q" node $H/stageshots.mjs $S/looks-$f $S/looks.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; done
+for f in off on; do q="&animalnext=0"; [ $f = on ] && q="&animalnext=1"; STAGE_QS="$q" node $H/stageshots.mjs $S/mouth-$f $S/mouth.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; STAGE_QS="$q" node $H/stageshots.mjs $S/looks-$f $S/looks.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; done
 node -e "
 const sharp=require('/tmp/claude-0/m3d-tools/node_modules/sharp');
 (async()=>{const comp=[];const W=360,Hh=270;const tiles=[['mouth-%d','mouth'],];let x=0,y=0;

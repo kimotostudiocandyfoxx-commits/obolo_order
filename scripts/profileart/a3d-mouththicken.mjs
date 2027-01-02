@@ -1,0 +1,13 @@
+// Make the baked omega of a new (A-pose) body as bold as the old heads' without redrawing it: in the mouth window the INK coverage (darkness vs the bare muzzle) is dilated by ~1 texel (4-neighbourhood, max) and the ink colour is blended in.
+//   node scripts/profileart/a3d-mouththicken.mjs <in.glb> <out.glb> <animal in public/chat3d/mouth-next.json>      env: M3D_TOOLS, MOUTH_GAIN (default 1.0)
+import { createRequire } from 'node:module'; import { join } from 'node:path'; import { readFileSync } from 'node:fs'; import { buildAtlas } from './a3d-atlas.mjs'; import { readGlb, writeGlb } from './rig/glb.mjs';
+const sharp = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'))('sharp'); const [inp, outp, an] = process.argv.slice(2);
+const cal = JSON.parse(readFileSync(new URL('../../apps/web/public/chat3d/mouth-next.json', import.meta.url), 'utf8'))[an]; const A = await buildAtlas(inp); const W = A.W; const [cx, cy] = cal.centre, hw = cal.hw;
+const rgb = Buffer.from(A.TD); const luma = (o) => 0.3 * rgb[o * 3] + 0.59 * rgb[o * 3 + 1] + 0.11 * rgb[o * 3 + 2];
+const win = []; const ring = []; for (let o = 0; o < W * W; o++) { if (!A.cover[o] || A.NRM[o * 3 + 2] < 0.15) continue; const dx = (A.POS[o * 3] - cx) / hw, dy = (A.POS[o * 3 + 1] - cy) / hw; if (Math.abs(dx) < 1.8 && Math.abs(dy) < 1.4) win.push(o); else if (Math.abs(dx) < 3 && Math.abs(dy) < 2.6) ring.push(luma(o)); }
+ring.sort((a, b) => a - b); const skinL = ring[Math.floor(ring.length * 0.7)] ?? 220; const inkL = 0.3 * cal.ink[0] + 0.59 * cal.ink[1] + 0.11 * cal.ink[2]; const G = +(process.env.MOUTH_GAIN ?? 1);
+const cov = new Float32Array(W * W); for (const o of win) cov[o] = Math.max(0, Math.min(1, ((skinL - luma(o)) / Math.max(30, skinL - inkL)) * 1.15)); // 0 = bare muzzle, 1 = full ink (the glasses rims / pupils are outside the window: the window is the mouth only)
+const out = new Float32Array(W * W); for (const o of win) { let m = cov[o]; for (const q of [o - 1, o + 1, o - W, o + W]) if (A.cover[q]) m = Math.max(m, cov[q] * 0.95); out[o] = Math.min(1, m * G); }
+let n = 0; for (const o of win) { const a = out[o]; if (a <= cov[o] + 0.02) continue; n++; for (let k = 0; k < 3; k++) rgb[o * 3 + k] = Math.round(rgb[o * 3 + k] * (1 - a) + cal.ink[k] * a); }
+const m = readGlb(inp); const jpg = await sharp(rgb, { raw: { width: W, height: A.H, channels: 3 } }).jpeg({ quality: 92, mozjpeg: true }).toBuffer(); writeGlb(outp, { position: m.position, normal: m.normal, uv: m.uv, index: m.index, image: jpg, imageMime: 'image/jpeg', material: m.material }, null);
+console.log('mouth thickened', an, 'texels changed', n, 'skinL', Math.round(skinL));

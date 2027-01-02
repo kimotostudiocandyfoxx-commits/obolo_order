@@ -8,7 +8,7 @@ RIG_ZOD=$H/zod-stub.mjs $R/build-harness.sh $R/harness/stage.tsx $S/harness >/de
 node $R/serve.mjs $PORT $S/root $S/harness >/dev/null 2>&1 & SP=$!
 trap "kill $SP" EXIT; sleep 1
 node $H/stagecmp.mjs $S/poses.json $A poses; node $H/stagecmp.mjs $S/recol.json $A recolour
-for k in poses recol; do for f in off on; do q=""; [ $f = on ] && q="&animalnext=1"; STAGE_QS="$q" node $H/stageshots.mjs $S/$k-$f $S/$k.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; done; done
+for k in poses recol; do for f in off on; do q="&animalnext=0"; [ $f = on ] && q="&animalnext=1"; STAGE_QS="$q" node $H/stageshots.mjs $S/$k-$f $S/$k.json 390 844 3 $PORT 2>&1 | grep -v "Failed to load" | tail -0; done; done
 node $H/stagecmp-sheet.mjs $O/$A-stage-poses.jpg $S/poses-off $S/poses-on poses 5 5 330
 node -e "
 const sharp=require('/tmp/claude-0/m3d-tools/node_modules/sharp');const fs=require('fs');
