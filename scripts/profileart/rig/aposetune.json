@@ -54,5 +54,19 @@
   "radii": {
    "arm": 0.08
   }
+ },
+ "wolfT": {
+  "armCoreR": 0.09,
+  "nearA": 0.06,
+  "nearB": 0.08,
+  "radii": {
+   "arm": 0.12
+  }
+ },
+ "wolfA": {
+  "capHi": 0.2,
+  "nearA": 0.09,
+  "nearB": 0.13,
+  "armCoreR": 0.14
  }
 }
