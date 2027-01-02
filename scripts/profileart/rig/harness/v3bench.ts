@@ -10,7 +10,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') 
 (async () => {
   const a = await loadAnimal3d(animal); await a.setStyle((q.get('color') ?? 'sakura') as never, (q.get('baked') ?? 'normal') as never); scene.add(a.root); a.update?.(0.016);
   let info: Record<string, number> = {}; let f: ReturnType<typeof attachFaceV3> | null = null;
-  if (q.get('v3') !== '0') { f = attachFaceV3(a, animal, { bench: q.get('bench') !== '0', look, glasses: q.get('glasses') !== '0', marks: q.get('marks') !== '0' }); info = f.info; a.update?.(0.016); }
+  if (q.get('v3') !== '0') { f = attachFaceV3(a, animal, { bench: q.get('bench') !== '0', look, glasses: q.get('glasses') !== '0', marks: q.get('marks') !== '0' }); info = f.info; await f.ready; a.update?.(0.016); }
   scene.updateMatrixWorld(true); const S = FACE_TABLE[animal as keyof typeof FACE_TABLE].art; const ppu = S.pxPerUnit; const cy = (S.feetY - H / 2) / ppu; // model y at the image centre (art feet row -> y 0)
   let cam: THREE.Camera;
   if (view === 'q34') { const pc = new THREE.PerspectiveCamera(q.get('zoom') === 'head' ? 14 : 30, W / H, 0.05, 50); const d = q.get('zoom') === 'head' ? 4.2 : 3.4; const yaw = 35 * Math.PI / 180; const cyy = q.get('zoom') === 'head' ? info.eyeY - 0.02 : 0.5; pc.position.set(Math.sin(yaw) * d, cyy + 0.08, Math.cos(yaw) * d); pc.lookAt(0, cyy, 0); cam = pc; }

@@ -5,8 +5,12 @@ import type { AvatarModel } from '@/lib/avatar/load';
 import { FACE_TABLE, type FaceSpec } from './animalFace';
 
 export type V3Look = 'normal' | 'bold' | 'soft';
-export type V3Opts = { /** test bench only: a flat clean fur / skin fill drawn under the marks to hide the face baked into the current body texture */ bench?: boolean; look?: V3Look; tint?: string; glasses?: boolean; marks?: boolean };
-export type V3Face = { group: THREE.Group; hw: number; eyeY: number; setLook(l: V3Look, tint?: string): void; info: Record<string, number>; dispose(): void };
+export type V3Opts = { /** test bench only: a flat clean fur / skin fill drawn under the marks to hide the face baked into the current body texture */ bench?: boolean; look?: V3Look; tint?: string; glasses?: boolean; marks?: boolean; /** base url of the extracted marks (public/animal3d-v3/marks) */ marksBase?: string };
+export type MarkInfo = { name: string; kind: string; u: number; dy: number; w: number; h: number; file: string };
+export type MarksFile = { marks: MarkInfo[]; lens?: { side: 'L' | 'R'; file: string; u: number; dy: number; r: number }[] };
+export const MARKS_BASE = '/animal3d-v3/marks';
+const loadImg = (url: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+export type V3Face = { /** resolves when the marks / lens pictures are loaded and drawn */ ready: Promise<void>; group: THREE.Group; hw: number; eyeY: number; setLook(l: V3Look, tint?: string): void; info: Record<string, number>; dispose(): void };
 
 /** head triangles of the rest-pose mesh in ROOT space, with a front ray (along -z) and a side ray (along -/+x) */
 export class HeadSurface {
@@ -37,7 +41,7 @@ export class HeadSurface {
   }
 }
 
-const gold = (s: FaceSpec) => new THREE.MeshStandardMaterial({ color: new THREE.Color(s.gold), roughness: 0.32, metalness: 0.35, emissive: new THREE.Color(s.gold), emissiveIntensity: 0.22 });
+const gold = (s: FaceSpec) => new THREE.MeshStandardMaterial({ color: new THREE.Color(s.gold), roughness: 0.32, metalness: 0.35, emissive: new THREE.Color(s.gold), emissiveIntensity: 0.34 });
 
 export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE, o: V3Opts = {}): V3Face {
   const S = FACE_TABLE[animal]; const root = model.root; const surf0 = (() => { const a = S.art; return { eyeY: (a.feetY - a.eyeY) / a.pxPerUnit }; })(); const eyeY = surf0.eyeY;
@@ -45,12 +49,13 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
   // head width on the mesh at the eye line: outermost x over the depth range of the skull (z 0 .. 0.2)
   let xr = 0, xl = 0; for (let z = -0.1; z <= 0.2; z += 0.02) { const a = surf.side(1, eyeY, z), b = surf.side(-1, eyeY, z); if (a !== null) xr = Math.max(xr, a); if (b !== null) xl = Math.min(xl, b); }
   const hw = xr - xl || S.art.hw / S.art.pxPerUnit; const cxm = (xr + xl) / 2; const Y = (dy: number) => eyeY - dy * hw, Xv = (u: number) => cxm + u * hw;
+  let lensMatRef: THREE.MeshBasicMaterial[] = []; let marksData: { file: MarksFile; imgs: Map<string, HTMLImageElement> } | null = null; let redraw: () => void = () => undefined; let marksReady: Promise<void> = Promise.resolve();
   const group = new THREE.Group(); group.name = 'animalV3'; const disposables: { dispose(): void }[] = [];
   const info: Record<string, number> = { hw, eyeY, cx: cxm };
   const front = (u: number, dy: number) => surf.front(Xv(u), Y(dy));
 
   if (o.glasses !== false) {
-    const gm = gold(S); disposables.push(gm); const lensM = new THREE.MeshStandardMaterial({ color: 0x14100e, roughness: 0.18, metalness: 0.1 }); disposables.push(lensM); const hiM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }); disposables.push(hiM);
+    const gm = gold(S); disposables.push(gm); const lensMs = [0, 1].map(() => new THREE.MeshBasicMaterial({ color: 0x1a1512, transparent: true, depthWrite: true })); lensMs.forEach((m) => disposables.push(m)); lensMatRef = lensMs; const rimOutM = new THREE.MeshBasicMaterial({ color: 0x9a6a34 }); disposables.push(rimOutM); const hiM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }); disposables.push(hiM);
     const L = S.lens; const planeZ: number[] = [], tilt: number[] = [];
     for (const s of [-1, 1]) {
       const cu = s * L.du, cy = L.dy; let zf = -9; const samp: { x: number; z: number }[] = [];
@@ -60,9 +65,10 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
     const zP = planeZ[0] * 0 + Math.max(planeZ[0], planeZ[1]);
     [-1, 1].forEach((s, k) => {
       const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.y = s * S.lens.wrap; void tilt[k]; group.add(g);
-      const lens = new THREE.Mesh(new THREE.CircleGeometry(L.r * hw, 64), lensM); g.add(lens);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(L.r * hw, 64), lensMs[k]); g.add(lens);
       const hi = new THREE.Mesh(new THREE.CircleGeometry(L.r * hw * 0.26, 24), hiM); hi.position.set(-L.r * hw * 0.38, L.r * hw * 0.42, 0.0006); hi.scale.set(1, 0.6, 1); hi.rotation.z = 0.6; g.add(hi);
       const rim = new THREE.Mesh(new THREE.TorusGeometry((L.rim - L.wire) * hw, L.wire * hw, 10, 72), gm); rim.position.z = 0.0008; g.add(rim);
+      const rimO = new THREE.Mesh(new THREE.TorusGeometry((L.rim - L.wire) * hw, L.wire * hw * 1.25, 8, 72), rimOutM); rimO.position.z = -L.wire * hw * 1.2; g.add(rimO); // thin warm-brown edge like the painted rim, keeps it visible at small size
       // temple: from the rim side, out and back along the head side surface at ear height
       const y0 = Y(L.dy + S.temple.dy), start = new THREE.Vector3(Xv(s * (L.du + L.rim - L.wire)), y0, zP); const pts = [start.clone()]; const outX = Xv(s * S.temple.outU); pts.push(new THREE.Vector3(outX, y0, zP - 0.02 * hw));
       for (let i = 1; i <= 5; i++) { const z = zP - 0.02 * hw - (i / 5) * S.temple.len * hw; let x = surf.side(s, y0, z); if (x === null) x = outX; const xo = x + s * 0.012 * hw; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, outX - 0.0) : Math.min(xo, outX - 0.0), y0, z)); }
@@ -75,7 +81,7 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
 
   let decal: { mat: THREE.MeshBasicMaterial; tex: THREE.CanvasTexture; draw(l: V3Look, tint?: string): void } | null = null;
   if (o.marks !== false) {
-    const W = o.bench ? { u: 0.5, top: -0.24, bottom: 0.36 } : S.window; const SC = 2048 / (2 * W.u); const cw = 2048, ch = Math.round((W.bottom - W.top) * SC); const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d')!; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
+    const W = o.bench ? { u: 0.5, top: -0.4, bottom: 0.36 } : S.window; const SC = 2048 / (2 * W.u); const cw = 2048, ch = Math.round((W.bottom - W.top) * SC); const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const c = cv.getContext('2d')!; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; tex.generateMipmaps = true;
     const CX = (u: number) => (u + W.u) * SC, CY = (dy: number) => (dy - W.top) * SC;
     const spiral = (su: number, look: V3Look, tint: string) => { // one cheek swirl, mirrored by `su` (+1 right, -1 left)
       const P = S.swirl; const cx = CX(su * P.du), cy = CY(P.dy); const R = P.r * SC; c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = tint; c.lineWidth = P.stroke * SC; c.beginPath(); const N = 120, T = P.turns * Math.PI * 2;
@@ -88,11 +94,17 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
         const g = c.createLinearGradient(0, CY(-0.02), 0, CY(0.07)); g.addColorStop(0, S.fur); g.addColorStop(1, S.cream); c.fillStyle = g; c.fillRect(0, 0, cw, ch);
         c.globalCompositeOperation = 'destination-in'; const m = c.createRadialGradient(cw / 2, ch * 0.55, ch * 0.2, cw / 2, ch * 0.55, ch * 0.62); m.addColorStop(0, '#000'); m.addColorStop(0.72, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = m; c.save(); c.translate(cw / 2, ch * 0.55); c.scale(cw / ch * 0.9, 1); c.translate(-cw / 2, -ch * 0.55); c.fillRect(-cw, 0, cw * 3, ch); c.restore(); c.globalCompositeOperation = 'source-over';
       }
-      // cheek marks by look: normal = pink swirl, bold = member-tinted swirl, soft = coral blush
-      if (look === 'soft') { for (const s of [-1, 1]) { const B = S.blush, cx = CX(s * B.du), cy = CY(B.dy), R = B.r * SC; const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,140,150,0.75)'); g.addColorStop(0.6, 'rgba(255,140,150,0.45)'); g.addColorStop(1, 'rgba(255,140,150,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, R, R * 0.8, 0, 0, Math.PI * 2); c.fill(); } }
-      else for (const s of [-1, 1]) spiral(s, look, look === 'bold' ? tint : '#f08aa8');
-      // closed omega mouth
-      const M = S.mouth; const mx = CX(M.du), my = CY(M.dy), w = M.w * SC, h = M.h * SC; c.strokeStyle = S.ink; c.lineWidth = M.stroke * SC; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(mx - w / 2, my - h * 0.5); c.bezierCurveTo(mx - w * 0.5, my + h * 0.55, mx - w * 0.06, my + h * 0.7, mx, my - h * 0.32); c.bezierCurveTo(mx + w * 0.06, my + h * 0.7, mx + w * 0.5, my + h * 0.55, mx + w / 2, my - h * 0.5); c.stroke();
+      const stamp = (m: MarkInfo, flipTint?: string | null, alpha = 1) => { const im = marksData?.imgs.get(m.file); if (!im) return; const w = m.w * SC, h = m.h * SC, x = CX(m.u) - w / 2, y = CY(m.dy) - h / 2; if (!flipTint) { c.globalAlpha = alpha; c.drawImage(im, x, y, w, h); c.globalAlpha = 1; return; }
+        const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(w)); t.height = Math.max(1, Math.round(h)); const tc = t.getContext('2d')!; tc.drawImage(im, 0, 0, t.width, t.height); tc.globalCompositeOperation = 'source-atop'; tc.globalAlpha = 0.8; tc.fillStyle = flipTint; tc.fillRect(0, 0, t.width, t.height); c.globalAlpha = alpha; c.drawImage(t, x, y); c.globalAlpha = 1; };
+      const MK = marksData?.file.marks ?? []; const has = (p: string) => MK.some((m) => m.name.startsWith(p));
+      // cheek marks by look: normal = pink swirl, bold = member-tinted swirl (as painted), soft = blush; marks come from the ORIGINAL art (public/animal3d-v3/marks), the vector shapes below are only the fallback
+      if (marksData && has('swirl') && look !== 'soft') { for (const m of MK) if (m.name.startsWith('swirl')) stamp(m, look === 'normal' ? '#f08aa8' : null); }
+      else if (marksData && has('blush') && look === 'soft') { for (const m of MK) if (m.name.startsWith('blush')) stamp(m); }
+      else if (look === 'soft') { for (const s of [-1, 1]) { const B = S.blush, cx = CX(s * B.du), cy = CY(B.dy), R = B.r * SC; const g = c.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, 'rgba(255,140,150,0.75)'); g.addColorStop(0.6, 'rgba(255,140,150,0.45)'); g.addColorStop(1, 'rgba(255,140,150,0)'); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, R, R * 0.8, 0, 0, Math.PI * 2); c.fill(); } }
+      else if (!marksData) for (const s of [-1, 1]) spiral(s, look, look === 'bold' ? tint : '#f08aa8');
+      if (marksData) for (const m of MK) if (/^(moon|petals|spiral|lash|mouth|whisk)/.test(m.name)) stamp(m);
+      if (!marksData || !has('mouth')) { // vector fallback: closed omega mouth
+        const M = S.mouth; const mx = CX(M.du), my = CY(M.dy), w = M.w * SC, h = M.h * SC; c.strokeStyle = S.ink; c.lineWidth = M.stroke * SC; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(mx - w / 2, my - h * 0.5); c.bezierCurveTo(mx - w * 0.5, my + h * 0.55, mx - w * 0.06, my + h * 0.7, mx, my - h * 0.32); c.bezierCurveTo(mx + w * 0.06, my + h * 0.7, mx + w * 0.5, my + h * 0.55, mx + w / 2, my - h * 0.5); c.stroke(); }
       tex.needsUpdate = true;
     };
     // shrink-wrapped grid over the face window
@@ -101,9 +113,11 @@ export function buildFaceV3(model: AvatarModel, animal: keyof typeof FACE_TABLE,
     for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = j * (nu + 1) + i, b = a + 1, d = a + nu + 1, e = d + 1; ix.push(a, d, b, b, d, e); }
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(ix);
     const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, toneMapped: false }); const mesh = new THREE.Mesh(geo, mat); mesh.renderOrder = 2; group.add(mesh); disposables.push(geo, mat, tex);
-    decal = { mat, tex, draw }; draw(o.look ?? 'bold', o.tint);
+    decal = { mat, tex, draw }; let curLook: V3Look = o.look ?? 'bold', curTint = o.tint; redraw = () => draw(curLook, curTint); draw(curLook, curTint);
+    const base = o.marksBase ?? MARKS_BASE; marksReady = (async () => { try { const file = (await (await fetch(`${base}/${animal}.marks.json`)).json()) as MarksFile; const imgs = new Map<string, HTMLImageElement>(); await Promise.all([...file.marks.map((m) => m.file), ...(file.lens ?? []).map((l) => l.file)].map(async (f) => { imgs.set(f, await loadImg(`${base}/${f}`)); })); marksData = { file, imgs }; redraw();
+      (file.lens ?? []).forEach((l, i) => { const im = imgs.get(l.file); const m = lensMatRef[i]; if (im && m) { const t = new THREE.Texture(im); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; m.map = t; m.color.set(0xffffff); m.needsUpdate = true; disposables.push(t); } }); } catch { /* fallback vector shapes stay */ } })();
   }
-  return { group, hw, eyeY, info, setLook: (l, t) => decal?.draw(l, t), dispose: () => { disposables.forEach((d) => d.dispose()); group.removeFromParent(); } };
+  return { ready: marksReady, group, hw, eyeY, info, setLook: (l, t) => { decal?.draw(l, t); redraw = () => decal?.draw(l, t); }, dispose: () => { disposables.forEach((d) => d.dispose()); group.removeFromParent(); } };
 }
 
 /** attach the v3 parts to a loaded avatar's head bone (no-op for an unskinned model) */
