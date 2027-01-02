@@ -46,12 +46,12 @@ export function RadioPlayer(p: RadioPlayerProps) {
           <text x={C} y={C + 58} textAnchor="middle" fontSize="26" fontWeight="800" fill="#6a4a46">{formatTime(snap.pos)}</text>
           <text x={C} y={C + 80} textAnchor="middle" fontSize="14" fill="#8a6a60">{formatTime(snap.dur)}</text>
         </svg>
-        <div style={{ position: 'absolute', left: '23%', right: '23%', top: '66.6%', height: '8.6%', display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'absolute', left: '21%', right: '21%', top: '66.6%', height: '8.6%', display: 'flex', gap: 6, alignItems: 'center', justifyContent: 'center' }}>
           <button data-testid="back15" style={{ ...btn, padding: '6px 10px', fontSize: 13 }} onClick={() => seekTo(skip(snap.pos, snap.dur, -1))} aria-label={T.back15}>-15</button>
           <button data-testid="toggle" style={{ ...btn, padding: '8px 16px', fontSize: 16, background: '#fff0e2' }} onClick={toggle}>{snap.playing ? T.pause : T.play}</button>
           <button data-testid="fwd15" style={{ ...btn, padding: '6px 10px', fontSize: 13 }} onClick={() => seekTo(skip(snap.pos, snap.dur, 1))} aria-label={T.fwd15}>+15</button>
+          <button data-testid="speed" style={{ ...btn, padding: '6px 10px', fontSize: 13 }} onClick={() => { p.engine.setRate(nextSpeed(snap.rate)); read(); }} aria-label={T.speed}>{snap.rate === 1 ? '1x' : `${snap.rate}x`}</button>
         </div>
-        <button data-testid="speed" style={{ ...btn, position: 'absolute', left: '50%', top: '77.5%', transform: 'translateX(-50%)', padding: '6px 16px', fontSize: 14 }} onClick={() => { p.engine.setRate(nextSpeed(snap.rate)); read(); }} aria-label={T.speed}>{snap.rate === 1 ? '1x' : `${snap.rate}x`}</button>
       </div>
       <div style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', top: 'max(64px, calc(env(safe-area-inset-top) + 56px))', width: 'min(86vw, 440px)', textAlign: 'center', background: 'rgba(255,250,246,0.92)', borderRadius: 22, padding: '6px 10px', boxShadow: '0 4px 12px rgba(120,70,60,0.2)' }}><div style={{ fontWeight: 800, fontSize: 17 }}>{p.title}</div><div style={{ fontSize: 12, opacity: 0.75 }}>{p.genreWord}{snap.resumed ? `  ・  ${T.resume}` : ''}</div></div>
       {p.onClose && <button style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px' }} onClick={p.onClose} aria-label={T.back}>‹</button>}
