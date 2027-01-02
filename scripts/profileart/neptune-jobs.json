@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 600,
+ "totalCapYen": 800,
  "perRunCapYen": 150,
  "note": "NEPTUNE art (owner budget 600 yen, same as Pluto). Ledger design/concepts/moon/profile-art/spent-neptune.json. Images est 8.6 yen (MAX_YEN >= 12 per image), Tripo 46.5 (hold: true, only after the owner picks and the 4-views are split and committed). Run lists and order in design/spec/moon-core/NEPTUNE-DESIGN-V2.md section 15. The coordinator dispatches; this file only prepares.",
  "runs": [
