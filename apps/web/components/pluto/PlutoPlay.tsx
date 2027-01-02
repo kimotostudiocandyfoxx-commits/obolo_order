@@ -16,7 +16,7 @@ import { plutoTierSettings } from '@/lib/pluto/tier';
 import { reportGlOk } from '@/lib/gl/report';
 import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
 import { createWorld } from './world';
-import { createSled } from './sled';
+import { loadPenguinBati } from './penguin';
 
 export type PlutoPlayProps = {
   source: PlutoSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number;
@@ -45,7 +45,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
-    const sled = createSled(); world.scene.add(sled.root);
+    const sled = loadPenguinBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(sled.root);
     const fig = p.noRider ? null : createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = 0; holder.add(fig.root); fig.root.visible = false; }
     let around: PlutoBook[] = []; void p.source.around(tierS.books).then((b) => { around = b; }).catch(() => undefined);
@@ -58,11 +58,10 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const toastNow = (s: string) => { setToast(s); window.setTimeout(() => setToast((t) => (t === s ? null : t)), 2200); };
     const tick = (dt: number) => {
       G.time += dt; stepRide(ride, dt, { stage: G.stage, reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z); const sl = groundSlope(ride.x, ride.z);
-      const onSled = ride.mode === 'ride' || ride.mode === 'mount' || ride.mode === 'dismount';
-      sled.setRidden(ride.mode === 'ride', ride.sledK);
-      if (ride.mode === 'ride' || ride.mode === 'mount') { sled.root.position.set(ride.x, gy, ride.z); sled.root.rotation.set(Math.atan(sl.sz) * 0, ride.heading, 0); sled.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.1); }
+            sled.setRidden(ride.mode === 'ride' || ride.mode === 'mount', ride.sledK); sled.update(dt);
+      if (ride.mode === 'ride' || ride.mode === 'mount') { sled.root.position.set(ride.x, gy, ride.z); sled.root.rotation.set(0, ride.heading, 0); void sl; sled.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.1); }
       else { const bx = ride.x - Math.sin(ride.heading) * 2.6 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.6 - Math.sin(ride.heading) * 1.6; sled.root.position.set(bx, groundHeight(bx, bz), bz); sled.root.rotation.set(0, ride.heading, 0); }
-      if (fig) { fig.root.visible = fig.loaded(); fig.drive(dt, ride.mode === 'walk' || ride.mode === 'dismount' ? Math.max(ride.speed, ride.mode === 'walk' ? MOVE.walk : 0) : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy + (onSled ? 0.55 * ride.sledK : 0), ride.z); holder.rotation.y = ride.heading; }
+      if (fig) { fig.root.visible = fig.loaded() && ride.mode !== 'ride' && ride.mode !== 'mount'; fig.drive(dt, ride.mode === 'walk' || ride.mode === 'dismount' ? Math.max(ride.speed, ride.mode === 'walk' ? MOVE.walk : 0) : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy, ride.z); holder.rotation.y = ride.heading; }
       world.setFloating(placeAround(around, G.time, tierS.books, G.reduced));
       if (ride.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); }
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
@@ -74,7 +73,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const site = siteById(want); const genre = site?.genre; if (genre) void p.source.shelf(genre, 8).then((books) => { if (!disposed && G.fanFor === want) setFan({ site: want, books }); }).catch(() => { if (!disposed) setFan({ site: want, books: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
       if (!glOk) { glOk = true; reportGlOk('pluto'); }
-      G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: ride.mode, site: ride.site, door: hasDoor(G.stage), ready: !fig || fig.loaded(), reduced: G.reduced }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
+      G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: ride.mode, site: ride.site, door: hasDoor(G.stage), ready: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
     };
     const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
     let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
@@ -100,8 +99,8 @@ export function PlutoPlay(p: PlutoPlayProps) {
     if (p.manual) w.__plutoScene = world.scene;
     const api2: PlutoApi = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); },
-      state: () => ({ mode: ride.mode, site: ride.site, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, sledK: ride.sledK, fan: fanRef.current?.books.length ?? 0, card: cardRef.current?.book.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: !fig || fig.loaded(), reduced: G.reduced }),
-      stats: () => ({ floating: Math.min(tierS.books, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), sled: Math.round(sled.tris()), rider: fig ? Math.round(fig.tris()) : 0, tier: world.tier, textures: renderer.info.memory.textures }),
+      state: () => ({ mode: ride.mode, site: ride.site, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, sledK: ride.sledK, fan: fanRef.current?.books.length ?? 0, card: cardRef.current?.book.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced }),
+      stats: () => ({ floating: Math.min(tierS.books, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), sled: sled.tris(), bati: sled.kind(), glasses: sled.hasGlasses(), riderOn: !!sled.rider, rider: fig ? Math.round(fig.tris()) : 0, tier: world.tier, glb: world.glb(), textures: renderer.info.memory.textures }),
       go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { ride.x = x; ride.z = z; if (h !== undefined) ride.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; ride.mode = 'ride'; ride.sledK = 1; ride.x = s.cx; ride.z = s.cz + s.R + 6; ride.heading = Math.PI; ride.target = null; setTarget(ride, s.cx, s.cz); },
       leave: () => leave(ride), stage: (n) => { G.stage = Math.max(0, Math.min(8, Math.round(n))); world.setStage(G.stage); }, setReduced: (b) => { G.reduced = b; }, door: () => { if (!hasDoor(G.stage)) return false; setTarget(ride, MY_SITE.cx, MY_SITE.cz); return true; },

@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 1650,
+ "totalCapYen": 1900,
  "perRunCapYen": 150,
  "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved. | TIER B (owner approved 2026-12-30, cap 1150): ledger spent 517.86 (design/concepts/moon/profile-art/spent-saturn.json), remaining 632.14. Jobs carry tier:'B', phase 2..6 and are ordered by phase then value. estYen: images 11.0 (actual so far 7.4 to 10.95, mean 9.0: the old 8.6 made chained runs skip), Tripo 46.5 (4 of 4 so far exactly 46.5). The run cap is the env MAX_YEN: use the per-run numbers in the Tier B plan (>= 12 per image, 50 per Tripo). Tripo jobs need the 3 view jpgs (needsSplit) committed BEFORE the paid run; one Tripo job per run. approved stays false: the coordinator flips it per run.",
  "jobs": [

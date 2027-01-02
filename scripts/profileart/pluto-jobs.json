@@ -686,16 +686,18 @@
    "id": "plutoZ6",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME snow vehicle with a seat for a small animal rider, no face, no creature (REPLACE this sentence by the picked vehicle from the sheets V1 to V4 before running) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground scene, no snowfall, a little snow only on the roof and steps. The reference picture shows six snowy mushroom libraries the owner CHOSE: copy their exact look (fluffy snow-capped mushroom caps, cream stem houses, round and arched wooden windows, arched wooden doors with snowy stone steps, brass flag poles with soft flags, lanterns, snowy bushes) but DO NOT copy any mirrored pair of identical windows beside a centred door (that reads as a face): keep windows small, round or arched, unevenly placed.  Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single creature shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no snow, no shadows. THE CREATURE: the PENGUIN BATI BODY ALONE, exactly as in the first reference picture (the top-left Bati of the penguin sheet) but with NO rider, NO fox, NO saddle, NO ribbon, NO scarf and NO SUNGLASSES: a soft ROSE-PINK glossy JELLY blob in a round penguin shape, a small curled tuft on top of the head, a cream belly patch on the front, two small flipper-like jelly fins at the sides, stubby little feet, the Bati face with big dark round eyes with white highlights, rosy cheek blushes and a tiny cat-mouth smile (a small w shape). The body material and colour must match the Bati of the other references (the second picture is the Jupiter Bati). Fins relaxed and slightly out from the body so they are visible from the front; the back view is a plain smooth pink back with the tuft; the top view shows the tuft and both fins. No wheels, no other parts. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
    "refs": [
-    "scripts/profileart/pluto-refs/snowTower.jpg"
+    "@plutoV6",
+    "scripts/profileart/pluto-refs/batiJupiter.webp",
+    "scripts/profileart/pluto-refs/batiOriginal.webp"
    ],
    "size": [
     1536,
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED Z6: the picked vehicle 4-view. Edit the prompt first.",
+   "note": "GATED Z6: penguin Bati body 4-view (owner chose the penguin, V6 top-left). Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/pluto-plutoZ6.webp scripts/profileart/pluto-refs/views/penguin grid2 front,side,back,top ; commit, then plutoT6.",
    "hold": true
   },
   {
@@ -807,11 +809,11 @@
    "hold": true,
    "faceLimit": 4000,
    "images": [
-    "scripts/profileart/pluto-refs/views/vehicle-front.jpg",
-    "scripts/profileart/pluto-refs/views/vehicle-side.jpg",
-    "scripts/profileart/pluto-refs/views/vehicle-back.jpg"
+    "scripts/profileart/pluto-refs/views/penguin-front.jpg",
+    "scripts/profileart/pluto-refs/views/penguin-side.jpg",
+    "scripts/profileart/pluto-refs/views/penguin-back.jpg"
    ],
-   "note": "GATED Tripo: the picked vehicle body (views from Z6 to scripts/profileart/pluto-refs/views/vehicle)."
+   "note": "GATED Tripo: the penguin Bati body (views from Z6 in scripts/profileart/pluto-refs/views/penguin); glasses are mounted by the engine."
   }
  ]
 }
