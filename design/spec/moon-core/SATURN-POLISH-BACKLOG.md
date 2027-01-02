@@ -95,3 +95,7 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 - components/saturn/startMeadow.ts: S-curve road (canvas-painted groove texture, swapped for public/saturn/road-strip.webp when saturnP1 lands), record-label discs lying on it, ~150 mirrored cut-out cards in layers from cards.webp; saturnN3 (dunes/fences/note lanterns on stumps) plugs in as a second sheet via cardMesh().
 - Camera fov 54 / dist 33 (house ~25% larger), peach cloud puffs lower behind the house, the member furniture hidden in the race view.
 - Waiting on saturnN3 + saturnP1 dispatch.
+
+## Round r14
+- saturnP1 road strip (public/saturn/road-strip.webp) and saturnN3 sheet (cards3.webp: striped dunes, fences, note lanterns on stumps, blossom bush/tree, flower patch, lavender, mushrooms) wired into startMeadow.ts; green meadow blotches under the cards; planked viaduct has stronger contrast; the start cards are hidden from the showtime camera.
+- Open: no arches under the viaduct; cottage doors only roughly toward the camera; right side a little sparser than left; tipcheck not available in this checkout.
