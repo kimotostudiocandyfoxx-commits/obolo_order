@@ -17,7 +17,7 @@ import type { ClipName, EmoteName, PlayOpts } from '@/lib/animal3d-rig/locomotio
 import type { BoneName, GaitTune } from '@/lib/animal3d-rig/skeleton';
 
 export const ANIMAL3D_BASE = '/animal3d';
-type StatsFile = { stats: Record<string, Tint>; outline?: { lo: number; hi: number } };
+type StatsFile = { stats: Record<string, Tint>; outline?: { lo: number; hi: number }; grade?: { L: number; C: number; h?: number }; v3?: number };
 type LooksFile = { blushFur?: Tint | null; looks: Record<string, { tint: string | null }> };
 type LookTex = { ovA: THREE.Texture | null; ovB: THREE.Texture | null };
 
@@ -26,7 +26,7 @@ export type AnimalProto = {
   animal: ProfileAnimalId; base: string;
   mesh: THREE.Mesh; /** the loaded scene (mesh + bones): cloned per instance */ scene: THREE.Object3D; skinned: boolean; gait?: Partial<GaitTune>;
   map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture;
-  stats: (Tint | null)[]; outline?: { lo: number; hi: number }; looksMeta: LooksFile | null; triangles: number;
+  stats: (Tint | null)[]; outline?: { lo: number; hi: number }; grade?: { L: number; C: number; h?: number }; /** REBUILD v3 body (bare face, neutral robe): glasses and face marks are parts on the head bone (lib/animal3d/v3), no baked look layers */ v3: boolean; looksMeta: LooksFile | null; triangles: number;
   /** look overlay textures, fetched on first use of a look and shared by every instance */
   lookTex: Partial<Record<LookId, Promise<LookTex>>>;
 };
@@ -41,7 +41,10 @@ const protos = new Map<string, Promise<AnimalProto>>();
 export const ANIMAL3D_NEXT = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox']);
 export const ANIMAL3D_NEXT_DEFAULT = true;
 export const animalNextOn = (): boolean => { if (typeof location === 'undefined') return false; if (/[?&]animalnext=1(&|$)/.test(location.search)) return true; if (/[?&]animalnext=0(&|$)/.test(location.search)) return false; return ANIMAL3D_NEXT_DEFAULT; };
-const nextBase = (animal: string, base: string) => (animalNextOn() && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
+/** REBUILD v3 (ANIMAL-RIG.md): public/animal3d-v3/<animal>.* behind `?animalv3=1`, all nine animals; off until the owner approves, the files above stay untouched */
+export const animalV3On = (): boolean => typeof location !== 'undefined' && /[?&]animalv3=1(&|$)/.test(location.search);
+export const ANIMAL3D_V3 = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'sheep', 'fox']);
+const nextBase = (animal: string, base: string) => animalV3On() && ANIMAL3D_V3.has(animal) && base.endsWith('/animal3d') ? `${base}-v3` : (animalNextOn() && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
 
 /** the shared prototype of one animal (cached per base url + animal) */
 export function loadAnimalProto(animal: ProfileAnimalId, baseIn: string = ANIMAL3D_BASE): Promise<AnimalProto> {
@@ -49,7 +52,7 @@ export function loadAnimalProto(animal: ProfileAnimalId, baseIn: string = ANIMAL
   if (!p) {
     p = (async () => {
       const [stats, looksMeta, gltf, maskA, maskB, maskC] = await Promise.all([
-        json<StatsFile>(`${base}/${animal}.stats.json`), json<LooksFile>(`${base}/${animal}.looks.json`),
+        json<StatsFile>(`${base}/${animal}.stats.json`), base.endsWith('-v3') ? Promise.resolve(null) : json<LooksFile>(`${base}/${animal}.looks.json`),
         new GLTFLoader().loadAsync(`${base}/${animal}.glb`), loadTex(`${base}/${animal}.maskA.png`), loadTex(`${base}/${animal}.maskB.png`), loadTex(`${base}/${animal}.maskC.png`),
       ]);
       if (!stats) throw new Error(`animal3d: no stats for ${animal}`);
@@ -57,7 +60,7 @@ export function loadAnimalProto(animal: ProfileAnimalId, baseIn: string = ANIMAL
       if (!mesh) throw new Error('animal3d: no mesh');
       const m = mesh as THREE.Mesh; const orig = m.material as THREE.MeshStandardMaterial; const idx = m.geometry.index;
       const gait = (gltf.parser.json as { skins?: { extras?: { gait?: Partial<GaitTune> } }[] }).skins?.[0]?.extras?.gait;
-      return { animal, base, mesh: m, scene: gltf.scene, skinned: !!(m as THREE.SkinnedMesh).isSkinnedMesh, gait, map: orig.map!, maskA, maskB, maskC, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline, looksMeta, triangles: idx ? idx.count / 3 : m.geometry.attributes.position.count / 3, lookTex: {} } satisfies AnimalProto;
+      return { animal, base, mesh: m, scene: gltf.scene, skinned: !!(m as THREE.SkinnedMesh).isSkinnedMesh, gait, map: orig.map!, maskA, maskB, maskC, stats: REGION_NAMES.map((n) => (n === 'fixed' ? null : stats.stats[n] ?? null)), outline: stats.outline, grade: stats.grade, v3: !!stats.v3, looksMeta, triangles: idx ? idx.count / 3 : m.geometry.attributes.position.count / 3, lookTex: {} } satisfies AnimalProto;
     })();
     p.catch(() => protos.delete(k)); // a failed fetch must not poison the cache
     protos.set(k, p);
@@ -93,7 +96,7 @@ export type AvatarModel = {
 export function instantiateAvatar(p: AnimalProto): AvatarModel {
   const sc = cloneSkinned(p.scene) as THREE.Group; let m: THREE.Mesh | null = null; sc.traverse((ob) => { if ((ob as THREE.Mesh).isMesh && !m) m = ob as THREE.Mesh; });
   const mesh = m as unknown as THREE.Mesh;
-  const material = createAnimalMaterial({ map: p.map, maskA: p.maskA, maskB: p.maskB, maskC: p.maskC, stats: p.stats, outline: p.outline });
+  const material = createAnimalMaterial({ map: p.map, maskA: p.maskA, maskB: p.maskB, maskC: p.maskC, stats: p.stats, outline: p.outline, grade: p.grade });
   mesh.material = material;
   const rig = (mesh as THREE.SkinnedMesh).isSkinnedMesh ? createRigPlayer(mesh as THREE.SkinnedMesh, p.gait) : null;
   const getLook = (l: LookId) => (p.lookTex[l] ??= Promise.all([loadTex(`${p.base}/${p.animal}.look-${l}.A.png`).catch(() => null), p.looksMeta?.looks[l]?.tint ? loadTex(`${p.base}/${p.animal}.look-${l}.B.png`).catch(() => null) : Promise.resolve(null)]).then(([ovA, ovB]) => ({ ovA, ovB })));
@@ -104,7 +107,7 @@ export function instantiateAvatar(p: AnimalProto): AvatarModel {
       // robe pattern (lib/profile/robePattern, the robe lane): the tints of the pattern + the ombre hem uniform; unknown id = classic
       const robe: RobeId = isRobeId(robeIn) ? robeIn : DEFAULT_ROBE;
       const my = ++stamp; const tints = tints3dOf(p.animal, colour, robe); model.style = { colour, look: look && LOOK_IDS.includes(look) ? look : null, robe }; material.setRobeHem(hem3dOf(p.animal, colour, robe));
-      if (!look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
+      if (p.v3 || !look || !LOOK_IDS.includes(look)) { material.setTints(tints); material.setLook(null); return; }
       const tx = await getLook(look); if (my !== stamp) return;
       const rt = recolourTintsFor(p.animal, look, tints);
       // blush-off looks: the blush region takes the fur colour measured on THIS model (the 2D constant is the painting's fur, Tripo's re-bake is lighter / different)
@@ -121,10 +124,12 @@ export function instantiateAvatar(p: AnimalProto): AvatarModel {
   return model;
 }
 
+/** instantiateAvatar + the parts of a v3 body (glasses, face marks: flag ?animalv3=1), for the callers that hold the prototype themselves (chat) */
+export async function newAvatar(p: AnimalProto): Promise<AvatarModel> { const m = instantiateAvatar(p); if (p.v3) await (await import('@/lib/animal3d/v3/installV3')).installV3(m); return m; }
+
 /** load (or reuse) the prototype and make one avatar; optionally apply a style at once. THE entry point for every screen. */
 export async function loadAvatarModel(animal: ProfileAnimalId, o: { base?: string; style?: { colour: MemberColorId; look?: LookId | null; robe?: string | null } } = {}): Promise<AvatarModel> {
-  const model = instantiateAvatar(await loadAnimalProto(animal, o.base));
-  if (/[?&]animalv3=1(&|$)/.test(typeof location === 'undefined' ? '' : location.search)) await (await import('@/lib/animal3d/v3/installV3')).installV3(model); // REBUILD v3 pilot flag (ANIMAL-RIG.md), off by default
+  const model = await newAvatar(await loadAnimalProto(animal, o.base));
   if (o.style) await model.setStyle(o.style.colour, o.style.look ?? null, o.style.robe ?? null);
   return model;
 }

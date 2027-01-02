@@ -2,7 +2,7 @@
 // Species assets are loaded ONCE (prototype: geometry + textures) and every avatar of that species is an instance with its own material (own colour / mouth weights) that SHARES the textures,
 // so 4 dogs in a room cost one set of textures. Read-only reuse of lib/animal3d/animalMaterial (createAnimalMaterial); nothing in that file is changed. (The human 3D model was scrapped: PROFILE-HUMAN-3D.md.)
 import * as THREE from 'three';
-import { loadAnimalProto, instantiateAvatar, animalNextOn } from '@/lib/avatar/load';
+import { loadAnimalProto, newAvatar, animalNextOn } from '@/lib/avatar/load';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
@@ -76,13 +76,13 @@ export async function loadAvatar(spec: AvatarSpec, o: { animalBase?: string; mou
   const table = await loadMouthTable(o.mouthUrl); const useMouth = o.mouth !== false;
   const model = new THREE.Group();
   // the ONE loader: shared prototype, own skeleton + own material (lib/avatar/load.ts)
-  const inst = instantiateAvatar(await loadAnimalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal));
+  const proto = await loadAnimalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal); const inst = await newAvatar(proto);
   await inst.setStyle(spec.color, spec.look ?? null, spec.robe ?? null);
   const rig: RigPlayer | null = inst.rig; const sm: THREE.SkinnedMesh | null = rig ? (inst.mesh as THREE.SkinnedMesh) : null; const mat = inst.material; const tri = inst.triangles; const ntex = 4;
   model.add(inst.root);
   const setCol = (c: MemberColorId) => { void inst.setStyle(c, avatarLook, avatarRobe); }; let avatarLook = spec.look ?? null; let avatarRobe = spec.robe ?? null;
   const dispose = () => { inst.dispose(); };
-  const cal = table[spec.kind]; let driver: MouthDriver | null = null; let decalRef: ReturnType<typeof installMouth> | null = null;
+  const cal = proto.v3 ? undefined : table[spec.kind]; /* v3: the mouth is part of the face picture (lib/animal3d/v3), no calibrated decal */ let driver: MouthDriver | null = null; let decalRef: ReturnType<typeof installMouth> | null = null;
   if (useMouth && cal) { const decal = installMouth(mat, cal); decalRef = decal; driver = new MouthDriver(decal); }
   model.position.y = -NECK_Y; const pivot = new THREE.Group(); pivot.position.y = NECK_Y; pivot.add(model); const root = new THREE.Group(); root.add(pivot);
   const lipsync = new Lipsync(); let emote: { kind: Emote; t0: number } | null = null;
