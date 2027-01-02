@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_SITES, MARS_GENRES, MY_SITE, OSHI_SITES, START, WALL, hasPiece, stageOfWorks } from './config';
+import { ALL_SITES, MARS_GENRES, MY_SITE, OSHI_SITES, START, WALL, NAMES, hasPiece, stageOfWorks } from './config';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
 import { aroundCapacity, placeAround } from './around';
 import { fakePast, fakeSource, flying } from './fakeFeed';
-import { groundHeight } from './ground';
+import { groundHeight, pathDist } from './ground';
+import { RAIL_LENGTH, pillars, railAt } from './rail';
+import { PLANETS } from '@/lib/planet/planets';
+import { REGISTRY } from '@/lib/planet/registry';
 
 const run = (r: Ride, sec: number, until: (r: Ride) => boolean, stage = 8) => { for (let i = 0; i < sec * 60 && !until(r); i++) { stepRide(r, 1 / 60, { stage }); for (const s of ALL_SITES) expect(Math.hypot(r.x - s.cx, r.z - s.cz)).toBeGreaterThan(s.solid - 0.01); } };
 describe('My Mars logic (independent of the look)', () => {
@@ -25,4 +28,9 @@ describe('My Mars logic (independent of the look)', () => {
   it('growth is additive; the ground is flat under buildings', () => {
     expect(stageOfWorks(0)).toBe(0); expect(stageOfWorks(88)).toBe(8); expect(hasPiece(2, 'theatre')).toBe(true); expect(hasPiece(1, 'theatre')).toBe(false); for (const s of ALL_SITES) expect(Math.abs(groundHeight(s.cx, s.cz))).toBeLessThan(1e-9);
   });
+  it('the monorail runs outside every theatre and never on the ground way: pillars keep clear of theatres and of the lane, the loop is closed', () => {
+    for (const p of pillars()) { for (const s of ALL_SITES) expect(Math.hypot(p.x - s.cx, p.z - s.cz)).toBeGreaterThan(s.solid + 0.3); expect(pathDist(p.x, p.z)).toBeGreaterThan(-0.3); }
+    const a = railAt(0), b = railAt(RAIL_LENGTH); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.01); for (let s = 0; s < RAIL_LENGTH; s += 1) { const p = railAt(s); for (const q of ALL_SITES) expect(Math.hypot(p.x - q.cx, p.z - q.cz)).toBeGreaterThan(q.solid); if (Math.abs(p.x) < 4) expect(p.z < -24 || p.z > 38).toBe(true); }
+  });
+  it('names and the closed registry entry', () => { expect(PLANETS.mars.home).toMatchObject({ name: NAMES.mine, oshiName: NAMES.oshi }); expect(REGISTRY.mars).toMatchObject({ available: false, server: 'closed', scene: 'mars', ride: 'popcart' }); });
 });

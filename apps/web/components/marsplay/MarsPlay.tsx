@@ -12,7 +12,6 @@ import { placeAround } from '@/lib/marsplay/around';
 import { groundHeight } from '@/lib/marsplay/ground';
 import type { MarsFilm, MarsSource } from '@/lib/marsplay/types';
 import { CUES, cueOfMode, type Cue } from '@/lib/marsplay/cues';
-import { THEMES } from '@/lib/marsplay/theme';
 import { marsKnobs, marsTier } from '@/lib/marsplay/tier';
 import { armPlanetSound, playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { reportGlOk } from '@/lib/gl/report';
@@ -23,9 +22,9 @@ import { createWorld } from './world';
 import { loadCart } from './cart';
 import { Film } from './Film';
 
-export type MarsPlayProps = { source: MarsSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number; start?: 'ride' | 'watch' | 'door'; theme?: string; reducedMotion?: boolean; noRider?: boolean; onHouse?: () => void; onExit?: () => void; anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null> };
+export type MarsPlayProps = { source: MarsSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number; start?: 'ride' | 'watch' | 'door'; reducedMotion?: boolean; noRider?: boolean; onHouse?: () => void; onExit?: () => void; anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null> };
 /** the follow camera: high enough to see the ring of theatres behind My Theatre and the round edge of the planet (marsG2, marsR1-R4). It never turns. ?cam=up,back,aimY,aimZ,fov for QA */
-const CAM = (() => { const c = { up: 22, back: 16, aimY: 0, aimZ: 10, fov: 56 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
+const CAM = (() => { const c = { up: 13.6, back: 16.6, aimY: 0.5, aimZ: 13, fov: 57.5 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const T = { ride: 'のる', calm: 'ゆったり', kept: 'ブルーナに入れた', again: 'もういちど タップで ブルーナへ', empty: 'まだ映像がないよ', close: 'とじる' };
 export const INK = '#8a5566';
 export const PILL: React.CSSProperties = { pointerEvents: 'auto', border: '2px solid #f3c6cf', background: 'rgba(255,250,246,0.95)', color: INK, borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '12px 26px', boxShadow: '0 6px 18px rgba(150,80,100,0.18)' };
@@ -37,7 +36,7 @@ export function MarsPlay(p: MarsPlayProps) {
   const fanRef = useRef(fan); fanRef.current = fan; const cardRef = useRef(card); cardRef.current = card; const api = useRef<{ press(k: string): void; tap(f: MarsFilm): string } | null>(null);
   useEffect(() => {
     const el = host.current!; let dead = false, raf = 0; const K = marsKnobs(marsTier()); const r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); r.setPixelRatio(Math.min(window.devicePixelRatio || 1, K.dpr)); const cv = r.domElement; el.prepend(cv); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-    const world = createWorld({ stage: p.stage ?? 8, theme: THEMES[p.theme ?? 'tent'] ?? THEMES.tent }), cam = new THREE.PerspectiveCamera(CAM.fov, 0.46, 0.3, 1500); const cart = loadCart(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(cart.root);
+    const world = createWorld({ stage: p.stage ?? 8 }), cam = new THREE.PerspectiveCamera(CAM.fov, 0.46, 0.3, 1500); const cart = loadCart(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(cart.root);
     const fig = p.noRider ? null : createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); world.scene.add(holder); if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); holder.add(fig.root); fig.root.visible = false; }
     let around: MarsFilm[] = [], worldReady = false, cartReady = false; void world.ready.then(() => { worldReady = true; }); void cart.ready.then(() => { cartReady = true; }); void p.source.around(K.films).then((f) => { around = f; }).catch(() => undefined);
     const disarm = p.manual ? () => undefined : armPlanetSound(); const cues: Partial<Record<Cue, number>> = {}; const cue = (c: Cue) => { cues[c] = (cues[c] ?? 0) + 1; if (p.manual) return; const q = CUES[c]; if ('sfx' in q) playSfx(q.sfx, true); else playSample(q.sample, q.level); };
@@ -52,7 +51,7 @@ export function MarsPlay(p: MarsPlayProps) {
       if (ride.doorDone && !G.fired) { G.fired = true; p.onHouse?.(); } if (ride.mode === 'ride') G.fired = false;
       const close = s && (ride.mode === 'watch' || ride.mode === 'walk' || ride.mode === 'door'); const tx = close ? s.cx + (oshi ? 0 : s.stand.x * 0.35) : ride.x, tz = close ? s.cz + s.stand.z : ride.z; const k = 1 - Math.exp(-dt * (G.reduced ? 30 : 3.4)), k2 = 1 - Math.exp(-dt * 2.2);
       G.x += (tx - G.x) * k; G.z += (tz - G.z) * k; const want = close ? (oshi ? [6.2, 9.4, 4.5, 2.1] : [9, 13, 6, 2.2]) : [CAM.up, CAM.back, CAM.aimZ, CAM.aimY]; G.up += (want[0] - G.up) * k2; G.back += (want[1] - G.back) * k2; G.ahead += (want[2] - G.ahead) * k2; G.aim += (want[3] - G.aim) * k2;
-      cam.position.set(G.x, G.up, G.z + G.back); cam.lookAt(G.x, G.aim, G.z - G.ahead); cam.updateMatrixWorld(); world.setFloating(close ? [] : placeAround(around, G.t, K.films, G.reduced)); world.update(G.t, cam, G.reduced, { x: G.x, z: G.z }); cart.update(dt, cam);
+      cam.position.set(G.x, G.up, G.z + G.back); cam.lookAt(G.x, G.aim, G.z - G.ahead); cam.updateMatrixWorld(); world.setFloating((close && oshi) || G.z < 3 ? [] : placeAround(around, G.t, K.films, G.reduced)); world.update(G.t, cam, G.reduced, { x: G.x, z: G.z }); cart.update(dt, cam);
       const f = ride.mode === 'watch' ? ride.site : null; if (f !== G.fanFor) { G.fanFor = f; setFan(null); setCard(null); const g = siteById(f)?.genre; if (f && g) void p.source.shelf(g, 8).then((l) => { if (!dead && G.fanFor === f) setFan(l); }).catch(() => { if (!dead && G.fanFor === f) setFan([]); }); }
       if (!ok && worldReady) { ok = true; reportGlOk('mars'); } G.ui += dt; if (G.ui > 0.08) { G.ui = 0; const u: Ui = { mode: ride.mode, site: ride.site, door: hasDoor(G.stage), reduced: G.reduced }, key = JSON.stringify(u); if (key !== G.key) { G.key = key; setUi(u); } }
     };
@@ -76,7 +75,8 @@ export function MarsPlay(p: MarsPlayProps) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const P = (k: string) => api.current?.press(k); const top = 'max(12px, env(safe-area-inset-top))'; const word = genreOf(siteById(ui.site)?.genre ?? '')?.word;
   return (
-    <div ref={host} data-testid="mars-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#f6c9c4', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div ref={host} data-testid="mars-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#f7d3e2', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none' }}>
+      <img src="/mars/branch.webp" alt="" draggable={false} style={{ position: 'absolute', left: -14, top: -10, width: 'min(42vw, 240px)', pointerEvents: 'none', opacity: ui.mode === 'ride' ? 1 : 0, transition: 'opacity .5s' }} />
       {p.onExit && <button data-ui style={{ ...PILL, position: 'absolute', left: 12, top, padding: '6px 16px' }} onClick={p.onExit} aria-label="もどる">‹</button>}
       <button data-ui data-testid="calm" style={{ ...PILL, position: 'absolute', right: 12, top, padding: '6px 14px', fontSize: 14, opacity: ui.reduced ? 1 : 0.75 }} onClick={() => P('calm')} aria-pressed={ui.reduced}>{T.calm}</button>
       <VolumeButton style={{ ...PILL, position: 'absolute', right: 110, top, padding: '6px 14px', fontSize: 14, opacity: 0.9 }} />
