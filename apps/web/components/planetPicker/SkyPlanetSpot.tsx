@@ -12,6 +12,8 @@ import { GLOBE_SCALE, PICKER_COACH_KEY, PICKER_PLANETS, SKY_SPOT, SKY_SPRITE, pl
  * 44 px. So that it is found: now and then a broken ring of ink opens round it (a CSS animation, mostly at rest; off
  * with reduced motion), and the first time a one-line hint in the brush face points at it.
  * Put it inside the home's box (AcHomeScene's children): it measures that box itself.
+ * Its tap area sits UNDER the home's figures and objects (z 2; they are 3 and up): on a wide screen the spot is big (r is a fraction of the painting's width) and used to cover the
+ * seat / the vehicle, so a tap on the record cart opened the picker (e2e/saturn.spec.ts, ipad-landscape). A tap on the bare sky still opens it.
  */
 export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage: Pick<AcStage, 'iw' | 'ih' | 'focus' | 'focusWide'>; place: AcPlace; onOpen: (from: { x: number; y: number; r: number }) => void; hidden?: boolean }) {
   const probe = useRef<HTMLSpanElement>(null);
@@ -86,7 +88,7 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
           seen();
           onOpen({ x, y, r });
         }}
-        style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', zIndex: 60, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', display: hidden ? 'none' : 'block' }}
+        style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', zIndex: 2, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', display: hidden ? 'none' : 'block' }}
       >
         {/* where the sky's painting has no planet to touch: the picker's own globe, drawn here (a plain picture, no light) */}
         {sprite && (

@@ -9,6 +9,7 @@ import { VenusPlay } from './VenusPlay';
 import { VenusInterior } from './VenusInterior';
 import { VenusOshiRoom } from './VenusOshiRoom';
 import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
+import { BrushArrival } from '@/components/moon3d/BrushArrival';
 import { usePlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
 import { PlazaVisitLayer } from '@/components/planet/plaza/PlazaHud';
 import { VENUS_GENRES, type VenusGenreId } from '@/lib/venus/config';
@@ -35,6 +36,7 @@ export default function VenusLab({ followers }: { followers?: (anchor: MutableRe
     <div style={{ position: 'fixed', inset: 0 }}>
       <VenusPlay key={`${round}-${visit.at ?? 'me'}`} visit={visit} onHouse={() => setInside(true)} onOshiHouse={(g) => setOshi(g)} source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={visit.stage ?? (q.get('stage') === null ? 8 : Number(q.get('stage')))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
       {followers?.(anchor)}
+      <BrushArrival planet="venus" />
       <PlazaVisitLayer planet="venus" v={visit} />
     </div>
   );

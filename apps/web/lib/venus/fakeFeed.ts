@@ -28,7 +28,7 @@ export function fakeSource(o: { empty?: boolean; past?: number } = {}): VenusSou
     async next(genre, n) {
       if (o.empty) return [];
       const out: RadioOrb[] = []; const key = genre ?? 'mix';
-      for (let j = 0; j < n; j++) { const c = counters.get(key) ?? 0; counters.set(key, c + 1); out.push(fakeOrb(genre ?? VENUS_GENRES[c % 8].id, c)); }
+      for (let j = 0; j < n; j++) { const c = counters.get(key) ?? 0; counters.set(key, c + 1); out.push(fakeOrb(genre ?? VENUS_GENRES[c % 8].id, c, Date.now())); }
       return out;
     },
     async seen(id, a) { log.push(`${a}:${id}`); },

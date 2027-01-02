@@ -56,7 +56,8 @@ test('iPhone 390x844: the whole arrival, in order, within budget, then the contr
   const peak = { draws: 0, tris: 0 };
   const sample = async () => { const s = await W(page, 'w.stats()') as { draws: number; tris: number }; peak.draws = Math.max(peak.draws, s.draws); peak.tris = Math.max(peak.tris, s.tris); };
   // the descent: the rocket comes down, the door is shut and the animal is hidden until the door starts to open
-  for (let i = 0; i < 24 * 5; i++) { await step(page, 1); if (i % 12 === 0) await sample(); }
+  // the descent is 5.2 designed seconds, played 1.25x faster (lib/moon3d/rocketSpeed.ts, owner 2026-12-29) = 4.16 s: stop just before the door starts (4.0 s = 5.0 / 1.25, as it was 5.0 s of 5.2 before)
+  for (let i = 0; i < 24 * 4; i++) { await step(page, 1); if (i % 12 === 0) await sample(); }
   expect((await W(page, 'w.arrival()') as ReturnType<World['arrival']>).fig?.shown).toBe(false);
   expect(await W(page, 'w.rocket.door.openness()')).toBeLessThan(0.01);
   await until(page, 'out');

@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { SHELF, genreOf, siteById, NEPTUNE_GENRES } from '@/lib/neptune/config';
+import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 import { Heart } from '@/components/planet/plaza/Heart';
 import { usePushed } from '@/lib/planet/plaza/hooks';
 import { closedShellThumb, tintOfGame } from './closedShellThumb';
@@ -64,6 +65,7 @@ function Interior3d({ source, manual, onExit }: { source: NeptuneSource; manual?
     <div ref={host} data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#dff2f4', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
       {label && <div style={{ position: 'absolute', left: 0, right: 0, top: '45%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ ...btn }}>{label}</div></div>}
+      <PlanetFollowers scene="room" />
       {play && <ShellConsole game={play} manual={manual} onClose={() => setPlay(null)} />}
     </div>
   );
