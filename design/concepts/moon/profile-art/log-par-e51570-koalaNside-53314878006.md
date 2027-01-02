@@ -1,0 +1,3 @@
+- 2027-01-02T15:08 a3d: 1 job(s) to make: koalaNside; estimate ¥9.5; run cap ¥140; ledger ¥1717.07 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:09 a3d: koalaNside: image ok ¥10.44 (cost field 0.067346) 1024x1536, 147108 bytes (ledger ¥10.44)
+- 2027-01-02T15:09 a3d: run done: ¥10.4; ledger ¥10.44 of ¥2300
