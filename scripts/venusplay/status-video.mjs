@@ -14,7 +14,7 @@ await run(`${base}/lab.html?manual=1&animal=dog&own=40`, async (page, frame) => 
   for (let k = 0; k < 30; k++) { await page.evaluate((f) => { window.__venusIn.focus(f); window.__venusIn.step(0.12); }, k * 1.2); await frame(); }
 });
 await run(`${base}/lab.html?manual=1&animal=dog`, async (page, frame) => {
-  await page.evaluate(() => window.__venus.go(0, 47)); let lying = false;
+  await page.evaluate(() => window.__venus.go(-13, 47)); let lying = false;
   for (let i = 0; i < 140 && !lying; i++) { await page.evaluate(() => window.__venus.step(0.25, 10)); await frame(); const s = await page.evaluate(() => window.__venus.state()); if (s.mode === 'lie' && s.lieK > 0.95) lying = true; }
   for (let i = 0; i < 16; i++) { await page.evaluate(() => window.__venus.step(0.3, 10)); await frame(); }
 });

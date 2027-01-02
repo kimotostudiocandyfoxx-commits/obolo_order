@@ -51,8 +51,8 @@ describe('bowl ground', () => {
   it('the mokomoko lumps are round, bounded (0..0.66) and never touch a bowl or the house pad', () => {
     let mx = 0, mn = 1; for (let x = -90; x <= 90; x += 1.5) for (let z = -90; z <= 90; z += 1.5) { const l = lumpAt(x, z); mx = Math.max(mx, l); mn = Math.min(mn, l); }
     expect(mn).toBeGreaterThanOrEqual(0); expect(mx).toBeLessThanOrEqual(0.66); expect(mx).toBeGreaterThan(0.4);
-    for (const [x, z] of [[0, 0], [0, 10], [5, -3], [52, 0], [0, 52], [-52, 0], [3, 2]] as const) { const rel = groundHeight(x, z) - (groundHeight(x + 0, z)); expect(rel).toBe(0); }
-    expect(groundHeight(0, 0)).toBeCloseTo(MY_BOWL.lift, 9); expect(groundHeight(52, 0)).toBeCloseTo(OSHI_BOWL.lift, 9);
+    for (const [x, z] of [[0, 0], [0, 10], [5, -3], [OSHI_HALLS[0].cx, OSHI_HALLS[0].cz], [3, 2]] as const) { const rel = groundHeight(x, z) - (groundHeight(x + 0, z)); expect(rel).toBe(0); }
+    expect(groundHeight(0, 0)).toBeCloseTo(MY_BOWL.lift, 9); expect(groundHeight(OSHI_HALLS[0].cx, OSHI_HALLS[0].cz)).toBeCloseTo(OSHI_BOWL.lift, 9);
   });
   it('a lying spot is on the flat top between the booth and the edge, head outward', () => {
     const s = lieSpotOf(MY_HALL, { x: 0, z: 30 }, 0.55); const d = Math.hypot(s.x, s.z);
