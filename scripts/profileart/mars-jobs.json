@@ -12,6 +12,9 @@
   [
    "marsW2",
    "marsB2"
+  ],
+  [
+   "marsV2"
   ]
  ],
  "jobs": [
@@ -98,6 +101,24 @@
    ],
    "estYen": 8.6,
    "note": "R2: My building, town + countryside mix."
+  },
+  {
+   "id": "marsV2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the first reference picture: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte warm sakura-pink dusk light, soft rounded forms, thin warm plum-brown lines (NO black outlines). Draw one clean sheet showing SIX separate designs in a neat grid of 3 columns by 2 rows, each on its own small soft rose-sand base, no labels, same scale, three-quarter front view: six clearly DIFFERENT variations of the POPCORN BATI, the vehicle of a cosy tent-cinema planet. The first reference picture is the chosen direction: a round glossy rose-pink jelly Bati with a curled tuft on its head, gold-rimmed round dark sunglasses low over the eyes, rosy cheeks, a tiny cat-mouth smile, and popcorn. Keep that Bati face and sunglasses IDENTICAL in every design, and a small white fox with a cream scarf and orange-tipped tails sits in a secure seat riding it. Vary everything else: (1) the jelly body sits inside a big round pink-and-cream striped popcorn bucket like a boat, popcorn heaped behind the fox as a soft seat, hovering; (2) the jelly body with popcorn tufts as a fluffy mane and tail, two small popcorn-shaped wings, no bucket; (3) a little popcorn CART: toy wheels with gold hubs, a striped scalloped awning like a cinema tent over the fox; (4) the moth version refined: smaller softer cream-and-pink wings, short fluffy antennae, a low striped bucket at the back; (5) a cloud of plump popcorn that the jelly Bati floats on, popcorn puffs trailing behind; (6) a toy popcorn train-car: a striped scalloped tub on four pink wooden wheels, a tiny flag and a small film reel at the side. Popcorn is soft, plump, cream and butter yellow. The sakura desert is only faintly hinted behind each. No second face on any part. NO glow, NO bloom, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, NO people, never a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiPopcorn.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2 Bati: 6 popcorn variations (owner 2027-01-02)."
   }
  ]
 }

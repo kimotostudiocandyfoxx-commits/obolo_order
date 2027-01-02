@@ -19,8 +19,8 @@ function halfShell(colA: string, colB: string): THREE.BufferGeometry {
 }
 function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry { const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 const mat = () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
-export type KeyPos = { id: 'left' | 'right' | 'up' | 'down' | 'a' | 'b' | 'pad0' | 'pad1' | 'pad2' | 'pad3'; p: THREE.Vector3; r: number };
-export type Shell = { root: THREE.Group; setOpen(t: number): void; screenCorners(): THREE.Vector3[]; keys(): KeyPos[]; tris(): number; dispose(): void };
+export type KeyPos = { id: 'left' | 'right' | 'up' | 'down' | 'a' | 'b' | 'pad0' | 'pad1' | 'pad2' | 'pad3' | 'pad4'; p: THREE.Vector3; r: number };
+export type Shell = { /** how the console is seen: 'top' = straight down, flat open (the procedural one), 'front' = from the front and a little above (the Tripo model) */ view?: 'top' | 'front'; bounds?: THREE.Box3; root: THREE.Group; setOpen(t: number): void; screenCorners(): THREE.Vector3[]; keys(): KeyPos[]; tris(): number; dispose(): void };
 export function createShell(): Shell {
   const root = new THREE.Group(); root.name = 'seashellConsole';
   // base: the lower shell with the key floor, pearls, plus D-pad, four pastel buttons (all static, in the base's local space; the base sits at the origin, the hinge at z = -D/2)
