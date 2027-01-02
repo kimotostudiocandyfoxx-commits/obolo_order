@@ -75,12 +75,12 @@ export function barGeometry(span = 0.5): THREE.BufferGeometry {
   const half = (s: number) => {
     const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(s * span * 0.25, 0.012, -0.008), new THREE.Vector3(s * span * 0.42, 0.004, -0.05), new THREE.Vector3(s * span * 0.5, -0.02, -0.1)]);
     const end = c.getPoint(1), dir = c.getTangent(1);
-    const tube = paint(new THREE.TubeGeometry(c, 10, 0.0105, 6, false), BRASS);
-    const grip = paint(new THREE.CylinderGeometry(0.017, 0.017, 0.085, 7).rotateX(Math.PI / 2).translate(0, 0, 0), PINK); grip.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.clone().normalize())); grip.translate(end.x + dir.x * 0.03, end.y + dir.y * 0.03, end.z + dir.z * 0.03);
-    const knob = paint(new THREE.SphereGeometry(0.036, 9, 6), PINK); knob.translate(end.x + dir.x * 0.085, end.y + dir.y * 0.085, end.z + dir.z * 0.085);
+    const tube = paint(new THREE.TubeGeometry(c, 12, 0.02, 8, false), BRASS);
+    const grip = paint(new THREE.CylinderGeometry(0.028, 0.028, 0.1, 9).rotateX(Math.PI / 2).translate(0, 0, 0), PINK); grip.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir.clone().normalize())); grip.translate(end.x + dir.x * 0.03, end.y + dir.y * 0.03, end.z + dir.z * 0.03);
+    const knob = paint(new THREE.SphereGeometry(0.046, 10, 8), PINK); knob.translate(end.x + dir.x * 0.085, end.y + dir.y * 0.085, end.z + dir.z * 0.085);
     return [tube, grip, knob];
   };
-  const stem = paint(new THREE.CylinderGeometry(0.013, 0.017, 0.17, 6).translate(0, -0.085, 0), BRASS);
+  const stem = paint(new THREE.CylinderGeometry(0.022, 0.028, 0.17, 8).translate(0, -0.085, 0), BRASS);
   return mergeGeometries([stem, ...half(1), ...half(-1)])!;
 }
 /** the pearl headlamp: a brass ring + a pearl dome (vertex colours white -> pastel lilac / cream: no texture), axis +z (the lens faces forward). R = the pearl radius. Origin = the centre of the ring. */
