@@ -91,7 +91,7 @@ const THICK = 0.4, TOP = 2.9;
 export function bridgeSpec(p: Plate): BridgeSpec {
   const my = p.kind === 'my';
   const plinthH = my ? 1.6 : 2.2, zRampTop = p.R + 0.2, inner = p.rMid - p.laneW * 1.5;
-  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + 8.5, zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 4.8 : 3.4, rail: 0.55, zoneHalf: 0.62 };
+  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + 8.5, zDoor: my ? 5.6 : 2.25, wHouse: my ? 3.4 : 2.2, wRamp: my ? 4.8 : 3.4, rail: 0.55, zoneHalf: 0.62 };
 }
 /** the specs of every record, by plate id */
 export const BRIDGES: Record<string, BridgeSpec> = Object.fromEntries(ALL_PLATES.map((p) => [p.id, bridgeSpec(p)]));
