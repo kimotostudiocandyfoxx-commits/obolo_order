@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, SEAT, MY_PLATE, OSHI_PLATES, PLATE_TOP, SATURN_GENRES_LOCAL, type GenreId, deckYAt, halfWAt, type BridgeSpec, type Plate } from '@/lib/saturnplay/config';
 import { laneRadius } from '@/lib/saturnplay/lanes';
-import { blobTexture, paintGrooveOverlay, paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
+import { blobTexture, paintGrooveOverlay, paintLaneRoad, paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
 import { SATURN_BASE } from '@/lib/saturn/trike';
 import { cottageGroups, cottagePropName } from '@/lib/saturnplay/cottageSet';
@@ -28,7 +28,7 @@ export function createSky(tex: THREE.Texture | null, strip = false): THREE.Mesh 
     fragmentShader: `uniform sampler2D map; uniform float has; uniform mat3 camQ; uniform float tanV; uniform float aspect; uniform vec3 tint; uniform float strip; uniform float span; varying vec2 vN;
       void main(){ vec3 d = normalize(camQ * normalize(vec3(vN.x * tanV * aspect, vN.y * tanV, -1.0))); float el = asin(clamp(d.y, -1.0, 1.0)); float az = atan(d.x, -d.z);
         vec3 fall = mix(vec3(0.97, 0.84, 0.76), vec3(0.62, 0.55, 0.9), smoothstep(0.0, 1.0, el * 1.4));
-        float v = strip > 0.5 ? 0.52 + max(el, 0.0) * 1.2 : 0.13 + max(el, 0.0) / 0.62 * 0.87; float u = strip > 0.5 ? 0.5 + az / span : 0.5 + az / 0.95; vec3 c = has > 0.5 ? texture2D(map, vec2(u, clamp(v, 0.001, 0.999))).rgb : fall;
+        float v = strip > 0.5 ? 0.52 + max(el, 0.0) * 1.2 : 0.13 + max(el, 0.0) / 0.62 * 0.87; float u = strip > 0.5 ? 0.5 + az / span : 0.5 + az / 0.95; float uB = strip > 0.5 ? 0.5 + (1.5707963 - atan(d.z, d.x)) / span : u; float gx = abs(dFdx(u)) < abs(dFdx(uB)) ? dFdx(u) : dFdx(uB), gy = abs(dFdy(u)) < abs(dFdy(uB)) ? dFdy(u) : dFdy(uB); /* the atan seam would pick the lowest mip for one pixel column (a white vertical streak): take the smaller of two azimuth derivatives */ float vv = clamp(v, 0.001, 0.999); vec3 c = has > 0.5 ? textureGrad(map, vec2(u, vv), vec2(gx, dFdx(vv)), vec2(gy, dFdy(vv))).rgb : fall;
         c = mix(c, mix(vec3(1.0, 0.88, 0.78), vec3(0.76, 0.68, 0.95), smoothstep(0.0, 0.75, el)), 0.2); /* richer storybook gradient: gold at the horizon, lilac overhead */ c = mix(c, vec3(0.98, 0.86, 0.76), smoothstep(0.09, -0.06, el) * 0.85); float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (gr - 0.5) * 0.022; /* paper grain: breaks banding and the 'screen print' look */
         gl_FragColor = vec4(c * tint, 1.0);
         #include <colorspace_fragment>
@@ -248,7 +248,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     const mesh = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ color: 0x4a3a62 }), new THREE.MeshLambertMaterial({ map: myTop })]); mesh.position.set(p.cx, PLATE_TOP / 2, p.cz); mesh.name = 'plate-my'; scene.add(mesh); plates.set(p.id, mesh);
   }
   { // the 8 favourite records: ONE merged mesh, pastel by vertex colour over a shared groove tile (1 draw)
-    const favTop = recordTexture(OSHI_PLATES[0], 384, { vinyl: '#ffffff', lanes: false }); if (tx) void tx.loaded.then(() => { if ((tx.vinylGroove.image as { width?: number }).width! > 2) paintGrooveOverlay(favTop, tx.vinylGroove.image as CanvasImageSource); });
+    const favTop = recordTexture(OSHI_PLATES[0], 768, { vinyl: '#ffffff', lanes: false }); if (tx) void tx.loaded.then(() => { if ((tx.vinylGroove.image as { width?: number }).width! > 2) paintGrooveOverlay(favTop, tx.vinylGroove.image as CanvasImageSource); const rd2 = new Image(); rd2.onload = () => { if (!gone) for (const op of OSHI_PLATES.slice(0, 1)) paintLaneRoad(favTop, op, rd2); }; rd2.src = `${SATURN_BASE}/road-strip.webp`; });
     const gs = OSHI_PLATES.map((p) => { const g = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 48, 1); const hex = new THREE.Color(SATURN_GENRES_LOCAL.find((x) => x.id === p.genre)!.hex).multiplyScalar(0.94); const side = new THREE.Color(0x4a3a62); const n = g.attributes.normal, cs = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < n.count; i++) { const c = n.getY(i) > 0.5 ? hex : side; cs[i * 3] = c.r; cs[i * 3 + 1] = c.g; cs[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(cs, 3)); g.clearGroups(); g.translate(p.cx, PLATE_TOP / 2, p.cz); return g; });
     const mesh = new THREE.Mesh(mergeGeometries(gs.map((g) => g.toNonIndexed()))!, new THREE.MeshLambertMaterial({ map: favTop, vertexColors: true })); mesh.name = 'plates-oshi'; scene.add(mesh); for (const p of OSHI_PLATES) plates.set(p.id, mesh);
   }
@@ -265,7 +265,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   for (const p of OSHI_PLATES) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; m4.makeTranslation(p.cx + Math.cos(a) * (p.R - 0.5), PLATE_TOP, p.cz + Math.sin(a) * (p.R - 0.5)); m4.scale(new THREE.Vector3(0.4, 0.4, 0.4)); posts.setMatrixAt(pi++, m4); }
   posts.count = pi; posts.frustumCulled = false; scene.add(posts);
   const hues = ['#f4b3c8', '#fbd77f', '#b9a4e8', '#a9d9c4', '#9cc7ee']; const pg = [pennantGeo(MY_PLATE.cx, MY_PLATE.cz, MY_PLATE.R - 0.7, NP, PLATE_TOP + 1.2, hues), ...OSHI_PLATES.map((p) => pennantGeo(p.cx, p.cz, p.R - 0.5, 8, PLATE_TOP + 0.8, hues))];
-  const pen = new THREE.Mesh(merge(pg), lamb({ side: THREE.DoubleSide })); pen.name = 'pennants'; scene.add(pen);
+  const penMat = lamb({ side: THREE.DoubleSide }); { const prev = penMat.onBeforeCompile; penMat.onBeforeCompile = (sh, r) => { prev?.call(penMat, sh, r); sh.vertexShader = 'varying float vNearD;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vNearD = distance((modelMatrix * vec4(transformed, 1.0)).xyz, cameraPosition);'); sh.fragmentShader = 'varying float vNearD;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (vNearD < 16.0 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) > smoothstep(6.0, 16.0, vNearD)) discard; /* pennants near the camera dissolve */'); }; } const pen = new THREE.Mesh(merge(pg), penMat); pen.name = 'pennants'; scene.add(pen);
   // word flags (genre) over each favourite record (sprites)
   const flags: THREE.Sprite[] = []; /* (kept for the World type; the 8 genre word flags are now ONE instanced billboard mesh on a word atlas: 1 draw instead of 8) */
   const flagAtlasCv = document.createElement('canvas'); flagAtlasCv.width = 512; flagAtlasCv.height = 384; const fag = flagAtlasCv.getContext('2d')!; let flagCs: THREE.ColorSpace = THREE.SRGBColorSpace;
@@ -305,7 +305,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
         if (k !== 'fallback') candyBoost(prop.mesh.material as THREE.MeshLambertMaterial);
         const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); inst.count = 0; /* culled per frame by cullCottages (only the near ones draw) */ bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids }); scene.remove(cot); cottageGroupsLive = made;
       }
-      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter(); void loadGarden(); void (async () => { /* two candy cottages peek in beside the house from the start camera (scenery; the real oshi cottages stand on their own records) */ for (const [k, x, z, yaw] of [['a', -13, -15, 0], ['e', 14, -14, 0]] as const) { try { const pr = await loadProp(cottagePropName(k)); if (gone) { pr.dispose(); return; } candyBoost(pr.mesh.material as THREE.MeshLambertMaterial); const o = pr.root; o.position.set(x, -0.1, z); o.rotation.y = yaw; o.scale.setScalar(COTTAGE_S * 1.6); o.name = 'scenery-cottage'; bendAll(o); scene.add(o); } catch { /* optional scenery */ } } })();
+      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter(); void loadGarden();
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   /* My Record's garden: one house-kit GLB (lantern post + bunting + pots) per stage, instanced, filled round the plinth (lib/saturnplay/houseGrowth.ts) */

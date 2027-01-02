@@ -73,3 +73,13 @@ export function drawSilhouette(g: CanvasRenderingContext2D, x: number, y: number
   for (const sx of [0.3, 0.7]) { g.beginPath(); g.ellipse(s * sx, s * 0.28, s * 0.09, s * 0.14, 0, 0, Math.PI * 2); g.fill(); }
   g.globalAlpha = 0.9; g.fillStyle = '#5a4570'; for (const sx of [0.4, 0.6]) { g.beginPath(); g.arc(s * sx, s * 0.56, s * 0.028, 0, Math.PI * 2); g.fill(); } g.restore();
 }
+
+/** the favourite records' lane: the painted road strip (public/saturn/road-strip.webp: grooves + cream kerb, road runs along y) turned on its side and wrapped round the lane ring at partial alpha over the white vinyl, so the per-place vertex colour tints grooves, road and kerb (every oshi record gets the start road in its own colour) */
+export function paintLaneRoad(t: THREE.CanvasTexture, plate: Plate, road: HTMLImageElement, alpha = 0.6) {
+  const c = t.image as HTMLCanvasElement, size = c.width, g = c.getContext('2d')!, cx = size / 2, k = size / 2 / plate.R;
+  const Wr = road.naturalWidth, Hr = road.naturalHeight; const tr = document.createElement('canvas'); tr.width = Hr; tr.height = Wr; const tg = tr.getContext('2d')!; tg.translate(0, Wr); tg.rotate(-Math.PI / 2); tg.drawImage(road, 0, 0); /* now x runs along the road */
+  const rIn = (plate.rMid - plate.laneW * 1.5) * k, rOut = (plate.rMid + plate.laneW * 1.5) * k, pad = plate.laneW * 0.3 * k, r0 = rIn - pad, r1 = rOut + pad, rm = (r0 + r1) / 2, N = 240, REP = 3;
+  g.save(); g.beginPath(); g.arc(cx, cx, size / 2 - 1, 0, Math.PI * 2); g.clip(); g.globalAlpha = alpha;
+  for (let i = 0; i < N; i++) { const th = (i / N) * Math.PI * 2, ph = (i / N) * REP, kk = Math.floor(ph), f = ph - kk, sw = Hr / (N / REP), u = kk % 2 ? 1 - f : f, sx = Math.min(Hr - sw, Math.max(0, u * Hr)); g.save(); g.translate(cx, cx); g.rotate(th + Math.PI / 2); const dw = (2 * Math.PI * rm) / N + 2.5; g.scale(kk % 2 ? -1 : 1, 1); g.drawImage(tr, sx, 0, sw, Wr, kk % 2 ? -dw : 0, -r1, dw, r1 - r0); g.restore(); }
+  g.restore(); t.needsUpdate = true;
+}
