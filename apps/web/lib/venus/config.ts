@@ -19,10 +19,14 @@ export const VENUS_GENRES: readonly { id: VenusGenreId; word: string; hex: strin
 ];
 export const genreOf = (id: string) => VENUS_GENRES.find((g) => g.id === id) ?? null;
 
-export type BowlSpec = { /** rim radius (the bowl ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** the flat pedestal radius at the centre (the booth stands on it) */ pedestalR: number };
-export const MY_BOWL: BowlSpec = { R: 22, depth: 3.6, pedestalR: 4.5 };
-/** the 推しホール are DONUT rings (venusT6, about 24 wide): the bowl rim (R 13) lies just outside the ring so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
-export const OSHI_BOWL: BowlSpec = { R: 13, depth: 1.8, pedestalR: 2.2 };
+/**
+ * The halls are PANCAKE PLATFORMS (owner 2027-01-01: stop digging bowls; a broad layered pancake base you walk UP onto and lie on, like the wide stage of the goal painting): `R` = the outer foot (the rider dismounts here), `pedestalR` = the flat top radius,
+ * `lift` = the height of the top above the cloud plain, `layers` = optional stacked discs [radius, height] (My Hall: 3 discs and wide steps on the south side). `depth` is kept at 0 (the old bowl depth, unused).
+ */
+export type BowlSpec = { R: number; depth: number; pedestalR: number; lift: number; layers?: readonly (readonly [number, number])[]; /** wide steps on the side facing +z: half angle (rad) */ steps?: number };
+export const MY_BOWL: BowlSpec = { R: 31, depth: 0, pedestalR: 15, lift: 3.8, layers: [[26, 1.3], [21, 2.6], [15, 3.8]], steps: 0.6 };
+/** the 推しホール are DONUT rings (venusT6, about 24 wide): the platform foot (R 16.5) lies outside the ring (outer radius 12, the flat top reaches 12.5) so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
+export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;
 /** the donut ring (world units): outer radius, the gate (stair) on the side facing My Hall, and the ring where the rider walks round outside it */
 export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 2.4 } as const;
@@ -32,7 +36,7 @@ export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | '
   advice: { base: 'macaron', tint: null }, scary: { base: 'macaron', tint: '#c9a36a' }, chat: { base: 'crepe', tint: null }, study: { base: 'crepe', tint: '#6fb5d6' },
 };
 /** how far outward (away from My Hall) from a donut hall's centre its sweets building stands */
-export const SWEETS_OUT = 18.5;
+export const SWEETS_OUT = 20;
 
 export type Hall = BowlSpec & { id: string; kind: HallKind; genre: VenusGenreId | null; cx: number; cz: number };
 export const MY_HALL: Hall = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_BOWL };
@@ -48,7 +52,7 @@ export const hallById = (id: string | null): Hall | null => ALL_HALLS.find((h) =
 export const MOVE = { cruise: 7, turnRate: 1.6, accel: 9, brake: 12, walk: 3, dismountSec: 0.8, lieSec: 1.2, riseSec: 1.0, boardBackSec: 0.6, arrive: 0.7, rimHyst: 1.5 } as const;
 /** the lying place: a ring band on the slope, as a fraction of the way from the pedestal to the rim */
 export const LIE = { band: [0.35, 0.75] as const, rest: 0.55 } as const;
-export const START = { x: 0, z: 34, heading: Math.PI } as const;
+export const START = { x: 0, z: 33.2, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 /** the lying camera (design section 5): yaw +-70 deg, pitch 15..75, never faster than 90 deg/s, FOV 60 */
