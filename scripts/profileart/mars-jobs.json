@@ -515,7 +515,7 @@
     "scripts/profileart/mars-refs/views/theatre-side.jpg",
     "scripts/profileart/mars-refs/views/theatre-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: My Theatre (marsZ1). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: My Theatre (marsZ1). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT2",
@@ -529,7 +529,7 @@
     "scripts/profileart/mars-refs/views/oshi-a-side.jpg",
     "scripts/profileart/mars-refs/views/oshi-a-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: oshi A pavilion (marsZ2). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: oshi A pavilion (marsZ2). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT3",
@@ -539,11 +539,9 @@
    "hold": true,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/mars-refs/views/oshi-b-front.jpg",
-    "scripts/profileart/mars-refs/views/oshi-b-side.jpg",
-    "scripts/profileart/mars-refs/views/oshi-b-back.jpg"
+    "scripts/profileart/mars-refs/views/oshi-b-front.jpg"
    ],
-   "note": "HOLD until the views are split and committed: oshi B wagon (marsZ3). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: oshi B wagon (marsZ3). Decimated in the repo afterwards for instancing. FRONT ONLY: the drawn side view does not agree with the front (the camera only ever sees the front)."
   },
   {
    "id": "marsT4",
@@ -557,7 +555,7 @@
     "scripts/profileart/mars-refs/views/oshi-c-side.jpg",
     "scripts/profileart/mars-refs/views/oshi-c-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: oshi C awning stall (marsZ4). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: oshi C awning stall (marsZ4). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT5",
@@ -571,7 +569,7 @@
     "scripts/profileart/mars-refs/views/oshi-d-side.jpg",
     "scripts/profileart/mars-refs/views/oshi-d-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: oshi D tipi (marsZ5). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: oshi D tipi (marsZ5). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT6",
@@ -581,11 +579,9 @@
    "hold": true,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/mars-refs/views/cart-front.jpg",
-    "scripts/profileart/mars-refs/views/cart-side.jpg",
-    "scripts/profileart/mars-refs/views/cart-back.jpg"
+    "scripts/profileart/mars-refs/views/cart-front.jpg"
    ],
-   "note": "HOLD until the views are split and committed: popcorn cart (marsP1). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: popcorn cart (marsP1). Decimated in the repo afterwards for instancing. FRONT ONLY: the drawn side view does not agree with the front (the camera only ever sees the front)."
   },
   {
    "id": "marsT7",
@@ -599,7 +595,7 @@
     "scripts/profileart/mars-refs/views/tree-side.jpg",
     "scripts/profileart/mars-refs/views/tree-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: blossom tree (marsP2). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: blossom tree (marsP2). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT8",
@@ -613,7 +609,7 @@
     "scripts/profileart/mars-refs/views/mesa-side.jpg",
     "scripts/profileart/mars-refs/views/mesa-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: mesa (marsP3). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: mesa (marsP3). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT9",
@@ -623,11 +619,9 @@
    "hold": true,
    "faceLimit": 2000,
    "images": [
-    "scripts/profileart/mars-refs/views/post-front.jpg",
-    "scripts/profileart/mars-refs/views/post-side.jpg",
-    "scripts/profileart/mars-refs/views/post-back.jpg"
+    "scripts/profileart/mars-refs/views/post-front.jpg"
    ],
-   "note": "HOLD until the views are split and committed: lantern post (marsP4). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: lantern post (marsP4). Decimated in the repo afterwards for instancing. FRONT ONLY: the drawn side view does not agree with the front (the camera only ever sees the front)."
   },
   {
    "id": "marsT10",
@@ -637,11 +631,9 @@
    "hold": true,
    "faceLimit": 3000,
    "images": [
-    "scripts/profileart/mars-refs/views/projector-front.jpg",
-    "scripts/profileart/mars-refs/views/projector-side.jpg",
-    "scripts/profileart/mars-refs/views/projector-back.jpg"
+    "scripts/profileart/mars-refs/views/projector-front.jpg"
    ],
-   "note": "HOLD until the views are split and committed: OPTIONAL interior projector (marsP5). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: OPTIONAL interior projector (marsP5). Decimated in the repo afterwards for instancing. FRONT ONLY: the drawn side view does not agree with the front (the camera only ever sees the front)."
   },
   {
    "id": "marsT11",
@@ -655,7 +647,7 @@
     "scripts/profileart/mars-refs/views/pouf-side.jpg",
     "scripts/profileart/mars-refs/views/pouf-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: OPTIONAL cushion (marsP6). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: OPTIONAL cushion (marsP6). Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT12",
@@ -669,7 +661,7 @@
     "scripts/profileart/mars-refs/views/bati-side.jpg",
     "scripts/profileart/mars-refs/views/bati-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: popcorn-cart Bati body (marsV3); wheels are cut off and turned in code. Decimated in the repo afterwards for instancing."
+   "note": "Views committed: popcorn-cart Bati body (marsV3); wheels are cut off and turned in code. Decimated in the repo afterwards for instancing."
   },
   {
    "id": "marsT13",
@@ -683,7 +675,7 @@
     "scripts/profileart/mars-refs/views/awning-side.jpg",
     "scripts/profileart/mars-refs/views/awning-back.jpg"
    ],
-   "note": "HOLD until the views are split and committed: Bati awning part (marsV4). Decimated in the repo afterwards for instancing."
+   "note": "Views committed: Bati awning part (marsV4). Decimated in the repo afterwards for instancing."
   }
  ],
  "proposedTotalCapYen": 950
