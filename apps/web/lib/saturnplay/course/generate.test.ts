@@ -5,7 +5,8 @@ import { buildSpeedProfile, COURSE_PLAY, lapSeconds, speedAt } from './speed';
 
 const TWO_PI = Math.PI * 2;
 const wrapPi = (a: number) => { a = (a + Math.PI) % TWO_PI; if (a < 0) a += TWO_PI; return a - Math.PI; };
-const SEEDS = 2000;
+// 2000 seeds alone take ~26 s of synchronous work; on the shared CI runner (550+ files in parallel) that starved the vitest worker's RPC ("Timeout calling onTaskUpdate" failed the run), so CI walks 500 (every ratio below is relative to SEEDS); locally and in the lab all 2000
+const SEEDS = process.env.CI ? 500 : 2000;
 const seedOf = (i: number) => hash32('seed-' + i);
 const courses: Course[] = []; const get = (i: number) => (courses[i] ??= generateCourse(specForSeed(seedOf(i)), true));
 

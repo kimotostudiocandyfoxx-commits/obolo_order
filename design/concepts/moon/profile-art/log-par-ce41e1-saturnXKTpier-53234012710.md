@@ -1,0 +1,3 @@
+- 2027-01-02T02:11 saturn: 1 job(s) to make: saturnXKTpier; estimate ¥46.5; run cap ¥290; ledger ¥1824.1599999999999 (incl. in-flight); total cap ¥2000
+- 2027-01-02T02:12 saturn: saturnXKTpier: tripo ok 685456 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T02:12 saturn: run done: ¥46.5; ledger ¥46.5 of ¥2000
