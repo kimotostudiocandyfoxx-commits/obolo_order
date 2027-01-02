@@ -90,3 +90,8 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 ## Round r11-r12 (goal painting saturnG1)
 - Start view built toward saturnG1: camera fov 58 / dist 40 / pitch 19 / ahead 12 (portrait sees the sides), record-groove path (ribbon, cream verge, dashes, pastel discs) winding from the ramp foot, ground flattened along it, cut-out cards from saturnN1 (public/saturn/cards.webp: bushes, flowers, gumdrop trees, lanterns, pebbles) on one y-billboard instanced draw, two scenery cottages, hill ring with foot blended into the fog.
 - Open: path is flat purple (no groove texture, saturnN2 tile not used yet), ground is still plain sand (G1 has striped dunes and green verges), oshi cottages are only scenery.
+
+## Round r13
+- components/saturn/startMeadow.ts: S-curve road (canvas-painted groove texture, swapped for public/saturn/road-strip.webp when saturnP1 lands), record-label discs lying on it, ~150 mirrored cut-out cards in layers from cards.webp; saturnN3 (dunes/fences/note lanterns on stumps) plugs in as a second sheet via cardMesh().
+- Camera fov 54 / dist 33 (house ~25% larger), peach cloud puffs lower behind the house, the member furniture hidden in the race view.
+- Waiting on saturnN3 + saturnP1 dispatch.
