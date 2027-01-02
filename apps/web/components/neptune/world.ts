@@ -90,8 +90,8 @@ function groundMesh(step: number, half: number): THREE.Mesh {
     c.copy(C.sand).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.7)) * 0.4).lerp(C.mint, 0.12 + 0.1 * Math.sin(x * 0.05 + z * 0.04)).lerp(PINK, Math.max(0, Math.sin(x * 0.09 + 1.3) * Math.cos(z * 0.07)) * 0.28); if (s && s.kind === 'my') c.lerp(C.cream, dip * 0.4);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
-  // uv: one painted tile per 14 world units; colour (near white) only tints the hollows and the far field; unlit like the buildings (the tile already carries the painted light)
-  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 14, pos.getZ(i) / 14);
+  // uv: one painted tile per 30 world units; colour (near white) only tints the hollows and the far field; unlit like the buildings (the tile already carries the painted light)
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / 30, pos.getZ(i) / 30);
   for (let i = 0; i < pos.count; i++) { const k = 0.93 + 0.07 * col[i * 3]; col[i * 3] = k; col[i * 3 + 1] = k; col[i * 3 + 2] = k; }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); const mat = bend(new THREE.MeshBasicMaterial({ vertexColors: true, map: tileTex('/neptune/ground.webp') }), 'sea-ground-tex'); const m = new THREE.Mesh(g, mat); m.name = 'ground'; return m;
 }
@@ -105,13 +105,14 @@ function tileTex(url: string, mirrored = false): THREE.Texture {
 function pathsMesh(): THREE.Mesh {
   const P: number[] = [], U: number[] = [], I: number[] = []; const W = 6.5; let base = 0;
   for (const s of OSHI_SITES) {
-    const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, nx = -dz, nz = dx, r0 = MY_SITE.R * 0.55, r1 = len - 5.5, n = Math.max(2, Math.round((r1 - r0) / 3));
+    const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, nx = -dz, nz = dx, r0 = 8, r1 = len - 4.5, n = Math.max(2, Math.round((r1 - r0) / 3));
     for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 6.5); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     base += (n + 1) * 2;
   }
+  { const n = 12; for (let i = 0; i <= n; i++) { const z = 9 + ((44 - 9) * i) / n; for (const sd of [-1, 1]) { const x = sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, z / 10.8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } base += (n + 1) * 2; } // the start lane: from the player's start to My Bubble's door
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   const c = document.createElement('canvas'); c.width = 64; c.height = 4; const cx = c.getContext('2d')!; const gr = cx.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, '#000'); gr.addColorStop(0.22, '#fff'); gr.addColorStop(0.78, '#fff'); gr.addColorStop(1, '#000'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 4); const am = new THREE.CanvasTexture(c);
-  const map = tileTex('/neptune/path.webp'); map.repeat.set(0.46, 1);
+  const map = tileTex('/neptune/path.webp'); map.repeat.set(0.3, 0.6);
   const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
 }
 /** the painted WATER COLUMN round the whole scene (surface light far above, soft reef silhouettes at the bottom): an open cylinder textured with the painted panel, mirrored so it wraps without a seam; it follows the camera */

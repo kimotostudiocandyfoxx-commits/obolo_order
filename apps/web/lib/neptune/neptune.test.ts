@@ -12,10 +12,10 @@ import { BEND } from '@/components/meadow/look';
 
 describe('neptune config', () => {
   it('8 genres in a fixed order equal PLANETS.neptune.oshiWords', () => { expect(NEPTUNE_GENRES.map((g) => g.word)).toEqual([...(PLANETS.neptune.oshiWords ?? [])]); expect(new Set(NEPTUNE_GENRES.map((g) => g.hex)).size).toBe(8); });
-  it('9 sites: My Bubble in the middle and a ring of 8 at radius 58, first straight north', () => {
+  it('9 sites: My Bubble in the middle and a ring of 8 at radius 30 with a gate to the south', () => {
     expect(ALL_SITES).toHaveLength(9); expect(OSHI_SITES).toHaveLength(8);
     for (const s of OSHI_SITES) expect(Math.hypot(s.cx, s.cz)).toBeCloseTo(OSHI_RING_R, 5);
-    expect(OSHI_SITES[0].cx).toBeCloseTo(0, 5); expect(OSHI_SITES[0].cz).toBeCloseTo(-OSHI_RING_R, 5);
+    expect(OSHI_SITES.every((o) => Math.abs(o.cx) > 5 || o.cz < 0)).toBe(true); // a gate: no bubble on the south lane (x about 0, z > 0)
     expect(siteById('my')).toBe(MY_SITE);
   });
   it('growth: thresholds 1-3-6-11-20-33-55-88, additive, door from stage 2', () => {
@@ -40,8 +40,8 @@ describe('neptune around, sea, swim', () => {
   it('capsules fill the inner ring first, cap respected, calm mode is static', () => {
     const g = fakeSource();
     return g.around(30).then((games) => {
-      expect(aroundCapacity()).toBe(14); const a = placeAround(games, 3, 14); expect(a).toHaveLength(14); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(12, 5);
-      expect(placeAround(games, 3, 6)).toHaveLength(6); expect(games.some((x) => x.mine)).toBe(true); expect(games.some((x) => !x.mine)).toBe(true); expect(new Set(games.map((x) => x.genre)).size).toBeGreaterThan(5); const c1 = placeAround(games, 1, 14, true), c2 = placeAround(games, 99, 14, true); expect(c1.map((f) => [f.x, f.y])).toEqual(c2.map((f) => [f.x, f.y]));
+      expect(aroundCapacity()).toBe(12); const a = placeAround(games, 3, 14); expect(a).toHaveLength(12); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(9.5, 5);
+      expect(placeAround(games, 3, 6)).toHaveLength(6); expect(games.some((x) => x.mine)).toBe(true); expect(games.some((x) => !x.mine)).toBe(true); expect(new Set(games.map((x) => x.genre)).size).toBeGreaterThan(5); const c1 = placeAround(games, 1, 12, true), c2 = placeAround(games, 99, 12, true); expect(c1.map((f) => [f.x, f.y])).toEqual(c2.map((f) => [f.x, f.y]));
     });
   });
   it('bubbles rise, sea-snow sinks, both stay in the box and are deterministic', () => {

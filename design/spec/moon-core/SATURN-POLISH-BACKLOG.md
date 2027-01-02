@@ -81,3 +81,8 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 - Trike handlebar thicker (the thin sticks with balls in race stills were the handlebar ends, not arms); rounded stylus head; seat frame is a rounded pillow; stepping stones (34, 1 draw) and side meadow bushes/trees at the start.
 - Takeoff/landing checked with frame sequences (explore=1): ramp drive, wings, arch, wing fold all show; veil stays 0 in sampled frames.
 - Waiting: saturnR9hills1 + saturnR9skyfix1 (failed 4:1, jobs now 1536x512, need re-dispatch) for the painted hill ring and the sky lower band.
+
+## Round r10
+- Painted hill ring (saturnR9hills1 -> public/saturn/hill-ring.webp, alpha keyed): one cylinder strip following the camera, base follows camera height; hides the faceted 3D mesas when loaded. Sky strip lower 55% blended with saturnR9skyfix1 (no more curtain streaks).
+- Start framing dist 39 / pitch 18 / ahead 12; 44 stepping stones; small bushes flanking the path. Painted ground-patch decals tried and dropped (square edges).
+- Still open: oshi cottages are not in the start frame (plates occupy the sides); lower third of the start view is sand with stones only; a painted ground texture or near-field sprites would help.
