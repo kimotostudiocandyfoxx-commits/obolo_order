@@ -103,3 +103,7 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 ## Round r15
 - Road taper so it ends centred and wide at the bottom (both verges visible on the phone); meadow blotches removed (cream sand + striped dunes with flowers at their feet); place words draw over the cards (depthTest off); ramp fades fully and is hidden in the race (no pale block); card colour grade; scenery cottages scaled 1.3, doors to +z.
 - Open: viaduct wall in the race view is still a plain plank slab (no arches); rigid-bend helper not needed (cards bend by their foot point).
+
+## Round r17
+- Every oshi record now has its own garden ring of cut-out cards (trees, striped dunes, note lanterns, blossoms, flowers) so arriving at all 8 looks like the start view; cards within 7-13 u of the camera melt away (no giant cards on the lens); the start cards now stay in the showtime view too.
+- Inside the house is clearly weaker than Neptune/Venus inside.webp: job saturnRM1 (painted room panorama) prepared.

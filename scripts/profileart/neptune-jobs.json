@@ -64,6 +64,11 @@
   ],
   [
    "neptI1b"
+  ],
+  [
+   "neptQ1",
+   "neptQ2",
+   "neptQ3"
   ]
  ],
  "jobs": [
@@ -383,6 +388,54 @@
    ],
    "estYen": 8.6,
    "note": "I1b. Repaint of neptI1 for the game: NO fox and NO bean bag (the player animal is drawn live), shelf cells EMPTY so the game covers are placed in code, arcade cabinet clear on the right."
+  },
+  {
+   "id": "neptQ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean sprite sheet for a game: a strict 4 columns by 4 rows grid, every picture alone in the centre of its own equal cell with a wide empty margin round it so nothing touches a cell edge, all on ONE perfectly flat plain pale cream background (no texture, no gradient, no ground, no shadows, no grid lines, no frames, no labels, no numbers). Calm matte pastels (aqua, seafoam, lilac, coral pink, pearl white, tiny warm lamp yellow). Each object small, simple, side-on, no glow. The sixteen pictures, row by row, left to right. ROW 1: (1) a wide flat oval soap-bubble platform in pearl white with a soft rainbow-pearl rim, side view; (2) the same in soft coral pink; (3) the same platform in lilac with a small round spring coil under it; (4) a tiny puff of popped bubble droplets in aqua. ROW 2: four little sea turtles swimming to the right, side view, all the same cute size and pose, each with a DIFFERENT shell colour and pattern: pink with white dots, lilac with stripes, warm yellow with rings, mint with a flower pattern; soft green-cream flippers, a friendly round head. ROW 3: (9) a round mossy pastel blue-grey sea rock with a tiny seaweed tuft; (10) one big glossy white pearl with a soft highlight; (11) a small five-pointed pastel yellow and pearl sea-star badge (the dash boost); (12) a small finish banner on a short wooden pole with a pastel checkered flag. ROW 4: (13) a fan-shaped scallop shell note in coral pink; (14) the same shell in lilac; (15) the same shell in aqua; (16) a round target ring made of a double pearl band, empty in the middle. No people, no humans, no text, no letters, no numbers, no emoji. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptD2",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Q1. Game sprites A (action + race + rhythm): bubble platforms, 4 turtles, rock, pearl, dash star, finish flag, 3 shell notes, target ring. Cut with scripts/profileart/neptune-sprites.mjs (4 x 4)."
+  },
+  {
+   "id": "neptQ2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean sprite sheet for a game: a strict 4 columns by 4 rows grid, every picture alone in the centre of its own equal cell with a wide empty margin round it so nothing touches a cell edge, all on ONE perfectly flat plain pale cream background (no texture, no gradient, no ground, no shadows, no grid lines, no frames, no labels, no numbers). Calm matte pastels (aqua, seafoam, lilac, coral pink, pearl white, tiny warm lamp yellow). Each object small, simple, side-on, no glow. The sixteen pictures, row by row, left to right. ROW 1: four friendly little jellyfish, each a DIFFERENT pastel colour: pink, lilac, aqua, warm yellow, each with a soft round bell, a tiny calm smiling face and two or three short soft tentacles. ROW 2: (5) a small round coral-orange fish; (6) a small lilac fish with a tail fan; (7) a small mint fish with a stripe; (8) a tiny pastel seahorse. ROW 3: aquarium decorations: (9) a branching pink coral; (10) a tall wavy green kelp frond; (11) a small pearl-white shell house with a round door; (12) a little wooden treasure chest, closed, with a pearl on the lid. ROW 4: (13) a small heap of round fish-food pellets in pastel colours; (14) an open storybook seen from the front with blank pages; (15) a round star badge in pearl and yellow with a ribbon; (16) a small warm lantern with a soft yellow pane. No people, no humans, no text, no letters, no numbers, no question marks, no emoji. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptD2",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Q2. Game sprites B (shooting + quiz + story + cosy tank): friendly jellies, fish, tank decorations, food, book / badge / lantern icons. Cut with scripts/profileart/neptune-sprites.mjs (4 x 4)."
+  },
+  {
+   "id": "neptQ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide landscape backdrop for a small underwater game, painted in the soft, kind, cute storybook look of the reference pictures. Three clear depth layers from back to front: (1) far: very pale blue-lilac reef silhouettes and faint surface light shafts drawn as flat translucent bands; (2) middle: plump pastel corals, kelp and pearly boulders in coral pink, lilac and seafoam, softly hazy; (3) near: a low strip of pale sand at the very bottom with a few shells. The big middle and upper middle of the picture is calm open turquoise water with a few small pale bubbles, so game sprites stay readable on it; the reef and kelp gather at the left and right edges and along the bottom. No characters, no animals, no buildings, no text, no glow, no lens flare, no black outlines.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Q3. Wide painted game backdrop with three depth layers (far reef haze, mid reef, near sand), open water in the middle for play, plain, no foreground objects."
   },
   {
    "id": "neptI2",

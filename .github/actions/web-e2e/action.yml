@@ -1,0 +1,23 @@
+name: Web e2e setup
+description: >
+  pnpm + node, the web app's own dependencies, the shared packages it needs, the demo-mode web build and Chromium.
+  Used by every job of Visual. Run it after a checkout that has the root files, .github, apps/web and packages.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: pnpm
+    # the checkout is sparse, so only the web app and what it depends on are installed and built
+    - shell: bash
+      run: pnpm install --frozen-lockfile --filter "@obolo/web..."
+    - shell: bash
+      run: pnpm --filter "@obolo/web^..." build
+    - name: Build web (demo mode)
+      shell: bash
+      run: pnpm --filter @obolo/web build
+    - name: Chromium
+      shell: bash
+      run: pnpm --filter @obolo/web exec playwright install --with-deps chromium
