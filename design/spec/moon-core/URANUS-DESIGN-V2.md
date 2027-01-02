@@ -98,4 +98,7 @@ Code: `lib/uranusBalloon/*` (pure, tested), `components/uranusBalloon/*`, `lib/r
 
 * **Size:** `tier=high` and `mid`, 6 standing points each: at most 67k triangles on a phone, 76k on an iPad (limit 80k), 25 draws. Floating works share a budget of 6000 triangles (`FLY_TRIS`).
 
-Open: the owner's Bati pick, a real iPhone / iPad pass, sound, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.
+* **Sound** (`lib/uranusBalloon/cues.ts`, `components/uranusBalloon/sound.ts`): the planets' existing effects bus, no new files. Code-made effects: tick, puff, poyo, bell, chime, flutter, bubble, chip, page, and a soft wind that follows the speed. One recording: `/sfx/lab/sparkle.mp3` (効果音ラボ, listed in docs/sfx/LICENSES.md) when a work is kept. Silent before the first tap and at volume オフ. The おと button is the app-wide 効果音の音量.
+* **Plants:** hedges round all 8 landing places; a card that stands between the camera and the visitor folds down.
+
+Open: the owner's Bati pick, a real iPhone / iPad pass, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.
