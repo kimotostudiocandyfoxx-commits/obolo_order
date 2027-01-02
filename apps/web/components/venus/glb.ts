@@ -63,9 +63,9 @@ export function tintedSet(glb: VenusGlb, capacity: number, name: string, mode: '
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
     if (mode === 'glaze') { /* the donut stage: only the chocolate GLAZE texels (dark, brown, saturated) take the hall's glaze colour; dough, sprinkles, cream and the cloud bed keep their painted colours; a white tint = the painted chocolate as is */
       sh.uniforms.tMask = { value: maskTex }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;\nuniform sampler2D tMask;').replace('#include <map_fragment>', `#include <map_fragment>
-      { vec3 c = diffuseColor.rgb; float lus = dot(pow(max(c, vec3(0.0)), vec3(0.4545)), vec3(0.299, 0.587, 0.114)); /* the glaze mask is BAKED once from the painted base colour (scripts: tmp bake, public/venus/donutstageMask.png): glaze = the dark brown clusters, eroded at the sprinkle edges */
+      vec3 outC = diffuseColor.rgb; { vec3 c = diffuseColor.rgb; float lus = dot(pow(max(c, vec3(0.0)), vec3(0.4545)), vec3(0.299, 0.587, 0.114)); /* the glaze mask is BAKED once from the painted base colour (scripts: tmp bake, public/venus/donutstageMask.png): glaze = the dark brown clusters, eroded at the sprinkle edges */
         float mk = texture2D(tMask, vMapUv).r; float on = clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0); vec3 g = vTint * clamp(0.5 + 1.0 * lus, 0.55, 1.5); /* the pastel times the glaze's own light and shade: highlights and drips stay */
-        diffuseColor.rgb = mix(c, g, mk * on); }`);
+        outC = mix(c, g, mk * on); }`).replace('#include <color_fragment>', '#include <color_fragment>\n      diffuseColor.rgb = outC; /* the instance colour is not multiplied over the whole mesh: only the masked glaze takes the tint */');
       return;
     }
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
