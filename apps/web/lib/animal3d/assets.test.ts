@@ -7,11 +7,12 @@ import { REGION_NAMES } from './animalMaterial';
 import { STORY_CHARACTERS } from '@/lib/animal3d-rig/story';
 
 // Phase C asset checks (public/animal3d): every animal ships a model, two mask atlases, region stats and look overlays, and the stats cover the regions the 2D recolour tints.
-const DIR = resolve(__dirname, '../../public/animal3d');
+// public/animal3d = the standing bodies, public/animal3d-next = the A-pose source bodies (TPOSE-EXPERIMENT.md): the same checks run on both
+for (const DIR of [resolve(__dirname, '../../public/animal3d'), resolve(__dirname, '../../public/animal3d-next')]) {
 const json = (f: string) => JSON.parse(readFileSync(`${DIR}/${f}`, 'utf8'));
-describe('animal3d assets', () => {
+describe(`animal3d assets (${DIR.split('/').pop()})`, () => {
   // the story characters (the fox) ship the same files once their model exists (they are NOT profile animals)
-  for (const a of [...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => existsSync(`${DIR}/${c}.glb`))] as string[]) {
+  for (const a of ([...PROFILE_ANIMAL_IDS, ...STORY_CHARACTERS.filter((c) => existsSync(`${DIR}/${c}.glb`))] as string[]).filter((an) => DIR.endsWith('/animal3d') || existsSync(`${DIR}/${an}.glb`))) { // the next dir only ships the animals that have an A-pose body (sheep keeps its clasped hands)
     it(`${a}: files, stats, looks`, () => {
       for (const f of ['glb', 'maskA.png', 'maskB.png', 'maskC.png', 'stats.json', 'looks.json']) expect(existsSync(`${DIR}/${a}.${f}`), `${a}.${f}`).toBe(true);
       expect(statSync(`${DIR}/${a}.glb`).size).toBeLessThan(900_000);
@@ -33,3 +34,4 @@ describe('animal3d assets', () => {
     });
   }
 });
+}

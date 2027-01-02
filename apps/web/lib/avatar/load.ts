@@ -36,9 +36,12 @@ const texLoader = new THREE.TextureLoader();
 const loadTex = (url: string) => new Promise<THREE.Texture>((res, rej) => texLoader.load(url, res, undefined, rej));
 const protos = new Map<string, Promise<AnimalProto>>();
 
-/** A-pose source bodies (TPOSE-EXPERIMENT.md): files in public/animal3d-next/<animal>.*, used ONLY with ?animalnext=1 in the page url (production avatars are untouched until the owner approves) */
+/** A-pose source bodies (TPOSE-EXPERIMENT.md): public/animal3d-next/<animal>.* (the rig is built from the A-pose mesh, real sleeves / cuffs). `?animalnext=1` forces them, `?animalnext=0` forces the old standing bodies in public/animal3d (fallback);
+ *  without the parameter ANIMAL3D_NEXT_DEFAULT decides. No location (unit tests, SSR) = always the old files. The owner releases by hand: flipping the default is one constant. */
 export const ANIMAL3D_NEXT = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox']);
-const nextBase = (animal: string, base: string) => (typeof location !== 'undefined' && /[?&]animalnext=1(&|$)/.test(location.search) && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
+export const ANIMAL3D_NEXT_DEFAULT = false;
+export const animalNextOn = (): boolean => { if (typeof location === 'undefined') return false; if (/[?&]animalnext=1(&|$)/.test(location.search)) return true; if (/[?&]animalnext=0(&|$)/.test(location.search)) return false; return ANIMAL3D_NEXT_DEFAULT; };
+const nextBase = (animal: string, base: string) => (animalNextOn() && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
 
 /** the shared prototype of one animal (cached per base url + animal) */
 export function loadAnimalProto(animal: ProfileAnimalId, baseIn: string = ANIMAL3D_BASE): Promise<AnimalProto> {
