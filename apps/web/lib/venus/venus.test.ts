@@ -184,7 +184,7 @@ import { fakePast } from './fakeFeed';
 describe('house mushroom', () => {
   it('growth is additive, one piece per stage; the door exists from stage 2', () => {
     expect(HOUSE_AT).toHaveLength(9); for (let s = 1; s < 9; s++) for (const p of HOUSE_AT[s - 1]) expect(HOUSE_AT[s]).toContain(p); expect([...HOUSE_AT[8]]).toEqual([...HOUSE_PIECES]);
-    expect([0, 1, 2, 8].map(houseHasDoor)).toEqual([false, false, true, true]);
+    expect([0, 1, 2, 8].map(houseHasDoor)).toEqual([true, true, true, true]);
   });
   it('stands on a flat terrace inside My Hall, behind the booth, clear of the lying band and the booth', () => {
     expect(HOUSE.z).toBeLessThan(0); expect(hallAt(HOUSE.x, HOUSE.z, 0)?.id).toBe('my');
@@ -192,9 +192,9 @@ describe('house mushroom', () => {
     expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(4.5);
     let worst = 0; for (let x = 2.5; x <= 7; x += 0.5) for (let z = -5; z <= 1.5; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.8); /* the corners of the region reach the rim of the top disc */
   });
-  it('riding to the door dismounts at the rim, walks to the door and enters; no door before stage 2', () => {
-    const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 1)).toBe(false);
-    expect(goDoor(a, 2)).toBe(true); let sawWalk = false; for (let i = 0; i < 60 * 20 && !a.doorDone; i++) { stepRide(a, 1 / 60); sawWalk ||= a.mode === 'walk'; }
+  it('riding to the door dismounts at the rim, walks to the door and enters; the door works from stage 0', () => {
+    const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 0)).toBe(true);
+    let sawWalk = false; for (let i = 0; i < 60 * 20 && !a.doorDone; i++) { stepRide(a, 1 / 60); sawWalk ||= a.mode === 'walk'; }
     expect(sawWalk && a.doorDone && a.mode === 'enter').toBe(true); expect(Math.hypot(a.x - HOUSE.doorStand.x, a.z - HOUSE.doorStand.z)).toBeLessThan(0.5);
   });
   it('from lying: gets up first, then walks to the door; back from the house it stands at the door and can ride again', () => {

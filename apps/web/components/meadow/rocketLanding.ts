@@ -96,6 +96,7 @@ export function createLanding(o: { scene: THREE.Scene; keep: <T extends { dispos
     if (speed > 0) { pos.x += dir.x * speed * dt; pos.z += dir.z * speed * dt; yaw = Math.atan2(dir.x, dir.z); }
     play.frame(dt, { x: camPos.x, y: camPos.y, z: camPos.z });
     clock += dt; rocket.update(clock); // the door tween and the idle (absolute time)
+    if (fig && !figShown) fig.root.visible = false; // the model shows itself when it has loaded: not before it steps out
     if (fig && figShown) {
       if (figOk && !fig.root.visible) fig.root.visible = true;
       const lift = play.lift(), sc = LANDING_FIG_H * play.heroScale();

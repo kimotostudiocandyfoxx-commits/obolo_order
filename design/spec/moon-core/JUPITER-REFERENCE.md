@@ -162,7 +162,13 @@ Everything that must be the same on every planet lives in `lib/planet/plaza/` (r
 
 **6. Screen:** `<PlazaHud pouch={card.pouch} map={...} onHome={() => (v.at ? v.home() : glide to the start)} />`. Nothing else stays on the screen.
 
-**See it work without a planet:** `/lab/plaza-kit` (card, visit, map).
+**7. Showtime and seats:** `const seats = useSeats(read)`, `{seats.note}` over the scene. A tap on MY place's own seat: `seats.sit({ friends, oshi })`; on a 推しの〜's seat: `seats.sit({ oshi: itsWorks }, name)`. `null` = nothing fresh there, the calm line shows, stay standing. Otherwise sit down in your planet's way and mount `<PlazaShow show={useShow({ works, read })}>{(w, wrapped) => your big view}</PlazaShow>`; call `show.seated()` when seated, and get up when `show.state().phase` is `'exiting'`. A voice's own length: `lengthOf`. Venus lies down, Saturn sits by its record: only the way of sitting and the big view differ.
+
+**8. Followers:** outside `<PlanetFollowers scene="…" anchor={…} hidden={seated} />`; in every room `<PlanetFollowers scene="room" />`. Saturn: a tap on the trike calls `openBatiTalk()`.
+
+**9. Rocket:** `createPlazaRocket({ planet, scene, camera, renderer, figH, site, spec, reduced, place })` (`components/planet/plaza/rocket.ts`; the lines to call are at its top), `<BrushArrival planet="…" />` on the page, and `<PlazaHud onRocket={() => open <PlanetJump rocket={{ here: planet, onGo }} />}>`. `site` = free ground in front of MY place, left of the path. Then set `rocket.landing: true` for it in `lib/planet/registry.ts`: from then on the Moon and the other planets leave the landing note. Before that: `?rocketarrive=1`.
+
+**See it work without a planet:** `/lab/plaza-kit` (card, visit, map, seats, Showtime, followers), `?room=1` (inside rules, heart) and `?mini=1` (a tiny 3D plaza: ride, taps, doors, keys, rocket). `e2e/plaza-kit.spec.ts` tests each step there, `PLAZA_PLANET=venus` in your planet's words and colours; your own test should check the same things in your scene.
 
 #### Step 5 (after 4): explore
 

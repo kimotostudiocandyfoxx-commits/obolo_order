@@ -9,12 +9,14 @@ import { VenusPlay } from './VenusPlay';
 import { VenusInterior } from './VenusInterior';
 import { VenusOshiRoom } from './VenusOshiRoom';
 import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
+import { usePlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
+import { PlazaVisitLayer } from '@/components/planet/plaza/PlazaHud';
 import { VENUS_GENRES, type VenusGenreId } from '@/lib/venus/config';
 import { RadioPlayer } from './RadioPlayer';
 import { createFakeEngine, type KV } from '@/lib/venus/radioResume';
 
 export default function VenusLab({ followers }: { followers?: (anchor: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>) => React.ReactNode }) {
-  usePlazaPlanet('venus');
+  usePlazaPlanet('venus'); const visit = usePlazaVisit('venus');
   const q = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const animal = (PROFILE_ANIMAL_IDS as readonly string[]).includes(q.get('animal') ?? '') ? (q.get('animal') as ProfileAnimalId) : 'dog';
   const colour: MemberColorId = isMemberColorId(q.get('color')) ? (q.get('color') as MemberColorId) : 'sakura';
@@ -31,8 +33,9 @@ export default function VenusLab({ followers }: { followers?: (anchor: MutableRe
   if (inside) return <div style={{ position: 'fixed', inset: 0 }}><VenusInterior source={source} manual={q.get('manual') === '1'} reducedMotion={q.get('calm') === '1'} onExit={() => { setInside(false); setRound((r) => r + 1); }} /></div>;
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <VenusPlay key={round} onHouse={() => setInside(true)} onOshiHouse={(g) => setOshi(g)} source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={q.get('stage') === null ? 8 : Number(q.get('stage'))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
+      <VenusPlay key={`${round}-${visit.at ?? 'me'}`} visit={visit} onHouse={() => setInside(true)} onOshiHouse={(g) => setOshi(g)} source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={visit.stage ?? (q.get('stage') === null ? 8 : Number(q.get('stage')))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
       {followers?.(anchor)}
+      <PlazaVisitLayer planet="venus" v={visit} />
     </div>
   );
 }
