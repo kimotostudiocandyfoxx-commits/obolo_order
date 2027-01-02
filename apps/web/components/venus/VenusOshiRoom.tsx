@@ -8,6 +8,7 @@ import { VENUS_GENRES, genreOf, type VenusGenreId } from '@/lib/venus/config';
 import { createFakeEngine, type KV } from '@/lib/venus/radioResume';
 import { INSIDE_OUT, INSIDE_WORDS } from '@/lib/planet/insideUi';
 import { RadioPlayer } from './RadioPlayer';
+import { bestAndRotating, HOUR, type OshiPost } from '@/lib/oshi/gallery';
 
 export const OSHI_ROOM = { cols: 8, rows: 2, cap: 88, niches: { x0: 31.4, y0: 36.1, dx: 5.28, dy: 11.75, d: 4.7 }, door: { l: 2, t: 28, w: 16, h: 42 }, dial: { l: 80.6, t: 47, w: 7.4 }, radio: { l: 78, t: 40, w: 12, h: 30 } } as const;
 const PER_PAGE = OSHI_ROOM.cols * OSHI_ROOM.rows;
@@ -15,11 +16,17 @@ const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { ge
 const hueOf = (hex: string): number => { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 340; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
 const asPast = (o: RadioOrb): PastWork => ({ workId: o.workId, genre: o.genre, title: o.title, durationSec: o.durationSec, postedAt: o.postedAt });
 
+/** the room's works = the curated 88 of lib/oshi/gallery.ts (44 best by keeps + 44 rotating, only programmes older than 88 h: the fresher ones float round the hall outside). The fake feed has no keeps and only fresh posts, so its posts are aged and ranked by position */
+export function curated(orbs: readonly RadioOrb[], fake: boolean, now = Date.now()): PastWork[] {
+  const by = new Map(orbs.map((o) => [o.workId, o] as const));
+  const posts: OshiPost[] = orbs.map((o, i) => ({ id: o.workId, title: o.title, image: '', authorName: o.author.displayName, createdAt: fake ? now - 100 * HOUR - i * 60000 : o.postedAt, keeps: fake ? orbs.length - i : 0 }));
+  return bestAndRotating(posts, OSHI_ROOM.cap, now).flatMap((q) => { const o = by.get(q.id); return o ? [asPast(o)] : []; });
+}
 export function VenusOshiRoom(p: { source: VenusSource; genre: VenusGenreId; manual?: boolean; onExit?: () => void }) {
   const [items, setItems] = useState<PastWork[] | null>(null); const [page, setPage] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null); const [heart, setHeart] = useState(false);
   const kv = useMemo((): KV => { try { return window.localStorage; } catch { return FALLBACK_KV(); } }, []);
   const hex = VENUS_GENRES.find((g) => g.id === p.genre)?.hex ?? '#f4a6c2'; const gi = Math.max(0, VENUS_GENRES.findIndex((g) => g.id === p.genre));
-  useEffect(() => { let on = true; void p.source.next(p.genre, OSHI_ROOM.cap).then((os) => { if (on) setItems(os.map(asPast).slice(0, OSHI_ROOM.cap)); }).catch(() => { if (on) setItems([]); }); return () => { on = false; }; }, [p.source, p.genre]);
+  useEffect(() => { let on = true; void p.source.next(p.genre, OSHI_ROOM.cap * 2).then((os) => { if (on) setItems(curated(os, p.source.mode === 'fake').slice(0, OSHI_ROOM.cap)); }).catch(() => { if (on) setItems([]); }); return () => { on = false; }; }, [p.source, p.genre]);
   useEffect(() => { try { setHeart(kv.getItem('venus.oshi.push.' + p.genre) === '1'); } catch { setHeart(false); } }, [kv, p.genre]);
   const pages = Math.max(1, Math.ceil((items?.length ?? 0) / PER_PAGE)); const shown = (items ?? []).slice(page * PER_PAGE, page * PER_PAGE + PER_PAGE);
   const turn = () => setPage((x) => (x + 1) % pages);
@@ -32,7 +39,9 @@ export function VenusOshiRoom(p: { source: VenusSource; genre: VenusGenreId; man
     <div data-testid="venus-oshi-room" style={{ position: 'absolute', inset: 0, background: '#f3d9c4', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <div style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', scrollbarWidth: 'none' }} ref={scRef}>
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%' }}>
-          <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/venus/oshiroom.webp)', backgroundSize: '100% 100%', filter: `hue-rotate(${Math.round(hueOf(hex) - 340)}deg) saturate(1.05)` }} />
+          <div aria-hidden style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/venus/oshiroom.webp)', backgroundSize: '100% 100%' }} />
+          {/* only the pink parts (canopy, twisted posts, rug, cushion) take the genre colour: a second copy of the painting, turned in hue and shown through a baked mask (oshiroomMask.png); walls, cream, cherry, wood and the sky keep the painting's colours */}
+          <div aria-hidden data-testid="oshi-accent" style={{ position: 'absolute', inset: 0, backgroundImage: 'url(/venus/oshiroom.webp)', backgroundSize: '100% 100%', filter: `hue-rotate(${Math.round(hueOf(hex) - 340)}deg)`, WebkitMaskImage: 'url(/venus/oshiroomMask.png)', maskImage: 'url(/venus/oshiroomMask.png)', WebkitMaskSize: '100% 100%', maskSize: '100% 100%' }} />
           <button data-ui data-testid="oshi-door" aria-label="door" onClick={() => p.onExit?.()} style={{ position: 'absolute', left: `${OSHI_ROOM.door.l}%`, top: `${OSHI_ROOM.door.t}%`, width: `${OSHI_ROOM.door.w}%`, height: `${OSHI_ROOM.door.h}%`, background: 'transparent', border: 'none' }} />
           {shown.map((w, i) => { const col = i % OSHI_ROOM.cols, row = Math.floor(i / OSHI_ROOM.cols); return <button key={w.workId} data-ui data-testid={`oshi-niche-${i}`} aria-label={w.title} onClick={() => setPlaying(w)} style={{ position: 'absolute', left: `${N.x0 + col * N.dx - N.d / 2}%`, top: `calc(${N.y0 + row * N.dy}% - ${N.d * 1.5 / 2}vh * 0)`, width: `${N.d}%`, aspectRatio: '1', transform: 'translateY(-50%)', border: 'none', padding: 0, background: 'transparent', backgroundImage: 'url(/venus/cookies.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(genreOf(w.genre) ? gi % 4 : 0) * 33.3333}% ${Math.floor(gi / 4) * 100}%`, filter: 'drop-shadow(0 3px 3px rgba(110,70,50,0.38))' }} />; })}
           <button data-ui data-testid="oshi-dial" aria-label="dial" onClick={turn}
