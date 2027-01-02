@@ -28,7 +28,7 @@ export function createSky(tex: THREE.Texture | null, strip = false): THREE.Mesh 
       void main(){ vec3 d = normalize(camQ * normalize(vec3(vN.x * tanV * aspect, vN.y * tanV, -1.0))); float el = asin(clamp(d.y, -1.0, 1.0)); float az = atan(d.x, -d.z);
         vec3 fall = mix(vec3(0.97, 0.84, 0.76), vec3(0.62, 0.55, 0.9), smoothstep(0.0, 1.0, el * 1.4));
         float v = strip > 0.5 ? 0.02 + max(el, 0.0) * 1.7 : 0.13 + max(el, 0.0) / 0.62 * 0.87; float u = strip > 0.5 ? 0.5 + az / span : 0.5 + az / 0.95; vec3 c = has > 0.5 ? texture2D(map, vec2(u, clamp(v, 0.001, 0.999))).rgb : fall;
-        c = mix(c, vec3(0.97, 0.84, 0.74), smoothstep(0.02, -0.12, el) * 0.9); float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (gr - 0.5) * 0.022; /* paper grain: breaks banding and the 'screen print' look */
+        c = mix(c, mix(vec3(1.0, 0.88, 0.78), vec3(0.76, 0.68, 0.95), smoothstep(0.0, 0.75, el)), 0.2); /* richer storybook gradient: gold at the horizon, lilac overhead */ c = mix(c, vec3(0.97, 0.84, 0.74), smoothstep(0.02, -0.12, el) * 0.9); float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (gr - 0.5) * 0.022; /* paper grain: breaks banding and the 'screen print' look */
         gl_FragColor = vec4(c * tint, 1.0);
         #include <colorspace_fragment>
       }` });
@@ -294,18 +294,21 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   /* My Record's garden: one house-kit GLB (lantern post + bunting + pots) per stage, instanced, filled round the plinth (lib/saturnplay/houseGrowth.ts) */
-  let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null;
-  const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
+  let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null; const gardenBase: THREE.Matrix4[] = [];
+  const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); gardenBase[i] = mm.clone(); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
   const loadGarden = async () => { try { const kit = await loadProp('house-kit'); if (gone) { kit.dispose(); return; } candyBoost(kit.mesh.material as THREE.MeshLambertMaterial, 0.86, 1.3); const inst = new THREE.InstancedMesh(kit.mesh.geometry, kit.mesh.material as THREE.Material, 8); inst.count = 0; inst.frustumCulled = false; inst.name = 'garden-kit'; bendAll(inst); scene.add(inst); gardenInst = inst; applyGarden(); } catch (e) { console.warn('saturn: house-kit.glb could not be loaded, no garden', e); } };
+  /** idle sway (instance matrices only, no GLB change): near trees and the garden lanterns lean a hair and back, each on its own phase */
+  const swayM = new THREE.Matrix4(), swayOut = new THREE.Matrix4();
+  const updateSway = (time: number) => { const T = treeNear; if (T) { for (let n = 0; n < T.pick.length; n++) { swayM.makeRotationZ(Math.sin(time * 0.9 + n * 1.7) * 0.022).multiply(swayOut.makeRotationX(Math.cos(time * 0.7 + n) * 0.016)); T.near.setMatrixAt(n, swayOut.copy(T.glb[T.pick[n]]).multiply(swayM)); } T.near.instanceMatrix.needsUpdate = true; } if (gardenInst && gardenInst.count > 0) { for (let i = 0; i < gardenInst.count; i++) { swayM.makeRotationZ(Math.sin(time * 1.1 + i * 2.1) * 0.03); gardenInst.setMatrixAt(i, swayOut.copy(gardenBase[i]).multiply(swayM)); } gardenInst.instanceMatrix.needsUpdate = true; } };
   const TREE_NEAR_N = 6, TREE_NEAR_D = 50;
-  let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
+  let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; pick: number[]; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
   const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
   /** sprite far / GLB near: re-pick the nearest trees when the camera moved 3 u (the explore cliff hides everything past its rim: same rule) */
   const updateTrees = (cx: number, cz: number) => {
     const T = treeNear; if (!T || Math.hypot(cx - T.last.x, cz - T.last.z) < 3) return; T.last.set(cx, 0, cz);
-    const cliff = !!scene.getObjectByName('cliff'); const cand: { i: number; d: number }[] = [];
+    const cliff = !!scene.getObjectByName('cliff'); const cand: { i: number; d: number }[] = []; T.pick.length = 0;
     T.spots.forEach((p, i) => { const hid = cliff && Math.hypot(p.x, p.z) > 90; if (hid) { T.far.setMatrixAt(i, T.base[i].clone().multiply(zeroM)); return; } const d = Math.hypot(p.x - cx, p.z - cz); if (d < TREE_NEAR_D) cand.push({ i, d }); else T.far.setMatrixAt(i, T.base[i]); });
-    cand.sort((a, b) => a.d - b.d); let n = 0; cand.forEach((c, k) => { if (k < TREE_NEAR_N) { T.near.setMatrixAt(n++, T.glb[c.i]); T.far.setMatrixAt(c.i, T.base[c.i].clone().multiply(zeroM)); } else T.far.setMatrixAt(c.i, T.base[c.i]); });
+    cand.sort((a, b) => a.d - b.d); let n = 0; cand.forEach((c, k) => { if (k < TREE_NEAR_N) { T.pick[n] = c.i; T.near.setMatrixAt(n++, T.glb[c.i]); T.far.setMatrixAt(c.i, T.base[c.i].clone().multiply(zeroM)); } else T.far.setMatrixAt(c.i, T.base[c.i]); });
     T.near.count = n; T.near.instanceMatrix.needsUpdate = true; T.far.instanceMatrix.needsUpdate = true;
   };
   /** the candy hill (saturnT4) and the gumdrop tree (saturnT5) replace the procedural mesas / cypress sprites, instanced at the same spots (scatterPlan); on any failure the procedural ones stay */
@@ -325,7 +328,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
       if (farTrees?.isInstancedMesh) {
         const base: THREE.Matrix4[] = [], glb: THREE.Matrix4[] = []; const near = new THREE.InstancedMesh(tree.mesh.geometry, tree.mesh.material as THREE.Material, TREE_NEAR_N);
         plan.cypress.forEach((p, i) => { const b = new THREE.Matrix4(); farTrees.getMatrixAt(i, b); base.push(b); const S = 7.0 * p.s; glb.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, -0.05, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), new THREE.Vector3(S, S, S))); });
-        near.count = 0; near.frustumCulled = false; near.name = 'cypressNear'; bendAll(near); scene.add(near); treeNear = { far: farTrees, near, base, glb, spots: plan.cypress, last: new THREE.Vector3(1e9, 0, 1e9) };
+        near.count = 0; near.frustumCulled = false; near.name = 'cypressNear'; bendAll(near); scene.add(near); treeNear = { far: farTrees, near, pick: [], base, glb, spots: plan.cypress, last: new THREE.Vector3(1e9, 0, 1e9) };
       }
       for (const n of ['mesas']) { const o = scene.getObjectByName(n); if (o) { o.parent?.remove(o); (o as THREE.Mesh).geometry?.dispose(); } }
       scene.add(hills);
@@ -349,7 +352,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     setHouseStage(st) { gardenStage = Math.max(0, Math.min(8, Math.floor(st))); applyGarden(); },
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
-      updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z); updateClouds(time);
+      updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z); updateClouds(time); updateSway(time);
       { const sm = o.t * o.t * (3 - 2 * o.t); const m = rd.rampMat; m.opacity = 1 - 0.82 * sm; m.depthWrite = m.opacity > 0.99; }
       if (o.focus) { cullCottages(o.focus.x, o.focus.z, o.t > 0.5); cullBridges(o.focus.x, o.focus.z, o.t > 0.5); } updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
       laneBands.forEach((b, i) => { const u = i - 1; const k = o.onPlate ? Math.max(0, 1 - Math.abs(o.laneCur - u)) : 0; const mm = b.material as THREE.MeshBasicMaterial; mm.opacity += (0.2 * k - mm.opacity) * 0.2; b.visible = mm.opacity > 0.01; });
