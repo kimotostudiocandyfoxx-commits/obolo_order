@@ -1,0 +1,3 @@
+- 2027-01-02T13:08 saturn: 1 job(s) to make: saturnRM1; estimate ¥14.0; run cap ¥20; ledger ¥2192.35 (incl. in-flight); total cap ¥2400
+- 2027-01-02T13:09 saturn: saturnRM1: error Error: Input file is missing: apps/web/public/neptune/inside.webp (no blind retry: it may have been paid; the reservation stays until released by hand, check the ledger)
+- 2027-01-02T13:09 saturn: run done: ¥0.0; ledger ¥0 of ¥2400

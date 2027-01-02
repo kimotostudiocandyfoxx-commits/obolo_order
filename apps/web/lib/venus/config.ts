@@ -36,7 +36,7 @@ export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | '
   advice: { base: 'macaron', tint: null }, scary: { base: 'macaron', tint: '#c9a36a' }, chat: { base: 'crepe', tint: null }, study: { base: 'crepe', tint: '#6fb5d6' },
 };
 /** how far outward (away from My Hall) from a donut hall's centre its sweets building stands */
-export const SWEETS_OUT = 18.6;
+export const SWEETS_OUT = 22;
 
 export type Hall = BowlSpec & { id: string; kind: HallKind; genre: VenusGenreId | null; cx: number; cz: number };
 export const MY_HALL: Hall = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_BOWL };
