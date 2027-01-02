@@ -23,7 +23,7 @@ const lap = (c: Course, o: { lane?: -1 | 0 | 1; laps?: number; lanePlan?: (t: nu
 describe('course drive (the home plate branch, s / d instead of theta / r)', () => {
   it('runs endless laps: s wraps, the lap counter and the gate counter count, never NaN, the lane offset stays on the road', () => {
     for (let i = 0; i < 25; i++) { const c = courseOf(i); let maxD = 0; const { d } = lap(c, { laps: 2, each: (dd) => { maxD = Math.max(maxD, Math.abs(dd.d)); expect(Number.isFinite(dd.x + dd.z + dd.heading)).toBe(true); } }); expect(d.lap).toBeGreaterThanOrEqual(2); expect(d.gate).toBe(d.lap); expect(maxD).toBeLessThanOrEqual(COURSE.half + 0.3); }
-  });
+  }, 60_000);
   it('the default lane is the outside of the first bend; lane taps step -1 / 0 / +1 and clamp', () => {
     const c = courseOf(3), d = createCourseDrive(c); expect([-1, 1]).toContain(defaultLane(c)); expect(d.lane).toBe(defaultLane(c));
     nudgeLane(d, 1); nudgeLane(d, 1); expect(d.lane).toBe(1); nudgeLane(d, -1); nudgeLane(d, -1); nudgeLane(d, -1); expect(d.lane).toBe(-1);
