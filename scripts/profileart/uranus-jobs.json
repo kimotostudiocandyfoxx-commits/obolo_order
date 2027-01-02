@@ -56,6 +56,10 @@
    "uranusT8",
    "uranusT9",
    "uranusT10"
+  ],
+  [
+   "uranusO1",
+   "uranusO2"
   ]
  ],
  "jobs": [
@@ -666,6 +670,37 @@
    "estYen": 46.5,
    "note": "GATED Tripo: Bati candidate SAUCER body (uranusV2b). Ring, pearl and glasses are added in code.",
    "hold": true
+  },
+  {
+   "id": "uranusO1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE single full-bleed landscape painting, no border: the INSIDE of the small round HOUSE that hangs under the OSHI BALLOON (first reference), as one small, simple, cosy round cabin. It belongs to the same family as the big room of the second reference (same wood, same stitched cloth, same light) but is clearly SMALLER and plainer: a low round ceiling, one curved wall, close to us. Ceiling and upper wall: the stitched PATCHWORK cloth in large clean panels of exactly four flat colours, powder blue, blush pink, pale mint and soft lilac, always with cream panels between them and big cream hand stitches. These four colours appear ONLY on the cloth and on the rug; everything else is cream plaster, honey-brown wood, brass and green leaves. Wall behind: cream plaster with ONE curved honey-wood shelf board at eye level that runs the whole way round and is EMPTY, and a low wooden ledge under it, also EMPTY. One round wooden window with a cross bar and soft sky, right of the middle, above the shelf. One brass lantern hanging left of the middle. A little white-flower vine along the shelf edge at both far ends. Far left edge: a part of the arched plank door, open. Floor: honey-wood planks and one round patchwork rug in the middle. The middle of the floor is completely EMPTY: no table, no stool, no box, nothing on the rug (a real table is placed there later). Composition: straight-on, level view from just inside the door; horizon at 45 percent of the height; the floor is the lower 35 percent. The middle third of the picture must work alone as a tall phone picture: window, lantern, shelf and rug all show inside it.  NO mushrooms. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces, never a mirrored pair of windows, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg",
+    "scripts/profileart/uranus-refs/inside.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "The inside of every oshi balloon (owner 2027-01-02, PLANET-RECIPE-V2 \"Inside rule\"): one painted cabin, its four cloth colours are swapped per genre in the shader."
+  },
+  {
+   "id": "uranusO2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean sheet of EIGHT separate small wooden-toy-like shelf props on a plain flat pale-cream background, strict grid of 4 columns and 2 rows, one prop group in the middle of each cell, wide empty gaps, nothing touching, nothing cropped, all the same scale, straight front view, standing on an invisible shelf line, no cast shadow, no shelf, no frame lines. Top row, left to right: 1 a clay animal figure on a round sculpting stand with two wooden tools; 2 a little garden under a glass dome beside a small paint pot; 3 a tailor's dress form with a patchwork dress beside two fabric rolls; 4 a cake stand with a strawberry cake beside a stack of wooden bowls. Bottom row, left to right: 5 two tiny wooden houses and a small tower; 6 a plush bunny and a plush whale side by side; 7 a friendly round tin robot body without a face, with a brass wind-up key, beside two cog wheels; 8 a wooden train engine with one wagon. Each group is clearly readable when it is small.  NO mushrooms. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no human faces, never a mirrored pair of windows, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/inside.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "The genre props for the cabin of uranusO1: eight cut-outs, one per genre, in the order of GENRES. Optional second picture."
   }
  ]
 }
