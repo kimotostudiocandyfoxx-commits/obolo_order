@@ -10,7 +10,7 @@ export const JUPITER_K = 0.006, JUPITER_HERO_H = 2.9;
 /** the same small-planet LOOK for a world whose hero is `heroH` units tall: k scales with 1 / heroH, times `rel` (1 = Jupiter's curvature, 0.5 = half as curved) */
 export const kFor = (heroH: number, rel = 1): number => (JUPITER_K * JUPITER_HERO_H / heroH) * rel;
 /** Pluto (owner 2027-01-01: must read UNMISTAKABLY as a small planet): Jupiter's hero-relative curve for Pluto's 2.2 hero, about 0.0079 (sphere radius about 63 units). The oshi ring is at 34 (drop about 9) and the camera is low and close so the limb shows */
-export const PLUTO_K = kFor(2.2, 1.2);
+export const PLUTO_K = JUPITER_K * (9 / 18.3);
 /** how far the ground falls (y, negative) at squared distance d2 = dx^2 + dz^2 from the focus */
 export const bendDrop = (d2: number, k: number): number => -k * d2;
 export const bendDropAt = (dx: number, dz: number, k: number): number => bendDrop(dx * dx + dz * dz, k);

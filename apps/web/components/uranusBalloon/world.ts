@@ -37,7 +37,7 @@ const HALF = 84;
 /** R = signed distance to the stones (0.5 = the edge, +-4 units), G = where the cloud floor lies */
 function groundMask(): THREE.DataTexture {
   const N = 320, d = new Uint8Array(N * N * 4); const nz = (x: number, z: number) => 0.5 + 0.22 * Math.sin(x * 0.21 + Math.sin(z * 0.13) * 1.7) + 0.2 * Math.sin(z * 0.19 + Math.sin(x * 0.17 + 2) * 1.5) + 0.1 * Math.sin((x - z) * 0.41);
-  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N * 2 - 1) * HALF, z = ((j + 0.5) / N * 2 - 1) * HALF, r = Math.hypot(x, z), s = r < 52 || Math.abs(x) < 6 ? stoneDist(x, z) : 9; let c = nz(x, z) * 0.62 + Math.max(0, Math.min(1, (r - 27) / 14)) * 0.75 - Math.max(0, 1 - Math.hypot(x, z - 6) / 16) * 0.25; if (s < 1.6) c -= (1.6 - s) * 0.3; const o = (j * N + i) * 4; d[o] = Math.max(0, Math.min(255, (0.5 + s / 8) * 255)); d[o + 1] = Math.max(0, Math.min(255, c * 255)); d[o + 3] = 255; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const x = ((i + 0.5) / N * 2 - 1) * HALF, z = ((j + 0.5) / N * 2 - 1) * HALF, r = Math.hypot(x, z), s = r < 60 || Math.abs(x) < 6 ? stoneDist(x, z) : 9; let c = nz(x, z) * 0.62 + Math.max(0, Math.min(1, (r - 36) / 14)) * 0.75 - Math.max(0, 1 - Math.hypot(x, z - 6) / 16) * 0.25; if (s < 1.6) c -= (1.6 - s) * 0.3; const o = (j * N + i) * 4; d[o] = Math.max(0, Math.min(255, (0.5 + s / 8) * 255)); d[o + 1] = Math.max(0, Math.min(255, c * 255)); d[o + 3] = 255; }
   const t = new THREE.DataTexture(d, N, N); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 function groundMesh(): THREE.Mesh {

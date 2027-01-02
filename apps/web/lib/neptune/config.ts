@@ -26,17 +26,19 @@ export const GLOBE = { bend: 0.0025 } as const;
 export type HollowSpec = { /** rim radius (the hollow ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** flat floor radius under the building */ floorR: number };
 export const MY_HOLLOW: HollowSpec = { R: 15, depth: 1.4, floorR: 8 };
 export const OSHI_HOLLOW: HollowSpec = { R: 7, depth: 0.4, floorR: 3.6 };
-export const OSHI_RING_R = 26;
+/** the owner's layout rule for every planet (PLANET-RECIPE-V2, Layout rule): eight oshi places in ONE even ring (45 degrees, one radius, half-step offset so the south is a gap), not tighter than 2.8 x the centre building (tower 12.8 high -> 36+) */
+import { oshiRingAt } from '@/lib/planet/oshiRing';
+export const OSHI_RING_R = 38;
 export type Site = HollowSpec & { id: string; kind: 'my' | 'oshi'; genre: NeptuneGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_HOLLOW };
 /** 8 oshi bubbles on a ring, 45 degrees apart, turned 22.5 degrees so there is a GATE (no bubble) straight south: the start lane from the player to My Bubble's door runs through it */
-export const OSHI_SITES: readonly Site[] = NEPTUNE_GENRES.map((g, i) => { const a = (i * Math.PI) / 4 + Math.PI / 8; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_HOLLOW }; });
+export const OSHI_SITES: readonly Site[] = NEPTUNE_GENRES.map((g, i) => { const p = oshiRingAt(i, OSHI_RING_R); return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: p.x, cz: p.z, ...OSHI_HOLLOW }; });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 
 /** the swim numbers (tune in the lab, freeze after the owner's iPad pass). The Bati glides at `height` above the sea floor (one thumb steers on the floor plane), a slow bob on top */
 export const MOVE = { cruise: 5.5, turnRate: 1.5, accel: 6, brake: 9, approach: 3.2, arrive: 0.6, rimHyst: 1.2, coolSec: 2.2, height: 2.4, bob: 0.18 } as const;
-export const START = { x: 0, z: 31, heading: Math.PI } as const;
+export const START = { x: 0, z: 42, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
