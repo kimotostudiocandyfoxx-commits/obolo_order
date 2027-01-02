@@ -75,3 +75,9 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 - Foreground: no hills or near-tree GLB within ~40 u of the start (the faceted rock in the start corner).
 - Showtime budget: tall hills, near trees and garden kit hidden while seated: 89k -> 74k tris.
 - Open: blank beige viaduct underside in the race view; candy hills/cottages still mostly hidden behind the plate in the start view; takeoff veil unverified.
+
+## Round r9
+- Planked soffit + sides on the bridges from saturnR9plank1 (public/saturn/plank-candy.webp, second sampler in the deck shader).
+- Trike handlebar thicker (the thin sticks with balls in race stills were the handlebar ends, not arms); rounded stylus head; seat frame is a rounded pillow; stepping stones (34, 1 draw) and side meadow bushes/trees at the start.
+- Takeoff/landing checked with frame sequences (explore=1): ramp drive, wings, arch, wing fold all show; veil stays 0 in sampled frames.
+- Waiting: saturnR9hills1 + saturnR9skyfix1 (failed 4:1, jobs now 1536x512, need re-dispatch) for the painted hill ring and the sky lower band.
