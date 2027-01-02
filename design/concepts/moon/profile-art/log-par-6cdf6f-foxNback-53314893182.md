@@ -1,0 +1,3 @@
+- 2027-01-02T15:09 a3d: 1 job(s) to make: foxNback; estimate ¥9.5; run cap ¥90; ledger ¥1766.42 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:10 a3d: foxNback: image ok ¥10.41 (cost field 0.067156) 1024x1536, 144750 bytes (ledger ¥10.41)
+- 2027-01-02T15:10 a3d: run done: ¥10.4; ledger ¥10.41 of ¥2300

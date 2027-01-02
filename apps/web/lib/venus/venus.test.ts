@@ -272,3 +272,11 @@ describe('the oshi halls stand in the one even ring of every planet', () => {
   });
 });
 import { START as START_POS } from './config';
+
+import { oshiWallLift } from './bowl';
+describe('the walk over a favourite donut wall', () => {
+  it('lifts the rider over the crest and is 0 away from any hall', () => {
+    const h = OSHI_HALLS[4]; expect(oshiWallLift(0, 20)).toBe(0);
+    expect(oshiWallLift(h.cx + 6.5, h.cz)).toBeGreaterThan(5); expect(oshiWallLift(h.cx + 11.5, h.cz)).toBe(0); expect(oshiWallLift(h.cx, h.cz)).toBeLessThan(0.1);
+  });
+});
