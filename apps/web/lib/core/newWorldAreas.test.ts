@@ -13,6 +13,7 @@ const EXPECTED: Record<AreaId, { default: boolean; followsMaster: boolean }> = {
   venusHall: { default: false, followsMaster: false },
   plutoLibrary: { default: false, followsMaster: false },
   neptuneBubble: { default: false, followsMaster: false },
+  uranusBalloon: { default: false, followsMaster: false },
   friendsChat3d: { default: false, followsMaster: true },
   oldScreensRetired: { default: false, followsMaster: false },
 };

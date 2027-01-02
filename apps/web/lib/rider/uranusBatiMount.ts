@@ -16,22 +16,24 @@ type Spec = {
 };
 export const URANUS_BATI: Record<UranusBati, Spec> = {
   top: {
-    url: '/uranus-balloon/bati-top.glb', faceYaw: -Math.PI / 2, width: 1.15, ringY: 0.33, ringOut: 1.42, ringH: 0.055, spin: 0.5, lean: 0.05, strip: '/uranus-balloon/ring-top.webp', seatZ: -0.19, sink: 0.06, cushion: 0.14, hover: 0.1,
+    url: '/uranus-balloon/bati-top.glb', faceYaw: -Math.PI / 2, width: 1.04, ringY: 0.33, ringOut: 1.5, ringH: 0.075, spin: 0.5, lean: 0.05, strip: '/uranus-balloon/ring-top.webp', seatZ: -0.19, sink: 0.085, cushion: 0.14, hover: 0.1,
     profile: [[0.001, 0], [0.06, 0.03], [0.07, 0.1], [0.2, 0.16], [0.4, 0.3], [0.5, 0.5], [0.48, 0.7], [0.36, 0.88], [0.18, 0.97], [0.001, 1]], eye: [0.22, 0.58, 0.07],
   },
   saucer: {
-    url: '/uranus-balloon/bati-saucer.glb', faceYaw: -Math.PI / 2, width: 1.3, ringY: 0.24, ringOut: 1.6, ringH: 0.07, spin: 0.35, lean: 0.03, strip: '/uranus-balloon/ring-saucer.webp', seatZ: -0.21, sink: 0.05, cushion: 0.13, hover: 0.22,
+    url: '/uranus-balloon/bati-saucer.glb', faceYaw: -Math.PI / 2, width: 1.18, ringY: 0.24, ringOut: 1.64, ringH: 0.085, spin: 0.35, lean: 0.03, strip: '/uranus-balloon/ring-saucer.webp', seatZ: -0.21, sink: 0.07, cushion: 0.13, hover: 0.22,
     profile: [[0.001, 0], [0.2, 0.02], [0.4, 0.1], [0.49, 0.2], [0.48, 0.3], [0.38, 0.45], [0.2, 0.55], [0.001, 0.58]], eye: [0.19, 0.27, 0.06],
   },
 };
 export const uranusBatiFromQuery = (d: UranusBati = 'top'): UranusBati => { const v = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('bati'); return v === 'top' || v === 'saucer' ? v : d; };
 const query = (key: string, kind: string): number | null => { if (typeof window === 'undefined') return null; for (const p of (new URLSearchParams(window.location.search).get(key) ?? '').split(',')) { const [k, v] = p.split(':'); if (k === kind && v && Number.isFinite(Number(v))) return Number(v); } return null; };
 
-/** a flat ring with a rounded rim; u = angle, v = 1 at the inner top edge -> 0 at the outer edge, the rim and the underside reuse the outer bands (pure geometry) */
-export function ringGeometry(rIn: number, rOut: number, h: number, seg = 64): THREE.BufferGeometry {
-  const e = h * 0.35; const P: [number, number, number][] = [[rIn, h * 0.3, 0], [rIn + (rOut - rIn) * 0.5, h * 0.5, 0.5], [rOut - e, h * 0.5, 0.94], [rOut, h * 0.18, 0.99], [rOut, -h * 0.18, 0.99], [rOut - e, -h * 0.5, 0.94], [rIn, -h * 0.3, 0.62]];
+const RIM_U = 0.215;
+/** a flat ring with a rounded rim; u = angle, v = 1 at the inner top edge -> 0 at the outer edge, the rim and the underside reuse plain cream / lilac texels (pure geometry) */
+export function ringGeometry(rIn: number, rOut: number, h: number, rim: readonly [number, number] = [0.84, 0.64], seg = 64): THREE.BufferGeometry {
+  // profile points: [radius, y, v, plain]; plain points sample ONE texel column of the strip (a clean cream / lilac rim instead of the stars and studs smeared over it)
+  const e = h * 0.35, [cream, lilac] = rim; const P: [number, number, number, boolean?][] = [[rIn, h * 0.3, 0], [rIn + (rOut - rIn) * 0.5, h * 0.5, 0.5], [rOut - e, h * 0.5, 0.97], [rOut - e, h * 0.5, cream, true], [rOut, h * 0.16, cream, true], [rOut, h * 0.16, lilac, true], [rOut, -h * 0.16, lilac, true], [rOut, -h * 0.16, cream, true], [rOut - e, -h * 0.5, cream, true], [rIn, -h * 0.3, cream, true]];
   const pos: number[] = [], uv: number[] = [], idx: number[] = []; const n = P.length;
-  for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI * 2; for (const [r, y, v] of P) { pos.push(Math.cos(a) * r, y, Math.sin(a) * r); uv.push(i / seg, 1 - v); } }
+  for (let i = 0; i <= seg; i++) { const a = (i / seg) * Math.PI * 2; for (const [r, y, v, plain] of P) { pos.push(Math.cos(a) * r, y, Math.sin(a) * r); uv.push(plain ? RIM_U : i / seg, 1 - v); } }
   for (let i = 0; i < seg; i++) for (let k = 0; k + 1 < n; k++) { const a = i * n + k, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   const ny = g.attributes.normal.getY(1); if (ny < 0) { for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; } g.setIndex(idx); g.computeVertexNormals(); }
@@ -47,12 +49,23 @@ function standIn(s: Spec): THREE.Group {
   return g;
 }
 
-export async function createUranusMount(which: UranusBati): Promise<Mount & { kind: 'glb' | 'standin'; ring: THREE.Object3D }> {
+/** the painted eyes turn into plain jelly (the sunglasses always cover them from the front; from the side they would show behind the lenses). Dark pixels on the front half away from the mouth, in the model's own frame (the Tripo models face +x) */
+function eyesOff(m: THREE.MeshStandardMaterial, u: { uEyes: { value: number } }): void {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uEyes = u.uEyes;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvOb = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vOb;\nuniform float uEyes;').replace('#include <map_fragment>', `#include <map_fragment>
+      { float sideEye = smoothstep(0.07, 0.085, abs(vOb.z)) * step(0.1, vOb.x); float dark = 1.0 - smoothstep(0.3, 0.52, diffuseColor.g); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.94, 0.6, 0.66), uEyes * sideEye * dark); }`);
+  };
+  m.customProgramCacheKey = () => 'uranusBatiEyes';
+}
+
+export async function createUranusMount(which: UranusBati): Promise<Mount & { kind: 'glb' | 'standin'; ring: THREE.Object3D; setEyesHidden(on: boolean): void }> {
   const s = URANUS_BATI[which]; const root = new THREE.Group(); root.name = `${which}Bati`; const carrier = new THREE.Group(); carrier.name = `${which}BatiBody`; root.add(carrier);
   let model: THREE.Object3D; let kind: 'glb' | 'standin' = 'glb';
   try { model = (await new GLTFLoader().loadAsync(s.url)).scene; model.rotation.y = query('glbyaw', which) ?? s.faceYaw; } catch { model = standIn(s); kind = 'standin'; }
   carrier.add(model); model.updateMatrixWorld(true);
-  const meshes: THREE.Mesh[] = []; model.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { meshes.push(m); m.frustumCulled = false; const mt = m.material as THREE.MeshStandardMaterial; if (mt.isMeshStandardMaterial) { mt.roughness = 0.42; mt.metalness = 0; } } });
+  const off = { uEyes: { value: 1 } }; const meshes: THREE.Mesh[] = []; model.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { meshes.push(m); m.frustumCulled = false; const mt = m.material as THREE.MeshStandardMaterial; if (mt.isMeshStandardMaterial) { mt.roughness = 0.42; mt.metalness = 0; if (kind === 'glb') eyesOff(mt, off); } } });
   // the wings are part of the model: the body's own width is its LENGTH (the body is round, the wings stick out sideways)
   let b = new THREE.Box3().setFromObject(model); const k = s.width / (b.max.z - b.min.z); model.scale.setScalar(k); model.updateMatrixWorld(true);
   b = new THREE.Box3().setFromObject(model); const c = b.getCenter(new THREE.Vector3()); model.position.add(new THREE.Vector3(-c.x, -b.min.y, -c.z)); root.updateMatrixWorld(true);
@@ -62,7 +75,7 @@ export async function createUranusMount(which: UranusBati): Promise<Mount & { ki
   const d = Math.SQRT1_2; const rs = [rad(0, 1), rad(0, -1), rad(d, d), rad(-d, d), rad(d, -d), rad(-d, -d)]; const rBody = Math.min(...rs), rMax = Math.max(...rs); const rOut = rMax * (query('ringo', which) ?? s.ringOut);
   const tex = new THREE.TextureLoader().load(s.strip); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
   const tilt = new THREE.Group(); tilt.name = 'batiRing'; tilt.position.y = y; tilt.rotation.x = s.lean; carrier.add(tilt);
-  const ring = new THREE.Mesh(ringGeometry(rBody * 0.96, rOut, s.ringH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 })); ring.frustumCulled = false; tilt.add(ring);
+  const ring = new THREE.Mesh(ringGeometry(rBody * 0.96, rOut, s.ringH, which === 'top' ? [0.84, 0.64] : [0.77, 0.875]), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.06, roughness: 0.8 })); ring.frustumCulled = false; tilt.add(ring);
   const pr = which === 'top' ? 0.095 : 0.09; const pearl = new THREE.Group(); pearl.position.set(0, which === 'top' ? 0 : -0.02, rOut - 0.01); tilt.add(pearl);
   const gold = std('#d9ac5c', 0.45); const rim = new THREE.Mesh(new THREE.TorusGeometry(pr, pr * 0.2, 8, 24), gold); const ball = new THREE.Mesh(new THREE.SphereGeometry(pr * 0.94, 18, 12), std('#eadcf3', 0.25)); ball.scale.z = 0.6; pearl.add(rim, ball);
   if (which === 'saucer') { const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 8, 6), gold, 16); const m = new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * Math.PI * 2; im.setMatrixAt(i, m.makeTranslation(Math.cos(a) * rOut, 0, Math.sin(a) * rOut)); } im.frustumCulled = false; ring.add(im); }
@@ -77,5 +90,5 @@ export async function createUranusMount(which: UranusBati): Promise<Mount & { ki
     tick: (dt: number) => { t += dt; ring.rotation.y -= dt * s.spin; tilt.rotation.z = Math.sin(t * 0.9) * 0.03; carrier.position.y = s.hover + Math.sin(t * 1.5) * 0.03; carrier.scale.set(1 + Math.sin(t * 1.3) * 0.006, 1 - Math.sin(t * 1.6) * 0.008, 1 + Math.sin(t * 1.3) * 0.006); },
     dispose: () => { tex.dispose(); root.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; m.geometry.dispose(); for (const x of Array.isArray(m.material) ? m.material : [m.material]) x.dispose(); }); },
   };
-  return { bati, form: uranusForm(which), root, seatNode, box, width: size.x, length: size.z, bodyMeshes: meshes, unit: 1, kind, ring };
+  return { bati, form: uranusForm(which), root, seatNode, box, width: size.x, length: size.z, bodyMeshes: meshes, unit: 1, kind, ring, /** false = show the painted eyes (glasses off) */ setEyesHidden: (on: boolean) => { off.uEyes.value = on ? 1 : 0; } };
 }

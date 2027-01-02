@@ -19,8 +19,8 @@ export const GLASSES_TUNE: Record<string, GlassesTune> = {
   /** Mars popcorn cart Bati (marsCartMount.ts): measured on the texture (eyes at -0.141 / +0.081 of the cart length, 0.349 high): the face looks a little to its right, so `dx` shifts the pair */
   popcart: { ex: 0.17, ey: 0.51, er: 0.108, dx: -0.045, off: 0.005, tilt: 0.75, push: 0.16, scale: 1.08 },
   /** Uranus Bati candidates (uranusBatiMount.ts); the box includes the little wings */
-  uranustop: { ex: 0.16, ey: 0.56, er: 0.095, off: 0, tilt: 0.35, push: 0.32, scale: 1 },
-  uranussaucer: { ex: 0.163, ey: 0.43, er: 0.082, off: 0, tilt: 0.3, push: 0.28, scale: 1 },
+  uranustop: { ex: 0.16, ey: 0.56, er: 0.095, off: 0, tilt: 0.35, push: 0.3, scale: 1 },
+  uranussaucer: { ex: 0.163, ey: 0.43, er: 0.082, off: 0, tilt: 0.3, push: 0.34, scale: 1 },
   trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.45, push: 0.22 },
 };
 /** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
