@@ -103,9 +103,10 @@ describe('looks overlay', () => {
     }
     expect(anchorOf('cat').blushOffAlways).toBe(true); expect(anchorOf('cat').blushStrength ?? 1).toBeGreaterThan(1); // cat soft blush = sprite (its painted cheek is filled in every look); the painted lower stripes stay
   });
-  it('matches scripts/profile/looks-core.mjs pixel for pixel (8 animals x 3 looks: cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)', () => {
+  // one test per animal (3 looks each): the whole 8 x 3 walk was one 60 s synchronous block on the CI runner, which starved the vitest worker's RPC ("Timeout calling onTaskUpdate" failed the run); the assertions are unchanged
+  for (const a of PROFILE_ANIMAL_IDS) it(`matches scripts/profile/looks-core.mjs pixel for pixel: ${a} x 3 looks (cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)`, () => {
     const b = base(); const sp = sprites(); const labels = cheekLabels();
-    for (const a of PROFILE_ANIMAL_IDS) for (const look of LOOK_IDS) {
+    for (const look of LOOK_IDS) {
       const tints = tintsOf(a, 'sakura'); const byName: Record<string, { L: number; C: number; h: number }> = {};
       ['fixed', 'robe', 'trim', 'boot', 'ear', 'forehead', 'cheek', 'blush', 'tail'].forEach((n, i) => { if (tints[i]) byName[n] = tints[i]!; });
       const ts = applyLook(a, look, b, W, H, sp, byName, labels);
@@ -114,7 +115,7 @@ describe('looks overlay', () => {
       expect(Buffer.from(ts.buffer).equals(Buffer.from(js.buffer))).toBe(true);
       expect(recolourTintsFor(a, look, tints)).toEqual(C.lookTints(anchorOf(a), fix, tints)); expect(lookTints(anchorOf(a), fix, tints)).toEqual(C.lookTints(anchorOf(a), fix, tints));
     }
-  }, 180000);
+  }, 60_000);
   it('every look only touches the head area and leaves the alpha alone (all 8 animals have swirl cheeks now, so normal changes pixels too)', () => {
     const b = base(); const sp = sprites(); const t = { boot: { L: 0.8, C: 0.1, h: 20 } };
     for (const look of ['soft', 'normal', 'bold'] as const) {

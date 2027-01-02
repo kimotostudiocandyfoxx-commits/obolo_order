@@ -10,7 +10,7 @@ import { loadProp } from '@/lib/saturn/props';
 import { SATURN_BASE } from '@/lib/saturn/trike';
 import { cottageGroups, cottagePropName } from '@/lib/saturnplay/cottageSet';
 import { GARDEN_R, gardenAt } from '@/lib/saturnplay/houseGrowth';
-import { LABEL_OF_GENRE, SKY_SPAN, type SaturnTextures } from './saturnTextures';
+import { SKY_SPAN, type SaturnTextures } from './saturnTextures';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 
 export { PLATE_TOP };
@@ -193,19 +193,35 @@ function contactShadows(): THREE.Mesh {
   const m = new THREE.InstancedMesh(g, mat, spots.length); const M = new THREE.Matrix4(); spots.forEach((s, i) => { M.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion(), new THREE.Vector3(s.s, 1, s.s)); m.setMatrixAt(i, M); }); m.name = 'contact-shadows'; m.frustumCulled = false; m.renderOrder = 1; return m;
 }
 /** genre SIGN PLATES at the favourite cottages (Tier A labels atlas on a post of the wood atlas): 8 posts + 8 discs, 2 instanced draws, beside each bridge foot, facing the viewer's side */
+/** plinth skins (saturnVQgrow1 swatches, polish batch 6): pastel ceramic tiles round every plinth drum, and a flower-bed ring on My Record's plinth top (the garden pieces stand on it, the bridge mouth is left free). One merged mesh, 1 draw. */
+function plinthSkins(): THREE.Object3D {
+  const tex = new THREE.TextureLoader().load(`${SATURN_BASE}/grow-atlas.webp`); tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 4;
+  const parts: THREE.BufferGeometry[] = []; const addCell = (g: THREE.BufferGeometry, cell: number) => { g.setAttribute('aCell', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count).fill(cell), 1)); return g; };
+  for (const p of ALL_PLATES) {
+    const b = BRIDGES[p.id], ph = b.plinthH, r = b.zPlinth, my = p.id === 'my';
+    const drum = new THREE.CylinderGeometry(r + 0.05, r + 0.17, ph * 0.98, my ? 64 : 32, 1, true); { const pos = drum.attributes.position, uv = drum.attributes.uv; for (let i = 0; i < pos.count; i++) { const ang = Math.atan2(pos.getX(i), pos.getZ(i)); uv.setXY(i, ((ang + Math.PI) * r) / 1.7, (pos.getY(i) + ph / 2) / 1.7); } } drum.translate(p.cx, PLATE_TOP + ph / 2, p.cz); parts.push(addCell(drum, 1));
+    if (my) { const ring = new THREE.RingGeometry(4.5, 6.4, 64, 1, (3 * Math.PI) / 2 + 0.5, Math.PI * 2 - 1.0); ring.rotateX(-Math.PI / 2); { const pos = ring.attributes.position, uv = ring.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 2.4, pos.getZ(i) / 2.4); } ring.translate(p.cx, b.plinthTop + 0.05, p.cz); parts.push(addCell(ring, 2)); }
+  }
+  const mat = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }); const mesh = new THREE.Mesh(mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)), false)!, mat); mesh.name = 'plinth-skins'; mesh.frustumCulled = false;
+  cellPatch(mat as never, 'plinthskin', 3, 2, 'mirror', [1, 1]); return mesh;
+}
+/** genre -> sign frame cell (sign-frames.webp 3 x 2): peach, butter, lilac, mint, pink, blue by the genre colour */
+const SIGN_FRAME: Record<GenreId, number> = { food: 5, pet: 0, vent: 2, retire: 3, fan: 1, game: 4, murmur: 0, voiceplay: 3 };
 function genreSigns(tx: SaturnTextures): THREE.Object3D {
   const grp = new THREE.Group(); grp.name = 'genre-signs'; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), V = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
   const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.13, 2.0, 7).translate(0, 1.0, 0), new THREE.MeshLambertMaterial({ map: tx.wood }), OSHI_PLATES.length);
-  const discG = new THREE.CircleGeometry(0.95, 28); const disc = new THREE.InstancedMesh(discG, new THREE.MeshBasicMaterial({ map: tx.labels, side: THREE.DoubleSide, alphaTest: 0.35 }), OSHI_PLATES.length);
+  /* the 6 painted hanging sign frames (saturnVQsign1, blank fills: oval, cloud, lilac board, mint plate, round, peach scallop), 3 x 2 atlas with alpha; the genre medallion sits in the fill */
+  const framesTex = new THREE.TextureLoader().load(`${SATURN_BASE}/sign-frames.webp`); framesTex.colorSpace = THREE.NoColorSpace; framesTex.anisotropy = 4;
+  const discG = new THREE.PlaneGeometry(2.7, 2.7); const disc = new THREE.InstancedMesh(discG, new THREE.MeshBasicMaterial({ map: framesTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), OSHI_PLATES.length);
   const pc = new Float32Array(OSHI_PLATES.length), dc = new Float32Array(OSHI_PLATES.length);
-  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; M.compose(V.set(x, 0, z), Q.identity(), S); posts.setMatrixAt(i, M); Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 2.2, z + 0.1), Q, S); disc.setMatrixAt(i, M); pc[i] = 0; dc[i] = LABEL_OF_GENRE[p.genre as GenreId] ?? 3; });
+  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; M.compose(V.set(x, 0, z), Q.identity(), S); posts.setMatrixAt(i, M); Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 2.5, z + 0.1), Q, S); disc.setMatrixAt(i, M); pc[i] = 0; dc[i] = SIGN_FRAME[p.genre as GenreId] ?? 0; });
   /* the 8 genre medallions (saturnVQmarks1: bowl, paw, cloud, leaf, heart, pad, bubble, bars): a round icon crowning each sign, atlas 4 x 2 in the fixed genre order */
   const marksTex = new THREE.TextureLoader().load(`${SATURN_BASE}/marks-atlas.webp`); marksTex.colorSpace = THREE.NoColorSpace; marksTex.anisotropy = 4;
   const markG = new THREE.CircleGeometry(0.56, 28); const marks = new THREE.InstancedMesh(markG, new THREE.MeshBasicMaterial({ map: marksTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), OSHI_PLATES.length); const mcs = new Float32Array(OSHI_PLATES.length);
-  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 3.95, z + 0.12), Q, S); marks.setMatrixAt(i, M); mcs[i] = i; });
+  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 2.38, z + 0.26), Q, S); marks.setMatrixAt(i, M); mcs[i] = i; });
   markG.setAttribute('aCell', new THREE.InstancedBufferAttribute(mcs, 1)); cellPatch(marks.material as never, 'signmark', 4, 2, 'sprite'); marks.frustumCulled = false; marks.name = 'sign-marks'; grp.add(marks);
   posts.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(pc, 1)); discG.setAttribute('aCell', new THREE.InstancedBufferAttribute(dc, 1));
-  cellPatch(posts.material as never, 'signpost', 3, 2, 'mirror', [1.4, 3.0]); cellPatch(disc.material as never, 'signdisc', 2, 2, 'sprite');
+  cellPatch(posts.material as never, 'signpost', 3, 2, 'mirror', [1.4, 3.0]); cellPatch(disc.material as never, 'signdisc', 3, 2, 'sprite');
   for (const m of [posts, disc]) { m.frustumCulled = false; grp.add(m); } posts.name = 'sign-posts'; disc.name = 'sign-discs'; return grp;
 }
 export type World = {
@@ -215,7 +231,7 @@ export type World = {
 };
 export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): World {
   const scene = new THREE.Scene(); const fog = new THREE.Fog(0xfae0b8, 500, 1200); scene.fog = fog; scene.background = new THREE.Color(0xfae0b8);
-  const hemi = new THREE.HemisphereLight(0xfff3e6, 0xefd3b0, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
+  const hemi = new THREE.HemisphereLight(0xfff3e6, 0xeed3c4, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
   const sky = createSky(tx ? tx.sky : skyTex, !!tx); scene.add(sky);
   scene.add(dunes(tx), scatter(tx));
   // records: ONE shared disc geometry per size class; each plate has its own painted texture (the big one 1536 px, the small ones 384 px with the genre pastel)
@@ -234,7 +250,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   // cottages + flag poles (merged)
   const cg: THREE.BufferGeometry[] = []; OSHI_PLATES.forEach((p, i) => { const g = micCottage(i); const hexC = SATURN_GENRES_LOCAL[i].hex; g.push(col(new THREE.CylinderGeometry(p.R * 0.42, p.R * 0.46, 0.25, 20).translate(0, 0.12, 0), '#f4ecd8')); g.push(col(new THREE.TorusGeometry(p.R * 0.44, 0.12, 4, 24).rotateX(Math.PI / 2).translate(0, 0.25, 0), hexC)); const ry = Math.atan2(-p.cz, -p.cx) * -1 + Math.PI / 2; for (const x of g) cg.push(place(x, p.cx, BRIDGES[p.id].plinthTop - 0.1, p.cz, 0.7, 0.7, 0.7, 0)); void ry; });
   const cot = new THREE.Mesh(bakeAO(merge(cg), BRIDGES[OSHI_PLATES[0].id].plinthTop - 0.1, 0.12, 0.7), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
-  scene.add(contactShadows()); if (tx) scene.add(genreSigns(tx));
+  scene.add(contactShadows()); scene.add(plinthSkins()); if (tx) scene.add(genreSigns(tx));
   // brass posts + pennants round My Record's rim, and small bunting on the favourite records
   /* candy rim posts (polish batch 4): a barber-pole of cream / blush / cream / lilac bands, a brass collar and a round pearl cap */
   const bandCols = ['#f7e7cf', '#f4b3c8', '#f7e7cf', '#cdb8e8']; const post = merge([...bandCols.map((c, i) => col(new THREE.CylinderGeometry(0.28 + (3 - i) * 0.0133, 0.28 + (4 - i) * 0.0133, 0.55, 7, 1, i > 0).translate(0, 0.275 + i * 0.55, 0), c)), col(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 7).translate(0, 2.22, 0), '#d6a94a'), col(new THREE.SphereGeometry(0.42, 7, 5).translate(0, 2.44, 0), '#fff4e0')]);
@@ -278,7 +294,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null;
   const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
   const loadGarden = async () => { try { const kit = await loadProp('house-kit'); if (gone) { kit.dispose(); return; } candyBoost(kit.mesh.material as THREE.MeshLambertMaterial, 0.86, 1.3); const inst = new THREE.InstancedMesh(kit.mesh.geometry, kit.mesh.material as THREE.Material, 8); inst.count = 0; inst.frustumCulled = false; inst.name = 'garden-kit'; bendAll(inst); scene.add(inst); gardenInst = inst; applyGarden(); } catch (e) { console.warn('saturn: house-kit.glb could not be loaded, no garden', e); } };
-  const TREE_NEAR_N = 10, TREE_NEAR_D = 55;
+  const TREE_NEAR_N = 6, TREE_NEAR_D = 50;
   let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
   const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
   /** sprite far / GLB near: re-pick the nearest trees when the camera moved 3 u (the explore cliff hides everything past its rim: same rule) */
@@ -317,6 +333,10 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const petalGeo = new THREE.BufferGeometry(); petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3)); petalGeo.setAttribute('color', new THREE.BufferAttribute(petalCol, 3));
   const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, map: blobTexture(), transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true, fog: false })); petals.name = 'petals'; petals.frustumCulled = false; scene.add(petals);
   const updatePetals = (time: number, cx: number, cy: number, cz: number) => { for (let i = 0; i < PET_N; i++) { const [a, b, c] = [petalSeed[i * 3], petalSeed[i * 3 + 1], petalSeed[i * 3 + 2]]; const fall = (time * (0.35 + c * 0.3) + b * 20) % 20; petalPos[i * 3] = cx + (a - 0.5) * 70 + Math.sin(time * 0.4 + b * 20) * 1.6; petalPos[i * 3 + 1] = cy + 14 - fall; petalPos[i * 3 + 2] = cz + (b - 0.5) * 70 + Math.cos(time * 0.3 + a * 20) * 1.6; } petalGeo.attributes.position.needsUpdate = true; };
+  /** sand sprinkles (polish batch 6): ~260 tiny pastel capsules lying on the sand, 1 draw: the ground reads as sugared, not bare */
+  { const sr = rng(57); const sg = new THREE.PlaneGeometry(0.44, 0.13); sg.rotateX(-Math.PI / 2); /* a flat rounded-rectangle sprinkle: 2 triangles */ const cols = ['#f4b3c8', '#fbd77f', '#b9a4e8', '#a9d9c4', '#9cc7ee', '#ffffff']; const N = 420; const sp = new THREE.InstancedMesh(sg, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), N); let n = 0; const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
+    while (n < N) { const a = sr() * Math.PI * 2, d = 16 + sr() * 70, x = Math.cos(a) * d, z = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(x - p.cx, z - p.cz) < p.R + 1.5) || nearBridge(x, z, 2)) continue; qq.setFromEuler(new THREE.Euler(0, sr() * 6.28, 0)); mm.compose(new THREE.Vector3(x, 0.02, z), qq, new THREE.Vector3(2.8, 2.8, 2.8)); sp.setMatrixAt(n, mm); cc.set(cols[n % cols.length]); sp.setColorAt(n, cc); n++; }
+    sp.frustumCulled = false; sp.name = 'sprinkles'; bendAll(sp); scene.add(sp); }
   const world: World = {
     setHouseStage(st) { gardenStage = Math.max(0, Math.min(8, Math.floor(st))); applyGarden(); },
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
