@@ -1693,6 +1693,36 @@
     "scripts/profileart/venus-refs/views/platform-back.jpg"
    ],
    "note": "HI-RES platform (9000 faces) so the stair edges are not faceted; same views as T13. The height field is re-baked from it (platformField) and the platform GLB is simplified back to ~5k tris if needed."
+  },
+  {
+   "id": "venusCK1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SHEET of EIGHT separate ROUND RECORD COOKIES (a plump round vinyl-record-shaped iced cookie: a dark-cocoa grooved disc with a big round icing label in the middle, a thin golden cookie rim, soft painted highlights), seen straight from the front, in a 4 columns by 2 rows grid on a plain flat warm-white background with wide empty space between them, nothing overlapping or touching the edge, every cookie the SAME size and a perfect circle. Each cookie has a different colour of icing label and a different tiny sugar topping pattern (left to right, top row then bottom row): 1 indigo-periwinkle with tiny stars, 2 bubblegum pink with tiny hearts, 3 mint green with tiny leaves, 4 butter-yellow orange with tiny dots, 5 coral red with tiny sprinkles, 6 lilac-purple with tiny moons, 7 sky blue with tiny clouds, 8 pale violet with tiny sparkles. Clean soft painted edges, smooth and plump, not ragged. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "8 painted genre record cookies for the interior shelf (cut out with venus-cutout.mjs, 4x2 atlas, order = genres late, love, advice, chat, fan, scary, study, sleep)"
+  },
+  {
+   "id": "venusRP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painted background for a RADIO PLAYER screen (tall, for a phone): a cosy big cookie-radio seen from the front filling the screen: a plump macaron-shaped pastel-pink radio body with cream filling band, brass trim and a brass carrying handle on top, in the middle a LARGE perfectly round empty cream dial window (plain flat pale cream inside, about 70 percent of the body width, nothing drawn in it), under the dial a wide EMPTY cream rounded panel for three buttons (nothing drawn on it), two small round brass knobs at the sides, a little brass antenna; behind it a soft golden waffle-grid wall with cream icing drips at the top and soft pastel clouds at the bottom; everything ROUND, smooth, plump and hand-painted, symmetrical and centred. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "radio player background: cookie radio body around an empty dial window; the dial and buttons are overlaid in DOM"
   }
  ]
 }
