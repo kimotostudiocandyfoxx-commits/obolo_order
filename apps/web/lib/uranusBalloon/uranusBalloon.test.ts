@@ -7,7 +7,8 @@ import { SLOTS, clampTurn, workAt } from '@/components/uranusBalloon/room';
 import { ALL_SITES, GENRES, GROWTH_PARTS, GROWTH_SCALE, MY, OSHI, MY_SITE, OSHI_SITES, START, bodyAt, hasPart, landed, siteAt, stageOfWorks } from './config';
 import { DOOR_KEEP, FLOATS, PATHS, cards, stoneDist } from './layout';
 import { createRide, dashTo, dashToSpot, goalOf, leave, setTarget, stepRide, walkVia } from './ride';
-import { curated, fakeSource, flying } from './works';
+import { oshi88 } from '@/lib/planet/plaza/rules';
+import { fakeSource, flying, readCraft } from './works';
 
 const run = (r: ReturnType<typeof createRide>, sec: number, stop?: () => boolean, stage = 8) => { for (let i = 0; i < sec * 60; i++) { stepRide(r, 1 / 60, { stage }); if (stop?.()) return true; } return false; };
 describe('My Uranus', () => {
@@ -34,7 +35,7 @@ describe('My Uranus', () => {
     for (const s of ALL_SITES) { const r = createRide(START.x, START.z, START.heading); let min = 99; expect(dashTo(r, s.id, 8)).toBe(true); expect(run(r, 4, () => { min = Math.min(min, Math.hypot(r.x, r.z)); return r.into === s.id; })).toBe(true); expect(min).toBeGreaterThan(MY.body); expect(r.mode).toBe(s.kind === 'my' ? 'door' : 'nook'); }
     const r = createRide(START.x, START.z, 0); dashTo(r, 'oshi-food', 8); setTarget(r, 0, 25); expect(r.dash).toBeNull(); const n = createRide(0, 0, 0); n.mode = 'nook'; n.site = 'oshi-food'; expect(dashTo(n, 'oshi-robot', 8)).toBe(false); expect(dashTo(n, 'oshi-food', 8)).toBe(true); expect(n.into).toBe('oshi-food');
   });
-  it('a 推しのバルーン holds the 88 of the common rule: 44 most kept and 44 latest past 88 h, none fresh', () => { const now = Date.UTC(2027, 0, 2), H = 3_600_000; const all = Array.from({ length: 200 }, (_, i) => ({ id: `w${i}`, title: '', genre: 'food' as const, author: { userId: 'u', displayName: 'u' }, glb: '', postedAt: now - (i + 1) * 10 * H, keeps: i })); const c = curated(all, now); expect(c).toHaveLength(88); expect(c[0].id).toBe('w199'); expect(flying(c, now)).toHaveLength(0); expect(c.some((w) => w.id === 'w8')).toBe(true); });
+  it('a 推しのバルーン holds the 88 of the common rule: 44 most kept and 44 latest past 88 h, none fresh', () => { const now = Date.UTC(2027, 0, 2), H = 3_600_000; const all = Array.from({ length: 200 }, (_, i) => ({ id: `w${i}`, title: '', genre: 'food' as const, author: { userId: 'u', displayName: 'u' }, glb: '', postedAt: now - (i + 1) * 10 * H, keeps: i })); const c = oshi88(all, readCraft, now); expect(c).toHaveLength(88); expect(c[0].id).toBe('w199'); expect(flying(c, now)).toHaveLength(0); expect(c.some((w) => w.id === 'w8')).toBe(true); });
   it('only works younger than 88 h fly; the feed keeps a kept work once', async () => { const f = fakeSource(); const now = Date.UTC(2027, 0, 2); for (const w of await f.around(8)) expect(now - w.postedAt).toBeLessThan(88 * 3_600_000); for (const w of await f.ownPast()) expect(flying([w], now)).toHaveLength(0); await f.keep('a'); await f.keep('a'); expect(f.kept).toEqual(['a']); expect(await fakeSource({ empty: true }).ownPast()).toEqual([]); });
   it('the table shows 8 works at a time and reaches the last one', () => { expect(SLOTS).toBe(8); const seen = (t: number, n: number) => Array.from({ length: 8 }, (_, s) => workAt(s, t, n)).filter((x) => x !== null); expect(seen(0, 12)).toContain(0); expect(seen(11, 12)).toContain(11); expect(seen(50, 88)).toHaveLength(8); expect(workAt(0, 0, 0)).toBeNull(); expect(clampTurn(99, 12)).toBeCloseTo(11.3); expect(clampTurn(5, 0)).toBeLessThanOrEqual(0.3); });
 });
