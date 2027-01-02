@@ -20,10 +20,9 @@ const T = { out: 'でる', open: 'ひらく', empty: 'まだ ばんぐみが な
 const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
 
 /** the waffle-cone honeycomb of the My Hall building (the ice-cream cone tower): a tiny canvas texture, tan with darker diagonal grooves */
-function waffle(rx: number, ry: number): THREE.CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!; g.fillStyle = '#efc995'; g.fillRect(0, 0, 128, 128); g.strokeStyle = '#d29a5f'; g.lineWidth = 5;
-  for (let k = -128; k <= 256; k += 32) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 128, 128); g.stroke(); g.beginPath(); g.moveTo(k + 128, 0); g.lineTo(k, 128); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.colorSpace = THREE.SRGBColorSpace; return t;
+function waffle(rx: number, ry: number): THREE.Texture {
+  /* the painted waffle tile (venusI1, public/venus/waffle.webp); big cells, so fewer repeats than the old canvas grid */
+  const t = new THREE.TextureLoader().load('/venus/waffle.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx / 1.6, ry / 1.6); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export function VenusInterior(p: VenusInteriorProps) {
   const host = useRef<HTMLDivElement>(null); const api = useRef<{ open: (i: number) => void } | null>(null);

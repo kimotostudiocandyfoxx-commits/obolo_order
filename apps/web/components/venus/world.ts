@@ -107,7 +107,7 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBowl;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBowl = aBowl;\nvWUv = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.28); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.28); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.9);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.9); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.5); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.9);');
   };
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'ground';
   return { mesh, load() {
@@ -150,7 +150,7 @@ function puffField(count: number, rand: () => number): PuffField | null {
   for (let k = -3; k <= 3; k++) { const a = k * 0.22 * Math.PI; add(HOUSE.x + Math.sin(a) * 7.6, HOUSE.z - Math.cos(a) * 7.6, 2.2 + rand() * 1.0); }
   // scattered over the plain between the halls
   for (let g = 0; g < 900 && inst.length < count; g++) { const a = rand() * 6.28, r = 28 + rand() * 66; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (fits(x, z, 4)) add(x, z, 2.4 + rand() * 3.0); }
-  const tints = ['#eee8ff', '#f6ecff', '#ffeaf6', '#eaf2ff'].map((h) => new THREE.Color(h)); const tintOf = inst.map(() => tints[Math.floor(rand() * tints.length)]); tintOf.forEach((c, i) => im.setColorAt(i, c));
+  const tints = ['#ffffff', '#fff8fb', '#f8f4ff', '#f4f8ff'].map((h) => new THREE.Color(h)); const tintOf = inst.map(() => tints[Math.floor(rand() * tints.length)]); tintOf.forEach((c, i) => im.setColorAt(i, c));
   const M = new THREE.Matrix4(), S = new THREE.Vector3(), P = new THREE.Vector3(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
   const update = (camera: THREE.Camera): void => {
     const cx = camera.position.x, cz = camera.position.z; let n = 0;
@@ -170,7 +170,7 @@ function horizonClouds(rand: () => number): { mesh: THREE.InstancedMesh; update(
   const N = 30; const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
   const mat = new THREE.MeshBasicMaterial({ alphaTest: 0.4, side: THREE.DoubleSide, fog: true }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.3333333, 0.3333333) + aCell;\n#endif'); };
   const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/puffs.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#eae4ff', '#f3e8ff', '#ffe9f6'];
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff8fb', '#f8f4ff'];
   for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + rand() * 0.2, r = 150 + rand() * 50, w = 70 + rand() * 60, h = (w / 1.5) * (0.8 + rand() * 0.3); Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, -6 + h * 0.3 + rand() * 6, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 9); cells[i * 2] = (c % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(c / 3) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); }
   return { mesh: im, update(camera) { im.position.set(camera.position.x, 0, camera.position.z); } };
 }

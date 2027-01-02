@@ -472,3 +472,10 @@ Venus has its OWN bend uniforms (Saturn and the meadow keep the shared `componen
 - **Pancakes**: syrup drips (88 / 48 per edge) and cream beads on the three My Hall edges and the small halls' rims (`pancakeEdges`), golden slopes, pale treads and golden risers on the steps, a cream-pink path from the start, candy-striped posts with pink balls on the second terrace, stars, soft lilac contact shadows, sparkles, paper grain overlay (CSS multiply 9%), a lying pad of 8 plump cushions south of the booth, spotted mushrooms.
 - **Budget (mid, iPhone)**: about 69k tris, 30 draws (over the 25-draw goal, under the 80k ceiling): near halls 2 (mid) / 3 (high), peaks 20 / 40, jellybeans 50 / 80.
 - **Waiting for art**: venusF4 (new-palette puff sprites), venusF5 (whipped-cream tile), venusI1 (waffle wall texture) replace the orange puff atlas, `ground.webp` and the canvas waffle.
+
+## 38. Steps, thicker pancake edges, art swapped in, interior, stronger sphere (2027-01-02)
+- **Steps**: `hallLift` now has 8 real treads on the +z side (risers smoothed over 0.6), plus a small vertex-coloured mesh (`stairsMesh`, pale treads, rose risers, about 330 tris) sitting 0.04 above them; the layer edges are steeper (smoothstep 2.4) and golden; drips are rounded pentagons (120 / 56 per edge).
+- **Art landed and swapped in**: F4 (new-palette puff sprites) -> `puffs.webp`, F5 (whipped-cream tile, tiled to 1024) -> `ground.webp` (the shader keeps its hue now), I1 (waffle) -> `waffle.webp` used on the interior walls.
+- **Interior**: waffle CONE room (the wall widens toward a strawberry scoop dome with a cream drip ring and a cherry), painted waffle texture, camera from near the middle of the room. Still flat discs on the shelf.
+- **Sphere**: K 0.008, flat core 33 (the whole My Hall platform), focus still pulled to the current hall: the high view shows the rounded limb and the small halls sinking under the curve.
+- **Budget**: about 71k tris, 30 draws on mid (over the 25-draw goal, under the 80k ceiling); empty instanced sets no longer draw.
