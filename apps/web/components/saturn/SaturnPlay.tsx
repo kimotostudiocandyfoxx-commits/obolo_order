@@ -248,7 +248,6 @@ export function SaturnPlay(p: SaturnPlayProps) {
       {showUi.on && showUi.empty && <div data-testid="show-empty" className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '32%' }}><div className="rounded-2xl px-5 py-3 text-[16px] font-bold" style={pill}>{T.showEmpty}</div></div>}
       {showBluena && <BluenaButton shared hideButton />}
       <style>{`@keyframes satspeak { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }`}</style>
-      {ui.mode === 'plate' && ui.plateId && ui.plateId.startsWith('oshi-') && !ui.houseSheet && !ui.sheet && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(28px, env(safe-area-inset-bottom))' }}><button data-ui data-testid="enter-oshi" className={`${btn} pointer-events-auto !px-8 !py-3 !text-[17px]`} style={{ background: '#f4a6c0', color: '#fff', border: '2px solid #fff4e0' }} onClick={() => P('door', ui.plateId!.slice(5))}>はいる</button></div>}
       {ui.houseSheet && roomMode !== 'ride' && <HousePainted source={p.source} manual={p.manual} onExit={() => P('closeHouse')} />}
       {ui.houseSheet && roomMode === 'ride' && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
     </div>
