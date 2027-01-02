@@ -141,14 +141,15 @@ jobs:
           pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/6 $SPECS
 
   templestart:
-    # the temple start has the longest tests (each plays a whole flow with a video, 1-6 min): its own three jobs, so one shard is not all of them
+    # the temple start has the longest tests (each plays a whole flow with a video, 1-6 min): its own six jobs, so one shard is not all of them
     if: inputs.update != true
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 3   # keeps runner slots free for other workflows
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5, 6]
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       NEXT_PUBLIC_API_URL: ''
@@ -164,9 +165,9 @@ jobs:
             /.github
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/web-e2e
-      - name: Temple start, shard ${{ matrix.shard }} of 3
+      - name: Temple start, shard ${{ matrix.shard }} of 6
         working-directory: apps/web
-        run: pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/3 e2e/templestart.spec.ts
+        run: pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/6 e2e/templestart.spec.ts
 
   playthrough:
     if: inputs.update != true
