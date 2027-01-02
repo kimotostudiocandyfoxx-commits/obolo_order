@@ -59,7 +59,8 @@ export function tintedSet(glb: VenusGlb, capacity: number, name: string): Tinted
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
       { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
         float sat = (mx - mn) / max(mx, 0.001); float pale = smoothstep(0.5, 0.72, lu) * (1.0 - smoothstep(0.16, 0.36, sat));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vTint * 1.18, pale); }`);
+        vec3 k = mix(vec3(1.0), vTint * 1.18, clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0)); /* a white tint leaves the painted colours alone (it used to brighten them to pure white) */
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * k, pale) * vec3(0.95, 0.92, 0.9); }`);
   };
   const im = new THREE.InstancedMesh(glb.geometry, mat, capacity); im.name = name; im.frustumCulled = false; im.count = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), p = new THREE.Vector3(), sc = new THREE.Vector3(); const white = new THREE.Color('#ffffff');
