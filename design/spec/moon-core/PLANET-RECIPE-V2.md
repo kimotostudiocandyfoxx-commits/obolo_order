@@ -248,44 +248,42 @@ Cost for Uranus: about 701 yen (concepts, 21 images and 10 models).
 * **Shader colours are linear.** A pink stone edge written as (0.97, 0.8, 0.82) in the shader comes out nearly white; convert the picked colour first.
 
 
-## Jupiter is the reference for every function (owner 2027-01-02, wins over everything else in this file)
+## What is the same as Jupiter, and what should differ (owner 2027-01-02, FINAL; wins over everything else in this file)
 
-Owner: Jupiter has the most correct functions and mechanism. Other planets differ only in their CONTENT and their PLACE. So: **do not invent functions. If Jupiter does not have it, a planet does not have it; if Jupiter has it, the planet has it and it works the same way.** When a content kind really needs something Jupiter cannot have (playing a sound, turning a page, playing a game), that is the only addition, and it starts from the same big card Jupiter opens.
+Owner: functions and mechanism follow Jupiter, so do not invent functions. But the INSIDE of the buildings does NOT follow Jupiter: each planet shows and opens its content in the way that suits its content and world. Everything identical would be dull.
 
-Sources: `design/spec/oshi-tree-gallery.md`, `design/spec/mytree-interior.md`, `components/interior/InteriorRoom.tsx` + `roomScene.ts` + `roomTheme.ts`, `components/oshi/OshiTreeRoom.tsx`, `lib/oshi/gallery.ts`, `components/meadow/*`. Reuse this code; do not write a second version of it. Mercury (shell room) is the example of another planet using it.
+**Same as Jupiter (the mechanism)**
+- マイ〜 in the middle, eight 推しの〜 in the even ring; the door is the way in, for both.
+- Posts younger than 88 h float outside, older ones are inside, at most 88.
+- Tap to meet a work, tap again to keep it in Bluena, doing nothing keeps nothing.
+- Who appears (me, friends, oshi; no strangers), visiting, 推す (one heart), which 88 a 推しの〜 holds (`lib/oshi/gallery.ts` bestAndRotating, no rank numbers), what an owner may do with their own works, growth steps, followers, rocket, Showtime.
+- No card row at the oshi places, no extra menus. Few buttons, few words.
 
-**Outside (collect)**
-- マイ〜 in the middle, eight 推しの〜 in the even ring, each with a door. Tapping the door: the rider dashes to it, a wipe, you are inside. No はいる / いちらん / でる text buttons that Jupiter does not have.
-- Posts younger than 88 h float round the places as that planet's thing. Tap and keep exactly as with Jupiter's butterflies.
+**Different on every planet (the experience)**
+1. The inside: room, how works are displayed, how you choose, what happens when one opens. Own code per planet; Jupiter's room engine is NOT required.
 
-**Inside (enjoy)**
-- The room engine of Jupiter: works stand in a ring on floors. Swipe sideways = turn; swipe down = the floor above, up = the floor below. Tap a side work = it comes to the front; tap the front work = the big card; tap the card = keep, swipe = away.
-- Ways out: push up past the lowest floor, the skylight on the top floor, or the long pull from any floor.
-- マイ〜: my works older than 88 h, with the owner's own editing (reorder, pin, rings and their names, back to the Moon) as in My Tree.
-- 推しの〜: the curated 88, 44 most kept + 44 that most recently passed 88 h (`bestAndRotating`), no rank numbers, one 推す heart top right.
-- No fresh flyers inside, no list button, no word token, as few buttons and words as possible.
+| Planet | Works look like | How you choose | When you open one |
+|---|---|---|---|
+| Jupiter, Mercury | as built | as built | as built |
+| Saturn | pattern A: orbs along the trike lane; pattern B: record sleeves on the shelf | ride past, or pull a sleeve out | the voice plays; in B the record goes on the gramophone and the needle drops |
+| Venus | round record cookies in the wall niches | tap a cookie, or turn the dial of the cookie radio | the dial settles and the programme starts |
+| Mars | framed posters, film cans | tap a poster | lights down, curtain opens, the film on the big screen |
+| Uranus | the 3D works on a turning table | spin the table | it comes close, turn it with a finger |
+| Neptune | closed game shells on the shelves | tap a shell | the shell opens on its hinge and you play in it |
+| Pluto | books on the curved shelf wall | pull a book by its spine | the cover, then the book opens and you turn the pages |
 
-**What a planet may change**
-
-| Planet | The work in the ring looks like | What the big card adds for this content |
-|---|---|---|
-| Jupiter | winged picture frame | nothing (the reference) |
-| Mercury | as built | as built |
-| Saturn | record sleeve / voice orb | the record goes on the gramophone and the voice plays |
-| Venus | record cookie | the cookie radio plays the programme |
-| Mars | framed poster | lights down, curtain, the film on the big screen |
-| Uranus | the 3D work itself | turn it with a finger |
-| Neptune | closed game shell | the shell opens and you play in it |
-| Pluto | book | the book opens and you turn the pages |
-
-Also the planet's own: the room's painting (backdrop of the ring), colours per genre, the Bati, the ground, the sky, the sounds.
-
-Exception by the owner: Saturn keeps its trike ride inside as pattern A next to the new pattern B until the owner picks.
+   The only common points inside: a way out that is always visible (でる, top left, 44 px), tap outside puts a work back, tap again keeps, a shelf shows all works up to 88 by moving along it (no separate list button), no opening act longer than about 1 s, reduced motion = a short fade.
+2. How the ride feels: speed, weight, floating or rolling, the trail it leaves.
+3. How fresh works move outside: butterflies flutter, orbs roll, cookies bob, frames hang, shells drift and breathe bubbles, books flap.
+4. Going through the door: each planet's own short moment (curtain, bubble, snow, cloth).
+5. Ground roundness, plaza size, camera height, light, weather, sound (see the feel sheet).
+6. How マイ〜 looks as it grows (the steps are the same, the shapes are not).
+7. One small thing to do that only this planet has, where the owner has approved it (Saturn: the race). Others only after the owner says yes.
 
 ### No card row at the oshi places (owner 2027-01-02)
 
 On no planet does a row, fan, strip or grid of work cards appear on the screen when you arrive at a 推しの〜. It hid the buildings and was one more thing to learn. Arriving shows only what Jupiter shows at an oshi tree: the building with its door and the rider; the door is the way in.
 
 * Works within 88 h: they float round the place as that planet's own THINGS in the 3D world (voice orb, cookie, framed film, small craft, closed shell, small book), a few at a time, never in front of the door. Tap and keep as with Jupiter's butterflies.
-* Everything else: inside, as in Jupiter's rooms (section above).
+* Everything else: inside, in the planet's own way (section above).
 * The taste card itself is small and sits low; it never covers the building.
