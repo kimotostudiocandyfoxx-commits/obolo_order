@@ -3,9 +3,9 @@
  "unit": "height 1.0; the growth prop kit (saturnT7): lantern post, bunting, flower pots, plinth",
  "front": "+z",
  "size": [
-  0.659,
+  0.677,
   1,
-  0.574
+  0.569
  ],
  "door": {
   "pos": [
@@ -17,7 +17,7 @@
   "height": 0.6
  },
  "budget": {
-  "tris": 2930,
+  "tris": 1218,
   "draws": 1
  }
 }

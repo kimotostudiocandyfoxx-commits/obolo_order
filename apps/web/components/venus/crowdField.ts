@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { groundHeight } from '@/lib/venus/bowl';
-import { bendY } from '@/components/meadow/look';
+import { venusBendY as bendY } from './world';
 import { walkerPos, type Walker } from '@/lib/venus/crowd';
 import { RIDER_H } from '@/lib/venus/config';
 

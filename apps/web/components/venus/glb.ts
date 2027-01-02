@@ -6,13 +6,15 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'house' | 'booth' | 'donut' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe';
+export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   house: { url: '/venus/house.glb', height: 7.2, yaw: -Math.PI / 2 },
   booth: { url: '/venus/booth.glb', height: 3.2, yaw: -Math.PI / 2 },
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
   /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
+  /** the chocolate donut DJ booth of My Hall (venusT12): height 2.8 (the ring is about 2.2 tall plus the arch and flag), the footprint about 6.6 wide like the old booth */
+  donutbooth: { url: '/venus/donutbooth.glb', height: 3.4, yaw: -Math.PI / 2 },
   cone: { url: '/venus/cone.glb', height: 9.0, yaw: -Math.PI / 2 },
   shop: { url: '/venus/shop.glb', height: 5.2, yaw: -Math.PI / 2 },
   puff: { url: '/venus/puff.glb', height: 5.6, yaw: -Math.PI / 2 },

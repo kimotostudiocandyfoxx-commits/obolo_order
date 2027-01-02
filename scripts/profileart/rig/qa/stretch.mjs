@@ -8,7 +8,10 @@ const { J, tips } = jointsOf({ ...M.fit, arm: M.fit.bind?.arm ?? M.fit.arm }); c
 const sal = (a) => ({ upperArmL: [-a, 0, 0.2], foreArmL: [-Math.min(1.2, a * 0.5), 0, 0], upperArmR: [-a * 0.5, 0, -0.1] });
 const { pos: rest } = skinPose(M, {}); // the identity pose = the standing layout of a bind body; the bind positions are the mesh positions P. Stretch is measured POSED vs STANDING (rest), i.e. what the clip adds on top of the standing look
 const e = (A, a, b) => Math.hypot(A[a * 3] - A[b * 3], A[a * 3 + 1] - A[b * 3 + 1], A[a * 3 + 2] - A[b * 3 + 2]);
-const W = 390 * 3, H = 844 * 3; const tiles = []; let summary = '';
+let summary = '';
+// standing pose vs the BIND (source) mesh: what lowering the arm from the A / T source costs (stretch > 1.5x / squash < 0.6x of the edges)
+{ let st = 0, sq = 0, worst = 1, low = 1; for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const u = I[t + k], v = I[t + (k + 1) % 3]; const l0 = e(P, u, v); if (l0 < 1e-4) continue; const r = e(rest, u, v) / l0; if (r > 1.5) st++; if (r < 0.6) sq++; worst = Math.max(worst, r); low = Math.min(low, r); } summary += `standing vs bind: edges stretched > 1.5x: ${st}, squashed < 0.6x: ${sq} (of ${I.length}); worst ${worst.toFixed(2)}x, most squashed ${low.toFixed(2)}x\n`; }
+const W = 390 * 3, H = 844 * 3; const tiles = [];
 for (const a of [1.4, 1.9, 2.3]) {
   const { pos } = skinPose(M, sal(a)); const vs = new Float32Array(n); const tri = [];
   for (let t = 0; t < I.length; t += 3) { let worst = 1; for (let k = 0; k < 3; k++) { const u = I[t + k], v = I[t + (k + 1) % 3]; const l0 = e(rest, u, v); if (l0 < 1e-4) continue; const r = e(pos, u, v) / l0; if (r > worst) worst = r; } for (let k = 0; k < 3; k++) vs[I[t + k]] = Math.max(vs[I[t + k]], worst); tri.push([worst, t]); }

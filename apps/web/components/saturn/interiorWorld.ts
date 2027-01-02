@@ -1,6 +1,7 @@
 // The My Record house INTERIOR scene (owner-approved concept saturnIN1): a tall round honey-wood room, a brass axle, ONE long helix lane (dusty-plum vinyl groove, brass rails) winding up to a scalloped brass-horn ceiling.
 // The member's OWN voices stand on it as pearl glass orbs on brass pedestals, newest at the bottom. Only a window of orbs and of helix turns is ever drawn: ~25 draws, < 40k triangles, however many voices there are.
 import * as THREE from 'three';
+import { SATURN_BASE } from '@/lib/saturn/trike';
 import { IN, TURN, angleAt, cameraFor, heightAt, lanePoint, orbCentre, roomHeight, visibleRange, type OwnVoice } from '@/lib/saturnplay/interiorLayout';
 import { SATURN_GENRES_LOCAL } from '@/lib/saturnplay/config';
 import { rng } from './paint';
@@ -94,9 +95,13 @@ export function createInteriorWorld(voices: readonly OwnVoice[]): InteriorWorld 
   const keep = <T extends { dispose(): void }>(x: T): T => { toDispose.push(x); return x; };
   scene.add(new THREE.HemisphereLight('#fff1d8', '#d0a07a', 1.45)); const sun = new THREE.DirectionalLight('#fff0d0', 1.1); sun.position.set(-4, 14, 6); scene.add(sun); const lamp = new THREE.PointLight('#ffe2a8', 24, 22, 1.6); scene.add(lamp);
   // wall, axle, floor, door, ceiling horn
-  const wt = keep(wallTexture()); wt.repeat.set(1, H / 40); const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(IN.wallR, IN.wallR, H + 2, 96, 1, true)), new THREE.MeshLambertMaterial({ map: wt, side: THREE.BackSide })); wall.position.y = H / 2 - 0.5; wall.name = 'wall'; scene.add(wall);
+  const wt = keep(wallTexture()); wt.repeat.set(1, H / 40); const wallMat = new THREE.MeshLambertMaterial({ map: wt, side: THREE.BackSide }); const wall = new THREE.Mesh(keep(new THREE.CylinderGeometry(IN.wallR, IN.wallR, H + 2, 96, 1, true)), wallMat); wall.position.y = H / 2 - 0.5; wall.name = 'wall'; scene.add(wall);
   const brassM = keep(new THREE.MeshPhongMaterial({ color: C.brass, shininess: 60, specular: '#fff2c0' })); const axle = new THREE.Mesh(keep(new THREE.CylinderGeometry(0.5, 0.58, H + 2, 20)), brassM); axle.position.y = H / 2 - 0.5; axle.name = 'axle'; scene.add(axle);
-  const floor = new THREE.Mesh(keep(new THREE.CircleGeometry(IN.wallR, 56)), new THREE.MeshLambertMaterial({ map: keep(floorTexture()) })); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR_Y; floor.name = 'floor'; scene.add(floor);
+  const floorMat = new THREE.MeshLambertMaterial({ map: keep(floorTexture()) }); const floor = new THREE.Mesh(keep(new THREE.CircleGeometry(IN.wallR, 56)), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR_Y; floor.name = 'floor'; scene.add(floor);
+  /* the painted room (saturnVQin1 wall with the portholes / shelf / lamps, saturnVQin2 honey planks): swapped in when loaded, the canvas textures stay as the fallback. The wall image repeats 6 x round (mirrored: seamless) and every ~11 u upwards. */
+  { const loader = new THREE.TextureLoader(); const fin = (t: THREE.Texture) => { t.colorSpace = THREE.NoColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.anisotropy = 4; toDispose.push(t); return t; };
+    loader.load(`${SATURN_BASE}/interior-wall.webp`, (t) => { fin(t); const tw = (2 * Math.PI * IN.wallR) / 6; t.repeat.set(6, (H + 2) / (tw / (1024 / 590))); wallMat.map = t; wallMat.needsUpdate = true; });
+    loader.load(`${SATURN_BASE}/interior-floor.webp`, (t) => { fin(t); t.repeat.set(5, 5); floorMat.map = t; floorMat.needsUpdate = true; }); }
   const door = new THREE.Mesh(keep(new THREE.PlaneGeometry(4.6, 7.0)), new THREE.MeshBasicMaterial({ map: keep(doorTexture()), transparent: true, alphaTest: 0.05 })); door.position.set(Math.cos(DOOR_ANGLE) * (IN.wallR - 0.06), FLOOR_Y + 3.5, Math.sin(DOOR_ANGLE) * (IN.wallR - 0.06)); door.lookAt(0, FLOOR_Y + 3.5, 0); door.name = 'door'; scene.add(door);
   { const rings = 9, seg = 96, pos: number[] = [], idx: number[] = []; const y0 = H - 0.5, y1 = H + 4.5; for (let j = 0; j <= rings; j++) { const q = j / rings; for (let s = 0; s < seg; s++) { const a = (s / seg) * TWO_PI, rr = (IN.wallR * (1 - q * 0.88)) * (1 + 0.07 * Math.cos(a * 8) * (1 - q * 0.6)); pos.push(Math.cos(a) * rr, y0 + (y1 - y0) * Math.pow(q, 0.8), Math.sin(a) * rr); } } for (let j = 0; j < rings; j++) for (let s = 0; s < seg; s++) { const a = j * seg + s, b = j * seg + ((s + 1) % seg); idx.push(a, b, a + seg, b, b + seg, a + seg); }
     const g = keep(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const horn = new THREE.Mesh(g, new THREE.MeshPhongMaterial({ color: '#d8b25c', shininess: 70, specular: '#fff2c0', side: THREE.DoubleSide })); horn.name = 'horn'; scene.add(horn); }
