@@ -20,16 +20,16 @@ export type FaceSpec = {
 
 /** PILOT: wolf, measured from a3d-refs/wolf-front.jpg (HW 462 px at eye line 405, centre x 499; lens centres 411 / 584 = ±0.187 HW, dark lens r 52 px, mouth bbox 66 x 18 px at (494, 480), swirls (348 / 647, 475) r 25 px). */
 const WOLF: FaceSpec = {
-  art: { pxPerUnit: 1394, feetY: 1471, eyeY: 405, hw: 462, cx: 499 },
-  lens: { du: 0.1867, dy: 0.004, r: 0.118, rim: 0.13, wire: 0.0058, gap: 0.02, wrap: 0.25 },
-  bridge: { dy: -0.026, rise: 0.02 },
-  temple: { outU: 0.344, len: 0.17, dy: -0.012 },
+  art: { pxPerUnit: 1394, feetY: 1471, eyeY: 404, hw: 467, cx: 498 },
+  lens: { du: 0.1842, dy: 0, r: 0.1085, rim: 0.1203, wire: 0.0058, gap: 0.02, wrap: 0.25 },
+  bridge: { dy: -0.026, rise: 0.013 },
+  temple: { outU: 0.342, len: 0.17, dy: -0.012 },
   mouth: { du: -0.011, dy: 0.162, w: 0.143, h: 0.039, stroke: 0.011 },
   swirl: { du: 0.324, dy: 0.152, r: 0.054, stroke: 0.012, turns: 1.75 },
   blush: { du: 0.324, dy: 0.15, r: 0.075 },
   window: { u: 0.47, top: -0.16, bottom: 0.27 },
   bench: true,
-  ink: '#6e3a2a', gold: '#dba35c', cream: '#fbefe0', fur: '#7f9ad0',
+  ink: '#6e3a2a', gold: '#eab864', cream: '#fbefe0', fur: '#7f9ad0',
 };
 /** the other eight (dog, cat, rabbit, hamster, koala, deer, sheep, fox) start from the wolf numbers until their own measurement is approved; `measured: false` marks them for the acceptance sheet. */
 const PLACEHOLDER = (a: ProfileAnimalId): FaceSpec & { measured: false } => ({ ...WOLF, measured: false, _a: a } as never);
