@@ -15,6 +15,8 @@ import type { PlutoBook, PlutoSource } from '@/lib/pluto/types';
 import { plutoTierSettings } from '@/lib/pluto/tier';
 import { reportGlOk } from '@/lib/gl/report';
 import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
+import { rayOnSphere } from '@/lib/planet/sphereGround';
+import { PLUTO_K } from '@/lib/planet/sphereGround';
 import { createWorld } from './world';
 import { loadPenguinBati } from './penguin';
 
@@ -67,7 +69,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
       const nook = ride.mode === 'nook' ? siteById(ride.site) : null; const pull = ride.mode === 'ride' ? 1 : 0.86; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 1.5 : ride.z;
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
-      camera.position.set(G.cx, G.cy + 17 * pull, G.cz + 27 * pull); camera.lookAt(G.cx, G.cy + 3.5, G.cz - 13); world.fog.near = 90; world.update(G.time, camera, G.reduced);
+      camera.position.set(G.cx, G.cy + 17 * pull, G.cz + 27 * pull); camera.lookAt(G.cx, G.cy + 2, G.cz - 9); world.fog.near = 90; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       // the book fan belongs to the place we sit at
       const want = ride.mode === 'nook' ? ride.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const site = siteById(want); const genre = site?.genre; if (genre) void p.source.shelf(genre, 8).then((books) => { if (!disposed && G.fanFor === want) setFan({ site: want, books }); }).catch(() => { if (!disposed) setFan({ site: want, books: [] }); }); } }
@@ -79,7 +81,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
     let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
     if (!p.manual) raf = requestAnimationFrame(loop); else { tick(1 / 60); draw(); }
     const rect = () => el.getBoundingClientRect();
-    const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -rc.ray.origin.y / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
+    const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); return rayOnSphere(rc.ray.origin, rc.ray.direction, { x: G.cx, z: G.cz }, PLUTO_K); };
     let down: { x: number; y: number } | null = null;
     const steer = (x: number, y: number) => { if (ride.mode !== 'ride') return; const gp = groundAt(x, y); if (gp) setTarget(ride, gp.x, gp.z); };
     const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; down = { x: e.clientX, y: e.clientY }; steer(e.clientX, e.clientY); };
