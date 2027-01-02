@@ -73,6 +73,7 @@ function loadArt(url: string, wrap: THREE.Wrapping, done: (t: THREE.Texture) => 
   new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = wrap; t.anisotropy = 4; done(t); }, undefined, () => undefined);
 }
 
+const SKYU = { pan: { value: new THREE.Texture() as THREE.Texture }, up: { value: new THREE.Texture() as THREE.Texture }, has: { value: 0 } };
 function skyDome(): { mesh: THREE.Mesh; load(): void } {
   const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count; const a = new Float32Array(n * 3);
   const top = new THREE.Color('#8fe0d8'), mid = new THREE.Color('#c9c2f0'), hor = new THREE.Color('#eadcf6'); const c = new THREE.Color();
@@ -84,26 +85,27 @@ function skyDome(): { mesh: THREE.Mesh; load(): void } {
   // the painted panel pinches into vertical streaks at the zenith (all the azimuths meet there): fade to the painted zenith tone above 0.72 of the elevation
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyD = normalize(position);');
-    // the PAINTED sky of the goal picture, made soft and clean (no texture, so no streaks and no torn edges): blue-mint zenith, lavender middle, pink horizon glow, plump soft clouds (fbm with wide smoothstep edges, white on top and pink-lavender underneath)
+    // the PAINTED sky (venusV1 panorama round the horizon, venusV2 overhead for lying down), with the procedural gradient as the fallback while they load
+    sh.uniforms.uPan = SKYU.pan; sh.uniforms.uUp = SKYU.up; sh.uniforms.uHas = SKYU.has;
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vSkyD;
-float skyH(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float skyN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(skyH(i), skyH(i + vec3(1, 0, 0)), f.x), mix(skyH(i + vec3(0, 1, 0)), skyH(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(skyH(i + vec3(0, 0, 1)), skyH(i + vec3(1, 0, 1)), f.x), mix(skyH(i + vec3(0, 1, 1)), skyH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-float skyF(vec3 p) { return 0.55 * skyN(p) + 0.3 * skyN(p * 2.1 + 3.0) + 0.15 * skyN(p * 4.3 + 7.0); }`).replace('#include <map_fragment>', `#include <map_fragment>
+uniform sampler2D uPan;
+uniform sampler2D uUp;
+uniform float uHas;`).replace('#include <map_fragment>', `#include <map_fragment>
  {
   vec3 d = normalize(vSkyD); float el = d.y;
-  vec3 top = vec3(0.56, 0.82, 0.95), mid = vec3(0.76, 0.75, 0.97), hor = vec3(0.99, 0.84, 0.91);
+  vec3 top = vec3(0.56, 0.78, 0.97), mid = vec3(0.78, 0.74, 0.97), hor = vec3(0.99, 0.84, 0.91);
   vec3 c = mix(hor, mid, smoothstep(-0.24, 0.0, el)); c = mix(c, top, smoothstep(0.0, 0.34, el));
-  float band = smoothstep(-0.3, -0.12, el) * (1.0 - smoothstep(0.3, 0.7, el));
-  float n = skyF(d * vec3(3.2, 14.0, 3.2) + vec3(1.7, 0.0, 4.1));
-  float cl = smoothstep(0.50, 0.80, n) * (0.35 + 0.65 * band);
-  float sh = skyF(d * vec3(3.2, 14.0, 3.2) + vec3(1.7, 0.6, 4.1));
-  vec3 cc = mix(vec3(1.0, 0.97, 0.98), vec3(0.93, 0.85, 0.97), smoothstep(0.35, 0.75, sh));
-  c = mix(c, cc, cl * 0.92);
+  if (uHas > 0.5) {
+   float u = atan(d.x, -d.z) * 0.15915494 + 0.5; float v = clamp((el + 0.6) / 1.8, 0.0, 1.0);
+   vec3 pan = texture2D(uPan, vec2(u, v)).rgb;
+   c = pan;
+   if (el > 0.45) { vec2 q = d.xz * 0.95 / (d.y + 0.3) * 0.5 + 0.5; c = mix(pan, texture2D(uUp, q).rgb, smoothstep(0.5, 0.95, el)); }
+  }
   diffuseColor.rgb = c;
  }`);
   };
-  return { mesh, load() { loadArt(ART.sky, THREE.MirroredRepeatWrapping, (t) => { m.vertexColors = false; m.map = t; m.needsUpdate = true; }); } };
+  return { mesh, load() { let got = 0; const one = (url: string, set: (t: THREE.Texture) => void, wrap: THREE.Wrapping): void => loadArt(url, wrap, (t) => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; set(t); got++; if (got === 2) SKYU.has.value = 1; }); one('/venus/skyV1.webp', (t) => { SKYU.pan.value = t; }, THREE.RepeatWrapping); one('/venus/skyUp.webp', (t) => { SKYU.up.value = t; }, THREE.MirroredRepeatWrapping); } };
 }
 function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): void } {
   const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2);
@@ -186,11 +188,13 @@ function puffField(count: number, rand: () => number): PuffField | null {
  * A bank of big painted cloud sprites on the horizon (not bent, follows the camera): the bent ground drops under the horizon, so the flat band that used to show there is now a soft cloud sea like the goal paintings.
  */
 function horizonClouds(rand: () => number): { mesh: THREE.InstancedMesh; update(camera: THREE.Camera): void } {
-  const N = 30; const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
-  const mat = new THREE.MeshBasicMaterial({ alphaTest: 0.4, side: THREE.DoubleSide, fog: true }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.3333333, 0.3333333) + aCell;\n#endif'); };
-  const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/puffs.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff8fb', '#f8f4ff'];
-  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + rand() * 0.2, r = 150 + rand() * 50, w = 70 + rand() * 60, h = (w / 1.5) * (0.8 + rand() * 0.3); Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, -6 + h * 0.3 + rand() * 6, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 9); cells[i * 2] = (c % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(c / 3) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); }
+  // 3 rings of painted cloud-bank cards (venusV3 cut out, a 2 by 3 atlas, soft alpha edges): between the platform and the horizon; the base of each card sits on the dropped ground
+  const rings = [{ r: 62, n: 14, w: 46 }, { r: 105, n: 16, w: 78 }, { r: 160, n: 18, w: 120 }]; const N = rings.reduce((q, g) => q + g.n, 0);
+  const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+  const mat = new THREE.MeshBasicMaterial({ alphaTest: 0.35, side: THREE.DoubleSide, fog: false }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.5, 0.3333333) + aCell;\n#endif'); };
+  const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/clouds.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff6fa', '#f6f2ff']; let i = 0;
+  for (const g of rings) for (let k = 0; k < g.n; k++) { const a = (k / g.n) * Math.PI * 2 + rand() * 0.25, r = g.r + (rand() - 0.5) * g.r * 0.18, w = g.w * (0.75 + rand() * 0.5), h = (w / 2.25) * (0.9 + rand() * 0.2); const base = -VBEND.k.value * Math.pow(Math.max(0, r - VBEND.r0.value), 2) - 0.5; Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, base + h * 0.42, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 6); cells[i * 2] = (c % 2) / 2; cells[i * 2 + 1] = 1 - (Math.floor(c / 2) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); i++; }
   return { mesh: im, update(camera) { im.position.set(camera.position.x, 0, camera.position.z); } };
 }
 /**
@@ -405,8 +409,8 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const hemi = new THREE.HemisphereLight('#fff6ee', '#e3cdee', 0.95); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff1e8', 0.85)); const sun = new THREE.DirectionalLight('#ffe9d2', 1.5); sun.position.set(-70, 22, 40); scene.add(sun);
   const outer = new THREE.Mesh(new THREE.RingGeometry(70, 520, 72, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#efe4fb' })); outer.position.y = -0.06; outer.name = 'outer'; /* the outer ring is gone: the bent ground sinks into the painted cloud sea of the sky */ outer.visible = false;
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
-  const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
-  const hz = { update: (_c: THREE.Camera): void => undefined }; void horizonClouds; /* the painted sprite clouds had torn edges: the sky shader draws the clouds now */
+  const pf = puffs(tier === 'low' ? 16 : 22, rand, true); if (tier === 'low') scene.add(pf); /* the flat violet skyline lumps are replaced by the painted cloud banks (mid / high) */ /* the far skyline puffs only; the near ones are the clusters below */
+  const hz = horizonClouds(rand); scene.add(hz.mesh); /* the 3 rings of painted cloud banks (soft-edged cards) */
   let fallbackStack: THREE.Mesh | null = null;
   void hallGarden; void picnicRug; /* the props below are the Tripo pieces (rug + cushions, speakers, cake stand) */ if (MY_HALL.layers) { fallbackStack = bakeStatic([pancakeSkin(), stairsMesh(), cloudWall(rand)], 'pancakeStack'); scene.add(fallbackStack); } /* only when My Hall is the stacked-disc stand-in; the Tripo platform needs none */ if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const props = propSprites(rand, tier === 'low' ? 0 : tier === 'mid' ? 44 : 60); if (props) scene.add(props.mesh); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); void whippedCream; /* the faceted cream peaks and beans are replaced by the swirl GLB (placed after the models load) */
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);

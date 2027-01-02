@@ -29,7 +29,7 @@ export const MY_BOWL: BowlSpec = { R: 13.6, depth: 0, pedestalR: 8.0, lift: 5.29
 export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;
 /** the donut ring (world units): outer radius, the gate (stair) on the side facing My Hall, and the ring where the rider walks round outside it */
-export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 3.6 } as const;
+export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 6.0 } as const;
 /** the 8 sweets buildings that stand beside the donut halls (sweets direction section 31): 4 Tripo bases x2, the second of each base retinted (null = its own colours) */
 export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | 'crepe'; tint: string | null }> = {
   fan: { base: 'shop', tint: null }, sleep: { base: 'shop', tint: '#b9a6dd' }, love: { base: 'puff', tint: null }, late: { base: 'puff', tint: '#7c86c8' },

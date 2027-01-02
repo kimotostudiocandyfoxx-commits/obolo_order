@@ -61,6 +61,9 @@
    "neptD2",
    "neptD3",
    "neptS2"
+  ],
+  [
+   "neptI1b"
   ]
  ],
  "jobs": [
@@ -364,6 +367,22 @@
    ],
    "estYen": 8.6,
    "note": "R5. Interior of My Bubble: round room inside the bubble, curved shelf wall of game cartridges, arcade cabinet, porthole to the sea."
+  },
+  {
+   "id": "neptI1b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Repaint the reference interior painting of the INSIDE of MY BUBBLE with the SAME room, colours, lamp, porthole, rug, table and soft pearly ceiling, but with these changes: REMOVE the fox and the bean bag completely (leave open rug floor there); the wall of cubby shelves must be a perfectly REGULAR straight-on grid of exactly 8 columns by 4 rows of equal rounded-square cream-wood cubby cells, each cell EMPTY inside (plain soft warm cream-lilac back, no books, no cartridges, no objects at all), the grid big and centred in the upper middle of the picture, flat frontal view; put ONE small retro pastel arcade cabinet standing clearly on the floor at the far right, fully visible, and the round wooden door at the far left bottom. Keep the round porthole to the sea at the left. No people, no animals, no faces, no text. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptI1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "I1b. Repaint of neptI1 for the game: NO fox and NO bean bag (the player animal is drawn live), shelf cells EMPTY so the game covers are placed in code, arcade cabinet clear on the right."
   },
   {
    "id": "neptI2",
@@ -911,6 +930,65 @@
    ],
    "estYen": 8.6,
    "note": "S2. Seamless wide water panorama (3:2 canvas, the only wide size the image model takes; used twice round the scene): coral reef silhouettes at the bottom, light from the surface on top (wraps left-right without a seam; no big bubbles)."
+  },
+  {
+   "id": "neptT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": false,
+   "faceLimit": 3500,
+   "images": [
+    "scripts/profileart/neptune-refs/views/coral-front.jpg",
+    "scripts/profileart/neptune-refs/views/coral-side.jpg",
+    "scripts/profileart/neptune-refs/views/coral-back.jpg"
+   ],
+   "note": "Tripo: the rich coral mound (views/coral from D3 top row)."
+  },
+  {
+   "id": "neptT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": false,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/lamp-front.jpg",
+    "scripts/profileart/neptune-refs/views/lamp-side.jpg",
+    "scripts/profileart/neptune-refs/views/lamp-back.jpg"
+   ],
+   "note": "Tripo: the shell lamp post (views/lamp from D3 bottom row)."
+  },
+  {
+   "id": "neptI3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE seamless tileable square texture of a curved WALL OF SHELVES seen straight on: five rows of warm cream-wood shelves full of small colourful game boxes and cartridges standing with their spines out in soft pastel colours (aqua, lilac, coral pink, mint, lemon), a few tiny shells and a small potted sea plant, painted soft storybook gouache, even lighting, edges that wrap seamlessly left to right, no text, no letters, no people, no faces. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "I3. Seamless painted SHELF WALL texture for the round room (shelves full of little game boxes in pastel spines, warm cream wood, tiny shells), tileable left-right."
+  },
+  {
+   "id": "neptI4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean reference sheet for a 3D modeller on a plain flat pale cream background: ONE small arcade cabinet shown three times in a row (front view, right side view, back view) at the same scale: a cute lilac-and-pearl cabinet decorated with painted shells, a glassy aqua screen panel, a tiny joystick and three round pearl buttons, rounded sides, whole object centred, flat even lighting, no ground, no water, no shadows, no text, no people, no faces. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "I4. Arcade cabinet turnaround for Tripo (front, side, back): a small pastel shell-decorated arcade cabinet, plain background."
   }
  ]
 }

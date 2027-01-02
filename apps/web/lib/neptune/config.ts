@@ -36,7 +36,7 @@ export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) =
 
 /** the swim numbers (tune in the lab, freeze after the owner's iPad pass). The Bati glides at `height` above the sea floor (one thumb steers on the floor plane), a slow bob on top */
 export const MOVE = { cruise: 5.5, turnRate: 1.5, accel: 6, brake: 9, approach: 3.2, arrive: 0.6, rimHyst: 1.2, coolSec: 2.2, height: 2.4, bob: 0.18 } as const;
-export const START = { x: 0, z: 26, heading: Math.PI } as const;
+export const START = { x: 0, z: 34, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
