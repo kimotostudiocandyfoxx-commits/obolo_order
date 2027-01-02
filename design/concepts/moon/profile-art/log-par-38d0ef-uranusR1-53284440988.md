@@ -1,0 +1,3 @@
+- 2027-01-02T10:27 uranus: 1 job(s) to make: uranusR1; estimate ¥8.6; run cap ¥135; ledger ¥137.41 (incl. in-flight); total cap ¥1000
+- 2027-01-02T10:27 uranus: uranusR1: image ok ¥7.97 (cost field 0.051409) 1536x1024, 390246 bytes (ledger ¥7.97)
+- 2027-01-02T10:27 uranus: run done: ¥8.0; ledger ¥7.97 of ¥1000
