@@ -1,0 +1,3 @@
+- 2027-01-02T15:24 a3d: 1 job(s) to make: koalaNtripo; estimate ¥47.0; run cap ¥150; ledger ¥2087.1400000000003 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:26 a3d: koalaNtripo: tripo ok 1481456 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T15:26 a3d: run done: ¥46.5; ledger ¥46.5 of ¥2300
