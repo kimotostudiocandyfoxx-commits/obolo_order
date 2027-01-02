@@ -11,6 +11,16 @@ export function paginate(text: string, per: number = READER.charsPerPage): strin
   }
   return pages;
 }
+/** pages that fit a sheet of `cols` full-width characters by `lines` lines: every character can be read, nothing is cut at the lower edge. A page ends after a full stop or a line break when one is in its last third; a stop or a closing bracket may hang at a line's end */
+export function paginateFit(text: string, cols: number, lines: number): string[] {
+  const src = text.replace(/\r\n?/g, '\n').trim(), pages: string[] = []; let i = 0;
+  while (i < src.length) {
+    let row = 0, col = 0, j = i, good = -1; const width = (c: string) => (c.charCodeAt(0) < 0x250 ? 0.6 : 1);
+    for (; j < src.length; j++) { const c = src[j]; if (c === '\n') { row++; col = 0; if (row >= lines) { j++; break; } if (row > lines * 0.66) good = j + 1; continue; } if (col + width(c) > cols && !/[。、！？」』）]/.test(c)) { row++; col = 0; if (row >= lines) break; } col += width(c); if (/[。！？]/.test(c) && row >= lines * 0.66) good = /[」』）]/.test(src[j + 1] ?? '') ? j + 2 : j + 1; }
+    const end = j >= src.length ? src.length : good > i ? good : j; pages.push(src.slice(i, end).trim()); i = end; while (src[i] === '\n') i++;
+  }
+  return pages.filter((p) => p);
+}
 /** the taste on a tap card: the first lines of the text (at most READER.tasteLines, each at most 22 characters) */
 export function tasteOf(text: string | null): string[] {
   if (!text) return []; const lines: string[] = [];

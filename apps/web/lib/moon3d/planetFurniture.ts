@@ -22,8 +22,8 @@ export const PLANET_SLOTS: Partial<Record<PlanetId, PlanetSlot>> = {
   saturn: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
   // Venus: PROVISIONAL like Saturn (My Hall's entrance on the near rim is a lab scene first; components/venus shifts the group to the left of the rim path)
   venus: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
-  // Pluto: PROVISIONAL (My Library's entrance is a lab scene first; components/pluto places the group left of the steps)
-  pluto: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
+  // Pluto: left of My Library's steps, checked on screen (components/pluto/PlutoPlay.tsx scales the slot to its smaller animal and moves it to FURNITURE_AT)
+  pluto: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5 },
   // Neptune: PROVISIONAL (My Bubble's entrance is a lab scene first; components/neptune places the group left of the steps)
   neptune: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
 };

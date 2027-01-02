@@ -229,7 +229,7 @@ Head check of `wolfNfront` against the original (same body height): head 3.9 % w
 
 **Status.** All nine (wolf, dog, cat, rabbit, hamster, koala, deer, sheep, fox) are rigged, recolour, wear the three looks and five robe patterns, walk, raise the arms and ride. Files: `apps/web/public/animal3d-v3/` (7.9 MB for nine: `<a>.glb`, `maskA/B/C.png`, `stats.json`, `glasses/<a>.jpg`, `marks/`). Off by default; the older `animal3d` / `animal3d-next` files are untouched. Open: the owner's approval and the fox's tail count (3 / 5 / 6).
 
-**Code** `apps/web/lib/animal3d/v3/`: `surface.ts` (front / side height map of the head), `glassesV3.ts` (real rims, bridge, temples, caps; atlas sampled from the painting; position in the front view is exact, depth afterwards), `faceCanvas.ts` (ONE face picture per animal + look + colour, drawn from the original's marks and the 2D look sprites with the 2D maths), `faceV3.ts` (attach to the head bone), `installV3.ts` (hook), `animalFace.ts` + `faceTable.json` + `frame.json` (measured tables, head widths). Loader: `lib/avatar/load.ts` `animalV3On()`, `ANIMAL3D_V3`, `newAvatar(proto)` (every caller that holds a prototype must use it, not `instantiateAvatar`). Chat: no mouth decal on v3 (the mouth is in the face picture, it does not move while speaking yet).
+**Code** `apps/web/lib/animal3d/v3/`: `surface.ts` (front / side height map of the head), `glassesV3.ts` (real rims, bridge, temples, caps; atlas sampled from the painting; position in the front view is exact, depth afterwards), `faceCanvas.ts` (ONE face picture per animal + look + colour, drawn from the original's marks and the 2D look sprites with the 2D maths), `faceV3.ts` (attach to the head bone), `installV3.ts` (hook), `animalFace.ts` + `faceTable.json` + `frame.json` (measured tables, head widths). Loader: `lib/avatar/v3flag.ts` `animalV3On()`, `lib/avatar/load.ts` `ANIMAL3D_V3`, `newAvatar(proto)` (every caller that holds a prototype must use it, not `instantiateAvatar`). 
 
 **Shader** (`animalMaterial.ts`): stats `C: 0` = neutral cloth (the tint brings the whole colour); `grade {L, C, h}` in stats.json = ONE global fur correction per animal against the original (wolf, dog, hamster, deer), no painting.
 
@@ -239,6 +239,19 @@ Head check of `wolfNfront` against the original (same body height): head 3.9 % w
 
 **QA without a browser**: bundle `rig/harness/v3bench.ts` with esbuild, run `rig/qa/cpu-bench.mjs` (real loader + rig + shader maths in node; `form=trike|penguin|whale` = riding). It does not evaluate `clipBelow`, so boots show under a mount there. Tests: `lib/animal3d/v3/assets.test.ts`.
 
-**Known differences from the originals**: sheep's hands hang (the original clasps them); rabbit, hamster, deer and sheep tails sit in the middle of the back, so they do not peek out at the side from the front; no ink outline; cat's front left trim has a small notch from Tripo; the robe cloth is smoother than the painted one.
+**Known differences from the originals**: hamster's tail sits in the middle of the back (it crosses the hem pattern, so it cannot be cut off cleanly); no ink outline; the cat's front left trim has a small notch from Tripo; the robe cloth is smoother than the painted one; small brown marks at the wolf's inner boot cuffs from behind.
+
+**Tails.** rabbit / deer / sheep: `v3/side-tail.py` cuts the short tail off the middle of the back as its own closed part, closes the back with plain cloth and hangs the tail at the animal's left, as painted. Dog, wolf: `v3/smooth-cheeks.py` first relaxes the cheek outline (geometry only). Order: smooth-cheeks -> graft / side-tail -> build-masks -> rig. Sheep: hands clasped by `gait.armPose` (skeleton.ts / gait.ts), not in the mesh.
+
+**Chat mouth**: `faceV3.ts` draws the same open-mouth glyphs as the present animals (`lib/chat3d/mouth.ts` atlas, MouthDriver) inside the face picture; `V3Face.mouth`, `mouthCal`.
+
+**Cost against the present animals** (one avatar): about 17 500 triangles instead of 11 000 (body 11 000-13 900, glasses 2 700-2 900, face picture about 3 000), 3 draws instead of 1; download per animal 0.9-1.1 MB incl. masks. Chat stage with two avatars in software GL: 112 ms against 108 ms per frame (one run each, the noise is about as large as the difference); no measurement on a real phone yet.
+
+**Switching everybody over (owner's release decision).**
+1. `apps/web/lib/avatar/v3flag.ts`: `ANIMAL3D_V3_DEFAULT = true` (one line; `?animalv3=0` shows the former bodies). Stored thumbnails renew by themselves (the key carries the body version).
+2. Files that start to be downloaded: `apps/web/public/animal3d-v3/` (about 8 MB for nine, one animal at a time). `animal3d` and `animal3d-next` can stay as the way back.
+3. Check by hand before: a real iPhone (frame rate in the chat stage with the full cast, and in a planet with the mount), every mount (`clipBelow`), hair / caps on the v3 heads (`animal3d-hair/fit.ts` FIT_V3, only looked at in numbers), the temple fitting room.
+4. Tests to extend: `lib/animal3d-rig/skinning.test.ts` (v3 directory), the Playwright screens that show an avatar (new reference pictures), `e2e/moonhero3d.spec.ts` (names the directory).
+5. Decide the fox's tail count first (`graft.py fox <body> <tail picture> <out> 3|5|6`; 6 is built in).
 
 **Rules learned**: (1) never edit the body texture after Tripo; (2) Tripo needs all four pictures; (3) no tail in any body picture; (4) original lenses are ellipses; (5) fix the source picture and re-roll, never patch the mesh.

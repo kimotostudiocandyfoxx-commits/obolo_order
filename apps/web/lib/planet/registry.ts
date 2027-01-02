@@ -79,11 +79,11 @@ export const REGISTRY = {
   },
   pluto: {
     // PLUTO-DESIGN-V2: My Library (the player's own enterable library in a snow-globe glade), 8 oshi book places, the penguin Bati, snowfall, books as the content. Own lab scene first (components/pluto, /lab/pluto), closed everywhere:
-    // not available, server closed (no PLUTO_ENABLED yet), area off, no sky entry, no rocket.
+    // not available, server closed (no PLUTO_ENABLED yet), area off, no sky entry, not a rocket destination yet; its scene plays the landing (shared rocket.ts) when it is one.
     available: false, scene: 'pluto', server: 'closed', coreProvider: false,
     entry: { route: '/pluto', area: 'plutoLibrary' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
-    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'pluto' }, ride: 'penguin', glReport: true,
+    rocket: { destination: 'never', landing: true, departure: false },
+    furnitureSlot: 'defined', followers: { mode: 'dom', scene: 'pluto' }, ride: 'penguin', glReport: true,
   },
   mars: {
     // MARS-DESIGN-V2 round 3: My Theatre (the enterable striped tent with the past films inside), 8 oshi theatres, the popcorn cart Bati, videos as the content. Own lab scene first (components/marsplay, /lab/mars), closed everywhere:
@@ -106,7 +106,7 @@ export const REGISTRY = {
     // not available, server closed (no NEPTUNE_ENABLED yet), area off, no sky entry, no rocket.
     available: false, scene: 'neptune', server: 'closed', coreProvider: false,
     entry: { route: '/neptune', area: 'neptuneBubble' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: 'whale', glReport: true,
   },
 } as const satisfies Record<string, RegistryEntry>;

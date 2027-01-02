@@ -32,6 +32,8 @@ export type GaitTune = {
   tail: number; ear: number;
   /** robe hem swing scale */
   hem: number;
+  /** resting arm pose of an animal whose mesh has hanging arms but whose art does not (v3 sheep: hands clasped in front): upper arm x, y, z, forearm x, y, z (rad, left side; y and z mirrored on the right) */
+  armPose?: number[];
 };
 export const DEFAULT_TUNE: GaitTune = { armSwing: 1, armCouple: 0, tail: 1, ear: 1, hem: 1 };
 

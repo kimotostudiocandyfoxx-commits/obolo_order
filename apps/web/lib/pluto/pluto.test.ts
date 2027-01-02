@@ -2,21 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { PLANETS } from '@/lib/planet/planets';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
-import { OSHI_LOOK, ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
+import { OSHI_LOOK, ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SEATS, SHELF, SNOW, SOLID_R, START, genreOf, hasDoor, stageOfWorks } from './config';
 import { shelfSlots, pageCount } from './shelves';
 import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { dipOf, groundHeight, liftOf, siteAt } from './terrain';
-import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
+import { benchOf, createRide, dashTo, dashToSpot, leave, parkOf, setTarget, standAt, stepRide, type Ride } from './ride';
 import { flakeAt, hash01 } from './snow';
 import { clampRow, colAngle, indexOf, slotOf, windowCells } from './archive';
-import { loadPage, paginate, savePage, swipeTurn, tasteOf, withinLimits, type KV } from './reader';
+import { loadPage, paginate, paginateFit, savePage, swipeTurn, tasteOf, withinLimits, type KV } from './reader';
 import { fakePast, fakeSource } from './fakeFeed';
-import { AROUND, aroundCapacity, placeAround } from './around';
+import { AROUND, aroundCapacity, meetSpot, placeAround, placeBeside } from './around';
 import * as THREE from 'three';
 import { buildPenguinStandIn, mountFaceDir, PENGUIN } from '@/lib/rider/plutoPenguinMount';
 import { GLASSES_TUNE } from '@/lib/rider/glasses';
 import { MOUNT_TUNE } from '@/lib/rider/rider';
-import { TRAILS, lampSpots, trailDist, trailWeight } from './paths';
+import { TRAILS, lampSpots, trailDist, trailWeight, SIGHT, roomFor } from './paths';
 import { plutoSettings, tierOf } from './tier';
 
 const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < sec * hz; i++) stepRide(r, 1 / hz, { stage }); };
@@ -85,6 +85,17 @@ describe('pluto ride', () => {
     const b = createRide(0, 20, Math.PI); setTarget(b, 0, 0); run(b, 14, 2); expect(b.mode).toBe('door'); expect(b.doorDone).toBe(true);
     expect(Math.hypot(b.x - LIBRARY.doorStand.x, b.z - LIBRARY.doorStand.z)).toBeLessThan(0.4);
   });
+  it('a tap rides there from anywhere: round the buildings, never through them, to the parking place, and from one library to the next in 4.5 to 6 s', () => {
+    for (const from of [[0, 17], [20, -3], [0, -14], [-45, 40]] as const) for (const to of ALL_SITES) {
+      const r = createRide(from[0], from[1], Math.PI); dashTo(r, to.id); let n = 0; for (; n < 60 * 25 && r.mode !== 'nook' && r.mode !== 'door'; n++) { stepRide(r, 1 / 60, { stage: 8 }); if (r.mode === 'ride') for (const s of ALL_SITES) expect(Math.hypot(r.x - s.cx, r.z - s.cz)).toBeGreaterThan(SOLID_R[s.kind]); }
+      expect(['nook', 'door']).toContain(r.mode); expect(r.site).toBe(to.id); expect(Math.hypot(r.park!.x - parkOf(to).x, r.park!.z - parkOf(to).z)).toBeLessThan(0.5);
+    }
+    for (let i = 0; i < 8; i++) { const r = createRide(0, 0, 0); standAt(r, OSHI_SITES[i].id); const b = OSHI_SITES[(i + 1) % 8]; dashTo(r, b.id); let t = 0; while (r.mode === 'ride' && t < 20) { stepRide(r, 1 / 60, { stage: 8 }); t += 1 / 60; } expect(t).toBeGreaterThan(4.3); expect(t).toBeLessThan(7.2); }
+  });
+  it('a bench: ride beside it, walk over, sit facing the camera, get up again; a tapped book: stop near it without getting off', () => {
+    for (const s of SEATS) { const r = createRide(0, 17, Math.PI); dashTo(r, s.site, true); for (let i = 0; i < 60 * 25 && r.mode !== 'sit'; i++) stepRide(r, 1 / 60, { stage: 8 }); expect(r.mode).toBe('sit'); expect([r.x, r.z]).toEqual([s.x, s.z]); expect(benchOf(ALL_SITES.find((q) => q.id === s.site)!)).toEqual({ x: s.x, z: s.z }); leave(r); run(r, 2); expect(r.mode).toBe('ride'); }
+    const r = createRide(0, 17, Math.PI); dashToSpot(r, 10, 4); run(r, 4); expect(r.mode).toBe('ride'); expect(r.target).toBeNull(); expect(Math.hypot(r.x - 10, r.z - 4)).toBeLessThan(0.7);
+  });
   it('reduced motion halves the dismount beat', () => {
     const mk = (reduced: boolean) => { const r = createRide(0, 20, Math.PI); r.speed = 3; r.mode = 'dismount'; r.site = 'my'; r.t = 0; let n = 0; while (r.mode === 'dismount' && n < 300) { stepRide(r, 1 / 60, { stage: 8, reduced }); n++; } return n; };
     expect(mk(true)).toBeLessThan(mk(false));
@@ -119,6 +130,10 @@ describe('pluto reader and feed', () => {
     expect(tasteOf('一行目です\n二行目です\n三行目')).toEqual(['一行目です', '二行目です']); expect(tasteOf(null)).toEqual([]); expect(tasteOf('あ'.repeat(60))[0]).toHaveLength(22);
     expect(withinLimits('a'.repeat(40_000), 100)).toBe(true); expect(withinLimits('a'.repeat(40_001), 1)).toBe(false); expect(withinLimits('a', 101)).toBe(false);
   });
+  it('pages that fit the sheet: every character is there, no page has more lines than the sheet', () => {
+    const t = 'むかしむかし、雪のふる夜のことです。\n\n' + '本のページをめくると、あたたかい声が聞こえてきます。'.repeat(30), p = paginateFit(t, 18, 12); expect(p.join('').replace(/\n/g, '')).toBe(t.replace(/\n/g, '')); expect(p.length).toBeGreaterThan(3);
+    for (const q of p) expect(q.split('\n').reduce((a, l) => a + Math.max(1, Math.ceil(l.length / 18)), 0)).toBeLessThanOrEqual(13); expect(paginateFit('', 18, 12)).toEqual([]);
+  });
   it('resume page is clamped and remembered per work; swipe turns only when mostly horizontal', () => {
     const s = kv(); expect(loadPage(s, 'w1', 10)).toBe(0); savePage(s, 'w1', 4); expect(loadPage(s, 'w1', 10)).toBe(4); expect(loadPage(s, 'w1', 3)).toBe(2); expect(loadPage(s, 'w2', 10)).toBe(0);
     expect(swipeTurn(-80, 5)).toBe(1); expect(swipeTurn(80, 5)).toBe(-1); expect(swipeTurn(-30, 0)).toBe(0); expect(swipeTurn(-80, 80)).toBe(0);
@@ -131,13 +146,13 @@ describe('pluto reader and feed', () => {
 });
 
 describe('pluto plaza of flying books', () => {
-  it('books float on two rings round My Library, newest innermost, capped, still in calm mode', async () => {
-    const books = await fakeSource().around(30); expect(aroundCapacity()).toBe(14);
-    const a = placeAround(books, 0, 99); expect(a).toHaveLength(14); expect(a[0].book.id).toBe(books[0].id);
-    for (const f of a) { const d = Math.hypot(f.x - MY_SITE.cx, f.z - MY_SITE.cz); expect(d).toBeGreaterThanOrEqual(AROUND.rings[0].r - 1e-6); expect(d).toBeLessThan(MY_SITE.R + 3); }
+  it('books float in front of My Library and at its sides, newest in the lowest row, capped, still in calm mode, never where they cannot be reached', async () => {
+    const books = await fakeSource().around(30); expect(aroundCapacity()).toBe(12);
+    const a = placeAround(books, 0, 99); expect(a).toHaveLength(12); expect(a[0].book.id).toBe(books[0].id); expect(a[0].y).toBeLessThan(a[11].y);
+    for (const f of a) { const d = Math.hypot(f.x - MY_SITE.cx, f.z - MY_SITE.cz); expect(d).toBeGreaterThanOrEqual(AROUND.rows[0].r - 1e-6); expect(d).toBeLessThan(MY_SITE.R + 3); const m = meetSpot(f, null); expect(Math.hypot(m.x, m.z)).toBeGreaterThan(SOLID_R.my + 1); }
     expect(placeAround(books, 0, 3)).toHaveLength(3); expect(placeAround([], 0, 9)).toEqual([]);
     const c0 = placeAround(books, 0, 14, true), c1 = placeAround(books, 50, 14, true); expect(c1[2].x).toBeCloseTo(c0[2].x, 9); expect(c1[2].y).toBeCloseTo(c0[2].y, 9);
-    const m0 = placeAround(books, 0, 14), m1 = placeAround(books, 5, 14); expect(m1[0].x).not.toBeCloseTo(m0[0].x, 3);
+    for (const s of OSHI_SITES) for (const f of placeBeside(s, books, 3)) { expect(f.z < s.cz + 1.5 || f.y > 5).toBe(true); expect(Math.hypot(f.x - s.cx, f.z - s.cz)).toBeLessThan(5); }
   });
 });
 
@@ -147,6 +162,10 @@ describe('pluto trails', () => {
     const st = TRAILS[0]; expect(st.pts[0]).toEqual([START.x, START.z + 16]); expect(Math.hypot(st.pts[st.pts.length - 1][0] - LIBRARY.doorStand.x, st.pts[st.pts.length - 1][1] - LIBRARY.doorStand.z)).toBeLessThan(0.01);
     for (const t of TRAILS) { const m = t.pts[Math.floor(t.pts.length / 2)]; expect(trailWeight(m[0], m[1])).toBeCloseTo(1, 5); }
     expect(trailWeight(0, 90)).toBe(0); expect(trailDist(0, 90).d).toBeGreaterThan(10);
+  });
+  it('the forest keeps every trail open: no tree on it, and none tall enough just south of it to stand between the camera and a rider', () => {
+    for (const t of TRAILS) for (const [x, z] of t.pts) { expect(roomFor(x, z, 8)).toBe(0); for (const d of [2, 4, 6]) { const h = roomFor(x, z + d, 9); expect(h === 0 || h <= (SIGHT.up * (d + 1.2)) / SIGHT.back + 0.5).toBe(true); } }
+    expect(roomFor(25, 0, 9)).toBeGreaterThan(0); let high = 0; for (let i = 0; i < 400; i++) { const a = i * 2.4, r = 14 + (i % 30); if (roomFor(Math.cos(a) * r, Math.sin(a) * r, 7) > 6.9) high++; } expect(high).toBeGreaterThan(90);
   });
   it('lamp posts stand beside the trails, not on them, and not inside a glade floor', () => {
     const l = lampSpots(); expect(l).toHaveLength(4);
