@@ -1528,6 +1528,21 @@
    "estYen": 47,
    "approved": true,
    "note": "catNtripo3 kept a notch in the back hem: the side picture had a pleat seam with a step there and its hem rose 60 px above the back picture's hem. Both are fixed in the pictures (v3/no-tail.py)."
+  },
+  {
+   "id": "wolfNtripo4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Wolf body WITHOUT the tail and with ONE closed robe edge (like dog, cat, koala, fox). The tail of wolfNtripo3 is welded to the robe back: lifting it in the rig tears the robe, so it becomes its own mesh on the tail bones."
   }
  ]
 }
