@@ -57,7 +57,7 @@ export function bendScene(root: THREE.Object3D): void {
   });
 }
 export type VenusWorld = {
-  scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; booth: Booth | null; house: House | null; stage: number; tier: QualityTier;
+  scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; /** the 3 rings of cloud-bank cards (hidden in the high sky view) */ horizon: THREE.Object3D; booth: Booth | null; house: House | null; stage: number; tier: QualityTier;
   setStage(n: number): void; update(t: number, camera: THREE.Camera): void; tris(): number; dispose(): void;
 };
 
@@ -189,13 +189,13 @@ function puffField(count: number, rand: () => number): PuffField | null {
  */
 function horizonClouds(rand: () => number): { mesh: THREE.InstancedMesh; update(camera: THREE.Camera): void } {
   // 3 rings of painted cloud-bank cards (venusV3 cut out, a 2 by 3 atlas, soft alpha edges): between the platform and the horizon; the base of each card sits on the dropped ground
-  const rings = [{ r: 62, n: 14, w: 46 }, { r: 105, n: 16, w: 78 }, { r: 160, n: 18, w: 120 }]; const N = rings.reduce((q, g) => q + g.n, 0);
+  const rings = [{ r: 100, n: 16, w: 95 }, { r: 145, n: 18, w: 135 }, { r: 195, n: 20, w: 180 }]; /* beyond the sweets halls (ring r 52 plus their buildings), so the halls stand in front of the cloud banks */ const N = rings.reduce((q, g) => q + g.n, 0);
   const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
   const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.01, depthWrite: false, side: THREE.DoubleSide, fog: false }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.5, 0.3333333) + aCell;\n#endif'); };
   const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/clouds.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff6fa', '#f6f2ff']; let i = 0;
-  for (const g of rings) for (let k = 0; k < g.n; k++) { const a = (k / g.n) * Math.PI * 2 + rand() * 0.25, r = g.r + (rand() - 0.5) * g.r * 0.18, w = g.w * (0.75 + rand() * 0.5), h = (w / 2.25) * (0.9 + rand() * 0.2); const base = -VBEND.k.value * Math.pow(Math.max(0, r - VBEND.r0.value), 2) - 0.5; Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, base + h * 0.42, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 6); cells[i * 2] = (c % 2) / 2; cells[i * 2 + 1] = 1 - (Math.floor(c / 2) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); i++; }
-  return { mesh: im, update(camera) { im.position.set(camera.position.x, 0, camera.position.z); } };
+  for (const g of rings) for (let k = 0; k < g.n; k++) { const a = (k / g.n) * Math.PI * 2 + rand() * 0.25, r = g.r + (rand() - 0.5) * g.r * 0.18, w = g.w * (0.75 + rand() * 0.5), h = (w / 2.25) * (0.9 + rand() * 0.2); const base = -0.25 * VBEND.k.value * Math.pow(Math.max(0, r - VBEND.r0.value), 2) - 2; /* banks float a little above the far edge of the bent ground */ Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, base + h * 0.42, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 6); cells[i * 2] = (c % 2) / 2; cells[i * 2 + 1] = 1 - (Math.floor(c / 2) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); i++; }
+  return { mesh: im, update() { im.position.set(VBEND.focus.value.x, 0, VBEND.focus.value.y); } }; /* centred on the bend focus (the current hall), so the banks stay behind the halls */
 }
 /**
  * The pastel mushroom and cushion garden on the floor of My Hall (the goal paintings X8 / Z6 scatter soft mushrooms and cushions round the booth): two instanced meshes (16 mushrooms, 14 cushions, about 2.5k tris, 2 draws), not on the entrance side, the booth, the house terrace or the stair.
@@ -421,7 +421,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   let glbHouse: VenusGlb | null = null, glbBooth: VenusGlb | null = null; let sweets: Sweets | null = null;
   const glbShell = <T extends House | Booth>(g: VenusGlb, x: number, z: number, st: number, k = 1): T => { const grp = new THREE.Group(); grp.scale.setScalar(k); const mesh = new THREE.Mesh(g.geometry, glbMaterial(g.map)); mesh.name = 'glb'; grp.add(mesh); grp.position.set(x, groundHeight(x, z), z); return { group: grp, stage: st, tris: g.tris, draws: 1, dispose() { (mesh.material as THREE.Material).dispose(); } } as T; };
   const w: VenusWorld = {
-    scene, fog, sky, booth: null, house: null, stage: -1, tier,
+    scene, fog, sky, horizon: hz.mesh, booth: null, house: null, stage: -1, tier,
     setStage(n) {
       const st = Math.max(0, Math.min(8, Math.round(n))); if (st === w.stage) return; w.stage = st;
       if (w.booth) { scene.remove(w.booth.group); w.booth.dispose(); }

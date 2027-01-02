@@ -2145,6 +2145,36 @@
       ],
       "estYen": 10,
       "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. A perfectly seamless tileable top-down texture of soft dusk-peach sand with gentle wind ripples, sprinkled very sparsely with tiny pastel sugar sprinkles and a few tiny shells, and one meandering path of pale vinyl record-groove paving stones running through it edge to edge (path leaves and enters at matching positions on opposite edges), uniformly lit, no shadows, no perspective, no text, fills the whole square."
+    },
+    {
+      "id": "saturnN3",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+        "design/concepts/moon/profile-art/saturn-saturnG1.webp"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "estYen": 16,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. ONE sheet of 12 separate clean cut-out objects on a plain flat light cream background, 4 columns by 3 rows, wide margins, nothing touching, each seen from the front at a slightly raised angle with only a tiny soft contact shadow: a large pastel striped sand dune mound in lilac and cream stripes, a large pastel striped dune mound in mint and pink stripes, a large pastel striped dune mound in butter and blush stripes, a short wooden fence segment with three posts, a longer wooden fence segment with a small flower vine, a brass music-note-shaped lantern on a tree stump with warm glowing light, a second music-note lantern on a shorter stump, a big flowering bush full of pink and lilac blossoms, a low meadow patch of tiny colourful flowers with green leaves, a tall cluster of lavender and white flowers, a glowing candy mushroom cluster, a small blossoming tree with pink flowers. No text, no ground."
+    },
+    {
+      "id": "saturnP1",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+        "design/concepts/moon/profile-art/saturn-saturnG1.webp"
+      ],
+      "size": [
+        1024,
+        1024
+      ],
+      "estYen": 12,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. A perfectly seamless tileable texture, flat straight-on top-down view, of a vinyl record road strip running vertically through the whole image from top edge to bottom edge, centred, about 60 percent of the width: dusk purple-grey surface covered with fine curved concentric record grooves drawn as thin slightly lighter lines, with a narrow cream painted kerb edge on both sides, the left and right 20 percent of the image is plain soft peach sand with faint ripples; the road must enter at the top and exit at the bottom at exactly the same position so it tiles vertically, uniform light, no shadows, no perspective, no text, no record labels, no dashes."
     }
   ]
 }
