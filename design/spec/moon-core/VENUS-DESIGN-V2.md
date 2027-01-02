@@ -479,3 +479,6 @@ Venus has its OWN bend uniforms (Saturn and the meadow keep the shared `componen
 - **Interior**: waffle CONE room (the wall widens toward a strawberry scoop dome with a cream drip ring and a cherry), painted waffle texture, camera from near the middle of the room. Still flat discs on the shelf.
 - **Sphere**: K 0.008, flat core 33 (the whole My Hall platform), focus still pulled to the current hall: the high view shows the rounded limb and the small halls sinking under the curve.
 - **Budget**: about 71k tris, 30 draws on mid (over the 25-draw goal, under the 80k ceiling); empty instanced sets no longer draw.
+
+## 39. Draws and interior polish (2027-01-02)
+Draw calls on mid are now 25 (was 30): the garden, the whipped-cream peaks and jellybeans, the posts with balls and garlands, and the pancake edges with the steps are each BAKED into one static vertex-coloured mesh (`bakeStatic`); tris about 72k (under the 80k ceiling). Interior: round shaded record cookies (lathe), finer waffle cells, a wider camera (fov 78) so a disc is about 40% of the screen width; spotted mushrooms. Still open against the goals X8 / D6: the fluffy cloud wall round the platform and the candy props (sweets stall, cupcakes, macaron speakers on stands) wait for the P1 / P2 art.

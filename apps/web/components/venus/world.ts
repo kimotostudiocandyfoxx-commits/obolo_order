@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ALL_HALLS, HOUSE, MY_HALL, OSHI_HALLS, OSHI_RING_R, SWEETS_OUT, VENUS_GENRES } from '@/lib/venus/config';
 import { groundHeight, hallLift, lumpAt } from '@/lib/venus/bowl';
 import { buildBooth, buildSmallBooths, type Booth } from './booth';
@@ -178,9 +179,9 @@ function horizonClouds(rand: () => number): { mesh: THREE.InstancedMesh; update(
  * The pastel mushroom and cushion garden on the floor of My Hall (the goal paintings X8 / Z6 scatter soft mushrooms and cushions round the booth): two instanced meshes (16 mushrooms, 14 cushions, about 2.5k tris, 2 draws), not on the entrance side, the booth, the house terrace or the stair.
  */
 function hallGarden(rand: () => number): THREE.Group {
-  const g = new THREE.Group(); g.name = 'hallGarden'; const cap = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); const stem = new THREE.CylinderGeometry(0.32, 0.4, 0.9, 6).toNonIndexed();
+  const g = new THREE.Group(); g.name = 'hallGarden'; const cap = new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); const stem = new THREE.CylinderGeometry(0.32, 0.4, 0.9, 6).toNonIndexed();
   const parts: THREE.BufferGeometry[] = []; cap.scale(1, 0.62, 1); cap.translate(0, 0.78, 0); parts.push(cap, stem.translate(0, 0.4, 0)); const n = parts.reduce((a, q) => a + q.attributes.position.count, 0);
-  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0; parts.forEach((q, k) => { pos.set(q.attributes.position.array as Float32Array, o * 3); for (let i = 0; i < q.attributes.position.count; i++) { const px = q.attributes.position.getX(i), py = q.attributes.position.getY(i), pz = q.attributes.position.getZ(i); const spot = k === 0 && Math.sin(Math.atan2(px, pz) * 5) * Math.sin(py * 7 + 1) > 0.62; const c = k === 0 ? (spot ? [1, 0.98, 0.95] : [0.93, 0.93, 0.97]) : [1, 0.96, 0.92]; col.set(c, (o + i) * 3); } o += q.attributes.position.count; });
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0; parts.forEach((q, k) => { pos.set(q.attributes.position.array as Float32Array, o * 3); for (let i = 0; i < q.attributes.position.count; i++) { const px = q.attributes.position.getX(i), py = q.attributes.position.getY(i), pz = q.attributes.position.getZ(i); const spot = k === 0 && Math.sin(Math.atan2(px, pz) * 4) * Math.sin(py * 6 + 0.8) > 0.5; const c = k === 0 ? (spot ? [1, 1, 1] : [0.84, 0.8, 0.9 + py * 0.05]) : [1, 0.96, 0.92]; col.set(c, (o + i) * 3); } o += q.attributes.position.count; });
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); mg.setAttribute('color', new THREE.BufferAttribute(col, 3)); mg.computeVertexNormals();
   const mush = new THREE.InstancedMesh(mg, new THREE.MeshLambertMaterial({ vertexColors: true }), 10); mush.name = 'gardenMushrooms'; const cg = new THREE.SphereGeometry(1, 10, 6); cg.scale(1, 0.55, 1); const cush = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: 0xffffff }), 14); cush.name = 'gardenCushions';
   const pastel = ['#f5b3c1', '#c9b6e8', '#a9dcc6', '#f7d39a', '#9ccfe8', '#f6b9a6']; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
@@ -268,6 +269,22 @@ function stairsMesh(): THREE.Mesh {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'stairs'; return m;
 }
+/**
+ * Bake instanced and vertex-coloured meshes into ONE static mesh (one draw): every instance matrix is applied, the instance colour is multiplied into the vertex colours. Used to cut the draw count (garden, cream, posts and garlands, pancake edges and steps).
+ */
+function bakeStatic(parts: (THREE.Mesh | THREE.InstancedMesh)[], name: string): THREE.Mesh {
+  const out: THREE.BufferGeometry[] = []; const m = new THREE.Matrix4(), c = new THREE.Color();
+  for (const part of parts) {
+    const base = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone(); base.deleteAttribute('uv'); if (!base.attributes.normal) base.computeVertexNormals();
+    const inst = part as THREE.InstancedMesh; const count = inst.isInstancedMesh ? inst.count : 1; const bc = base.attributes.color; const mat = (part.material as THREE.MeshLambertMaterial | THREE.MeshBasicMaterial); const flat = !bc ? (mat.color ? mat.color : new THREE.Color(1, 1, 1)) : new THREE.Color(1, 1, 1);
+    for (let i = 0; i < count; i++) {
+      const g = base.clone(); if (inst.isInstancedMesh) { inst.getMatrixAt(i, m); g.applyMatrix4(m); if (inst.instanceColor) inst.getColorAt(i, c); else c.set(1, 1, 1); } else { c.set(1, 1, 1); }
+      const n = g.attributes.position.count; const col = new Float32Array(n * 3); for (let k = 0; k < n; k++) { const r = bc ? bc.getX(k) : 1, gg = bc ? bc.getY(k) : 1, b = bc ? bc.getZ(k) : 1; col[k * 3] = r * c.r * flat.r; col[k * 3 + 1] = gg * c.g * flat.g; col[k * 3 + 2] = b * c.b * flat.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); out.push(g);
+    }
+  }
+  const merged = mergeGeometries(out, false)!; out.forEach((g) => g.dispose());
+  const mesh = new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.name = name; return mesh;
+}
 const CANDY = ['#f7a8b8', '#b9a6dd', '#9fd6c0', '#f6cf8a', '#8ec9e8', '#f4b9a0'];
 function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
   const N = 16, R = 16.4, H = 4.2; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 9.5 && -Math.cos(a) * R > 0); }; // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
@@ -311,9 +328,9 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
   const hz = horizonClouds(rand); scene.add(hz.mesh);
-  scene.add(hallGarden(rand)); scene.add(pancakeEdges(rand)); scene.add(stairsMesh()); if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); scene.add(whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 20 : 40, tier === 'low' ? 0 : tier === 'mid' ? 50 : 80));
+  scene.add(bakeStatic(hallGarden(rand).children as THREE.InstancedMesh[], 'hallGarden')); scene.add(bakeStatic([pancakeEdges(rand), stairsMesh()], 'pancakeStack')); if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); { const wc = whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 20 : 40, tier === 'low' ? 0 : tier === 'mid' ? 50 : 80); if (wc.children.length) scene.add(bakeStatic(wc.children as THREE.InstancedMesh[], 'whippedCream')); }
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);
-  const pp = polesAndPennants(); scene.add(pp.poles, pp.pennants, pp.poles.userData.balls as THREE.Object3D);
+  const pp = polesAndPennants(); scene.add(bakeStatic([pp.poles, pp.poles.userData.balls as THREE.InstancedMesh, pp.pennants], 'postsAndGarlands'));
   const useGlb = glbOn();
   const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
   const flags = wordFlags(); scene.add(flags.mesh);
