@@ -13,9 +13,9 @@ import { BONE_NAMES, type BoneName } from '@/lib/animal3d-rig/skeleton';
 import { makeTwoSided, useSeatedSkin, type SeatSkinOpts } from './seatedSkin';
 import { Lag, RIDE_DEFAULT, RIDE_SIDE, BOWL_TUNE, TRIKE_TUNE, legIK, ridePose, type RideTune } from './ridePose';
 
-export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'> | 'trike' | 'venuscloud' | 'penguin';
+export type RideForm = Extract<BatiForm, 'jupiter' | 'mercury'> | 'trike' | 'venuscloud' | 'penguin' | 'whale';
 /** the forms made by createMount (a Bati): the trike (Saturn) is built by trikeMount.createTrikeMount from the assembled Saturn trike */
-export type BatiRideForm = Exclude<RideForm, 'trike' | 'venuscloud' | 'penguin'>;
+export type BatiRideForm = Exclude<RideForm, 'trike' | 'venuscloud' | 'penguin' | 'whale'>;
 /** per mount: where the seat sits on the body's bounding box (fractions of the body box, z from the back end), the rider's height relative to the body width, the pose tune */
 export type MountTune = { /** seated skin for the skirt (seatedSkin.ts, default on): false = the published weights (measurement of the old look) */ seatedSkin?: boolean; /** two-sided cloth for the rider (default on, rev 11): a triangle that folds over / an opening of the robe shell shows the cloth from inside instead of being culled into a see-through hole (RIDER.md 5h) */ doubleSide?: boolean; /** overrides of SEAT_SKIN (QA) */ seatOpts?: Partial<SeatSkinOpts>; /** scale of the mount (Bati) relative to the rider, whose size is fixed: 1 = as built */ mountScale: number; /** Mercury: a real cavity (bowl + rim) the rider's lower body sits in: rim radius / depth as fractions of the body width */ bowl?: { r: number; depth: number; dy: number }; /** where the reins hook onto the mount: x (fraction of the body width) and z (of the length) in the rider-group frame */ reinX: number; reinZ: number; /** seat height above the back surface, in figure heights (the pelvis joint) */ lift: number; seatZ: number; seatDy: number; seatDx?: number; height: number; faceYaw: number; tune: Partial<RideTune> };
 export const MOUNT_TUNE: Record<RideForm, MountTune> = {
@@ -26,6 +26,8 @@ export const MOUNT_TUNE: Record<RideForm, MountTune> = {
   venuscloud: { mountScale: 1, reinX: 0.1, reinZ: 0.12, lift: 0, seatZ: 0.5, seatDy: 0, height: 0.95, faceYaw: 0, tune: { ...BOWL_TUNE, footDy: -0.22, arm: 0.5, lean: 0.05 } },
   /** Pluto penguin Bati (plutoPenguinMount.ts): a 1.15 long pink jelly body, the rider sits on its back sunk 0.2 into the jelly, legs together, facing the Bati's face (+z); the scarf stays with the rider */
   penguin: { mountScale: 1, reinX: 0.1, reinZ: 0.12, lift: 0, seatZ: 0.5, seatDy: 0, height: 0.95, faceYaw: 0, tune: { ...BOWL_TUNE, footDy: -0.2, arm: 0.5, lean: 0.05 } },
+  /** Neptune whale Bati (neptuneWhaleMount.ts): a 1.3 long round pink jelly whale, the rider sits on its back sunk into the jelly, legs together, facing the Bati's face (+z); the scarf stays with the rider */
+  whale: { mountScale: 1, reinX: 0.1, reinZ: 0.12, lift: 0, seatZ: 0.5, seatDy: 0, height: 0.95, faceYaw: 0, tune: { ...BOWL_TUNE, footDy: -0.2, arm: 0.5, lean: 0.05 } },
   mercury: { mountScale: 1, bowl: { r: 0.32, depth: 0.3, dy: 0 }, reinX: 0.12, reinZ: 0.14, lift: -0.07, seatZ: 0.5, seatDy: 0, height: 1.0, faceYaw: 0, tune: { ...BOWL_TUNE } },
 };
 export type Mount = { bati: BatiCompanion; form: RideForm; root: THREE.Group; seatNode: THREE.Object3D; box: THREE.Box3; width: number; length: number; bodyMeshes: THREE.Mesh[]; /** the mount's width before the mountScale (the rider's size unit) */ unit: number; /** Mercury: the cavity mesh (bowl + rim, 1 draw) */ bowl?: THREE.Mesh };

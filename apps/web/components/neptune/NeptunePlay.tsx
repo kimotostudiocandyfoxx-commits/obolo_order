@@ -15,10 +15,9 @@ import { placeAround } from '@/lib/neptune/around';
 import type { NeptuneGame, NeptuneSource } from '@/lib/neptune/types';
 import { neptuneTierSettings } from '@/lib/neptune/tier';
 import { reportGlOk } from '@/lib/gl/report';
-import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
 import { BEND } from '@/components/meadow/look';
 import { createWorld } from './world';
-import { createBatiStandin } from './bati';
+import { loadWhaleBati } from './whale';
 import { ShellConsole } from './ShellConsole';
 
 export type NeptunePlayProps = {
@@ -33,7 +32,6 @@ export type NeptuneApi = {
   tapGame(i: number): string; openShell(): boolean; flush(): Promise<void>;
 };
 const T = { house: 'バブルへ', swim: 'およぐ', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', shellKept: 'ブルーナに入れた', inside: 'なかは まだ つくってないよ' };
-const BATI_S = 2.2;
 
 export function NeptunePlay(p: NeptunePlayProps) {
   const host = useRef<HTMLDivElement>(null);
@@ -51,9 +49,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
-    const bati = createBatiStandin(); bati.root.scale.setScalar(BATI_S); world.scene.add(bati.root);
-    const fig = p.noRider ? null : createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); world.scene.add(holder);
-    if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); holder.add(fig.root); }
+    const bati = loadWhaleBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(bati.root);
     let around: NeptuneGame[] = []; void p.source.around(tierS.capsules).then((g) => { around = g; }).catch(() => undefined);
     const swim = createSwim(START.x, START.z, START.heading);
     const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
@@ -69,8 +65,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       const tx = nook ? nook.cx : swim.x, tz = nook ? nook.cz + 1.5 : swim.z; G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk;
       BEND.uFocus.value.set(G.cx, G.cz); // the globe rolls away from where the camera looks
       const bob = G.reduced ? 0 : Math.sin(G.time * 1.3) * MOVE.bob; const gy = groundHeight(swim.x, swim.z); const by = gy + MOVE.height + bob + bendDrop(BEND.uBend.value, swim.x, swim.z, G.cx, G.cz);
-      bati.root.position.set(swim.x, by, swim.z); bati.root.rotation.set(0, swim.heading, 0); bati.update(G.time, swim.speed, swim.yawRate);
-      if (fig) { fig.drive(dt, 0, swim.heading, RIDER_H, { idle: true }); holder.position.set(swim.x, by + 0.85 * BATI_S, swim.z); holder.rotation.y = 0; fig.root.visible = fig.loaded(); }
+      bati.root.position.set(swim.x, by, swim.z); bati.root.rotation.set(0, swim.heading, 0); bati.lean(Math.max(-1, Math.min(1, -swim.yawRate / 0.9)) * 0.1); bati.update(dt);
       G.cy += (by - G.cy) * kk;
       world.setFloating(placeAround(around, G.time, tierS.capsules, G.reduced));
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); toastNow(T.inside); }
@@ -79,7 +74,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
       if (!glOk) { glOk = true; reportGlOk('neptune'); }
-      G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: swim.mode, site: swim.site, door: hasDoor(G.stage), ready: !fig || fig.loaded(), reduced: G.reduced }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
+      G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: swim.mode, site: swim.site, door: hasDoor(G.stage), ready: p.noRider || !!bati.rider, reduced: G.reduced }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
     };
     const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
     let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
@@ -107,15 +102,15 @@ export function NeptunePlay(p: NeptunePlayProps) {
     if (p.manual) w.__neptuneScene = world.scene;
     const api2: NeptuneApi = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); },
-      state: () => ({ mode: swim.mode, site: swim.site, x: swim.x, z: swim.z, heading: swim.heading, speed: swim.speed, fan: fanRef.current?.games.length ?? 0, card: cardRef.current?.game.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: !fig || fig.loaded(), bend: BEND.uBend.value }),
-      stats: () => ({ capsules: Math.min(tierS.capsules, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), bati: bati.tris(), rider: fig ? Math.round(fig.tris()) : 0, tier: world.tier }),
+      state: () => ({ mode: swim.mode, site: swim.site, x: swim.x, z: swim.z, heading: swim.heading, speed: swim.speed, fan: fanRef.current?.games.length ?? 0, card: cardRef.current?.game.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: p.noRider || !!bati.rider, bati: bati.kind(), glasses: bati.hasGlasses(), bend: BEND.uBend.value }),
+      stats: () => ({ capsules: Math.min(tierS.capsules, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), bati: bati.tris(), tier: world.tier }),
       go: (x, z) => setTarget(swim, x, z), tp: (x, z, h) => { swim.x = x; swim.z = z; if (h !== undefined) swim.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; swim.mode = 'swim'; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; swim.target = null; swim.cool = 0; G.cx = swim.x; G.cz = swim.z; setTarget(swim, s.cx, s.cz); },
       leave: () => leave(swim), stage: (n) => { G.stage = Math.max(0, Math.min(8, Math.round(n))); world.setStage(G.stage); }, setReduced: (b) => { G.reduced = b; }, door: () => { if (!hasDoor(G.stage)) return false; setTarget(swim, MY_SITE.cx, MY_SITE.cz); return true; },
       tapGame, openShell: () => { const c = cardRef.current; if (!c) return false; setShell(c.game); return true; }, flush: () => new Promise((r) => setTimeout(r, 30)),
     };
     w.__neptune = api2;
-    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); bati.dispose(); fig?.dispose(); world.dispose(); renderer.dispose(); cv.remove(); BEND.uBend.value = prevBend.k; BEND.uFocus.value.set(prevBend.x, prevBend.y); delete w.__neptune; delete w.__neptuneScene; };
+    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); bati.dispose(); world.dispose(); renderer.dispose(); cv.remove(); BEND.uBend.value = prevBend.k; BEND.uFocus.value.set(prevBend.x, prevBend.y); delete w.__neptune; delete w.__neptuneScene; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const P = (k: string, a?: unknown) => api.current?.press(k, a);

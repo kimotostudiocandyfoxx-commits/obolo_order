@@ -23,7 +23,7 @@ describe('neptune config', () => {
     for (let i = 1; i < PIECES_AT.length; i++) expect(PIECES_AT[i].slice(0, PIECES_AT[i - 1].length)).toEqual(PIECES_AT[i - 1]);
     expect(PIECES_AT[8]).toHaveLength(9); expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true); expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap);
   });
-  it('registry: closed, own scene, area off, no ride form yet', () => { expect(REGISTRY.neptune).toMatchObject({ available: false, scene: 'neptune', server: 'closed', ride: null }); });
+  it('registry: closed, own scene, area off, the whale ride form', () => { expect(REGISTRY.neptune).toMatchObject({ available: false, scene: 'neptune', server: 'closed', ride: 'whale' }); });
 });
 describe('neptune terrain and globe', () => {
   it('floors are flat, the rim is zero, hollows only dip', () => {

@@ -68,7 +68,24 @@ Units = plaza units (the animal is drawn `RIDER_H` 2.2).
 
 **Growth (additive, thresholds 1-3-6-11-20-33-55-88, `GROWTH_PIECES`, drawn by the lab, stills 06-*):** 0 seed bubble on a sand mound; 1 small bubble; 2 door + two steps (enterable); 3 round windows with warm lamps; 4 bigger bubble on a shell base (new silhouette) ; 5 balcony / outside stair; 6 (annex) a second small bubble beside it; 7 lamp posts + ribbons; 8 crown: star lantern + flag. Art: stages 0 / 4 / 8 as Tripo models of the picked bubble, the rest procedural add-ons (sheet `neptX1`). Oshi bubbles do not grow.
 
-## 6. The Bati for the sea (to be DECIDED by the sheets)
+## 5b. CHOSEN buildings (owner 2027-01-02, from the sheets neptB2 and neptB1)
+**My Bubble = the STACKED BUBBLE TOWER** (neptB2 top-middle): three joined bubble rooms of different sizes, a round wooden door with steps and a lamp at the foot of the biggest room, a spiral stone stair with a brass rail up the right side to the middle room, shelves of cartridges and a little arcade cabinet in every room, a brass finial. **It grows bubble by bubble (additive, thresholds 1-3-6-11-20-33-55-88):** 0 seed bubble on a sand mound; 1 the lower room (a bubble on a shell base); 2 door + two steps (enterable); 3 round windows with warm lamps; 4 the MIDDLE room joins (new silhouette); 5 the spiral stair up to it; 6 the TOP room joins = the whole tower (from here the Tripo model `neptT1` replaces the procedural kit, `GLB_FROM.bubble = 6`); 7 lamp posts + ribbons + pearls; 8 brass finial + flag crown. Room centres / radii are frozen in `ROOMS` (`lib/neptune/config.ts`); the lab draws every stage (stills `14-*`, `15-*`).
+**The 8 oshi buildings = 8 genres (fit by meaning), one Tripo model each** (not instanced: 8 different meshes, each about 3k triangles, far ones get the simplified LOD later):
+
+| Genre (oshi word) | Building | Sheet | Job ids (4-view / Tripo) |
+|---|---|---|---|
+| アクション action | jellyfish house | neptB1 bottom-left | neptZ2a / neptT2a |
+| パズル puzzle | scallop shell bubble | neptB1 top-middle | neptZ2b / neptT2b |
+| レース race | pearl clam | neptB2 top-left | neptZ2c / neptT2c |
+| リズム rhythm | carousel music bubble | neptB2 bottom-middle | neptZ2d / neptT2d |
+| シューティング shooting | submarine bubble | neptB1 bottom-right | neptZ2e / neptT2e |
+| クイズ quiz | lighthouse bubble | neptB2 top-right | neptZ2f / neptT2f |
+| ものがたり story | kelp tree-house | neptB2 bottom-left | neptZ2g / neptT2g |
+| のんびり sim | snow-globe aquarium | neptB2 bottom-right | neptZ2h / neptT2h |
+Left out: the plain soap bubble, the glass gazebo, the coral cottage. Face-free rule: the prompts break mirrored window pairs (the carousel / submarine portholes are different sizes). **Transparency:** Tripo cannot model see-through glass, so every 4-view sheet is drawn WITHOUT the bubble glass (solid base, door, stairs, rails, lamps, furnishings as open round floor plates); the pearly skins are translucent spheres added in code (`ROOMS` for the tower, one sphere per oshi bubble in `buildOshi`, to be tuned per building on the GLB stills). Loader: `components/neptune/glb.ts` (`loadNeptuneGlb`, `OSHI_BUILDING`, unlit painted material with the shared globe bend, `?glb=0` forces the stand-ins, `?glbyaw=kind:rad` for QA); it resolves null when `public/neptune/<kind>.glb` is missing, so the procedural stand-ins stay. Files expected: `public/neptune/bubble.glb`, `oshi-a.glb` .. `oshi-h.glb`, `whale.glb`.
+
+## 6. The Bati for the sea: CHOSEN = the round WHALE Bati (owner 2027-01-02, neptV1 top-left)
+**Built:** mount form `whale` in `lib/rider` (`neptuneWhaleMount.ts`, `RideForm`, `MOUNT_TUNE.whale`, `GLASSES_TUNE.whale`, registry `ride: 'whale'`; the Pluto penguin mount is the pattern): the Tripo body `public/neptune/whale.glb` (`neptZ3` body-alone 4-view -> `neptT3`) when it exists, a procedural whale stand-in with a waving tail until then (seat sunk into the back, `seatZ -0.05`, glasses mounted by the engine; the lens size `er 0.12 x scale 1.1` is a first guess to be checked at high zoom on the GLB stills). The scene is `components/neptune/whale.ts` (`loadWhaleBati`: whale + rider + glasses, lean into turns). The text below is the decision history (the sheets).
 
 Must stay recognisably Bati: **rose-pink glossy jelly body, curled tuft, big dark round eyes with highlights, rosy cheeks, tiny cat mouth, the round gold-rimmed sunglasses**, the animal seated on its back (3/4 front + side riding views), **one face only** (lesson of Venus `venusH1`: the sheets say "no second face").
 Candidate sheets (fox rider, refs `batiOriginal`, `batiJupiter`, `batiGlassesJupiterFront/Q34`, `batiSaturnTrike`, the fox): **V1 whale / sea turtle / manta ray / seahorse** (my recommended shortlist), **V2 jellyfish / octopus / pufferfish-bubblefish / nautilus-shell submarine**, **V3 four whale-family variants** (baby whale, beluga, dolphin-like, narwhal), **V4 fish school carrying a bubble seat / shell submarine / axolotl / bubble-headed goldfish**.
@@ -137,7 +154,7 @@ A game is played inside a **clamshell game console shaped like a seashell**: the
 | bubbles + sea-snow (2 Points) | 2 | 0 |
 | FX | 1-2 | 1k |
 
-**Measured in the lab (software GL, iPhone 390x844 dsf 3, stage 8, with animal, tier mid, before the grid change): 15 draws, 63.4k triangles (rider 12.0k, Bati 2.3k); tier low, no rider 14 draws / 33.6k; tier high (step 2.4) no rider 14 draws / 74.8k, so the high grid step was raised to 3 (about -14k; to be re-measured).** Real-device frame time NOT measured. Quality tier = shared `lib/perf/qualityTier.ts`, Neptune knobs `lib/neptune/tier.ts` (bubbles / sea-snow / kelp / coral / capsules / ground step).
+**Measured in the lab (software GL, iPhone 390x844 dsf 3, stage 8, tier mid, whale Bati + rider (the rider is most of the draws), tower of 3 rooms): 31 draws, 60.3k triangles (whale + rider 18.0k).** Earlier (before the whale mount): tier low no rider 14 draws / 33.6k; high no rider 74.8k with the old 2.4 grid step, raised to 3. The GLBs (9 buildings x ~3k) will add about 27k and remove the stand-ins; the draw count stays near 35 (ceiling 45): if it passes, merge the 8 oshi models into one geometry with a shared atlas. Real-device frame time NOT measured. Quality tier = shared `lib/perf/qualityTier.ts`, Neptune knobs `lib/neptune/tier.ts` (bubbles / sea-snow / kelp / coral / capsules / ground step).
 
 ## 13. Procedural (¥0) vs image (¥) vs Tripo (¥)
 | Piece | Class |
@@ -146,7 +163,7 @@ A game is played inside a **clamshell game console shaped like a seashell**: the
 | concept images (section 15) | image, about ¥8.6 each |
 | ground tile, path tile, water panel | image (3 jobs), then the free tiling script (`saturn-tile.mjs`) |
 | My Bubble hero, ONE oshi bubble base (x8 with tint), the sea Bati body | Tripo about ¥46.5 each, only after the owner picks and the 4-views are split + committed |
-Estimate: 21 image jobs about ¥181 + 3 gated sheets about ¥26 + 3 Tripo about ¥140 = about ¥347 of the **¥600 cap** (about ¥250 for re-rolls).
+Estimate (cap now **¥800**): concept images 13 (done, about ¥135) + shell K1-K5 about ¥35 + 4-views 10 (Z1, Z2a-h, Z3) about ¥90 + Tripo 11 (T1, T2a-h, T3 whale, T4 shell) = about ¥512 => about ¥770 all in; re-rolls come out of the remainder or the owner raises the cap.
 
 ## 14. Phases
 | Phase | Content | Effort | Needs |
