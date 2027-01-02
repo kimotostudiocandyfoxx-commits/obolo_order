@@ -1,0 +1,3 @@
+- 2027-01-02T02:35 venus: 1 job(s) to make: venusR5; estimate ¥8.6; run cap ¥80; ledger ¥1162.18 (incl. in-flight); total cap ¥1250
+- 2027-01-02T02:36 venus: venusR5: image ok ¥8.35 (cost field 0.053859) 1536x1024, 366356 bytes (ledger ¥8.35)
+- 2027-01-02T02:36 venus: run done: ¥8.3; ledger ¥8.35 of ¥1250
