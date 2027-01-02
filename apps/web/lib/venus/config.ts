@@ -23,8 +23,8 @@ export const genreOf = (id: string) => VENUS_GENRES.find((g) => g.id === id) ?? 
  * The halls are PANCAKE PLATFORMS (owner 2027-01-01: stop digging bowls; a broad layered pancake base you walk UP onto and lie on, like the wide stage of the goal painting): `R` = the outer foot (the rider dismounts here), `pedestalR` = the flat top radius,
  * `lift` = the height of the top above the cloud plain, `layers` = optional stacked discs [radius, height] (My Hall: 3 discs and wide steps on the south side). `depth` is kept at 0 (the old bowl depth, unused).
  */
-export type BowlSpec = { R: number; depth: number; pedestalR: number; lift: number; layers?: readonly (readonly [number, number])[]; /** wide steps on the side facing +z: half angle (rad) */ steps?: number };
-export const MY_BOWL: BowlSpec = { R: 18, depth: 0, pedestalR: 9, lift: 4.2, layers: [[17.8, 1.4], [14.6, 2.8], [11.4, 4.2]], steps: 0.22 };
+export type BowlSpec = { R: number; depth: number; pedestalR: number; lift: number; layers?: readonly (readonly [number, number])[]; /** wide steps on the side facing +z: half angle (rad) */ steps?: number; /** My Hall: the height follows the Tripo platform model (lib/venus/platformField.ts) */ field?: boolean };
+export const MY_BOWL: BowlSpec = { R: 13.6, depth: 0, pedestalR: 8.0, lift: 5.29, field: true };
 /** the 推しホール are DONUT rings (venusT6, about 24 wide): the platform foot (R 16.5) lies outside the ring (outer radius 12, the flat top reaches 12.5) so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
 export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;

@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe';
+export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'rug' | 'cakestand';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   house: { url: '/venus/house.glb', height: 7.2, yaw: -Math.PI / 2 },
@@ -20,6 +20,12 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
   puff: { url: '/venus/puff.glb', height: 5.6, yaw: -Math.PI / 2 },
   macaron: { url: '/venus/macaron.glb', height: 6.0, yaw: -Math.PI / 2 },
   crepe: { url: '/venus/crepe.glb', height: 4.4, yaw: -Math.PI / 2 },
+  /** My Hall's goal-picture pieces (venusT13-T17): the pancake platform (stairs toward +z), a whipped-cream swirl, a macaron speaker on a brass stand, the rug with cushions, a cake stand pair */
+  platform: { url: '/venus/platform.glb', height: 4.6, yaw: -Math.PI / 2 },
+  swirl: { url: '/venus/swirl.glb', height: 2.8, yaw: -Math.PI / 2 },
+  speaker: { url: '/venus/speaker.glb', height: 2.8, yaw: -Math.PI / 2 },
+  rug: { url: '/venus/rug.glb', height: 1.0, yaw: -Math.PI / 2 },
+  cakestand: { url: '/venus/cakestand.glb', height: 1.8, yaw: -Math.PI / 2 },
 };
 export type VenusGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
 const cache = new Map<GlbKind, Promise<VenusGlb>>();
