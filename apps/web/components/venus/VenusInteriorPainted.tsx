@@ -7,6 +7,9 @@ import type { VenusSource, PastWork } from '@/lib/venus/types';
 import { ARCHIVE, VENUS_GENRES, genreOf } from '@/lib/venus/config';
 import { createFakeEngine, type KV } from '@/lib/venus/radioResume';
 import { RadioPlayer } from './RadioPlayer';
+import { useMyPlace } from '@/lib/planet/plaza/hooks';
+import type { WorkReader } from '@/lib/planet/plaza/rules';
+import { OwnerTools, MoonUndo } from '@/components/planet/plaza/OwnerTools';
 import type { InteriorApi } from './VenusInterior';
 
 const T = { out: 'でる', open: 'ひらく', empty: 'まだ ばんぐみが ないよ', all: 'ぜんぶ みる' };
@@ -18,10 +21,11 @@ const CELLS: readonly (readonly [number, number])[] = (() => { const o: [number,
 export const SPOTS = { door: { l: 2, t: 24, w: 15, h: 44 }, radio: { l: 83, t: 40, w: 13, h: 35 } } as const;
 const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
 
+/** how the shared layer reads one of my own programmes (88 h and the 88 limit are its rules; the owner order / pin / back to the Moon are its tools) */
+const readPast: WorkReader<PastWork> = (w) => ({ id: w.workId, title: w.title, cover: '', postedAt: w.postedAt, authorId: 'me', authorName: '' });
 export function VenusInteriorPainted(p: { source: VenusSource; manual?: boolean; onExit?: () => void }) {
-  const [items, setItems] = useState<PastWork[] | null>(null); const [playing, setPlaying] = useState<PastWork | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
+  const place = useMyPlace<PastWork>({ planet: 'venus', read: readPast }, () => p.source.ownPast()); const items: PastWork[] | null = place ? place.works().slice(0, ARCHIVE.cap) : null; const [undo, setUndo] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
   const kv = useMemo((): KV => { try { return window.localStorage; } catch { return FALLBACK_KV(); } }, []);
-  useEffect(() => { let on = true; void p.source.ownPast().then((r) => { if (on) setItems(r.slice(0, ARCHIVE.cap)); }).catch(() => { if (on) setItems([]); }); return () => { on = false; }; }, [p.source]);
   useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.5; }, [items]);
   useEffect(() => {
     const w = window as unknown as { __venusIn?: InteriorApi };
@@ -53,6 +57,8 @@ export function VenusInteriorPainted(p: { source: VenusSource; manual?: boolean;
         </div>
       )}
       {playing && <PlayerOverlay work={playing} kv={kv} onClose={() => setPlaying(null)} />}
+      {playing && place && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', zIndex: 5 }}><OwnerTools place={place} id={playing.workId} onMoon={() => { setPlaying(null); setUndo((n) => n + 1); }} /></div>}
+      {undo > 0 && !playing && place && <div style={{ position: 'absolute', right: 14, bottom: 'max(84px, calc(env(safe-area-inset-bottom) + 70px))' }}><MoonUndo key={undo} place={place} onGone={() => setUndo(0)} /></div>}
     </div>
   );
 }

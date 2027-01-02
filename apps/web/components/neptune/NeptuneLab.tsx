@@ -6,8 +6,10 @@ import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { isLookId, type LookId } from '@/lib/profile/looksOverlay';
 import { fakeSource } from '@/lib/neptune/fakeFeed';
 import { NeptunePlay } from './NeptunePlay';
+import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
 
 export default function NeptuneLab({ followers }: { followers?: (anchor: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>) => React.ReactNode }) {
+  usePlazaPlanet('neptune');
   const q = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const animal = (PROFILE_ANIMAL_IDS as readonly string[]).includes(q.get('animal') ?? '') ? (q.get('animal') as ProfileAnimalId) : 'dog';
   const colour: MemberColorId = isMemberColorId(q.get('color')) ? (q.get('color') as MemberColorId) : 'sakura';

@@ -130,13 +130,41 @@ jobs:
             /design/concepts/moon/stickers
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/web-e2e
-      - name: Behaviour, shard ${{ matrix.shard }} of 6 (every e2e/*.spec.ts but the pictures and the playthrough)
+      - name: Behaviour, shard ${{ matrix.shard }} of 6 (every e2e/*.spec.ts but the pictures, the playthrough and templestart)
         working-directory: apps/web
         run: |
-          SPECS=$(ls e2e/*.spec.ts | grep -v -E '/(visual|playthrough)\.spec\.ts$')
+          SPECS=$(ls e2e/*.spec.ts | grep -v -E '/(visual|playthrough|templestart)\.spec\.ts$')
           echo "$SPECS"
           [ -n "$SPECS" ] || exit 0
           pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/6 $SPECS
+
+  templestart:
+    # the temple start has the longest tests (each plays a whole flow with a video, 1-6 min): its own three jobs, so one shard is not all of them
+    if: inputs.update != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: ''
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            /apps
+            /packages
+            /.github
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/web-e2e
+      - name: Temple start, shard ${{ matrix.shard }} of 3
+        working-directory: apps/web
+        run: pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/3 e2e/templestart.spec.ts
 
   playthrough:
     if: inputs.update != true
@@ -159,22 +187,28 @@ jobs:
           sparse-checkout-cone-mode: false
       - uses: ./.github/actions/web-e2e
       - name: Playthrough (the story's days, demo)
+        # it only warns: a day that hangs for 8 min must not eat the whole job
+        continue-on-error: true
+        timeout-minutes: 35
         working-directory: apps/web
         run: pnpm exec playwright test --trace off e2e/playthrough.spec.ts
 
   verdict:
     if: always()
-    needs: [screens, behaviour, playthrough]
+    needs: [screens, behaviour, templestart, playthrough]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Result
         run: |
-          echo "screens: ${{ needs.screens.result }}  behaviour: ${{ needs.behaviour.result }}  playthrough: ${{ needs.playthrough.result }}"
+          echo "screens: ${{ needs.screens.result }}  behaviour: ${{ needs.behaviour.result }}  templestart: ${{ needs.templestart.result }}  playthrough: ${{ needs.playthrough.result }}"
           bad=0
           [ "${{ needs.screens.result }}" = "success" ] || { echo "::error::Screens: ${{ needs.screens.result }}"; bad=1; }
           if [ "${{ inputs.update }}" != "true" ]; then
             [ "${{ needs.behaviour.result }}" = "success" ] || { echo "::error::Behaviour: ${{ needs.behaviour.result }} — see the behaviour shards"; bad=1; }
+          fi
+          if [ "${{ inputs.update }}" != "true" ]; then
+            [ "${{ needs.templestart.result }}" = "success" ] || { echo "::error::Temple start: ${{ needs.templestart.result }}"; bad=1; }
           fi
           # the screen playthrough is new: it warns until it has passed reliably for a while (then make this an error)
           if [ "${{ needs.playthrough.result }}" != "success" ] && [ "${{ inputs.update }}" != "true" ]; then

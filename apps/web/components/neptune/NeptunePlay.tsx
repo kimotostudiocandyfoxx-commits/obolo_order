@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
+import { keepStart, keepStep, type KeepEvent, type KeepState } from '@/lib/neptune/keepRule';
 import { ALL_SITES, GLOBE, NEPTUNE_GENRES, MOVE, MY_SITE, RIDER_H, START, genreOf, hasDoor, siteById } from '@/lib/neptune/config';
 import { groundHeight } from '@/lib/neptune/terrain';
 import { bendDrop } from '@/lib/neptune/terrain';
@@ -45,7 +46,16 @@ export function NeptunePlay(p: NeptunePlayProps) {
   const api = useRef<{ press: (k: string, a?: unknown) => void; tapGame: (i: number) => string } | null>(null);
   const fanRef = useRef<typeof fan>(null); fanRef.current = fan;
   useEffect(() => { let off = false; for (const g of fan?.games ?? []) { const tint = shellTintOf(genreOf(g.genre)?.hex ?? '#c9b6ea'); void closedShellThumb(tint, 128).then((u) => { if (u && !off) setThumbs((t) => (t[tint] ? t : { ...t, [tint]: u })); }); } return () => { off = true; }; }, [fan]);
-  const shellRef = useRef<NeptuneGame | null>(null); shellRef.current = shell; const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const shellRef = useRef<NeptuneGame | null>(null); shellRef.current = shell;
+  const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  /** keep is automatic, as on Jupiter: 3 s after the shell opens the game is kept by itself; あそぶ makes it wait until the shell closes; a swipe before playing throws it away */
+  const keepSt = useRef<{ x0: number | null; st: KeepState; feed: (e: KeepEvent) => void }>({ x0: null, st: keepStart(), feed: () => undefined });
+  useEffect(() => {
+    const k = keepSt.current, g = shell; if (!g) return; k.st = keepStart(); k.x0 = null;
+    k.feed = (e) => { const r = keepStep(k.st, e); k.st = r.state; if (r.keep) { void p.source.keep(g.id); setToast(T.shellKept); window.setTimeout(() => setToast(null), 1800); } };
+    const iv = window.setInterval(() => k.feed({ type: 'tick', dt: 0.25 }), 250);
+    return () => { window.clearInterval(iv); k.feed({ type: 'close' }); k.feed = () => undefined; };
+  }, [shell]); // eslint-disable-line react-hooks/exhaustive-deps const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0; const tierS = neptuneTierSettings();
     const prevBend = { k: BEND.uBend.value, x: BEND.uFocus.value.x, y: BEND.uFocus.value.y }; BEND.uBend.value = GLOBE.bend; BEND.uFocus.value.set(START.x, START.z);
@@ -132,7 +142,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       {!shell && word && ui.mode !== 'swim' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.9)', color: '#3f6f86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#3f6f86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
       {inside && !shell && <NeptuneInterior site={insideId} avatar={p.avatar} source={p.source} manual={p.manual} onExit={() => { setInside(false); api.current?.press('leave'); }} />}
-      {shell && <ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onClose={() => setShell(null)} onKeep={(id) => { void p.source.keep(id); setToast(T.shellKept); window.setTimeout(() => setToast(null), 2000); }} />}
+      {shell && <div data-testid="shell-swipe" onPointerDown={(e) => { keepSt.current.x0 = e.clientX; }} onPointerUp={(e) => { const k = keepSt.current, x0 = k.x0; k.x0 = null; if (x0 !== null && !k.st.played && Math.abs(e.clientX - x0) > 90) { k.feed({ type: 'swipe' }); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => keepSt.current.feed({ type: 'play' })} onClose={() => setShell(null)} /></div>}
     </div>
   );
 }
