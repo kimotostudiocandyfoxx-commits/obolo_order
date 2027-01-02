@@ -13,7 +13,7 @@ export function closedShellThumb(tint = '#ffffff', px = 160): Promise<string | n
     const cs = await loadClosedShell(2200); if (!cs || typeof document === 'undefined') return null;
     try {
       gl ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: 'low-power' }); gl.setPixelRatio(1); gl.setSize(px, px, false); gl.setClearColor(0x000000, 0);
-      const scene = new THREE.Scene(); const m = new THREE.Mesh(cs.geometry, new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide, color: new THREE.Color(tint) })); scene.add(m);
+      const scene = new THREE.Scene(); const m = new THREE.Mesh(cs.geometry, new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide, color: new THREE.Color(tint).lerp(new THREE.Color('#ffffff'), 0.3) })); scene.add(m);
       const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 20); cam.position.set(0, Math.sin(1.2) * 2.45 + 0.15, Math.cos(1.2) * 2.45); cam.lookAt(0, 0.12, 0); /* the best side: from above the lid, hinge up, pearl down */ gl.render(scene, cam); const url = gl.domElement.toDataURL('image/png'); m.material.dispose(); return url;
     } catch { return null; }
   })();
