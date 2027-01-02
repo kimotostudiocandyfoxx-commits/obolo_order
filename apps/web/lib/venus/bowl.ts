@@ -6,15 +6,21 @@ import { ALL_HALLS, HOUSE, type BowlSpec, type Hall } from './config';
  */
 const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 
-/** depth below the rim plane (>= 0) of one bowl at distance d from its centre */
-export function bowlDepthAt(b: BowlSpec, d: number): number {
-  if (d >= b.R) return 0;
-  if (d <= b.pedestalR) return b.depth;
-  const t = (d - b.pedestalR) / (b.R - b.pedestalR);
-  return b.depth * 0.5 * (1 + Math.cos(Math.PI * t));
+/**
+ * The height of a hall's PANCAKE PLATFORM above the cloud plain at (x, z) (>= 0): My Hall = three stacked discs with soft rounded edges (each edge a smoothstep over about 3.2 units) and, on the +z side (the way you arrive), a broad stair ramp of four steps
+ * blended in over +-`steps` radians; the small halls = one disc with a gentle rounded foot. Pure and tested.
+ */
+export function hallLift(h: BowlSpec & { cx: number; cz: number }, x: number, z: number): number {
+  const dx = x - h.cx, dz = z - h.cz, d = Math.hypot(dx, dz); if (d >= h.R) return 0;
+  let layered = 0;
+  if (h.layers) { let prev = 0; for (const [r, hh] of h.layers) { layered += (hh - prev) * smooth((r - d) / 3.2); prev = hh; } } else layered = h.lift * smooth((h.R - d) / (h.R - h.pedestalR));
+  if (!h.steps) return layered;
+  const ang = Math.atan2(dx, dz); const w = smooth(1 - Math.abs(ang) / h.steps * 1.0 + 0.0); if (w <= 0) return layered; // 1 on the +z axis, 0 at the edge of the sector
+  const t = Math.max(0, Math.min(1, (h.R - d) / (h.R - h.pedestalR))); const u = t * 4, f = Math.floor(u); const ramp = h.lift * Math.min(1, (f + smooth(Math.max(0, Math.min(1, (u - f) * 1.7 - 0.35)))) / 4);
+  return layered + (Math.max(layered, ramp) - layered) * w;
 }
-/** the steepest slope of a bowl (rise over run) */
-export const bowlMaxSlope = (b: BowlSpec): number => (b.depth * Math.PI) / (2 * (b.R - b.pedestalR));
+/** the top height of a hall (the flat top) */
+export const hallTop = (h: BowlSpec): number => h.lift;
 
 /** the soft terrace relief outside the bowls (0 .. about 0.9 high), fading to nothing near every rim so the bowls stay clean */
 function terrace(x: number, z: number): number {
@@ -34,11 +40,11 @@ export function lumpAt(x: number, z: number): number {
   return 0.5 * big + 0.16 * small;
 }
 /** the world height of the flat terrace the house mushroom stands on (the bowl's height at its centre) */
-export const HOUSE_PAD_Y = ((): number => { const d = Math.hypot(HOUSE.x, HOUSE.z); return -bowlDepthAt(ALL_HALLS[0], d); })();
+export const HOUSE_PAD_Y = ((): number => hallLift(ALL_HALLS[0], HOUSE.x, HOUSE.z))();
 function bowlGround(x: number, z: number): number {
-  let depth = 0;
-  for (const h of ALL_HALLS) { const d = bowlDepthAt(h, Math.hypot(x - h.cx, z - h.cz)); if (d > depth) depth = d; }
-  return terrace(x, z) - depth;
+  let lift = 0;
+  for (const h of ALL_HALLS) lift = Math.max(lift, hallLift(h, x, z));
+  return terrace(x, z) + lift;
 }
 export function groundHeight(x: number, z: number): number {
   const base = bowlGround(x, z); const d = Math.hypot(x - HOUSE.x, z - HOUSE.z);
@@ -54,11 +60,11 @@ export function hallAt(x: number, z: number, grow = 0): Hall | null {
   for (const h of ALL_HALLS) if (Math.hypot(x - h.cx, z - h.cz) < h.R + grow) return h;
   return null;
 }
-/** a lying spot on the slope: at the angle of `from` (the way the rider came in), at `frac` of the way from the pedestal to the rim */
+/** a lying spot on the platform top: at the angle of `from` (the way the rider came in), at `frac` of the way from the pedestal to the rim */
 export function lieSpotOf(h: Hall, from: { x: number; z: number }, frac: number): { x: number; z: number; bodyYaw: number } {
   const a = Math.atan2(from.x - h.cx, from.z - h.cz); // angle from the centre toward the rider (0 = +z)
   // the 推しホール are DONUTS: the hole is only about 4 wide, so visitors lie on the pedestal inside it, not up the slope (My Hall keeps the wide bowl)
-  const r = h.kind === 'oshi' ? h.pedestalR * (0.3 + 0.7 * frac) : h.pedestalR + (h.R - h.pedestalR) * frac;
+  const r = h.kind === 'oshi' ? 2.2 * (0.3 + 0.7 * frac) : 7.5 + 3.5 * frac; // on the flat top: the donuts' hole / My Hall's lying pad between the booth and the house
   const x = h.cx + Math.sin(a) * r, z = h.cz + Math.cos(a) * r;
   // the body lies along the slope with the HEAD uphill (toward the rim): the head points away from the centre
   return { x, z, bodyYaw: Math.atan2(Math.sin(a), Math.cos(a)) };

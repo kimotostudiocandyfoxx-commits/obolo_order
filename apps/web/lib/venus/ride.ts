@@ -66,7 +66,7 @@ export function standAtDoor(r: Ride): void { r.mode = 'stand'; r.hall = 'my'; r.
 /** tap the slope while lying: lie somewhere else (walk there) */
 export function relocate(r: Ride, x: number, z: number): boolean {
   const h = hallById(r.hall); if (!h || (r.mode !== 'lie' && r.mode !== 'walk' && r.mode !== 'stand')) return false;
-  const d = Math.hypot(x - h.cx, z - h.cz); const f = (d - h.pedestalR) / (h.R - h.pedestalR);
+  const d = Math.hypot(x - h.cx, z - h.cz); const f = (d - h.pedestalR * 0.3) / (h.pedestalR * 0.7);
   const fc = Math.max(LIE.band[0], Math.min(LIE.band[1], f));
   r.spot = lieSpotOf(h, { x, z }, fc); r.path = []; r.mode = 'walk'; r.t = 0; r.toDoor = false; r.wantDoor = false; return true;
 }
