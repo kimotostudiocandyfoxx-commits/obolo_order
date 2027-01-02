@@ -42,7 +42,12 @@ export function oshiPath(h: Hall, x: number, z: number): { x: number; z: number 
   return out;
 }
 const setDoorSpot = (r: Ride): void => { r.spot = { x: HOUSE.doorStand.x, z: HOUSE.doorStand.z, bodyYaw: Math.PI }; r.path = doorPath(r.x, r.z); };
-export function setTarget(r: Ride, x: number, z: number): void { if (r.mode === 'ride') r.target = { x, z }; }
+export function setTarget(r: Ride, x: number, z: number): void {
+  if (r.mode !== 'ride') return;
+  // a target inside a favourite's place: ride to the front of ITS steps (the side facing My Hall), so the rider always dismounts and stands in front of them, never at the flank
+  for (const h of ALL_HALLS) if (h.kind === 'oshi' && Math.hypot(x - h.cx, z - h.cz) < h.R) { const a = Math.atan2(-h.cx, -h.cz); r.target = { x: h.cx + Math.sin(a) * (h.R - 1.5), z: h.cz + Math.cos(a) * (h.R - 1.5) }; return; }
+  r.target = { x, z };
+}
 /** stand up: only while lying (or walking to the spot) */
 export function standUp(r: Ride): boolean {
   if (r.mode !== 'lie' && r.mode !== 'walk' && r.mode !== 'stand') return false;

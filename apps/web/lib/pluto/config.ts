@@ -1,4 +1,5 @@
 import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
+import { oshiRingAt } from '@/lib/planet/oshiRing';
 
 /**
  * PLUTO (冥王星, books): the frozen proposal numbers of design/spec/moon-core/PLUTO-DESIGN-V2.md. World units = the plaza's (the animal is drawn RIDER_H tall here).
@@ -24,14 +25,12 @@ export type GladeSpec = { /** rim radius (the hollow ends here, slope zero) */ R
 export const MY_GLADE: GladeSpec = { R: 8.5, depth: 1.0, floorR: 7 };
 /** an oshi clearing: a small flat snow floor, a very soft dip */
 export const OSHI_GLADE: GladeSpec = { R: 3.6, depth: 0.35, floorR: 3 };
-/** the ring must stay on the visible ground of a Jupiter-strength sphere: at 34 units the ground has dropped about 9 (PLUTO_K), a library is 9 tall */
-export const OSHI_RING_R = 21;
-/** bearing (degrees from -z, clockwise) and radius of the 8 places: the four nearest stand close beside the library (whole in the start view: the sphere drops the far ground below the horizon), the other four round the back of the ring */
-export const OSHI_AT: readonly (readonly [number, number])[] = [[44, 18], [-44, 18], [73, 12.3], [-73, 12.3], [118, 24], [-118, 24], [152, 30], [-152, 30]];
+/** OWNER RULE (2027-01-02): 8 places in ONE even ring (lib/planet/oshiRing.ts), at 2.8 x the library's drawn height (about 18.3) like Jupiter's 25 for a 9 high tree; the sphere's curvature is Jupiter's RELATIVE value (PLUTO_K) so the ring stays readable */
+export const OSHI_RING_R = 52;
 export type Site = GladeSpec & { id: string; kind: 'my' | 'oshi'; genre: PlutoGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_GLADE };
 /** 8 places on the ring at OSHI_DEG (none due south on the start lane) */
-export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const a = (OSHI_AT[i][0] * Math.PI) / 180, R = OSHI_AT[i][1]; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * R, cz: -Math.cos(a) * R, ...OSHI_GLADE }; });
+export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const p = oshiRingAt(i, OSHI_RING_R); return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: p.x, cz: p.z, ...OSHI_GLADE }; });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 

@@ -7,6 +7,12 @@ on:
   # a dispatched run is the "tip check" (scripts/tipcheck.sh): it runs on the branch head it is given and is never cancelled by a newer push (this workflow has no concurrency group at all)
   workflow_dispatch:
 
+# Push runs on a branch: one runs to the end, only the newest waits (older waiting ones are replaced), so a burst of pushes never fills the runners
+# (2027-01-02: 27 runs for old tips blocked the paid-art workflows). A pull request cancels its own older run; a dispatched run has its own group.
+concurrency:
+  group: ci-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
