@@ -9,7 +9,7 @@ while(st.length){const i=st.pop(); if(bg[i]||Math.min(d[i*3],d[i*3+1],d[i*3+2])<
 // distance from background (BFS, 4-neigh, cap 12)
 const D=new Int16Array(N).fill(99); let q=[]; for(let i=0;i<N;i++) if(bg[i]){D[i]=0;q.push(i);} for(let k=0;k<12;k++){const nq=[];for(const i of q){const x=i%W,y=(i/W)|0;for(const j of [x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1]){if(j>=0&&D[j]===99){D[j]=k+1;nq.push(j)}}}q=nq;}
 let nose=0;
-if(view==='side'){ // the small black nose at the muzzle tip: dark blob (near-black, not brown outline) in the muzzle window -> local cream
+if(view==='side'&&process.env.NOSE==='1'){ // the small black nose at the muzzle tip: dark blob (near-black, not brown outline) in the muzzle window -> local cream
   const test=i=>{const r=d[i*3],g=d[i*3+1],b=d[i*3+2];return r+g+b<420&&Math.abs(r-b)<30};
   const seen=new Uint8Array(N); let best=null; for(let y=385;y<430;y++)for(let x=232;x<285;x++){const i=y*W+x; if(seen[i]||!test(i))continue; const s=[i];seen[i]=1;const pts=[];while(s.length){const p=s.pop();pts.push(p);const px=p%W,py=(p/W)|0;for(const j of [px>0?p-1:-1,px<W-1?p+1:-1,py>0?p-W:-1,py<H-1?p+W:-1])if(j>=0&&!seen[j]&&test(j)){seen[j]=1;s.push(j)}} if(!best||pts.length>best.length)best=pts;}
   if(best&&best.length>40){ // grow by 3 px, fill with the cream sampled a little inside
