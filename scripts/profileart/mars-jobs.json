@@ -1,8 +1,8 @@
 {
  "approved": true,
- "totalCapYen": 120,
- "perRunCapYen": 40,
- "note": "MARS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-mars.json. Design: design/spec/moon-core/MARS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
+ "totalCapYen": 950,
+ "perRunCapYen": 150,
+ "note": "MARS art. Rounds 1-2 = concepts. Round 3 (2027-01-02) = the owner's pick: the striped tent cinema (mars-refs/owner-tent.jpg). The style ref for the world is ALWAYS the owner's tent, never neptune-refs/styleStorybook (it pulls to mushroom houses). WAVE 2 jobs use @marsG1 as a ref (hold): dispatch them only after marsG1 is committed. totalCapYen is still 120 (59.8 spent): wave 1 (51.6) fits, everything after needs the coordinator to raise it (proposedTotalCapYen). Prompts must stay under 3000 characters (the script cuts there). Ledger = spent-mars*.json. Design: design/spec/moon-core/MARS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
  "runs": [
   [
    "marsW1",
@@ -12,6 +12,55 @@
   [
    "marsW2",
    "marsB2"
+  ],
+  [
+   "marsV2"
+  ],
+  [
+   "marsG1",
+   "marsZ1",
+   "marsS1",
+   "marsN1",
+   "marsI1",
+   "marsI2"
+  ],
+  [
+   "marsG2",
+   "marsI3",
+   "marsZ2",
+   "marsZ3",
+   "marsZ4",
+   "marsZ5",
+   "marsP1",
+   "marsP2",
+   "marsP3",
+   "marsP4",
+   "marsK1",
+   "marsP5",
+   "marsP6"
+  ],
+  [
+   "marsT1",
+   "marsT2",
+   "marsT3",
+   "marsT4",
+   "marsT5",
+   "marsT6",
+   "marsT7",
+   "marsT8",
+   "marsT9"
+  ],
+  [
+   "marsV3",
+   "marsV4"
+  ],
+  [
+   "marsT10",
+   "marsT11"
+  ],
+  [
+   "marsT12",
+   "marsT13"
   ]
  ],
  "jobs": [
@@ -98,6 +147,544 @@
    ],
    "estYen": 8.6,
    "note": "R2: My building, town + countryside mix."
+  },
+  {
+   "id": "marsV2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the first reference picture: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte warm sakura-pink dusk light, soft rounded forms, thin warm plum-brown lines (NO black outlines). Draw one clean sheet showing SIX separate designs in a neat grid of 3 columns by 2 rows, each on its own small soft rose-sand base, no labels, same scale, three-quarter front view: six clearly DIFFERENT variations of the POPCORN BATI, the vehicle of a cosy tent-cinema planet. The first reference picture is the chosen direction: a round glossy rose-pink jelly Bati with a curled tuft on its head, gold-rimmed round dark sunglasses low over the eyes, rosy cheeks, a tiny cat-mouth smile, and popcorn. Keep that Bati face and sunglasses IDENTICAL in every design, and a small white fox with a cream scarf and orange-tipped tails sits in a secure seat riding it. Vary everything else: (1) the jelly body sits inside a big round pink-and-cream striped popcorn bucket like a boat, popcorn heaped behind the fox as a soft seat, hovering; (2) the jelly body with popcorn tufts as a fluffy mane and tail, two small popcorn-shaped wings, no bucket; (3) a little popcorn CART: toy wheels with gold hubs, a striped scalloped awning like a cinema tent over the fox; (4) the moth version refined: smaller softer cream-and-pink wings, short fluffy antennae, a low striped bucket at the back; (5) a cloud of plump popcorn that the jelly Bati floats on, popcorn puffs trailing behind; (6) a toy popcorn train-car: a striped scalloped tub on four pink wooden wheels, a tiny flag and a small film reel at the side. Popcorn is soft, plump, cream and butter yellow. The sakura desert is only faintly hinted behind each. No second face on any part. NO glow, NO bloom, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, NO people, never a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiPopcorn.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2 Bati: 6 popcorn variations (owner 2027-01-02)."
+  },
+  {
+   "id": "marsG1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE full landscape painting, edge to edge: MY MARS, a lively open-air cinema festival on a small round planet. In the centre stands MY THEATRE, exactly the tent of the first reference: big pink-and-cream striped tent, scalloped edge, brass pole with a pink flag, tied-back pink curtains, open side with a screen, colourful floor cushions and film reels, and the arched wooden door in a cream plaster arch with pale steps. Around it stands a ring of EIGHT much smaller oshi theatres, four designs each used twice: (A) a tall slim round pavilion with a steep pointed striped roof; (B) a covered wagon cinema with a striped barrel canopy on big wooden wheels; (C) a wide low awning stall, one slanted striped awning on wooden posts; (D) a pointed triangular tipi tent with its front flaps tied open; each has one open side with a softly lit screen, its stripes cream plus one pastel (pink, peach, apricot, butter, sage, sky blue, lavender, mauve). Seen from a raised three-quarter view, a little above the tent tops, so all eight small theatres of the ring are visible round My Theatre (three behind it, one each side, three nearer in front, none hidden). My Theatre is at least twice as tall as the others and has its open side and its door facing us. The ground is clearly the top of a SPHERE: the horizon is one strong smooth curve, highest in the middle and falling away to both sides, far theatres lean gently outward with it, and rosy mesas rise from behind the curved edge. Cheerful and full, never lonely: lantern strings swing from tent to tent on wooden posts, popcorn carts, blossoming cherry trees and shrubs, rosy round rocks, cushions and rugs on the sand, pale curved paths from the centre to every small theatre, drifting petals, a few film reels floating in the air. Sky: peach at the horizon to blush to soft lavender, fluffy clouds, a few tiny flat pale stars. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. GOAL painting of the whole world (landscape). The scene is judged against this."
+  },
+  {
+   "id": "marsG2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE full tall PORTRAIT painting, edge to edge, the same world as the second reference picture, seen on a phone at the start of the visit: MY MARS, a lively open-air cinema festival on a small round planet. In the centre stands MY THEATRE, exactly the tent of the first reference: big pink-and-cream striped tent, scalloped edge, brass pole with a pink flag, tied-back pink curtains, open side with a screen, colourful floor cushions and film reels, and the arched wooden door in a cream plaster arch with pale steps. Around it stands a ring of EIGHT much smaller oshi theatres, four designs each used twice: (A) a tall slim round pavilion with a steep pointed striped roof; (B) a covered wagon cinema with a striped barrel canopy on big wooden wheels; (C) a wide low awning stall, one slanted striped awning on wooden posts; (D) a pointed triangular tipi tent with its front flaps tied open; each has one open side with a softly lit screen, its stripes cream plus one pastel (pink, peach, apricot, butter, sage, sky blue, lavender, mauve). Camera low, just above head height, on the path that leads to My Theatre. My Theatre stands in the middle, about 60 percent of the picture width, open side and door facing us; two small theatres nearer at the left and right edges, three more behind it, smaller, on the curved ground. The ground is clearly the top of a SPHERE: a strong curved horizon at about the middle height, mesas rising from behind it. The bottom quarter is empty pale path with a few petals (kept free for the player). Cheerful and full, never lonely: lantern strings swing from tent to tent on wooden posts, popcorn carts, blossoming cherry trees and shrubs, rosy round rocks, cushions and rugs on the sand, pale curved paths from the centre to every small theatre, drifting petals, a few film reels floating in the air. The upper third is open sky: peach to blush to soft lavender, fluffy clouds, few tiny flat stars. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2 (needs marsG1 committed). GOAL painting, iPhone portrait, start camera.",
+   "hold": true
+  },
+  {
+   "id": "marsZ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: MY THEATRE, the tent of the reference picture, kept faithful: wide round tent with a steep pink-and-cream striped roof, plump scalloped edge all round, brass pole and ball on top with one thick pink flag; pink side curtains tied back with cream bands; on the left of the front a big open side with a shallow room: pale screen on its back wall, round cushions in pink, apricot and lilac, two film reels, wooden deck with two wooden steps; on the right of the front the arched wooden door with brass knob in a thick cream plaster arch, three pale steps, one brass lantern beside it; one single small oval window at the far left only. Side and back: plain striped pink-and-cream tent walls, no windows, no openings. Leave OUT the lantern strings, the rope posts, the shrubs, the rocks, the sand and the sky. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. My Theatre 4-view for Tripo marsT1 (split prefix theatre)."
+  },
+  {
+   "id": "marsZ2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: small cinema A, a TALL SLIM ROUND PAVILION: a narrow round tent, steep pointed striped roof almost as tall as its walls, scalloped edge, brass ball on top, front curtains tied open showing a tall pale screen inside, one round cushion on a low round wooden platform with one step. It belongs to the same family as the tent of the first reference, much smaller and simpler, with a silhouette clearly different from it. All coloured cloth is sakura pink with cream stripes; everything else only cream, honey wood and brass. No door, no windows. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Oshi theatre A 4-view for Tripo marsT2 (split prefix oshi-a); used twice, pink cloth hue-tinted per genre in code.",
+   "hold": true
+  },
+  {
+   "id": "marsZ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: small cinema B, a COVERED WAGON cinema: a wooden cart bed on four big chunky wooden wheels, a striped barrel-shaped canopy over it with scalloped ends, one LONG side rolled up open showing a wide pale screen and two cushions, a small wooden step. The long open side is the FRONT view. It belongs to the same family as the tent of the first reference, much smaller and simpler, with a silhouette clearly different from it. All coloured cloth is sakura pink with cream stripes; everything else only cream, honey wood and brass. No door, no windows. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Oshi theatre B 4-view for Tripo marsT3 (split prefix oshi-b); used twice, pink cloth hue-tinted per genre in code.",
+   "hold": true
+  },
+  {
+   "id": "marsZ4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: small cinema C, a WIDE LOW AWNING STALL: one big slanted striped awning with a deep scalloped edge, higher in front and lower at the back, on four thick wooden posts, a wide pale screen in a wooden frame under it, a wooden deck with a row of three round cushions, cream cloth back wall, a film reel leaning at one side. It belongs to the same family as the tent of the first reference, much smaller and simpler, with a silhouette clearly different from it. All coloured cloth is sakura pink with cream stripes; everything else only cream, honey wood and brass. No door, no windows. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Oshi theatre C 4-view for Tripo marsT4 (split prefix oshi-c); used twice, pink cloth hue-tinted per genre in code.",
+   "hold": true
+  },
+  {
+   "id": "marsZ5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: small cinema D, a TIPI TENT: a pointed triangular cone of striped cloth with three thick wooden pole tips crossing at the top, two front flaps folded open wide and tied, showing a small pale screen, a round rug and two plump cushions inside, a scalloped hem at the bottom edge. It belongs to the same family as the tent of the first reference, much smaller and simpler, with a silhouette clearly different from it. All coloured cloth is sakura pink with cream stripes; everything else only cream, honey wood and brass. No door, no windows. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Oshi theatre D 4-view for Tripo marsT5 (split prefix oshi-d); used twice, pink cloth hue-tinted per genre in code.",
+   "hold": true
+  },
+  {
+   "id": "marsP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: a cute POPCORN CART like the one in the second reference: a chunky box cart in sakura pink with cream panels and honey-wood trim, a big heap of plump cream popcorn on top, a small pink-and-cream striped scalloped canopy on two thick posts, two big and two small solid wooden wheels, one push handle. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "scripts/profileart/mars-refs/popcorn-cart.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Popcorn cart 4-view for marsT6 (prefix cart).",
+   "hold": true
+  },
+  {
+   "id": "marsP2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE small BLOSSOMING CHERRY TREE: a short thick curved honey-plum trunk with two or three stout branches and a big soft crown made of five or six plump rounded clouds of pale pink blossom, painted five-petal flowers on the surface, solid closed volumes without gaps, no loose twigs, no falling petals. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Blossom tree 4-view for marsT7 (prefix tree); the front view is also the far billboard.",
+   "hold": true
+  },
+  {
+   "id": "marsP3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE rosy desert MESA ROCK: a chunky flat-topped butte with softly rounded edges, gentle horizontal bands of rose, peach and mauve, soft vertical grooves, a lower shoulder on one side, a few round boulders at the foot. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Mesa 4-view for marsT8 (prefix mesa).",
+   "hold": true
+  },
+  {
+   "id": "marsP4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE LANTERN POST: a thick rounded honey-wood post on a small round foot of rosy stones, brass ball on top, one short curved wooden arm holding one plump brass lantern with warm pale-yellow panes, a small pink ribbon bow tied to the post. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Lantern post 4-view for marsT9 (prefix post); the lantern strings hang between these.",
+   "hold": true
+  },
+  {
+   "id": "marsP5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE old-fashioned FILM PROJECTOR on a sturdy wooden tripod table: plump rounded pink body, two big brass film reels on top, a short brass lens at the front, one small crank. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2, OPTIONAL. Projector 4-view for marsT10 (prefix projector), hero prop of the interior.",
+   "hold": true
+  },
+  {
+   "id": "marsP6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE round plump tufted FLOOR CUSHION (a fat pouf with a button in the middle and soft folds), sakura pink cloth with a cream piping. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2, OPTIONAL. Cushion 4-view for marsT11 (prefix pouf), instanced and tinted inside and outside.",
+   "hold": true
+  },
+  {
+   "id": "marsS1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE wide SKY PANORAMA, edge to edge, that repeats seamlessly (the right edge continues into the left edge): the lowest quarter is a hazy far row of soft rosy and lavender mesas and low dunes fading into peach mist, spread evenly, none cut at the edges; above it peach, then blush pink, then soft lavender at the top; layered fluffy painted clouds in cream and pink, a few tiny flat pale stars near the top. Even brightness from left to right, no sun. No tents, no trees, no foreground. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. Sky panorama (x-repeat), far mesas included."
+  },
+  {
+   "id": "marsN1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE square seamless TILEABLE texture (left continues into right, top into bottom, no visible seam): soft rosy-pink desert SAND seen straight from above, gentle wide wind ripples, a few small scattered pink petals and tiny rounded pebbles, subtle brush strokes, even light everywhere, low contrast, no big features, no shadows, no objects, no horizon. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. Sand ground tile."
+  },
+  {
+   "id": "marsI1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE full landscape painting, edge to edge, of the INSIDE of the tent cinema of the reference, MY THEATRE, seen from its door: a round cosy room under the pink-and-cream striped tent roof, folds running up to the brass pole in the centre; on the far wall one BIG cream screen in a wooden frame between tied-back pink curtains, showing a simple pastel picture of a tree; in front a wooden floor with a round pink rug and a loose half circle of plump cushions in pink, apricot, lilac and butter; a film projector with brass reels on a small table; along the curved wall wooden shelves with many round film reels and small framed still pictures with plain pastel pictures (the past films); lantern string round the roof edge, a flower crate, the arched wooden door at one side. Warm, welcoming, uncluttered floor in the middle. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. Interior goal painting (past films on the shelf wall + big screen)."
+  },
+  {
+   "id": "marsI2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE square seamless TILEABLE texture (left continues into right) of the inner TENT WALL: hanging heavy cloth in wide vertical stripes of sakura pink and cream with soft vertical folds, exactly four pink and four cream stripes of equal width, painted cloth grain, even light from top to bottom, flat straight-on view, no objects, no edges, no rod. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 1. Interior (and roof inside) striped cloth, x-repeat."
+  },
+  {
+   "id": "marsI3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE square seamless TILEABLE texture (left continues into right, top into bottom): warm honey-brown WOODEN PLANK FLOOR seen straight from above, wide soft planks with rounded edges, gentle grain, even light, low contrast, no objects, no shadows. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Plank floor tile (interior, decks).",
+   "hold": true
+  },
+  {
+   "id": "marsK1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, palette and softness of the first reference picture (a striped tent cinema in a sakura desert): hand-painted gouache and watercolour with paper grain, calm matte dusk light, plump rounded forms, thin warm plum-brown pencil lines. Palette: sakura pink, blush, cream, peach, rosy sand, pale lavender, honey-brown wood, aged brass, small warm-yellow lamps. Draw ONE SPRITE SHEET of NINE separate small props in a 3 by 3 grid, each seen from the front at a slightly raised angle, each complete, far apart from its neighbours with wide empty space, on one perfectly flat pale mint background (#cfe9de) with no shadow and no ground; mint never appears on the props. Row 1: a wide low pink blossom shrub; a tall round pink blossom shrub; a small pale-pink blossom shrub with some dark sage leaves. Row 2: a cluster of three rosy round rocks; one big rosy rock with a small blossom shrub beside it; a wooden crate full of pink flowers. Row 3: one brass film reel; a rolled picnic rug with two plump cushions; one tuft of dry rosy grass with small flowers. NO mushrooms, no mushroom caps, no spotted roofs, no toadstools. NO black outlines, no glow, no bloom, no light rays, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no moon, no crescent, no craters, no navy or black sky, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/owner-tent-clean.jpg",
+    "@marsG1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "WAVE 2. Small dressing sprites (shrubs, rocks, crate, reel): keyed off mint, used as cards.",
+   "hold": true
+  },
+  {
+   "id": "marsV3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, colours and softness of the first reference picture (the owner's chosen popcorn-cart Bati): soft hand-painted gouache and watercolour, plump rounded forms, thin warm plum-brown pencil lines, calm matte light. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: the POPCORN-CART BATI of the first reference WITHOUT its awning: in front a big round rose-pink jelly Bati with the small curled tuft on its head, rosy cheeks, tiny feet, a tiny w-shaped cat mouth and two BIG OPEN round dark eyes with white highlights, wide apart and fully visible (second reference = the Bati's eyes and mouth); directly behind it, joined to its back, a pink-and-cream vertically striped popcorn tub with a scalloped rim, filled with plump cream popcorn. In the middle of the popcorn is an EMPTY round SEAT HOLLOW with a flat bottom, as wide as half the tub, its rim of popcorn low in front so that a small rider can look over the Bati's head; the hollow is clearly visible in the TOP view. Under it a honey-wood frame with two axles and FOUR chunky solid pink wooden wheels with gold hubs, each wheel a thick disc standing clear of the body with a visible gap, joined only by the axle. No posts, no roof, no curtains. The only face is on the Bati's front.  NO fox, no rider, no animal on it, NO sunglasses or glasses, NO black outlines, no glow, no bloom, no neon, no emoji, no text, letters, numbers, logos or watermark, no people, no mushrooms, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "BATI. Popcorn-cart Bati body 4-view for marsT12 (split prefix bati). No awning (separate part), no fox, no glasses (GLASSES_TUNE in code); wheels stand clear so they can be cut off the mesh and turned."
+  },
+  {
+   "id": "marsV4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, colours and softness of the first reference picture (the owner's chosen popcorn-cart Bati): soft hand-painted gouache and watercolour, plump rounded forms, thin warm plum-brown pencil lines, calm matte light. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. Same scale in all four, straight-on orthographic views, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale blue-grey (#cfdbe6), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONLY THE AWNING of the cart in the first reference, as a separate part, no Bati, no tub, no wheels: a striped pink-and-cream four-sided canopy roof with a deep plump scalloped edge, on FOUR straight thick honey-wood posts with gold ball tops at the corners. TALL: the free height under the scallops is twice the depth of the roof, so a seated animal with long upright ears or antlers fits below. Pink curtains ONLY as slim bundles tied tightly round the two rear posts with a pink bow; the front and the back are completely OPEN with nothing hanging in between, one can see straight through from back to front. The posts end flat at the bottom, no floor, no base.  NO fox, no rider, no animal on it, NO sunglasses or glasses, NO black outlines, no glow, no bloom, no neon, no emoji, no text, letters, numbers, logos or watermark, no people, no mushrooms, not a photograph.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "BATI. Awning part 4-view for marsT13 (split prefix awning): raised, faded or hidden by the riding camera."
+  },
+  {
+   "id": "marsT1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 6000,
+   "images": [
+    "scripts/profileart/mars-refs/views/theatre-front.jpg",
+    "scripts/profileart/mars-refs/views/theatre-side.jpg",
+    "scripts/profileart/mars-refs/views/theatre-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: My Theatre (marsZ1). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/oshi-a-front.jpg",
+    "scripts/profileart/mars-refs/views/oshi-a-side.jpg",
+    "scripts/profileart/mars-refs/views/oshi-a-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: oshi A pavilion (marsZ2). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/oshi-b-front.jpg",
+    "scripts/profileart/mars-refs/views/oshi-b-side.jpg",
+    "scripts/profileart/mars-refs/views/oshi-b-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: oshi B wagon (marsZ3). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/oshi-c-front.jpg",
+    "scripts/profileart/mars-refs/views/oshi-c-side.jpg",
+    "scripts/profileart/mars-refs/views/oshi-c-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: oshi C awning stall (marsZ4). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/oshi-d-front.jpg",
+    "scripts/profileart/mars-refs/views/oshi-d-side.jpg",
+    "scripts/profileart/mars-refs/views/oshi-d-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: oshi D tipi (marsZ5). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/cart-front.jpg",
+    "scripts/profileart/mars-refs/views/cart-side.jpg",
+    "scripts/profileart/mars-refs/views/cart-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: popcorn cart (marsP1). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT7",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/tree-front.jpg",
+    "scripts/profileart/mars-refs/views/tree-side.jpg",
+    "scripts/profileart/mars-refs/views/tree-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: blossom tree (marsP2). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT8",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 2000,
+   "images": [
+    "scripts/profileart/mars-refs/views/mesa-front.jpg",
+    "scripts/profileart/mars-refs/views/mesa-side.jpg",
+    "scripts/profileart/mars-refs/views/mesa-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: mesa (marsP3). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT9",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 2000,
+   "images": [
+    "scripts/profileart/mars-refs/views/post-front.jpg",
+    "scripts/profileart/mars-refs/views/post-side.jpg",
+    "scripts/profileart/mars-refs/views/post-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: lantern post (marsP4). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT10",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/projector-front.jpg",
+    "scripts/profileart/mars-refs/views/projector-side.jpg",
+    "scripts/profileart/mars-refs/views/projector-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: OPTIONAL interior projector (marsP5). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT11",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 1500,
+   "images": [
+    "scripts/profileart/mars-refs/views/pouf-front.jpg",
+    "scripts/profileart/mars-refs/views/pouf-side.jpg",
+    "scripts/profileart/mars-refs/views/pouf-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: OPTIONAL cushion (marsP6). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT12",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 6000,
+   "images": [
+    "scripts/profileart/mars-refs/views/bati-front.jpg",
+    "scripts/profileart/mars-refs/views/bati-side.jpg",
+    "scripts/profileart/mars-refs/views/bati-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: popcorn-cart Bati body (marsV3); wheels are cut off and turned in code. Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsT13",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 2500,
+   "images": [
+    "scripts/profileart/mars-refs/views/awning-front.jpg",
+    "scripts/profileart/mars-refs/views/awning-side.jpg",
+    "scripts/profileart/mars-refs/views/awning-back.jpg"
+   ],
+   "note": "HOLD until the views are split and committed: Bati awning part (marsV4). Decimated in the repo afterwards for instancing."
   }
- ]
+ ],
+ "proposedTotalCapYen": 950
 }

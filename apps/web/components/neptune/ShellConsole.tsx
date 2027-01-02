@@ -5,12 +5,15 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createShell, SHELL, type KeyPos } from './shell';
+import { createShellGlb } from './shellGlb';
 import { emptyInput, KEY_OF_CODE, OPEN_SEC, press, shellTurn, stepOpen, type KeyId, type ShellInput } from '@/lib/neptune/shellInput';
 import type { NeptuneGame } from '@/lib/neptune/types';
 import { genreOf } from '@/lib/neptune/config';
 
 export type ShellApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; press(k: KeyId, down: boolean): void; close(): void };
 type Rect = { x: number; y: number; w: number; h: number };
+/** the Tripo clam is seen from the front, this many degrees above the table (the screen stays nearly face-on, the keys are seen at a slant) */
+const FRONT_ELEV = 30;
 const T = { close: 'とじる', keep: 'ブルーナ' };
 
 export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
@@ -23,23 +26,33 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
     const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#f4fdff', '#9fb4dc', 1.1)); const sun = new THREE.DirectionalLight('#fffbe8', 1.1); sun.position.set(-2, 6, 3); scene.add(sun);
-    const shell = createShell(); scene.add(shell.root); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); cam.position.set(0, 20, 0); cam.up.set(0, 0, -1);
+    let cleanup: () => void = () => undefined;
+    const boot = async () => {
+    const shell = (await createShellGlb()) ?? createShell(); if (disposed) { shell.dispose(); return; } scene.add(shell.root); const front = shell.view === 'front';
+    const cam: THREE.PerspectiveCamera | THREE.OrthographicCamera = front ? new THREE.PerspectiveCamera(30, 1, 0.1, 100) : new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); if (!front) { cam.position.set(0, 20, 0); cam.up.set(0, 0, -1); }
     const S = { t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
     const fit = () => {
       const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); const turn = shellTurn(w, h); S.turn = turn;
+      if (front && shell.bounds) { // the Tripo clam: seen from the front and a little above (perspective); the distance is the smallest that keeps every corner of the open shell inside the view
+        const pc = cam as THREE.PerspectiveCamera; pc.aspect = w / h; pc.updateProjectionMatrix(); const b = shell.bounds, tgt = new THREE.Vector3(0, 0.05 * b.max.y, 0), el0 = THREE.MathUtils.degToRad(FRONT_ELEV); const cs: THREE.Vector3[] = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) cs.push(new THREE.Vector3(x, y, z));
+        for (let d = 4; d < 60; d += 0.25) { pc.position.set(tgt.x, tgt.y + Math.sin(el0) * d, tgt.z + Math.cos(el0) * d); pc.lookAt(tgt); pc.updateMatrixWorld(true); if (cs.every((c) => { const q = c.clone().project(pc); return Math.abs(q.x) < 0.93 && Math.abs(q.y) < 0.8; })) break; }
+        // centre the picture vertically (the open shell sits low in the frame from this angle): shift the image window by the middle of the projected corners
+        pc.clearViewOffset(); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); const ys = cs.map((c) => c.clone().project(pc).y); const mid = (Math.min(...ys) + Math.max(...ys)) / 2; pc.setViewOffset(w, h, 0, (-mid * h) / 2, w, h); pc.updateProjectionMatrix();
+        S.turn = 0; shell.root.rotation.y = 0; return { w, h };
+      }
       shell.root.rotation.y = turn ? Math.PI / 2 : 0; shell.root.position.set(0, 0, 0); shell.root.updateMatrixWorld(true);
       const needW = turn ? SHELL.D * 2 + 0.6 : SHELL.W + 0.5, needH = turn ? SHELL.W + 0.5 : SHELL.D * 2 + 0.6; const aspect = w / h; const halfH = Math.max(needH / 2, needW / 2 / aspect), halfW = halfH * aspect;
       // centre on the open shell: base + lid span z in [-1.5 D, +0.5 D] (centre z = -D/2); turned a quarter about y (x' = z, z' = -x) the lid lands at -x: screen left, keys right
       const ctr = turn ? new THREE.Vector3(-SHELL.D / 2, 0, 0) : new THREE.Vector3(0, 0, -SHELL.D / 2);
-      cam.left = -halfW; cam.right = halfW; cam.top = halfH; cam.bottom = -halfH; cam.position.set(ctr.x, 20, ctr.z); cam.lookAt(ctr.x, 0, ctr.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); S.laid = 0;
+      const oc = cam as THREE.OrthographicCamera; oc.left = -halfW; oc.right = halfW; oc.top = halfH; oc.bottom = -halfH; oc.position.set(ctr.x, 20, ctr.z); oc.lookAt(ctr.x, 0, ctr.z); oc.updateProjectionMatrix(); oc.updateMatrixWorld(true); S.laid = 0;
       return { w, h };
     };
     const toPx = (v: THREE.Vector3, w: number, h: number) => { const q = v.clone().project(cam); return { x: (q.x * 0.5 + 0.5) * w, y: (-q.y * 0.5 + 0.5) * h }; };
     let size = fit(); const ro = new ResizeObserver(() => { size = fit(); S.laid = 0; }); ro.observe(el);
     const layoutNow = () => {
       const c = shell.screenCorners().map((v) => toPx(v, size.w, size.h)); const x0 = Math.min(...c.map((q) => q.x)), x1 = Math.max(...c.map((q) => q.x)), y0 = Math.min(...c.map((q) => q.y)), y1 = Math.max(...c.map((q) => q.y));
-      const unit = Math.abs(toPx(new THREE.Vector3(1, 0, 0), size.w, size.h).x - toPx(new THREE.Vector3(0, 0, 0), size.w, size.h).x);
-      const keys = shell.keys().map((k: KeyPos) => { const q = toPx(k.p, size.w, size.h); return { id: k.id, x: q.x, y: q.y, s: Math.max(46, k.r * unit * 2.2) }; });
+      const rpx = (k: KeyPos) => { const a = toPx(k.p, size.w, size.h), b = toPx(k.p.clone().add(new THREE.Vector3(k.r, 0, 0)), size.w, size.h); return Math.hypot(a.x - b.x, a.y - b.y); };
+      const keys = shell.keys().map((k: KeyPos) => { const q = toPx(k.p, size.w, size.h); return { id: k.id, x: q.x, y: q.y, s: Math.max(40, rpx(k) * 1.8) }; });
       setLayout({ screen: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, keys, turn: S.turn });
     };
     const rnd = () => { S.seed = (S.seed * 16807) % 2147483647; return S.seed / 2147483647; };
@@ -70,20 +83,24 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const kd = (e: KeyboardEvent) => onKey(e, true), ku = (e: KeyboardEvent) => onKey(e, false); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const w = window as unknown as { __neptuneShell?: ShellApi };
     w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ t: S.t, opening: S.opening, turn: S.turn, score: S.score, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), close: () => closeRef.current() };
-    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); shell.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneShell; };
+    cleanup = () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); shell.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneShell; };
+    };
+    void boot();
+    return () => { disposed = true; cleanup(); renderer.dispose(); renderer.domElement.remove(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  const dbg = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('shelldbg') === '1'; // QA: outlines of the game canvas and the touch areas
   const g = genreOf(p.game.genre);
   const hold = (id: string, down: boolean) => { const k = id.startsWith('pad') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
   return (
     <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(120,170,205,0.88)', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
       {layout && phase !== 'closing' && layout.screen.w > 0 && (
-        <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: 14, opacity: phase === 'open' ? 1 : 0, transition: 'opacity .25s' }}
+        <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: 14, opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', outline: dbg ? '2px solid #ff3ea5' : 'none' }}
           onPointerDown={() => press(inputRef.current, 'a', true)} onPointerUp={() => press(inputRef.current, 'a', false)} />
       )}
       {layout && phase === 'open' && layout.keys.map((k) => (
         <button key={k.id} data-ui data-testid={`key-${k.id}`} aria-label={k.id} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(k.id, true); }} onPointerUp={() => hold(k.id, false)} onPointerCancel={() => hold(k.id, false)}
-          style={{ position: 'absolute', left: k.x - k.s / 2, top: k.y - k.s / 2, width: k.s, height: k.s, borderRadius: '50%', border: 'none', background: 'transparent', touchAction: 'none' }} />
+          style={{ position: 'absolute', left: k.x - k.s / 2, top: k.y - k.s / 2, width: k.s, height: k.s, borderRadius: '50%', border: 'none', background: dbg ? 'rgba(255,62,165,0.25)' : 'transparent', touchAction: 'none' }} />
       ))}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(10px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>
         <div style={{ background: 'rgba(244,252,253,0.92)', color: '#3f6f86', borderRadius: 999, padding: '4px 14px', fontWeight: 700, fontSize: 14 }}>{p.game.title}・{g?.word}</div>
