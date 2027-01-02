@@ -4,9 +4,9 @@ import { createRequire } from 'node:module'; import fs from 'node:fs';
 const sharp = createRequire(process.env.SHARP_FROM ?? '/tmp/claude-0/m3d-tools/')('sharp');
 const [animal, file, mfile, mdir, outDir] = process.argv.slice(2); fs.mkdirSync(outDir, { recursive: true });
 const G = JSON.parse(fs.readFileSync(new URL('../../../apps/web/lib/animal3d/v3/glasses.json', import.meta.url)));
-const M = JSON.parse(fs.readFileSync(mfile)); const K = JSON.parse(fs.readFileSync(`${mdir}/${animal}.marks.json`)); const { HW, eyeY, cx, lens } = M.px; const R = lens.map((l) => l.r);
+const M = JSON.parse(fs.readFileSync(mfile)); const K = JSON.parse(fs.readFileSync(`${mdir}/${animal}.marks.json`)); const { HW, eyeY, cx, lens } = M.px; const R = lens.map((l) => l.r + (G.lens.grow ?? 0) * HW);
 const { data, info } = await sharp(file).flatten({ background: '#fff' }).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const W = info.width, H = info.height;
-const rimW = G.rimWidth * HW, rimOut = lens[0].r + rimW;
+const rimW = G.rimWidth * HW, rimOut = lens[0].r + (G.lens.grow ?? 0) * HW + rimW;
 // ---- 1. mask of everything that is a part (glasses, marks) ----
 const mask = new Uint8Array(W * H); const mark = (x, y) => { if (x >= 0 && y >= 0 && x < W && y < H) mask[y * W + x] = 1; };
 for (const l of lens) for (let y = Math.floor(l.cy - rimOut - 4); y <= l.cy + rimOut + 4; y++) for (let x = Math.floor(l.cx - rimOut - 4); x <= l.cx + rimOut + 4; x++) if (Math.hypot(x - l.cx, y - l.cy) < rimOut + 3) mark(x, y);

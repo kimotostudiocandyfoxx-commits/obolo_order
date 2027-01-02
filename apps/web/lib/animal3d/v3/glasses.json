@@ -1,34 +1,34 @@
 {
   "_doc": "Shared sunglasses design (same model on every animal), head-width units, sampled from the original art: rose-brown gold band with a light upper edge, warm charcoal lens with a soft cloud of light at the upper left, thick arched bridge, short thick temple stubs with a step and a round end cap. Used by the 3D model (faceV3.ts) and by the 2D proof renderer (scripts/profileart/v3/face2d.mjs).",
-  "rimWidth": 0.0142,
-  "outlineW": 0.0021,
+  "rimWidth": 0.0115,
+  "outlineW": 0.0013,
   "ring": {
     "top": [
-      240,
-      205,
-      170
+      252,
+      228,
+      192
     ],
     "mid": [
-      226,
-      184,
-      148
+      234,
+      192,
+      140
     ],
     "bot": [
-      176,
-      124,
-      90
+      190,
+      134,
+      92
     ],
     "edge": [
-      120,
-      74,
-      50
+      150,
+      100,
+      70
     ]
   },
   "lens": {
     "base": [
-      48,
-      42,
-      32
+      46,
+      40,
+      31
     ],
     "edge": [
       30,
@@ -36,16 +36,17 @@
       20
     ],
     "cloud": [
-      96,
-      84,
-      68
+      78,
+      68,
+      56
     ],
     "cloudAt": [
-      -0.32,
-      -0.34
+      -0.34,
+      -0.36
     ],
-    "cloudR": 0.78,
-    "cloudA": 0.75
+    "cloudR": 1.0,
+    "cloudA": 0.3,
+    "grow": 0.005
   },
   "bridge": {
     "endDy": -0.012,
@@ -55,10 +56,10 @@
   },
   "temple": {
     "dy": -0.021,
-    "len": 0.05,
-    "thick": 0.0135,
+    "len": 0.036,
+    "thick": 0.0165,
     "stepAt": 0.62,
-    "stepThick": 0.0155,
+    "stepThick": 0.019,
     "cap": {
       "w": 0.0105,
       "extra": 0.0016,
@@ -67,6 +68,8 @@
         84,
         58
       ]
-    }
+    },
+    "arm": 0.1,
+    "armThick": 0.5
   }
 }
