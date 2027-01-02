@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 600,
+ "totalCapYen": 800,
  "perRunCapYen": 150,
  "note": "NEPTUNE art (owner budget 600 yen, same as Pluto). Ledger design/concepts/moon/profile-art/spent-neptune.json. Images est 8.6 yen (MAX_YEN >= 12 per image), Tripo 46.5 (hold: true, only after the owner picks and the 4-views are split and committed). Run lists and order in design/spec/moon-core/NEPTUNE-DESIGN-V2.md section 15. The coordinator dispatches; this file only prepares.",
  "runs": [
@@ -40,6 +40,19 @@
    "neptK2",
    "neptK3",
    "neptK5"
+  ],
+  [
+   "neptZ1",
+   "neptZ2a",
+   "neptZ2b",
+   "neptZ2c",
+   "neptZ2d"
+  ],
+  [
+   "neptZ2e",
+   "neptZ2f",
+   "neptZ2g",
+   "neptZ2h"
   ]
  ],
  "jobs": [
@@ -393,42 +406,10 @@
    "note": "R5. Rocket landing mood: a pastel rocket splashing down through the surface to the sandy hollow."
   },
   {
-   "id": "neptZ1",
-   "kind": "image",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME enterable MY BUBBLE soap-bubble house (EDIT to the picked design: a big pearly bubble on a small shell-and-coral base with a round wooden door and a short stone stair, a few small round windows spaced unevenly, a ribbon flag) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
-   "refs": [
-    "scripts/profileart/neptune-refs/styleStorybook.jpg"
-   ],
-   "size": [
-    1536,
-    1024
-   ],
-   "estYen": 8.6,
-   "note": "GATED Z1: My Bubble 4-view (edit the prompt to the picked design first). Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ1.webp scripts/profileart/neptune-refs/views/bubble grid2 front,side,back,top ; commit, then neptT1.",
-   "hold": true
-  },
-  {
-   "id": "neptZ2",
-   "kind": "image",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small OSHI BUBBLE (EDIT to the picked base: a pearly bubble on a small shell pedestal with a round door, a lamp, and a little bench beside it) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
-   "refs": [
-    "scripts/profileart/neptune-refs/styleStorybook.jpg"
-   ],
-   "size": [
-    1536,
-    1024
-   ],
-   "estYen": 8.6,
-   "note": "GATED Z2: ONE oshi bubble base 4-view (edit to the picked base), instanced x8 with tints.",
-   "hold": true
-  },
-  {
    "id": "neptZ3",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SEA BATI BODY ALONE (EDIT to the picked form, for example the round whale Bati): exactly as in the first reference picture but with NO rider, NO fox, NO saddle, NO scarf and NO SUNGLASSES: a soft ROSE-PINK glossy JELLY blob in the picked sea-creature shape, a small curled tuft on top of the head, a cream belly patch, soft fins, the Bati face with big dark round eyes with white highlights, rosy cheek blushes and a tiny cat-mouth smile; material and colour match the Bati of the other references (the second picture is the Jupiter Bati) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles. No other parts.  Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the WHALE BATI BODY ALONE, exactly the round chubby whale Bati at the top-left of the first reference picture but with NO rider, NO fox, NO saddle, NO scarf and NO SUNGLASSES (the glasses are added later by the engine, so the eyes must be bare) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. THE CREATURE: a soft ROSE-PINK glossy JELLY whale, a round chubby body, slightly translucent with soft glossy highlights, a cream belly patch, a small curled tuft on top of the head, two small round side fins, two soft round tail flukes, an optional tiny blowhole with a very small water spout, and the Bati face: big dark round eyes with white highlights, rosy cheek blushes and a tiny cat-mouth smile (a small w shape). Material and colour match the Bati of the other references (the second picture is the Jupiter Bati, the third the original Bati). The fins and flukes relaxed and slightly out from the body so they are visible from the front; the back view is a plain smooth pink back with the tuft and the flukes; the top view shows the tuft, both fins and the flukes. No other parts, no wheels, no accessories, no second face.  Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
    "refs": [
     "@neptV1",
     "scripts/profileart/neptune-refs/batiJupiter.webp",
@@ -439,36 +420,8 @@
     1024
    ],
    "estYen": 8.6,
-   "note": "GATED Z3: the chosen sea Bati BODY alone, 4-view. Edit \"CREATURE\" to the picked form (V1..V4). Split to views/bati, then neptT3.",
+   "note": "Z3: the WHALE Bati body alone, 4-view (owner chose the round whale, neptV1 top-left). Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ3.webp scripts/profileart/neptune-refs/views/bati grid2 front,side,back,top ; commit, then neptT3.",
    "hold": true
-  },
-  {
-   "id": "neptT1",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "hold": true,
-   "faceLimit": 3000,
-   "images": [
-    "scripts/profileart/neptune-refs/views/bubble-front.jpg",
-    "scripts/profileart/neptune-refs/views/bubble-side.jpg",
-    "scripts/profileart/neptune-refs/views/bubble-back.jpg"
-   ],
-   "note": "GATED Tripo: My Bubble (after Z1 views are split and committed in views/bubble)."
-  },
-  {
-   "id": "neptT2",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "hold": true,
-   "faceLimit": 2500,
-   "images": [
-    "scripts/profileart/neptune-refs/views/oshi-front.jpg",
-    "scripts/profileart/neptune-refs/views/oshi-side.jpg",
-    "scripts/profileart/neptune-refs/views/oshi-back.jpg"
-   ],
-   "note": "GATED Tripo: ONE oshi bubble base (views/oshi), 8 instances with tint."
   },
   {
    "id": "neptT3",
@@ -554,7 +507,7 @@
    "id": "neptK4",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME seashell game console shown open about 110 degrees (EDIT to the picked design: scallop clamshell, upper shell = smooth screen panel, lower shell = ridged keyboard with pearl buttons and a starfish D-pad) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME seashell game console shown open about 110 degrees (EDIT to the picked design: scallop clamshell, upper shell = smooth screen panel, lower shell = ridged keyboard with pearl buttons and a starfish D-pad) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
    "refs": [
     "scripts/profileart/neptune-refs/styleStorybook.jpg"
    ],
@@ -579,6 +532,294 @@
     "scripts/profileart/neptune-refs/views/shell-back.jpg"
    ],
    "note": "GATED Tripo: seashell console (views/shell from K4)."
+  },
+  {
+   "id": "neptZ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the top-middle design of the FIRST reference picture (copy its shapes, colours and details exactly): MY BUBBLE: the STACKED BUBBLE TOWER: three joined bubble rooms of different sizes stacked like a tower, a round wooden door with stone steps and a lamp at the foot of the biggest lower room, a curved stone spiral stair with a brass rail winding up the right side to the middle room, a small round window in each room, shelves of game cartridges and a little retro arcade cabinet in the rooms, a brass finial on top, a few shells, corals and sea stones at the base  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z1: My Bubble 4-view (stacked bubble tower). Split to views/bubble: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ1.webp scripts/profileart/neptune-refs/views/bubble grid2 front,side,back,top ; commit, then neptT1.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2a",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the bottom-left design of the SECOND reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the action games, the jellyfish house: the JELLYFISH HOUSE: a soft pastel jellyfish bell as the roof and upper room (round windows spaced unevenly, shelves and a cabinet inside), ribbon tentacles hanging down as curtains, a round wooden door with a flight of stone steps down the front, a lamp post, a small flag on top  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2a: oshi bubble action (jellyfish house) 4-view. Split to views/oshi-a (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2a.webp scripts/profileart/neptune-refs/views/oshi-a grid2 front,side,back,top), commit, then neptT2a.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the top-middle design of the SECOND reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the puzzle games, the scallop shell: the SCALLOP SHELL BUBBLE: a big pink pearly scallop shell opening round a central room, a scalloped gate of shell ridges, a round wooden door with stone steps, a brass lamp, a flag on top, pearls at the base  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2b: oshi bubble puzzle (scallop shell) 4-view. Split to views/oshi-b (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2b.webp scripts/profileart/neptune-refs/views/oshi-b grid2 front,side,back,top), commit, then neptT2b.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2c",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the top-left design of the FIRST reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the race games, the clam shell: the PEARL CLAM: a giant open pearly clam shell with a round room inside it, a round wooden door with a wide flight of shell-shaped steps, pearls on the shell rim, an arcade cabinet in the room, a round window  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2c: oshi bubble race (clam shell) 4-view. Split to views/oshi-c (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2c.webp scripts/profileart/neptune-refs/views/oshi-c grid2 front,side,back,top), commit, then neptT2c.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2d",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the bottom-middle design of the FIRST reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the rhythm games, the carousel: the CAROUSEL MUSIC BUBBLE: a round candy-coloured drum-shaped base with panels of pastel music notes (no letters) and big pearls, a striped scalloped canopy roof with a flag, a central round room with a door and a few steps, shelves inside  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2d: oshi bubble rhythm (carousel) 4-view. Split to views/oshi-d (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2d.webp scripts/profileart/neptune-refs/views/oshi-d grid2 front,side,back,top), commit, then neptT2d.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2e",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the bottom-right design of the SECOND reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the shooting games, the submarine: the SUBMARINE BUBBLE: a round brass-and-pearl submarine house with big round portholes (three, different sizes, not a face), a periscope on top with a flag, a little propeller at the back, a round wooden hatch door with a ladder, a lamp  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2e: oshi bubble shooting (submarine) 4-view. Split to views/oshi-e (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2e.webp scripts/profileart/neptune-refs/views/oshi-e grid2 front,side,back,top), commit, then neptT2e.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2f",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the top-right design of the FIRST reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the quiz games, the lighthouse: the LIGHTHOUSE BUBBLE: a slim pastel lighthouse with a pink spiral stripe, a round lantern room on top with shelves and a cabinet, a brass balcony rail, a round door with steps, rocks and a small side room with a round window, a spiral of stairs up the side  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2f: oshi bubble quiz (lighthouse) 4-view. Split to views/oshi-f (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2f.webp scripts/profileart/neptune-refs/views/oshi-f grid2 front,side,back,top), commit, then neptT2f.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2g",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the bottom-left design of the FIRST reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the story games, the kelp treehouse: the KELP TREE-HOUSE: a thick twisted green kelp trunk rising from the sand with broad leaves, a round room in its crown with a door, shelves inside, a wooden spiral stair with rope rails and a hanging lamp up the trunk, shells and corals at the base  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2g: oshi bubble story (kelp treehouse) 4-view. Split to views/oshi-g (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2g.webp scripts/profileart/neptune-refs/views/oshi-g grid2 front,side,back,top), commit, then neptT2g.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2h",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single enterable building, the bottom-right design of the FIRST reference picture (copy its shapes, colours and details exactly): an OSHI BUBBLE for the sim games, the snow-globe aquarium: the SNOW-GLOBE AQUARIUM: a round room on a pedestal base of stone with small arched openings, inside it a tiny garden with rocks, corals, a little stone stair and a door, shelves and a cabinet, a brass finial on top, shells at the base  shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. IMPORTANT FOR THE 3D MODELLER: draw the building WITHOUT the glass of its bubbles (the transparent bubble skin is added later in code): show only the SOLID parts (base, stones, door, stairs, window frames, rails, lamps, flag, the furnishings inside) and where a bubble would be show its contents as a solid cosy round room open to the air: a round floor plate with the shelves of game cartridges and a little arcade cabinet on it, held by a thin pearly rim ring. Windows and doors are small, round or arched, placed unevenly (never a mirrored pair, never like a face); no animals, no people, no faces or eyes anywhere. Use the style reference (third picture) only for painting softness. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptB2",
+    "@neptB1",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2h: oshi bubble sim (snow-globe aquarium) 4-view. Split to views/oshi-h (node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ2h.webp scripts/profileart/neptune-refs/views/oshi-h grid2 front,side,back,top), commit, then neptT2h.",
+   "hold": true
+  },
+  {
+   "id": "neptT1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3500,
+   "images": [
+    "scripts/profileart/neptune-refs/views/bubble-front.jpg",
+    "scripts/profileart/neptune-refs/views/bubble-side.jpg",
+    "scripts/profileart/neptune-refs/views/bubble-back.jpg"
+   ],
+   "note": "GATED Tripo: My Bubble (views/bubble from Z1). Solid parts only; the bubble skins are added in code."
+  },
+  {
+   "id": "neptT2a",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-a-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-a-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-a-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble action (views/oshi-a from Z2a)."
+  },
+  {
+   "id": "neptT2b",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-b-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-b-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-b-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble puzzle (views/oshi-b from Z2b)."
+  },
+  {
+   "id": "neptT2c",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-c-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-c-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-c-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble race (views/oshi-c from Z2c)."
+  },
+  {
+   "id": "neptT2d",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-d-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-d-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-d-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble rhythm (views/oshi-d from Z2d)."
+  },
+  {
+   "id": "neptT2e",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-e-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-e-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-e-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble shooting (views/oshi-e from Z2e)."
+  },
+  {
+   "id": "neptT2f",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-f-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-f-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-f-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble quiz (views/oshi-f from Z2f)."
+  },
+  {
+   "id": "neptT2g",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-g-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-g-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-g-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble story (views/oshi-g from Z2g)."
+  },
+  {
+   "id": "neptT2h",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-h-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-h-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-h-back.jpg"
+   ],
+   "note": "GATED Tripo: oshi bubble sim (views/oshi-h from Z2h)."
   }
  ]
 }
