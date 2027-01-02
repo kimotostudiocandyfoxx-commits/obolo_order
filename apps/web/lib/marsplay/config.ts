@@ -29,6 +29,8 @@ export type Site = { id: string; kind: 'my' | 'oshi'; genre: MarsGenreId | null;
 export const THEATRE = { width: 12.8, door: { x: 4.3, z: 5.6 }, top: 9.1 } as const;
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, base: null, cx: 0, cz: 0, R: 8.2, solid: 6.5, stand: { x: 4.3, z: 7.5 } };
 export const OSHI_SITES: readonly Site[] = MARS_GENRES.map((g, i) => { const p = oshiRingAt(i, RING_R); return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, base: g.base, cx: p.x, cz: p.z, R: 4.9, solid: 3.2, stand: { x: 0, z: 4.5 } }; });
+/** the striped cushion one sits on for Showtime: left of My Theatre's steps and in front of every oshi theatre, never in front of a door */
+export const seatOf = (s: Site): { x: number; z: number } => (s.kind === 'my' ? { x: -4.4, z: 8.3 } : { x: s.cx - 2.3, z: s.cz + 4.9 });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 /** the site whose R contains the point (nearest centre wins) */

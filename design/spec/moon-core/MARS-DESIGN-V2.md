@@ -98,7 +98,11 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 * Uploading: length and size limits, a still picture per film, one format that plays everywhere. Reporting a film.
 * The home and warp wiring, then the registry entry (`mars`: `available: false`, server closed) and the area switch `marsTheatre` (off). The old Mars stays until then.
 
-**Waiting for the shared parts** (`JUPITER-REFERENCE.md` 3.0): Showtime, the rocket, Moon furniture, explore.
+**Showtime (Mars's way):** a striped cushion stands left of My Theatre's steps and one in front of every oshi theatre (`seatOf`). Tap it: the cart rides there, the rider sits down in the cushion, the lights go down, that theatre's curtain opens and the fresh films (under 88 h) run one after another on one big gold screen, each for its own length. Tap = keep and next, swipe aside = next, swipe down = stand up. Nothing fresh there: the calm line, nobody sits down. A room has the two followers, as on every planet.
+
+**Rocket:** lands where the lane meets the ring path (`ROCKET_SITE`), the animal walks out and is in its cart. It leaves from the nearest free piece of path (`freeSpot`); the destinations open with the planet icon in the HUD. `rocket.landing` is true in the registry; Mars is still no destination for the other planets.
+
+**Waiting for the shared parts** (`JUPITER-REFERENCE.md` 3.0): Moon furniture, explore.
 
 **Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31 draws instead of about 25.
 
