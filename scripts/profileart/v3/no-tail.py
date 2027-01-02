@@ -43,3 +43,17 @@ for x in range(452, 646):
     sft = 40 * min(1, (x - 452) / 180) ** 1.4; top, bot = 860, bx(min(x, 632)) + 5; ys = np.arange(top, int(bot + sft) + 3); src = np.where(ys <= bot + sft, top + (ys - top) * (bot - top) / (bot + sft - top), ys - sft); y0 = src.astype(int); f = (src - y0)[:, None]; o[ys, x] = a[y0, x] * (1 - f) + a[y0 + 1, x] * f
     if x > 556: o[int(bot + sft) + 2:1330, x] = 255
 legs = np.s_[1196:1330, 452:560]; S(o, 'cat-side-nt'); ImageOps.mirror(Image.open(V + 'cat-side-nt.jpg')).save(V + 'cat-right-nt.jpg', quality=95)
+
+# wolf: the same: the robe back and trousers of the fox picture where the tail hung (hem 14 px higher), the side picture white behind the robe; the tail of wolfNtripo3 becomes its own mesh
+a = L('wolf-back'); f = np.roll(L('fox-back'), -14, axis=0); W = np.zeros(a.shape[:2]); W[868:1282, 392:630] = 1; W = gaussian_filter(W, 3)[..., None]; off = a[900:1080, 360:392].mean((0, 1)) - f[900:1080, 360:392].mean((0, 1)); f2 = f.copy(); f2[:1160] += off; a = a * (1 - W) + f2 * W
+b = L('wolf-back'); a[1282:] = b[1282:]; m = np.zeros(a.shape[:2], bool); m[1268:1365, 462:556] = 1; a[m] = 255; 
+for x0, x1, xs_ in ((430, 463, 462), (555, 590, 556)):  # the cuff tops beside the tail tip
+    g = f[1268:1340, x0 - 2 if x0 < 500 else x0 + 2:][:, :x1 - x0]; fringe = (b[1268:1340, x0:x1].mean(2) < 120) | (b[1268:1340, x0:x1, 2] > b[1268:1340, x0:x1, 0] + 22); k = binary_dilation(fringe, iterations=3); q = a[1268:1340, x0:x1]; q[k] = g[k]
+S(a, 'wolf-back-nt')
+a = L('wolf-side'); ys = np.arange(860, 1180); xs = np.interp(ys, [860, 950, 1050, 1100, 1146], [601, 618, 637, 646, 653.5])
+for y, x in zip(ys, xs):
+    if y < 1146: a[y, int(round(x)) + 2:] = 255
+X = np.arange(566, 1024); hb = np.interp(X, [566, 600, 640, 654, 660], [1174, 1167, 1155, 1148, 860])
+for x, y in zip(X, hb): a[int(round(y)) + 2:1400, x] = 255
+line(a, ys[ys < 1146], xs[ys < 1146]); import importlib.util; sp = importlib.util.spec_from_file_location('cf', os.path.dirname(os.path.abspath(__file__)) + '/close-front.py'); cf = importlib.util.module_from_spec(sp); sp.loader.exec_module(cf)
+a = np.asarray(cf.close(Image.fromarray(np.clip(a, 0, 255).astype('uint8')), [(772, 318), (960, 311), (1180, 303)])).astype(float); S(a, 'wolf-side-nt'); ImageOps.mirror(Image.open(V + 'wolf-side-nt.jpg')).save(V + 'wolf-right-nt.jpg', quality=95)
