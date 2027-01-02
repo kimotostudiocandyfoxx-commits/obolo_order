@@ -68,3 +68,14 @@ New patterns (`marsA1-A6`) are being drawn. Nothing below is wired: no page, no 
 * Chosen for now: the popcorn-cart Bati, `public/mars/bati-cart.glb` (wheels are separate nodes `wheelFL/FR/RL/RR`) + `bati-awning.glb`. Mounted 2027-01-02: `lib/rider/marsCartMount.ts` (ride form `popcart`): the animal sits in the popcorn, the wheels roll with the road, `fit(rider)` stretches the awning posts to the ears, `look(camera)` each frame takes the awning away when it would hide the animal or the road. QA page: `scripts/marsplay/cart.sh <dir>`.
 * Tent look only: `public/mars/theatre.glb`, `props.webp`, `cloth.webp`, `sand.webp`, `sky.webp`, `poster-*`, `clip-*`, `ground.ts` paths and `growth` pieces in `config.ts`.
 * Not written yet: the 3D scene, the lab page, the film player, the interior.
+
+## OWNER PICK 2027-01-02: marsR4 "near-future tent city"
+
+Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent direction kept (My Theatre in the centre, 8 oshi theatres in a ring, sphere ground, popcorn cart Bati), polished with pearl panels, bubble windows, floating screens, a small monorail, globe lamps and a pastel city on the horizon. marsR1-R3, marsA1-A6, marsW2 and marsB2 were not chosen.
+
+## RESUMED 2027-01-02: the pick is marsR4, "near-future tent city" (wins over everything above)
+
+* Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Lab: `/lab/mars` (`components/marsplay/`, logic `lib/marsplay/`), registry closed. Look in one place: `lib/marsplay/theme.ts`; placement: `layout.ts`, `ground.ts`, `rail.ts`, `around.ts`.
+* My Theatre (marsT14), 8 oshi theatres (T2-T5 twice, cloth re-coloured in the shader), two monorail trains (marsT15) on a loop round all theatres, 4 floating screens = films of the last 88 h, painted cut-outs (marsC3, C4, C11), city strip (C5), sky (C6), paving (C7), petal ground (C8), inside (C9, a wide picture to drag), bands (C10).
+* Build the pictures again: `python3 scripts/marsplay/assets.py`; models: `M3D_TOOLS=<dir> node scripts/marsplay/models.mjs`; offline page: `scripts/marsplay/build.sh <dir>`, pictures: `shots.mjs`.
+* The round-planet shader and the one-piece bend come from `components/uranusBalloon/kit.ts` (second user: move to a shared place when a third one comes).

@@ -43,12 +43,12 @@ export function trailDist(x: number, z: number): { d: number; w: number } {
 }
 /** 0 = off the trails, 1 = on a trail's centre; soft edge over the outer 40 % of the half width */
 export function trailWeight(x: number, z: number): number { const { d, w } = trailDist(x, z); const h = w / 2; return d >= h ? 0 : Math.min(1, (h - d) / (h * 0.4)); }
-/** the short fence at the lane edges in front of the clearing: FENCE_SPANS spans a side (each FENCE_STEP long along z), symmetric left and right of the centre line, with a lantern post at both ends of each side */
-export const FENCE_STEP = 1.55, FENCE_SPANS = 4, FENCE_Z0 = 9.2;
-export function fenceSide(sd: -1 | 1): { spans: { x: number; z: number }[]; lamps: [number, number][] } {
-  const off = TRAIL_W.start / 2 + FENCE_OFF + 0.35, at = (z: number) => startCenterX(z) + sd * off; const spans: { x: number; z: number }[] = [];
-  for (let i = 0; i < FENCE_SPANS; i++) { const z = FENCE_Z0 + FENCE_STEP * (i + 0.5); spans.push({ x: at(z), z }); }
-  return { spans, lamps: [[at(FENCE_Z0), FENCE_Z0], [at(FENCE_Z0 + FENCE_STEP * FENCE_SPANS), FENCE_Z0 + FENCE_STEP * FENCE_SPANS]] };
+/** the short fence round the front of the clearing: FENCE_SPANS spans a side on an arc (radius FENCE_R round the clearing centre, from FENCE_PHI0 degrees off the lane axis, FENCE_DPHI apart), mirrored left / right; each span has the yaw of its tangent so the row follows the edge; a lantern post at both ends of each side */
+export const FENCE_R = 7.4, FENCE_PHI0 = 34, FENCE_DPHI = 9, FENCE_SPANS = 4;
+export function fenceSide(sd: -1 | 1): { spans: { x: number; z: number; yaw: number }[]; lamps: [number, number][] } {
+  const at = (deg: number): [number, number] => { const a = (deg * Math.PI) / 180; return [CLEARING.x + sd * Math.sin(a) * FENCE_R, CLEARING.z + Math.cos(a) * FENCE_R]; };
+  const spans = Array.from({ length: FENCE_SPANS }, (_, i) => { const [x, z] = at(FENCE_PHI0 + FENCE_DPHI * (i + 0.5)); const a = ((FENCE_PHI0 + FENCE_DPHI * (i + 0.5)) * Math.PI) / 180; return { x, z, yaw: sd * a * 0.85 }; });
+  return { spans, lamps: [at(FENCE_PHI0), at(FENCE_PHI0 + FENCE_DPHI * FENCE_SPANS)] };
 }
 /** lamp post spots: the four fence ends beside the clearing */
 export function lampSpots(): [number, number][] { return [...fenceSide(-1).lamps, ...fenceSide(1).lamps]; }
