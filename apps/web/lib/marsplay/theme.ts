@@ -1,16 +1,8 @@
-import type { Card } from './layout';
-
-/**
- * What the picked goal painting (marsR1-R4) decides, in one place: sky, ground, paving, colours, extra dressing and the ornaments of My Theatre. The scene reads only this; the layout, the theatres, the ride and the flows stay. `tent` = the base look of marsG1 / marsG2.
- */
-export type MarsTheme = {
-  id: string;
-  /** panorama (x repeats, mirrored): the picture starts at elevation lo, its lower 86 % end at mid, its top at hi (degrees; the riding camera sees the sky only between about -27 and -10), `turns` pictures round the sky, `yaw` turns it */ sky: { url: string; lo: number; mid: number; hi: number; turns: number; yaw: number }; /** behind everything */ back: string;
-  sand: string; sandTint: readonly [number, number, number]; /** a paving tile for the paths, null = trampled pale sand */ paving: string | null; pathTint: readonly [number, number, number]; /** the ground toward the edge of the planet */ limb: readonly [number, number, number]; shade: readonly [number, number, number];
-  rope: string; /** more painted cut-outs (same atlas) */ dressing: readonly Card[];
-  /** extra models on or beside My Theatre (made by scripts/marsplay/models.mjs): `h` = world size of the model's longest side */ ornaments: readonly { model: string; x: number; y: number; z: number; h: number; yaw?: number }[];
-};
-export const TENT: MarsTheme = {
-  id: 'tent', sky: { url: '/mars/sky.webp', lo: -29, mid: -9, hi: 30, turns: 10, yaw: 0.16 }, back: '#f6c9c4', sand: '/mars/sand.webp', sandTint: [1.0, 0.85, 0.82], paving: null, pathTint: [1.03, 0.9, 0.8], limb: [0.9, 0.56, 0.62], shade: [0.72, 0.5, 0.58], rope: '#a5765f', dressing: [], ornaments: [],
-};
-export const THEMES: Record<string, MarsTheme> = { tent: TENT };
+/** the look of My Mars after the picked goal painting marsR4 ("near-future tent city"), in one place: pictures and colours. The layout, the theatres, the ride and the flows do not depend on it */
+export const LOOK = {
+  /** panorama (x repeats, mirrored): its lower edge lies at the elevation `lo` (degrees), just under the edge of the planet, its upper edge follows the camera; `turns` pictures round the sky, `yaw` turns it */
+  sky: { url: '/mars/sky.webp', lo: -27, turns: 8, yaw: 0.1 }, back: '#f7d3e2',
+  /** the far city (marsC5), a strip that stands on the edge of the planet: height in degrees, how far its foot stands above the horizon line (radians: the trees on the edge cover it), strips round the horizon, turn */
+  city: { url: '/mars/city.webp', high: 11.5, lift: 0.085, turns: 6, yaw: 0.42 },
+  ground: '/mars/petals.webp', paving: '/mars/paving.webp', /** the edge of the planet */ limb: [0.98, 0.72, 0.82], shade: [0.8, 0.58, 0.7], rope: '#c99a6b',
+} as const;
