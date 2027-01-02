@@ -6,6 +6,7 @@ import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, LOD_TRIS, OSHI_BUILDING, SKINS
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import { coverCell, type Floating } from '@/lib/neptune/around';
 import { loadClosedShell } from './closedShell';
+import { shellPaletteOf } from '@/lib/neptune/work';
 import { particleAt } from '@/lib/neptune/sea';
 import { neptuneSettings, neptuneTier } from '@/lib/neptune/tier';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -286,7 +287,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   }
   const CAP = S.capsules + 8; const posts = postsMesh(CAP); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
   // the GAME SHELLS: each floating game is one CLOSED lavender clam (the Tripo console with its lid shut, closedShell.ts), ONE instanced draw, tinted by the game's genre (the maker's own games warm pearl), with the painted charm (the cover hint) as a small billboard above it
-  const SHELL_W = 3.4, SHELL_TILT = 0.85; const fpos: { x: number; y: number; z: number; s: number }[] = []; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.5)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
+  const SHELL_W = 3.4, SHELL_TILT = 0.85; const fpos: { x: number; y: number; z: number; s: number }[] = []; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(shellPaletteOf(g.id))])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
   if (glbOn() && typeof window !== 'undefined' && S.capsules > 0) void loadClosedShell(2200).then((cs) => { if (!cs) return; shellSize = cs.size; const mat = bend(new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide }), 'sea-shell'); shells = new THREE.InstancedMesh(cs.geometry, mat, Math.max(1, CAP)); shells.count = 0; shells.frustumCulled = false; shells.name = 'gameShells'; shells.setColorAt(0, new THREE.Color('#ffffff')); scene.add(shells); (posts.material as THREE.ShaderMaterial).uniforms.uSize.value = 1.05; });
   const sq = new THREE.Quaternion(), se = new THREE.Euler(0, 0, 0, 'YXZ'), camP = new THREE.Vector3(0, 0, 60), sv = new THREE.Vector3(), ss = new THREE.Vector3();
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();

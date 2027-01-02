@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { loadClosedShell } from './closedShell';
+import { shellPaletteOf } from '@/lib/neptune/work';
 
 /**
  * A small picture of the closed game shell (top three-quarter view (from above the lid, standing upright), transparent background), tinted, for the places that show shells as DOM: the fan at an oshi building and the shelves inside the buildings. Rendered once per tint with ONE small
@@ -22,4 +23,4 @@ export function closedShellThumb(tint = '#ffffff', px = 160): Promise<string | n
 export function shellTintOf(hex: string, mix = 0.5): string { const c = new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), mix); return `#${c.getHexString()}`; }
 
 /** the tint of a game's shell: warm pearl for the member's own, the genre's soft colour otherwise (the same as the floating shells) */
-export const tintOfGame = (g: { mine?: boolean; genre: string }, hexOf: (genre: string) => string | undefined): string => (g.mine ? '#fff1d2' : shellTintOf(hexOf(g.genre) ?? '#c9b6ea'));
+export const tintOfGame = (g: { mine?: boolean; genre: string }, _hexOf?: (genre: string) => string | undefined): string => (g.mine ? '#fff1d2' : shellPaletteOf(g.genre));
