@@ -52,7 +52,7 @@ q = np.where(arm & outw & ~hand & (s > cuffs[0][1] - .05))[0]; _, ii = tree.quer
 # tail: fur beyond the robe's back surface
 # short tails that belong to the body: what stands out of the robe's straight back line (z at height y, measured in the side view), inside the tail's own width / height
 TL = {'rabbit': (.38, -.105, .235, .056, .262, .40), 'deer': (.30, -.125, -.222, .050, .298, .47), 'sheep': (.325, -.122, -.27, .056, .315, .47), 'hamster': (.276, -.158, -.25, .039, .198, .29)}; tail = np.zeros(len(p), bool)
-if A in TL: y0, z0, sl, rw, ya, yb = TL[A]; dep = z0 - abs(sl) * (y0 - y) + 1.2 * x * x - z; tail = (ax < rw) & (y > ya) & (y < yb) & ((dep > .012) | ((dep > -.003) & ((rb > (60 if A == 'hamster' else 22)) | ((lum < 165) & (rb > 12) & (A != 'hamster'))))) & (z < 0)
+if A in TL and GR is None: y0, z0, sl, rw, ya, yb = TL[A]; dep = z0 - abs(sl) * (y0 - y) + 1.2 * x * x - z; tail = (ax < rw) & (y > ya) & (y < yb) & ((dep > .012) | ((dep > -.003) & ((rb > (60 if A == 'hamster' else 22)) | ((lum < 165) & (rb > 12) & (A != 'hamster'))))) & (z < 0)
 # the opening between the two front trims (shirt, trousers, wool), row by row
 op = np.full(len(p), .02); e = .02
 for yy in np.arange(.50, .17, -.006):
@@ -86,7 +86,7 @@ if A == 'wolf': hs[4] = H & (y > .84) & (rb > 52) & (R > G + 14) & (lum > 95) & 
 if A == 'dog': hs[4] = H & (y > .82) & (R - G > 78) & (B > G - 22)
 if A == 'cat': hs[4] = H & (y > .8) & (R - G > 14) & (B - G > 18); st_ = H & (B - R > -11) & (lum < 236) & (lum > 120); hs[5] = st_ & (ax < .078) & (y > .8); hs[6] = st_ & (ax >= .09) & (y < .86)
 if A == 'rabbit': hs[4] = H & (y > .8) & (R - G > 48) & (lum > 120)
-if A == 'hamster': hs[4] = H & (y > .77) & (ax > .1) & (lum > 205) & (n[:, 2] > .15)
+if A == 'hamster': hs[4] = H & (y > .815 + .25 * np.clip(.165 - ax, 0, .1)) & (ax > .11) & (lum > 205) & (n[:, 2] > .15)
 if A == 'koala': hs[4] = H & (y > .7) & (R - G > 9) & (B - G > -6) & (lum > 150) & (ax > .185) & (n[:, 2] > .05) & (y < .93)
 if A == 'deer': hs[4] = H & (y > .78) & (G > R + 2) & (ax > .12); hs[5] = H & (lum > 196) & (ax < .15) & (y > .835) & (y < .93); hs[6] = H & (lum > 190) & (ax > .1) & (y > .715) & (y < .86) & (n[:, 1] > -.2) & (dt > 0)
 if A == 'sheep': hs[4] = H & (R - G > 62) & (lum > 130) & (ax > .17) & (y < .9)
