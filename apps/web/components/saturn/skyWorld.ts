@@ -10,7 +10,7 @@ import { PUBLIC_GENRES, SKY, type SkyCourse } from '@/lib/saturnplay/explore/sky
 import { createSky, updateSky } from './world';
 import { ribbon, colorGeo, plain, type Prof } from './ribbonGeo';
 import { deckGeometries } from './deckWorld';
-import { eggHill, puffCluster, treeGeo } from './cloudWorld';
+import { eggHill, puffCluster, seaTexture, treeGeo } from './cloudWorld';
 import { ROAD_TINT, TREE_OF, TREE_TINT, roadTintOf, treePlan } from '@/lib/saturnplay/course/style';
 import { islandLife, RISE_LEAD, RISE_S, SINK_S } from '@/lib/sky/rise';
 import type { SaturnTextures } from './saturnTextures';
@@ -29,7 +29,7 @@ export function skyCourseGeometry(genre: GenreId, variant: number, stage = 0, de
   // the XC2 look: an elevated pastel ribbon (the genre's own tint) on a stone deck, a cream rim, brass posts, a paved plaza with petals and trees round a small hall
   const parts: THREE.BufferGeometry[] = [ribbon(lo, [{ d: -3.9, y: 0, hex: road }, { d: 3.9, y: 0, hex: road }] as Prof, { flip: false })];
   parts.push(ribbon(lo, [{ d: -3.9, y: 0, hex: cream }, { d: -4.0, y: 0.8, hex: creamTop }, { d: -4.4, y: 0.8, hex: creamTop }, { d: -4.5, y: 0, hex: cream }], { flip: true }), ribbon(lo, [{ d: 3.9, y: 0, hex: cream }, { d: 4.0, y: 0.8, hex: creamTop }, { d: 4.4, y: 0.8, hex: creamTop }, { d: 4.5, y: 0, hex: cream }]));
-  parts.push(...deckGeometries(c, { spacing: detail === 'low' ? 26 : 19, yBase: -31, strip: lo, arches: detail !== 'low' }));
+  parts.push(...deckGeometries(c, { spacing: detail === 'low' ? 26 : 19, yBase: -23, strip: lo, arches: detail !== 'low' }));
   for (let i = 0; i < lo.n; i += 5) for (const sd of [-1, 1]) { const p = sampleAt(lo, i * lo.ds); parts.push(col(new THREE.BoxGeometry(0.7, 2.2, 0.7).translate(p.x - Math.cos(p.h) * sd * 4.2, 1.3, p.z + Math.sin(p.h) * sd * 4.2), '#d9ad4b')); }
   { const P = c.plaza; parts.push(col(new THREE.CircleGeometry(P.r, 22).rotateX(-Math.PI / 2).translate(P.cx, 0.55, P.cz), '#f3e6c6'), col(new THREE.RingGeometry(P.r * 0.6, P.r * 0.8, 22, 1).rotateX(-Math.PI / 2).translate(P.cx, 0.6, P.cz), '#' + new THREE.Color(road).lerp(new THREE.Color('#ffffff'), 0.45).getHexString()));
     for (const t of treePlan(c, detail === 'low' ? 3 : 5)) { const kind = TREE_OF[genre], tt = TREE_TINT[kind]; parts.push(col(new THREE.CylinderGeometry(0.2, 0.3, 1.2 * t.size, 4).translate(t.x, 1.1, t.z), '#9a7350'), col(t.kind === 'cone' ? new THREE.ConeGeometry(1.1 * t.size, 3.2 * t.size, 5).translate(t.x, 2.6, t.z) : new THREE.SphereGeometry(1.3 * t.size, 5, 4).translate(t.x, 2.7, t.z), t.pick ? tt.crown2 : tt.crown)); } }
@@ -64,8 +64,8 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
   scene.add(new THREE.HemisphereLight(0xfff3e6, 0xe9c9a6, 1.9)); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(sun);
   const sky = createSky(tx ? tx.sky : null, !!tx); scene.add(sky); const group = new THREE.Group(); group.name = 'skyCourses'; scene.add(group); const own: { dispose(): void }[] = [];
   // the cloud sea: a pastel plane far below + puffs on a grid round the flier (a deterministic cell hash, re-laid every frame: 70 matrices)
-  const seaG = new THREE.PlaneGeometry(2400, 2400, 12, 12).rotateX(-Math.PI / 2); { const cs = new Float32Array(seaG.attributes.position.count * 3), a = new THREE.Color('#f7e2e8'), b = new THREE.Color('#e7d3ea'), k = new THREE.Color(); for (let i = 0; i < seaG.attributes.position.count; i++) { const x = seaG.attributes.position.getX(i), z = seaG.attributes.position.getZ(i); k.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.01) * Math.cos(z * 0.013)); cs[i * 3] = k.r; cs[i * 3 + 1] = k.g; cs[i * 3 + 2] = k.b; } seaG.setAttribute('color', new THREE.BufferAttribute(cs, 3)); }
-  const seaM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skysea'); const sea = new THREE.Mesh(seaG, seaM); sea.position.y = SKY.seaY; sea.name = 'cloudSea'; sea.frustumCulled = false; scene.add(sea); own.push(seaG, seaM);
+  const seaG = new THREE.PlaneGeometry(2400, 2400, 12, 12).rotateX(-Math.PI / 2); const seaT = seaTexture(20);
+  const seaM = bend(new THREE.MeshLambertMaterial({ map: seaT }), 'skysea'); const sea = new THREE.Mesh(seaG, seaM); sea.position.y = SKY.seaY; sea.name = 'cloudSea'; sea.frustumCulled = false; scene.add(sea); own.push(seaG, seaM, seaT);
   const puffG = puffCluster(), puffM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skypuff'); const puffs = new THREE.InstancedMesh(puffG, puffM, 32); puffs.frustumCulled = false; puffs.name = 'puffs'; scene.add(puffs); own.push(puffG, puffM);
   // the word plates: ONE instanced billboard draw from the atlas
   const atlas = plateAtlas(); own.push(atlas); const quad = new THREE.PlaneGeometry(1, 1); const aCell = new THREE.InstancedBufferAttribute(new Float32Array(SKY.cap), 1), aAlpha = new THREE.InstancedBufferAttribute(new Float32Array(SKY.cap), 1); quad.setAttribute('aCell', aCell); quad.setAttribute('aAlpha', aAlpha);

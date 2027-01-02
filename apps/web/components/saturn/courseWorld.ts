@@ -11,7 +11,7 @@ import { createSky, updateSky } from './world';
 import { ROAD_Y, colorGeo, plain, ribbon, type Prof } from './ribbonGeo';
 import { createHall, type Hall } from './hallWorld';
 import { deckGeometries } from './deckWorld';
-import { eggHill, puffCluster, treeGeo } from './cloudWorld';
+import { eggHill, puffCluster, seaTexture, treeGeo } from './cloudWorld';
 import { TREE_OF, TREE_TINT, roadTintOf, treePlan } from '@/lib/saturnplay/course/style';
 import { HALL, type HallStage } from '@/lib/saturnplay/explore/hall';
 import { accessGap, inGap, plazaPlan, type PlazaPlan } from '@/lib/saturnplay/course/plazaDrive';
@@ -27,7 +27,7 @@ export function roadTexture(tintHex: string, seed = 5, mix = 0.22): THREE.Canvas
   g.fillStyle = '#' + base.getHexString(); g.fillRect(0, 0, W, H);
   const px = (d: number) => ((d + 3.9) / 7.8) * W;
   // grooves: hairline columns along the travel, with dropouts so they stream past
-  for (let x = 0; x < W; x += 1.4) { const j = r(); g.strokeStyle = j < 0.45 ? `rgba(90,60,90,${mix > 0.5 ? 0.10 : 0.20})` : j < 0.8 ? 'rgba(255,255,255,0.12)' : `rgba(70,45,70,${mix > 0.5 ? 0.07 : 0.12})`; g.lineWidth = 0.8; let y = r() * 40; while (y < H) { const l = 30 + r() * 90; g.beginPath(); g.moveTo(x, y); g.lineTo(x, Math.min(H, y + l)); g.stroke(); y += l + r() * 40; } }
+  for (let x = 0; x < W; x += 1.4) { const j = r(); g.strokeStyle = j < 0.45 ? `rgba(90,60,90,${mix > 0.5 ? 0.05 : 0.20})` : j < 0.8 ? (mix > 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(255,255,255,0.12)') : `rgba(70,45,70,${mix > 0.5 ? 0.03 : 0.12})`; g.lineWidth = 0.8; let y = r() * 40; while (y < H) { const l = 30 + r() * 90; g.beginPath(); g.moveTo(x, y); g.lineTo(x, Math.min(H, y + l)); g.stroke(); y += l + r() * 40; } }
   // the three lane bands: a slightly lighter wash between the dividers, the 2 gaps smooth
   for (const e of [-2.2, 0, 2.2]) { g.fillStyle = 'rgba(190,175,230,0.12)'; g.fillRect(px(e - 1.0), 0, px(e + 1.0) - px(e - 1.0), H); }
   for (const e of [-1.1, 1.1]) { g.fillStyle = mix > 0.5 ? 'rgba(90,60,90,0.13)' : 'rgba(40,28,80,0.20)'; g.fillRect(px(e - 0.08), 0, px(e + 0.08) - px(e - 0.08), H); }
@@ -97,7 +97,7 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
   const rim = mergeGeometries([ribbon(c, rimL, { flip: true, skip: plan.lane < 0 ? gapSeg : undefined }), ribbon(c, rimR, { skip: plan.lane > 0 ? gapSeg : undefined }), ribbon(c, underL, { skip: plan.lane < 0 ? gapSeg : undefined }), ribbon(c, underR, { skip: plan.lane > 0 ? gapSeg : undefined }), ...ex, ...deckGeometries(c, { spacing: tier === 'low' ? 24 : 16, yBase: SEA_Y, arches: tier !== 'low' })].map(plain))!;
   const rimMesh = new THREE.Mesh(rim, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'rim'))); rimMesh.name = 'rim'; rimMesh.frustumCulled = false; group.add(rimMesh);
   // honey-brass posts every 12 u on both sides + a thin rail, and pennant strings between the posts (the genre pastel and cream)
-  const brass: THREE.BufferGeometry[] = [], flags: THREE.BufferGeometry[] = []; const brassHex = '#d9ad4b', brass2 = '#f0cf7a'; const step = Math.max(1, Math.round(12 / c.ds)); const np = Math.floor(c.n / step); const pc = [tint, '#fff4e0', '#f9c6d6', '#fff4e0'];
+  const brass: THREE.BufferGeometry[] = [], flags: THREE.BufferGeometry[] = []; const brassHex = '#d9ad4b', brass2 = '#f0cf7a'; const step = Math.max(1, Math.round(12 / c.ds)); const np = Math.floor(c.n / step); const pc = ['#f4a6bf', '#a8dcc0', '#f6d98a', '#c3b0e6'];
   for (const side of [-1, 1]) {
     for (let i = 0; i < np; i++) {
       if (side === plan.lane && (inGap(c, gap, i * step * c.ds) || inGap(c, gap, (i + 1) * step * c.ds))) continue; // the opening: no post, no pennants
@@ -133,8 +133,8 @@ export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTe
     const pm = new THREE.Mesh(new THREE.CircleGeometry(HALL.plateSize, 36).rotateX(-Math.PI / 2), own(bend(new THREE.MeshLambertMaterial({ map: own(labelTexture(genre)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'labelplate'))); pm.position.set(PZ.cx - plan.u.x * HALL.plateR, ROAD_Y + 0.07, PZ.cz - plan.u.z * HALL.plateR); pm.rotation.y = Math.atan2(-plan.u.x, -plan.u.z); pm.name = 'namePlate'; pm.frustumCulled = false; group.add(pm); }
   const hall = createHall(hallStage); hall.group.position.set(PZ.cx, ROAD_Y + 0.05, PZ.cz); hall.group.rotation.y = Math.atan2(-plan.u.x, -plan.u.z); group.add(hall.group);
   // the cloud SEA under the viaduct (instead of the dunes): a pale lilac-cream plane with a cluster of soft clouds round, sandstone rocks and pastel egg hills standing in it, genre trees in the plaza
-  const gN = 10, gS = 900; const gg = new THREE.PlaneGeometry(gS, gS, gN, gN); gg.rotateX(-Math.PI / 2); { const gp = gg.attributes.position, gc = new Float32Array(gp.count * 3), k = new THREE.Color(), a = new THREE.Color('#f7e6ec'), b = new THREE.Color('#e9d8ec'); for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i); k.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(x * 0.02) * Math.cos(z * 0.025)); gc[i * 3] = k.r; gc[i * 3 + 1] = k.g; gc[i * 3 + 2] = k.b; gp.setY(i, 0); } gg.setAttribute('color', new THREE.BufferAttribute(gc, 3)); }
-  const ground = new THREE.Mesh(gg, own(bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'ground'))); ground.name = 'cloudSea'; ground.position.y = SEA_Y; ground.frustumCulled = false; scene.add(ground);
+  const gN = 10, gS = 900; const gg = new THREE.PlaneGeometry(gS, gS, gN, gN); gg.rotateX(-Math.PI / 2);
+  const ground = new THREE.Mesh(gg, own(bend(new THREE.MeshLambertMaterial({ map: own(seaTexture(15)) }), 'ground'))); ground.name = 'cloudSea'; ground.position.y = SEA_Y; ground.frustumCulled = false; scene.add(ground);
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), cc = new THREE.Color(), rr = rng(c.seed % 9973 + 11); const clear = (x: number, z: number, m: number) => nearestS(c, x, z).dist >= m;
   { const pg = puffCluster(), pmat = own(bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'racepuff')); own(pg); const N = tier === 'low' ? 10 : 20; const puffs = new THREE.InstancedMesh(pg, pmat, N); let n = 0, tries = 0; while (n < N && tries++ < 400) { const x = (rr() - 0.5) * 420, z = (rr() - 0.5) * 420; if (!clear(x, z, 14)) continue; const k = 5 + rr() * 8; mm.compose(new THREE.Vector3(x, SEA_Y + 0.5 + rr() * 3, z), q, new THREE.Vector3(k * 1.3, k * 0.6, k)); puffs.setMatrixAt(n++, mm); } puffs.count = n; puffs.name = 'racePuffs'; puffs.frustumCulled = false; scene.add(puffs); }
   const rockG = new THREE.CylinderGeometry(0.62, 1, 1, 7, 2); { const pp = rockG.attributes.position; const r = rng(3); for (let i = 0; i < pp.count; i++) { const kk = 0.82 + r() * 0.36; pp.setX(i, pp.getX(i) * kk); pp.setZ(i, pp.getZ(i) * kk); } rockG.translate(0, 0.5, 0); if (tx) { const [u0, v0, du, dv] = cellRect(3, 2, 0), uv = rockG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * du, v0 + uv.getY(i) * dv); } }

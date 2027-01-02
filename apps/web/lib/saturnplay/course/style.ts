@@ -13,7 +13,7 @@ export const TREE_OF: Record<GenreId, TreeKind> = { food: 'peach', pet: 'autumn'
 export const TREE_TINT: Record<TreeKind, { crown: string; crown2: string }> = { blossom: { crown: '#f4b6c6', crown2: '#f8d2dc' }, evergreen: { crown: '#6f9a72', crown2: '#8db58a' }, autumn: { crown: '#eeb04e', crown2: '#f3c874' }, lilac: { crown: '#b7a6de', crown2: '#cfc2ea' }, peach: { crown: '#f3b594', crown2: '#f7cdb5' }, meadow: { crown: '#9cc48a', crown2: '#b6d6a2' }, sky: { crown: '#9fc3e2', crown2: '#bcd8ee' }, cream: { crown: '#eadcb0', crown2: '#f3e9cb' } };
 export const TRUNK = '#9a7350';
 /** the stone of the viaduct (warm sandstone cream, a darker joint colour) */
-export const STONE = { top: '#f0e2bf', side: '#ead9b2', arch: '#e6d3a8', pier: '#dcc79c', dark: '#b89d72' };
+export const STONE = { top: '#f5e9c9', side: '#f2e4c2', arch: '#ecdcb6', pier: '#e8d6ae', dark: '#c9ad80' };
 /** the genre hex the medallions and plates use stays in config (`genreOf`); the road uses the tint above */
 export const roadTintOf = (g: GenreId | null | undefined): string => ROAD_TINT[g ?? 'food'] ?? ROAD_TINT.food;
 

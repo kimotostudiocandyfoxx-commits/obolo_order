@@ -325,3 +325,9 @@ Total about 13-16 working days; with P0 / P2 / P4 in parallel the critical path 
 4. **ぐち.** Keep ぐち out of the sky completely (it exists only on a friend's course for friends)? *Recommended: yes, 7 public genres in the sky.*
 5. **Course shape.** Each genre has 3 fixed shapes (you learn "my favourite course"), voices change; or should shapes change every day? *Recommended: fixed 3 shapes per genre; each friend's course has its own fixed shape.*
 6. **Art money.** Approve up to 3 concept images (about ¥26 of the ≈¥107 left): sky overview, winged take-off, course close-up? The bridges / loops kit (`saturnL`) waits until later. *Recommended: yes to the 3; do not run `saturnL` now.*
+
+### 4.11a Check -> fix -> re-check rounds (XC2 look, iPhone 390x844 dsf3, tier=mid; stills in /tmp/claude-0/satm13/r0..r3)
+
+- **Round 1 (vs XC2 painting):** cloud sea read as a flat pink desert (painting: billowing cream/lilac clouds); race pennants muddy tan/grey; road groove streaks too strong; stone read tan. Fix: painted seamless cloud-billow texture on the sea planes (`seaTexture`, sky repeat 20 = 120 u so the 120-u snap never pops, race repeat 15), pennants cycle pink/mint/butter/lilac, grooves and bright streaks at ~1/3 contrast on pastel roads, lighter sandstone palette.
+- **Round 2:** sea blotches still too faint at sky distance, viaduct piers too deep next to the road. Fix: stronger/deeper lilac+blush blotches; sky pier base -31 -> -23.
+- **Round 3:** cloud puffs showed hexagon silhouettes -> puff cluster segments 7x5 -> 8x5 (+1.3k tris, sky stays <= 60k; race rim 10.5-11.5k, puffs 5.1k). Open for round 4 (needs the kit art): road/stone tile textures, real arch/pier/post/gate/rock/puff-island modules, painted far-sky course cards.
