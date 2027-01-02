@@ -1680,6 +1680,19 @@
    ],
    "estYen": 8.6,
    "note": "alternative of W1"
+  },
+  {
+   "id": "venusT19",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 9000,
+   "images": [
+    "scripts/profileart/venus-refs/views/platform-front.jpg",
+    "scripts/profileart/venus-refs/views/platform-side.jpg",
+    "scripts/profileart/venus-refs/views/platform-back.jpg"
+   ],
+   "note": "HI-RES platform (9000 faces) so the stair edges are not faceted; same views as T13. The height field is re-baked from it (platformField) and the platform GLB is simplified back to ~5k tris if needed."
   }
  ]
 }

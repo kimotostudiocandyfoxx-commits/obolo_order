@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'rug' | 'cakestand';
+export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   house: { url: '/venus/house.glb', height: 7.2, yaw: -Math.PI / 2 },
@@ -14,8 +14,8 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
   /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
   /** the chocolate donut DJ booth of My Hall (venusT12): height 2.8 (the ring is about 2.2 tall plus the arch and flag), the footprint about 6.6 wide like the old booth */
-  donutbooth: { url: '/venus/donutbooth.glb', height: 3.4, yaw: -Math.PI / 2 },
-  cone: { url: '/venus/cone.glb', height: 9.0, yaw: -Math.PI / 2 },
+  donutbooth: { url: '/venus/donutbooth.glb', height: 4.2, yaw: -Math.PI / 2 },
+  cone: { url: '/venus/cone.glb', height: 11.0, yaw: -Math.PI / 2 },
   shop: { url: '/venus/shop.glb', height: 5.2, yaw: -Math.PI / 2 },
   puff: { url: '/venus/puff.glb', height: 5.6, yaw: -Math.PI / 2 },
   macaron: { url: '/venus/macaron.glb', height: 6.0, yaw: -Math.PI / 2 },
@@ -25,6 +25,8 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
   swirl: { url: '/venus/swirl.glb', height: 2.8, yaw: -Math.PI / 2 },
   speaker: { url: '/venus/speaker.glb', height: 2.8, yaw: -Math.PI / 2 },
   speakerMint: { url: '/venus/speakerMint.glb', height: 2.8, yaw: -Math.PI / 2 }, /* the speaker with the pink texels hue-shifted to mint */
+  /** far LOD of the sweets halls (meshopt, about 1k tris, 512 px texture) */
+  donutLo: { url: '/venus/donutLo.glb', height: 10.8, yaw: -Math.PI / 2 }, shopLo: { url: '/venus/shopLo.glb', height: 5.2, yaw: -Math.PI / 2 }, puffLo: { url: '/venus/puffLo.glb', height: 5.6, yaw: -Math.PI / 2 }, macaronLo: { url: '/venus/macaronLo.glb', height: 6.0, yaw: -Math.PI / 2 }, crepeLo: { url: '/venus/crepeLo.glb', height: 4.4, yaw: -Math.PI / 2 },
   rug: { url: '/venus/rug.glb', height: 1.0, yaw: -Math.PI / 2 },
   cakestand: { url: '/venus/cakestand.glb', height: 1.8, yaw: -Math.PI / 2 },
 };
