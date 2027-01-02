@@ -10,7 +10,7 @@ import { createOrbField, type OrbItem } from './orbField';
 
 export const DRIFT_N = 3;
 /** where voice k hovers: angle from the door (rad, 0 = the door side), distance from the cottage's axis, height above the plinth; none stands within ~55 degrees of the door */
-export const DRIFT_SPOTS = [{ a: -1.55, d: 3.9, y: 1.9 }, { a: 1.6, d: 3.0, y: 3.7 }, { a: -2.3, d: 2.7, y: 4.6 }] as const;
+export const DRIFT_SPOTS = [{ a: -1.55, d: 3.9, y: 1.9 }, { a: 1.7, d: 2.4, y: 4.0 }, { a: -2.3, d: 2.7, y: 4.6 }] as const;
 export const driftAt = (p: Plate, k: number, t: number) => { const s = DRIFT_SPOTS[k % DRIFT_SPOTS.length], a = s.a + Math.sin(t * 0.22 + k * 2.1 + p.cx) * 0.22; return { x: p.cx + Math.sin(a) * s.d, y: BRIDGES[p.id].plinthTop + s.y + Math.sin(t * 0.9 + k * 1.9) * 0.16, z: p.cz + Math.cos(a) * s.d }; };
 
 type Feed = { cursor: string | null; done: boolean; busy: boolean; asked: boolean };
