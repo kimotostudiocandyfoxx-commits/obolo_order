@@ -24,3 +24,10 @@ for (const a of Object.keys(A)) {
 }
 let add = 0; for (const j of jobs) if (!cfg.jobs.some((x) => x.id === j.id)) { cfg.jobs.push(j); add++; }
 writeFileSync(F, JSON.stringify(cfg, null, 1)); console.log(add, 'jobs added;', cfg.jobs.length, 'total; longest prompt', Math.max(...jobs.filter((j) => j.prompt).map((j) => j.prompt.length)));
+
+// ---- round 2 (re-rolls): deer + fox with slimmer sleeves (the first A bodies had a wide flared bell: a flap trails the raised arm) -------------------------------------------------------------------------------------
+{
+  const cfg2 = JSON.parse(readFileSync(F, 'utf8')); const SLIM = { deer: ' SLEEVES (re-draw): NARROW straight tubes, the SAME narrow width from shoulder to wrist (no flare, no bell, no wide open mouth, no hanging cloth), the cuff band just a narrow ring around the wrist.', fox: ' SLEEVES (re-draw): NARROW straight tubes, the SAME narrow width from shoulder to wrist (no flare, no loose cloth, no wrinkles), clean forearm, the cuff band a narrow ring around the wrist.' };
+  const add2 = []; for (const a of ['deer', 'fox']) { const prompt = ID(a) + SHEET + SLIM[a] + TAIL(a); if (prompt.length > 2990) throw new Error(`${a}2: prompt ${prompt.length}`); add2.push({ id: `${a}Asheet2`, kind: 'image', model: 'openai:gpt-image@2.5-sunburst', prompt, refs: [`scripts/profileart/a3d-refs/${a}-front.jpg`], size: [1536, 1024], estYen: 9.5, approved: true, note: `${a} A-pose re-roll, slim sleeves` }); add2.push({ id: `${a}Atripo2`, kind: 'tripo', model: 'tripo:v3.1@0', images: ['front', 'side', 'back'].map((v) => `scripts/profileart/a3d-refs/views/${a}A2-${v}.jpg`), faceLimit: 16000, estYen: 47, approved: true, note: `needs: a3d-split.mjs ${a}A2 <sheet> --self --cw=1536 after ${a}Asheet2` }); }
+  let n2 = 0; for (const j of add2) if (!cfg2.jobs.some((x) => x.id === j.id)) { cfg2.jobs.push(j); n2++; } writeFileSync(F, JSON.stringify(cfg2, null, 1)); console.log(n2, 're-roll jobs added');
+}
