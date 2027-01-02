@@ -8,14 +8,14 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { VenusSource, PastWork } from '@/lib/venus/types';
 import { ARCHIVE, genreOf } from '@/lib/venus/config';
 import { cameraFor, createScroller, dateLabel, dragScroll, frontIndex, slotOfIndex, stepScroll, windowOf } from '@/lib/venus/archive';
-import { pickScreen } from '@/lib/venus/orbPlan';
+import { pickScreen } from '@/lib/venus/cookies';
 import { createFakeEngine, formatTime, type KV } from '@/lib/venus/radioResume';
 import { venusTierSettings } from '@/lib/venus/tier';
 import { reportGlOk } from '@/lib/gl/report';
 import { RadioPlayer } from './RadioPlayer';
 import { VenusInteriorPainted } from './VenusInteriorPainted';
 
-export type VenusInteriorProps = { source: VenusSource; manual?: boolean; reducedMotion?: boolean; onExit?: () => void };
+export type VenusInteriorProps = { source: VenusSource; /** someone else's tower: look and listen, arrange nothing */ guest?: boolean; manual?: boolean; reducedMotion?: boolean; onExit?: () => void };
 export type InteriorApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; focus(i: number): void; drag(dy: number): void; tapFront(): string; flush(): Promise<void> };
 const T = { out: 'でる', open: 'ひらく', empty: 'まだ ばんぐみが ないよ', hint: 'うえへ ひっぱると ふるい ばんぐみ' };
 const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
@@ -27,7 +27,7 @@ function waffle(rx: number, ry: number): THREE.Texture {
 }
 /** the painted room by default (public/venus/inside.webp); the 3D spiral with `?inside3d=1` */
 export function VenusInterior(p: VenusInteriorProps) {
-  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') !== '1') return <VenusInteriorPainted source={p.source} manual={p.manual} onExit={p.onExit} />;
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') !== '1') return <VenusInteriorPainted source={p.source} guest={p.guest} manual={p.manual} onExit={p.onExit} />;
   return <VenusInterior3d {...p} />;
 }
 function VenusInterior3d(p: VenusInteriorProps) {

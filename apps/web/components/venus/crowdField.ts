@@ -1,29 +1,36 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { avatarThumb } from '@/lib/avatar/thumb';
+import type { AvatarSpec } from '@/lib/avatar/spec';
 import { groundHeight } from '@/lib/venus/bowl';
-import { venusBendY as bendY } from './world';
 import { walkerPos, type Walker } from '@/lib/venus/crowd';
 import { RIDER_H } from '@/lib/venus/config';
+import { venusBendY } from './world';
 
-/** The friends / oshi riding round the halls: ONE instanced draw of cloud decks + ONE of small plush riders tinted by the author's colour (a stand-in until the animal crowd path; the meadow's baked animal cards come later). */
-export type CrowdField = { group: THREE.Group; set(w: readonly Walker[]): void; update(t: number, visible: boolean): void; count(): number; dispose(): void };
+/**
+ * The friends and oshi riding round the halls: ONE draw of cards. Each card = their own animal (baked on the device, lib/avatar/thumb.ts) sitting in a painted cloud (public/venus/clouds.webp). A rider is there as soon as their picture is baked; the cookie they carry is drawn by the cookie field.
+ */
+const CELL = 192, COLS = 4, ROWS = 3, H = RIDER_H * 1.9;
+export type CrowdField = { mesh: THREE.InstancedMesh; set(w: readonly Walker[], spec: (w: Walker) => AvatarSpec): void; /** `stop` = this rider waits (their programme is being met) */ update(dt: number, camera: THREE.Camera, visible: boolean, stop: string | null): void; /** every rider on the screen: the point over their head, where the cookie floats */ riders(): { w: Walker; x: number; y: number; z: number }[]; dispose(): void };
 export function createCrowdField(max: number): CrowdField {
-  const group = new THREE.Group(); group.name = 'crowd';
-  const deckGeo = new THREE.SphereGeometry(1, 10, 6); deckGeo.scale(1.1, 0.28, 1.5); const deck = new THREE.InstancedMesh(deckGeo, new THREE.MeshLambertMaterial({ color: '#fff3e6' }), max); deck.frustumCulled = false; deck.count = 0; group.add(deck);
-  const parts: THREE.BufferGeometry[] = []; const add = (g: THREE.BufferGeometry, x: number, y: number, z: number) => { const q = g.toNonIndexed(); q.deleteAttribute('uv'); q.deleteAttribute('normal'); q.translate(x, y, z); parts.push(q); g.dispose(); };
-  add(new THREE.CapsuleGeometry(0.42, 0.6, 3, 8), 0, 1.15, 0); add(new THREE.SphereGeometry(0.46, 10, 8), 0, 2.0, 0); add(new THREE.ConeGeometry(0.16, 0.38, 5), -0.28, 2.5, 0); add(new THREE.ConeGeometry(0.16, 0.38, 5), 0.28, 2.5, 0);
-  const riderGeo = mergeGeometries(parts, false)!; riderGeo.computeVertexNormals(); riderGeo.scale(RIDER_H / 2.6, RIDER_H / 2.6, RIDER_H / 2.6);
-  const rider = new THREE.InstancedMesh(riderGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), max); rider.frustumCulled = false; rider.count = 0; group.add(rider);
-  let walkers: readonly Walker[] = []; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), e = new THREE.Euler(), col = new THREE.Color();
+  const n = Math.min(max, COLS * ROWS), cv = document.createElement('canvas'); cv.width = CELL * COLS; cv.height = CELL * ROWS; const g = cv.getContext('2d')!, tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const geo = new THREE.PlaneGeometry(1, 1), cells = new Float32Array(n * 2), cell = new THREE.InstancedBufferAttribute(cells, 2); geo.setAttribute('aCell', cell); const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.25, side: THREE.DoubleSide }); mat.userData.bent = true;
+  mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(${(1 / COLS).toFixed(6)}, ${(1 / ROWS).toFixed(6)}) + aCell;\n#endif`); };
+  const mesh = new THREE.InstancedMesh(geo, mat, n); mesh.name = 'crowd'; mesh.frustumCulled = false; mesh.count = 0; let dead = false;
+  const cloud = new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/venus/clouds.webp'; });
+  let list: Walker[] = [], out: { w: Walker; x: number; y: number; z: number }[] = []; const cellOf = new Map<string, number>(), ready = new Set<string>(), clock = new Map<string, number>(); const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0);
+  const bake = async (w: Walker, spec: AvatarSpec, c: number) => {
+    const [b, cl] = await Promise.all([avatarThumb(spec, CELL).catch(() => null), cloud]); if (dead || !b) return; const x = (c % COLS) * CELL, y = Math.floor(c / COLS) * CELL;
+    g.clearRect(x, y, CELL, CELL); g.save(); g.beginPath(); g.rect(x + 1, y + 1, CELL - 2, CELL - 2); g.clip(); if (cl) { const cw = cl.width / 2, ch = cl.height / 3, sx = (c % 2) * cw, sy = (c % 3) * ch; g.globalAlpha = 0.9; g.drawImage(cl, sx, sy, cw, ch, x + 12, y + 96, 168, 76); g.globalAlpha = 1; g.drawImage(b, x + 24, y + 2, 144, 144); g.drawImage(cl, sx, sy, cw, ch, x + 2, y + 112, 188, 80); } else g.drawImage(b, x, y, CELL, CELL); g.restore(); tex.needsUpdate = true; ready.add(w.id);
+  };
   return {
-    group,
-    set(w) { walkers = w.slice(0, max); walkers.forEach((x, i) => { col.set(x.colour); rider.setColorAt(i, col); }); deck.count = rider.count = walkers.length; if (rider.instanceColor) rider.instanceColor.needsUpdate = true; },
-    update(t, visible) {
-      group.visible = visible && walkers.length > 0; if (!group.visible) return;
-      walkers.forEach((w, i) => { const pos = walkerPos(w, t); const y = groundHeight(pos.x, pos.z) + bendY(pos.x, pos.z); e.set(0, pos.heading, 0); q.setFromEuler(e); p.set(pos.x, y + 0.12 * RIDER_H, pos.z); s.setScalar(RIDER_H * 0.5); m.compose(p, q, s); deck.setMatrixAt(i, m); p.y = y + 0.28 * RIDER_H; s.setScalar(1); m.compose(p, q, s); rider.setMatrixAt(i, m); });
-      deck.instanceMatrix.needsUpdate = rider.instanceMatrix.needsUpdate = true;
+    mesh,
+    set(w, spec) { list = w.slice(0, n); for (const x of list) if (!cellOf.has(x.id) && cellOf.size < n) { const c = cellOf.size; cellOf.set(x.id, c); void bake(x, spec(x), c); } },
+    update(dt, camera, visible, stop) {
+      out = []; for (const w of list) { if (!ready.has(w.id)) continue; if (w.id !== stop) clock.set(w.id, (clock.get(w.id) ?? 0) + dt); const t = clock.get(w.id) ?? 0, p = walkerPos(w, t), y = groundHeight(p.x, p.z) + Math.sin(t * 1.6 + w.a0) * 0.1; if (!visible) continue;
+        const i = out.length, c = cellOf.get(w.id)!, yaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z); M.compose(P.set(p.x, y + H * 0.44 + venusBendY(p.x, p.z), p.z), Q.setFromAxisAngle(Y, yaw), S.set(H, H, 1)); mesh.setMatrixAt(i, M); cells[i * 2] = (c % COLS) / COLS; cells[i * 2 + 1] = 1 - (Math.floor(c / COLS) + 1) / ROWS; out.push({ w, x: p.x, y: y + H * 1.08, z: p.z }); }
+      mesh.count = out.length; mesh.visible = out.length > 0; mesh.instanceMatrix.needsUpdate = true; cell.needsUpdate = true;
     },
-    count: () => walkers.length,
-    dispose() { deckGeo.dispose(); (deck.material as THREE.Material).dispose(); riderGeo.dispose(); (rider.material as THREE.Material).dispose(); },
+    riders: () => out,
+    dispose() { dead = true; geo.dispose(); tex.dispose(); mat.dispose(); mesh.dispose(); },
   };
 }

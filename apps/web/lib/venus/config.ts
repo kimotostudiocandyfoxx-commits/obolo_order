@@ -51,15 +51,18 @@ export const ALL_HALLS: readonly Hall[] = [MY_HALL, ...OSHI_HALLS];
 export const hallById = (id: string | null): Hall | null => ALL_HALLS.find((h) => h.id === id) ?? null;
 
 /** the board / walk numbers (tune in the lab, then freeze) */
-export const MOVE = { cruise: 7, turnRate: 1.6, accel: 9, brake: 12, walk: 3, dismountSec: 0.8, lieSec: 1.2, riseSec: 1.0, boardBackSec: 0.6, arrive: 0.7, rimHyst: 1.5 } as const;
-/** the lying place: a ring band on the slope, as a fraction of the way from the pedestal to the rim */
-export const LIE = { band: [0.35, 0.75] as const, rest: 0.55 } as const;
+export const MOVE = { cruise: 6, /** to a tapped thing, seat or door */ dash: 12, turnRate: 1.6, accel: 7, brake: 12, walk: 3.6, dismountSec: 0.6, lieSec: 1.2, riseSec: 1.0, boardBackSec: 0.6, enterSec: 0.7, arrive: 0.9 } as const;
+/** within this distance of a favourite's hall the whole hall is in the picture (the rider is "there") */
+export const ARRIVE_VIEW = 21.5;
+/** the rider never leaves the cloud plain of the plaza */
+export const EDGE = 64;
+/** the lying place, as a fraction of the way from the middle to the edge of the flat top */
+export const LIE = { rest: 0.55 } as const;
 export const START = { x: 0, z: 25, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
-/** the lying camera (design section 5): yaw +-70 deg, pitch 15..75, never faster than 90 deg/s, FOV 60 */
-export const LOOK = { yawMax: (70 * Math.PI) / 180, pitchMin: (15 * Math.PI) / 180, pitchMax: (75 * Math.PI) / 180, pitchRest: (38 * Math.PI) / 180, rateMax: Math.PI / 2, fov: 60, eye: 0.7 } as const;
-export const ORBS = { max: 9, heights: [8, 13, 18] as const, dist: [20, 18, 16] as const, azimuth: [-0.36, 0, 0.36] as const, size: 1.3 } as const;
+/** the lying camera: looks up past the head into the sky, sways a little; `eye` = above the pillow */
+export const LOOK = { pitch: (47 * Math.PI) / 180, fov: 60, eye: 0.7 } as const;
 
 /**
  * My Hall growth: 8 stages by the works inside, the template thresholds 1-3-6-11-20-33-55-88 (additive: each stage keeps every piece before it). The booth is the MUSHROOM DJ booth (owner 2026-12-30, venusD2 bottom-right):
