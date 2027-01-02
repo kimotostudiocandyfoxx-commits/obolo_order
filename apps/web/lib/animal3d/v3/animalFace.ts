@@ -2,6 +2,10 @@
 // Origin = face centre on the eye line; u = right (+x, screen right seen from the front), dy = DOWN from the eye line. Parts are mirrored L/R, never baked into the body texture.
 // `node scripts/profileart/v3/measure-face.mjs <front.jpg>` prints the measured numbers (lens, mouth, swirl bboxes); entries below are those numbers divided by `hwPx`.
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
+import type { StoryCharacterId } from '@/lib/animal3d-rig/story';
+/** the nine v3 animals: the 8 choosable ones plus the story fox (fox is NOT in PROFILE_ANIMAL_IDS) */
+export type V3AnimalId = ProfileAnimalId | StoryCharacterId;
+export const V3_ANIMALS = ['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'sheep', 'fox'] as const satisfies readonly V3AnimalId[];
 
 export type FaceSpec = {
   /** art scale: px per model unit (front / side / back art share it: body 1.0 tall = feet to ear tip), eye line px and head width px at the eye line, centre x px */
@@ -32,10 +36,10 @@ const WOLF: FaceSpec = {
   ink: '#6e3a2a', gold: '#eab864', cream: '#fbefe0', fur: '#7f9ad0',
 };
 /** the other eight (dog, cat, rabbit, hamster, koala, deer, sheep, fox) start from the wolf numbers until their own measurement is approved; `measured: false` marks them for the acceptance sheet. */
-const PLACEHOLDER = (a: ProfileAnimalId): FaceSpec & { measured: false } => ({ ...WOLF, measured: false, _a: a } as never);
-export const FACE_TABLE: Record<ProfileAnimalId, FaceSpec & { measured?: boolean }> = {
+const PLACEHOLDER = (): FaceSpec & { measured: false } => ({ ...WOLF, measured: false });
+export const FACE_TABLE: Record<V3AnimalId, FaceSpec & { measured?: boolean }> = {
   wolf: { ...WOLF, measured: true },
-  dog: PLACEHOLDER('dog'), cat: PLACEHOLDER('cat'), rabbit: PLACEHOLDER('rabbit'), hamster: PLACEHOLDER('hamster'), koala: PLACEHOLDER('koala'), deer: PLACEHOLDER('deer'), sheep: PLACEHOLDER('sheep'), fox: PLACEHOLDER('fox'),
-} as never;
+  dog: PLACEHOLDER(), cat: PLACEHOLDER(), rabbit: PLACEHOLDER(), hamster: PLACEHOLDER(), koala: PLACEHOLDER(), deer: PLACEHOLDER(), sheep: PLACEHOLDER(), fox: PLACEHOLDER(),
+};
 export const V3_PILOT = new Set<string>(['wolf']);
 export const animalV3On = (): boolean => typeof location !== 'undefined' && /[?&]animalv3=1(&|$)/.test(location.search);
