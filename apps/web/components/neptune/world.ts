@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bend, BEND } from '@/components/meadow/look';
 import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, ROOMS, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
-import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
+import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, LOD_TRIS, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import { coverCell, type Floating } from '@/lib/neptune/around';
 import { particleAt } from '@/lib/neptune/sea';
@@ -167,11 +167,15 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
   const im = new THREE.InstancedMesh(geo, mat, count); im.frustumCulled = false; im.name = 'dressing'; const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
   const put = (x: number, z: number, h: number, ci: number) => { if (k >= count || laneBlocked(x, z)) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
   const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
-  const big = Math.round(count * 0.08), pathN = Math.round(count * 0.18), towerN = Math.round(count * 0.08), oshiN = Math.round(count * 0.28), layerN = Math.round(count * 0.3);
+  const big = Math.round(count * 0.08), pathN = Math.round(count * 0.18), towerN = Math.round(count * 0.08), oshiN = Math.round(count * 0.28), layerN = Math.round(count * 0.22);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
   for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (6.6 + r() * 6), z = 27 + r() * 18; put(x, z, 2.6 + r() * 1.8, Math.floor(r() * 10)); }
   // both sides of the start lane in LAYERS up to the lower corners of the view: small and far near the tower, big and soft at the camera (pink / lilac coral, kelp, anemones, shells)
   for (let i = 0; i < layerN; i++) { const sd = i % 2 ? 1 : -1, z = 12 + r() * 46, near = (z - 12) / 46, x = sd * (4.8 + r() * (7 + near * 20)), h = 1.3 + near * near * 5 + r() * 1.4; if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 8)) continue; put(x, z, h, Math.floor(r() * 10)); }
+  // a wider planting ring round each oshi site (10 to 22 u out, everywhere), so the dock views have reef in the middle distance too
+  for (let i = 0, g = 0; i < Math.round(count * 0.16) && g < 800; g++) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = 10 + r() * 12, x = st.cx + Math.sin(a) * d, z = st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3 || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5.5))) continue; put(x, z, 1.4 + r() * 2.4, Math.floor(r() * 10)); i++; }
+  // low shells, stones and flowers along the pebble edging and in the middle distance (lower third)
+  for (let i = 0; i < Math.round(count * 0.2); i++) { const sd = i % 2 ? 1 : -1, z = 16 + r() * 40, x = sd * (4.7 + r() * 3.5); if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 7)) continue; put(x, z, 1.2 + r() * 1.3, [6, 6, 7, 8, 8, 9][Math.floor(r() * 6)]); }
   // the big soft foreground corals in the lower corners
   for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; put(sd * (5 + r() * 5), 46 + r() * 9, 4.6 + r() * 2.6, [2, 3, 4, 5, 6, 0][Math.floor(r() * 6)]); }
   // along the sand paths, both sides (and the start lane)
@@ -221,7 +225,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
   // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
   if (glbOn() && typeof window !== 'undefined' && S.cards > 0) {
-    const props: [GlbKind, number, number][] = [['coral', Math.round(Math.min(S.cards, 420) / 80), 31], ['lamp', Math.round(Math.min(S.cards, 420) / 110), 37]];
+    const props: [GlbKind, number, number][] = [['coral', Math.round(Math.min(S.cards, 420) / 105), 31], ['lamp', Math.round(Math.min(S.cards, 420) / 110), 37]];
     for (const [kind, n, sd] of props) void loadNeptuneGlb(kind).then((g) => {
       if (!g || n <= 0) return; const im = new THREE.InstancedMesh((kind === 'lamp' ? simplifiedGeometry(g.geometry, 1800) : g.geometry), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
       const put = (x: number, z: number, sc: number) => { if (k >= n) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m); };
@@ -262,7 +266,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
     for (const s of OSHI_SITES) {
       const b = OSHI_BUILDING[s.genre!]; const cell = idx++; void loadNeptuneGlb(b.kind).then((g) => {
         if (!g) return; const img = (g.map as THREE.Texture & { image?: unknown }).image; if (img) atlas.put(cell, img);
-        const y0 = groundHeight(s.cx, s.cz), yaw = Math.atan2(-s.cx, -s.cz); const full = placeInAtlas(g.geometry, cell, s.cx, y0, s.cz, yaw); const low = placeInAtlas(simplifiedGeometry(g.geometry), cell, s.cx, y0, s.cz, yaw);
+        const y0 = groundHeight(s.cx, s.cz), yaw = Math.atan2(-s.cx, -s.cz); const full = placeInAtlas(g.geometry, cell, s.cx, y0, s.cz, yaw); const low = placeInAtlas(simplifiedGeometry(g.geometry, b.kind === 'oshi-a' ? 2400 : LOD_TRIS), cell, s.cx, y0, s.cz, yaw);
         placed.set(s.id, { full, low, x: s.cx, z: s.cz }); nearKey = ''; oshiDone.add(s.id); glbInfo.oshi = oshiDone.size; glbSkins.set(s.id, skinOf(b.kind, s, g.size.y));
         const rest = buildOshi(OSHI_SITES.filter((x) => !oshiDone.has(x.id))); oi.geometry.dispose(); oi.geometry = rest.inner;
         os.geometry.dispose(); os.geometry = shellsOf(OSHI_SITES.filter((x) => !oshiDone.has(x.id)), [...glbSkins.values()].flat());

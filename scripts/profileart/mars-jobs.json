@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 950,
+ "totalCapYen": 1400,
  "perRunCapYen": 150,
  "note": "MARS art. Rounds 1-2 = concepts. Round 3 (2027-01-02) = the owner's pick: the striped tent cinema (mars-refs/owner-tent.jpg). The style ref for the world is ALWAYS the owner's tent, never neptune-refs/styleStorybook (it pulls to mushroom houses). WAVE 2 jobs use @marsG1 as a ref (hold): dispatch them only after marsG1 is committed. totalCapYen is still 120 (59.8 spent): wave 1 (51.6) fits, everything after needs the coordinator to raise it (proposedTotalCapYen). Prompts must stay under 3000 characters (the script cuts there). Ledger = spent-mars*.json. Design: design/spec/moon-core/MARS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
  "runs": [
@@ -75,6 +75,23 @@
    "marsR2",
    "marsR3",
    "marsR4"
+  ],
+  [
+   "marsC1",
+   "marsC2",
+   "marsC3",
+   "marsC4",
+   "marsC5",
+   "marsC6",
+   "marsC7",
+   "marsC8",
+   "marsC9",
+   "marsC10",
+   "marsC11"
+  ],
+  [
+   "marsT14",
+   "marsT15"
   ]
  ],
  "jobs": [
@@ -844,6 +861,207 @@
    ],
    "estYen": 8.6,
    "note": "R5 tent direction polished (owner 2027-01-02): near-future tent city"
+  },
+  {
+   "id": "marsC1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. All four are exact straight-on orthographic views (no three-quarter view), same scale, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale mint (#cfe9de), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: MY THEATRE, the big tent cinema of the second reference: a wide round tent with a steep roof of broad sakura-pink and pearl-white stripes, scalloped edge all round, a gold pole with balls and NO flag; two big clear oval BUBBLE WINDOWS set in the front of the roof, left and right; pearl-white smooth wall panels beside the front, a round gold-rimmed window on the left panel and a round bubble window on the right panel; in the middle of the front a WIDE open side with tied-back pink curtains and a pink pelmet, a shallow room with one large pale screen on its back wall and two rows of round cushions in peach and pink, broad cream steps before it; at the right front a small arched wooden double door in a thick pearl-white arch with its own steps; low planter walls with pink and white flowers at the foot of the front, left and right. Side and back: plain broad pink and white tent walls. Leave OUT the lantern strings, the posts, the floating screens, the trees and the ground.  NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-theatre.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. My Theatre 4-view for marsT14 (prefix city-theatre)."
+  },
+  {
+   "id": "marsC2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE TURNAROUND SHEET for a 3D modeller: the SAME single object in four views in a 2 by 2 grid: top-left FRONT, top-right SIDE (the front faces left), bottom-left BACK, bottom-right TOP seen straight down. All four are exact straight-on orthographic views (no three-quarter view), same scale, centred, wide empty space between them, nothing overlapping or cut off. Background: one perfectly flat pale mint (#cfe9de), no ground, no shadow, no scenery, no frame; that colour never appears on the object. Solid, chunky, simple shapes with thick edges, no thin ropes or strings, no loose parts. The object: ONE little MONORAIL CAR, the front car of the white and pink train in the second reference: short and plump, rounded streamlined nose at its front end, pearl-white body with a broad sakura-pink band and a pink roof line, big rounded pale-aqua windows, a flat rear end, a low skirt that hides the wheels. FRONT view = the nose straight on.  NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-monorail.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Monorail car 4-view for marsT15 (prefix city-train); the middle car is cut from it in code."
+  },
+  {
+   "id": "marsC3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE SPRITE SHEET of NINE separate props in a 3 by 3 grid, each seen from the front at a slightly raised angle, each complete, far apart from its neighbours with wide empty space, on one perfectly flat pale mint background (#cfe9de) with no shadow and no ground; mint never appears on the props. Row 1: a big round cherry tree in full bloom with a short trunk; a wide bush of dense pink blossom with a few green leaves; a taller bush of pink and white blossom. Row 2: a slim dark-green topiary cone in a low white stone planter with flowers; a tall slim gold lamp post with one white glass globe on top; a low square white stone pillar with a big pale-yellow glass globe on top. Row 3: a low curved white stone wall piece with pink flowers growing over its top; a hanging pink banner with a cream star between two short gold posts; a wooden flower box full of pink and white flowers. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Dressing cut-outs (keyed off mint)."
+  },
+  {
+   "id": "marsC4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE SPRITE SHEET of NINE separate props in a 3 by 3 grid, each seen from the front at a slightly raised angle, each complete, far apart from its neighbours with wide empty space, on one perfectly flat pale mint background (#cfe9de) with no shadow and no ground; mint never appears on the props. Row 1: a wide picture screen seen straight on, flat rectangle with rounded corners, thick soft-gold frame, the screen itself one plain flat cream colour; a pearly soap-bubble ball; a small floating rock islet with one cherry tree in bloom on it. Row 2: a round pink planet ball with soft cloudy bands; a round pink planet ball with a slim lilac ring; a round clump of low pink and white flowers. Row 3: a small round leafy green tree; a slim dark-green cypress tree; one branch of cherry blossom that hangs down from the upper left. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Sky and plaza cut-outs (keyed off mint); the picture screens carry the films of the last 88 hours."
+  },
+  {
+   "id": "marsC5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE very wide, low STRIP of the far pastel FUTURE CITY of the second reference: slim towers with pointed tips, domes, curved white bridges and round platforms, one fairy-tale castle right of the middle, pink blossom trees and soft pink clouds along the foot; pale, hazy, pearl white, lilac and pink. The strip stands on the lower edge of the picture, its outline is clear; everything ABOVE the city is one perfectly flat pale mint (#cfe9de), no sky, no clouds in it. Left and right ends are low and quiet so that the strip can repeat. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-horizon.jpg"
+   ],
+   "size": [
+    1536,
+    512
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Horizon city strip, 3:1, keyed off mint."
+  },
+  {
+   "id": "marsC6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE wide SKY PANORAMA, edge to edge, that repeats seamlessly (the right edge continues into the left edge): clear soft aqua-blue at the top, melting into pale lilac and sakura pink, warm cream-peach at the lower edge; big fluffy clouds in white and pink, more of them in the lower half, a few tiny white stars and a few drifting petals near the top. Even brightness from left to right, no sun, no planets, no city, no ground. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Sky panorama (x repeats)."
+  },
+  {
+   "id": "marsC7",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE square seamless TILEABLE texture (left continues into right, top into bottom, no visible seam): the smooth pale PLAZA PAVING of the picture seen straight from above: pearl-white and very pale pink rounded stone plates with thin soft joints, here and there a small patch of tiny pink mosaic, a few lying petals, soft brush texture, even light, low contrast, no borders, no objects, no shadows. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Path and plaza tile."
+  },
+  {
+   "id": "marsC8",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE square seamless TILEABLE texture (left continues into right, top into bottom, no visible seam): the GROUND beside the paths seen straight from above: soft rosy ground almost covered with fallen cherry petals, tiny pink and white flowers and a few small sage-green leaves, painterly, even light, low contrast, no big features, no objects, no shadows. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Petal ground tile."
+  },
+  {
+   "id": "marsC9",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE full landscape painting, edge to edge: the INSIDE of MY THEATRE seen from its door, the same room and the same arrangement as in the second reference, repainted for the near-future tent city: a round cosy room under a roof of broad sakura-pink and pearl-white stripes with two big clear bubble windows showing an aqua and pink sky; on the far wall ONE BIG wide screen in a soft-gold frame between tied-back pink curtains, fully visible with NOTHING in front of it (no pole), showing a simple pastel picture of a cherry tree; along the curved walls, left and right, pearl-white rounded shelves with SIX framed pictures with plain pastel pictures, all seen clearly, and round film reels; plump cushions in pink, peach, lilac and butter in a loose half circle on a round pink rug; pale wooden floor, white globe lamps, flower boxes; the arched wooden door in a pearl-white arch at the right side. Floor in the middle uncluttered. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "@marsI1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Interior goal = the drag panorama (no animal)."
+  },
+  {
+   "id": "marsC10",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE square sheet of FIVE straight horizontal BANDS, each running edge to edge from left to right and repeating seamlessly left to right, stacked with no gaps, flat straight-on view, equal height: (1) pearl-white smooth rail side with one thin sakura-pink line and soft panel joints; (2) white marble-like stone with a soft rounded cap; (3) brushed soft gold; (4) broad vertical stripes of sakura pink and pearl white tent cloth; (5) pale honey wood. Painterly, even light, no objects. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. Painted bands for the rail, its pillars, gold posts and rims on simple geometry."
+  },
+  {
+   "id": "marsC11",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the first reference picture (the owner's pick, a dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, rich pretty pastels: sakura pink, pearl white, cream, pale aqua, lilac, soft gold. Draw ONE SPRITE SHEET of TWO large separate props side by side, each seen from the front at a slightly raised angle, each complete, far apart from its neighbours with wide empty space, on one perfectly flat pale mint background (#cfe9de) with no shadow and no ground; mint never appears on the props. LEFT: a huge lush bank of cherry blossom branches for the lower LEFT corner of a picture: dense big pink and white flowers, some buds and green leaves, its lower and left sides are full and straight, its upper right outline is loose and rounded. RIGHT: the same kind of bank for the lower RIGHT corner, a different arrangement, full at the lower and right sides, loose at the upper left. Very detailed flowers. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsR4",
+    "scripts/profileart/mars-refs/city-front.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "CITY. The two blossom banks that frame the start view."
+  },
+  {
+   "id": "marsT14",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 8000,
+   "images": [
+    "scripts/profileart/mars-refs/views/city-theatre-front.jpg",
+    "scripts/profileart/mars-refs/views/city-theatre-side.jpg",
+    "scripts/profileart/mars-refs/views/city-theatre-back.jpg"
+   ],
+   "note": "CITY. HOLD until the views are split and committed: My Theatre (marsC1)."
+  },
+  {
+   "id": "marsT15",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/mars-refs/views/city-train-front.jpg",
+    "scripts/profileart/mars-refs/views/city-train-side.jpg",
+    "scripts/profileart/mars-refs/views/city-train-back.jpg"
+   ],
+   "note": "CITY. HOLD until the views are split and committed: monorail car (marsC2)."
   }
  ],
  "proposedTotalCapYen": 950

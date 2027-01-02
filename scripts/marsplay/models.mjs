@@ -4,14 +4,15 @@ import { createRequire } from 'node:module'; import { existsSync, readFileSync, 
 const req = createRequire(`${process.env.M3D_TOOLS}/`); const { NodeIO } = req('@gltf-transform/core'); const { ALL_EXTENSIONS, EXTTextureWebP } = req('@gltf-transform/extensions'); const { weld, prune, dedup } = req('@gltf-transform/functions'); const { MeshoptSimplifier } = req('meshoptimizer'); const sharp = req('sharp');
 const D = 'design/concepts/moon/profile-art/', O = 'apps/web/public/mars/'; mkdirSync(O, { recursive: true });
 export const SPEC = {
-  marsT1: { out: 'theatre', tris: 5200, tex: 1024, drop: (c) => c.n < 60 || (c.y > 0.21 && c.z < -0.03) /* the torn flag: the scene flies its own */ }, marsT2: { out: 'pavilion', tris: 1700, tex: 1024 }, marsT3: { out: 'wagon', tris: 2200, tex: 1024 }, marsT4: { out: 'awning', tris: 1900, tex: 1024 }, marsT5: { out: 'tipi', tris: 1500, tex: 1024 },
-  marsT6: { out: 'cart', tris: 1300, tex: 512 }, marsT7: { out: 'tree', tris: 900, tex: 512 }, marsT8: { out: 'mesa', tris: 700, tex: 512 }, marsT9: { out: 'post', tris: 500, tex: 512 },
+  marsT1: { out: 'theatre', tris: 9999, tex: 1024, drop: (c) => c.n < 60 || (c.y > 0.21 && c.z < -0.03) /* the torn flag: the scene flies its own */ }, marsT2: { out: 'pavilion', tris: 9999, tex: 1024 }, marsT3: { out: 'wagon', tris: 9999, tex: 1024 }, marsT4: { out: 'awning', tris: 9999, tex: 1024 }, marsT5: { out: 'tipi', tris: 9999, tex: 1024 },
+  // the camera never turns, so these are painted cut-outs in the scene (assets.py takes them from the sheets); convert by id only when a turning view needs them
+  marsT6: { spare: true, out: 'cart', tris: 1300, tex: 512 }, marsT7: { spare: true, out: 'tree', tris: 900, tex: 512 }, marsT8: { spare: true, out: 'mesa', tris: 700, tex: 512 }, marsT9: { spare: true, out: 'post', tris: 500, tex: 512 },
   marsT10: { out: 'projector', tris: 2000, tex: 512 }, marsT11: { out: 'pouf', tris: 500, tex: 512 },
   marsT12: { out: 'bati-cart', tris: 5984, tex: 1024, wheels: { x: [0.1735, -0.3335], y: -0.1895, r: 0.145, z: 0.212, hub: 0.052, hubZ: 0.29, half: 0.036 }, erase: [{ p: [0.411, 0.038, -0.18], r: 0.056 }] /* a third eye painted from the side view */ }, marsT13: { out: 'bati-awning', tris: 1500, tex: 512 },
 };
 await MeshoptSimplifier.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); const only = process.argv.slice(2);
 for (const [id, s] of Object.entries(SPEC)) {
-  const f = `${D}spent-mars-model-${id}.json`; if (!existsSync(f) || (only.length && !only.includes(id))) continue;
+  const f = `${D}spent-mars-model-${id}.json`; if (!existsSync(f) || (only.length ? !only.includes(id) : s.spare)) continue;
   const doc = await io.readBinary(new Uint8Array(Buffer.from(JSON.parse(readFileSync(f, 'utf8')).glb_base64, 'base64'))); const root = doc.getRoot(); await doc.transform(weld());
   const pr = root.listMeshes()[0].listPrimitives()[0]; const P = pr.getAttribute('POSITION').getArray(), U = pr.getAttribute('TEXCOORD_0').getArray(), I0 = Uint32Array.from(pr.getIndices().getArray()); const nv = P.length / 3;
   // components by position

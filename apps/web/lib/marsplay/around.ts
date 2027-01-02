@@ -1,7 +1,7 @@
 import type { MarsFilm } from './types';
 
 /** friends' and oshi's films of the last 88 hours float round My Theatre on two slow rings (above the heads, outside the tent). Pure placement; the newest film takes the inner ring */
-export const AROUND = { rings: [{ r: 10.5, n: 6, h: 5.4, speed: 0.045 }, { r: 17, n: 8, h: 7.2, speed: -0.03 }], bob: 0.3 } as const;
+export const AROUND = { rings: [{ r: 7.5, n: 6, h: 10.4, speed: 0.045 }, { r: 12, n: 8, h: 12.2, speed: -0.03 }], bob: 0.3 } as const;
 export const aroundCapacity = (): number => AROUND.rings.reduce((a, r) => a + r.n, 0);
 export type Floating = { film: MarsFilm; x: number; y: number; z: number; tilt: number };
 export function placeAround(films: readonly MarsFilm[], t: number, cap: number, reduced = false): Floating[] {
