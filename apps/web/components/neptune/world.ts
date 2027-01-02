@@ -168,16 +168,16 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
       void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .12) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .82); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .7 + .3; gl_FragColor = vec4(mix(col, uFogC, f * .8), smoothstep(.12, .6, t.a)); }` });
   const im = new THREE.InstancedMesh(geo, mat, count); im.frustumCulled = false; im.name = 'dressing'; const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
   const put = (x: number, z: number, h: number, ci: number) => { if (k >= count || laneBlocked(x, z)) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
-  const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
+  const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 8.5)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
   const big = Math.round(count * 0.08), pathN = Math.round(count * 0.18), towerN = Math.round(count * 0.08), oshiN = Math.round(count * 0.28), layerN = Math.round(count * 0.22);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
   for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (6.6 + r() * 6), z = 38 + r() * 24; put(x, z, 2.6 + r() * 1.8, Math.floor(r() * 10)); }
   // both sides of the start lane in LAYERS up to the lower corners of the view: small and far near the tower, big and soft at the camera (pink / lilac coral, kelp, anemones, shells)
-  for (let i = 0; i < layerN; i++) { const sd = i % 2 ? 1 : -1, z = 12 + r() * 58, near = (z - 12) / 58, x = sd * (4.8 + r() * (7 + near * 20)), h = 1.3 + near * near * 5 + r() * 1.4; if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 8)) continue; put(x, z, h, Math.floor(r() * 10)); }
+  for (let i = 0; i < layerN; i++) { const sd = i % 2 ? 1 : -1, z = 12 + r() * 58, near = (z - 12) / 58, x = sd * (4.8 + r() * (7 + near * 20)), h = 1.3 + near * near * 5 + r() * 1.4; if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 10)) continue; put(x, z, h, Math.floor(r() * 10)); }
   // a wider planting ring round each oshi site (10 to 22 u out, everywhere), so the dock views have reef in the middle distance too
   for (let i = 0, g = 0; i < Math.round(count * 0.16) && g < 800; g++) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = 10 + r() * 12, x = st.cx + Math.sin(a) * d, z = st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3 || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5.5))) continue; put(x, z, 1.4 + r() * 2.4, Math.floor(r() * 10)); i++; }
   // low shells, stones and flowers along the pebble edging and in the middle distance (lower third)
-  for (let i = 0; i < Math.round(count * 0.2); i++) { const sd = i % 2 ? 1 : -1, z = 16 + r() * 46, x = sd * (4.7 + r() * 3.5); if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 7)) continue; put(x, z, 1.2 + r() * 1.3, [6, 6, 7, 8, 8, 9][Math.floor(r() * 6)]); }
+  for (let i = 0; i < Math.round(count * 0.2); i++) { const sd = i % 2 ? 1 : -1, z = 16 + r() * 46, x = sd * (4.7 + r() * 3.5); if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 10)) continue; put(x, z, 1.2 + r() * 1.3, [6, 6, 7, 8, 8, 9][Math.floor(r() * 6)]); }
   // the big soft foreground corals in the lower corners
   for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; put(sd * (5 + r() * 5), 58 + r() * 9, 4.6 + r() * 2.6, [2, 3, 4, 5, 6, 0][Math.floor(r() * 6)]); }
   // along the sand paths, both sides (and the start lane)
@@ -206,11 +206,11 @@ function scatter(count: number, kind: 'kelp' | 'coral' | 'flower', seed: number)
     let x: number, z: number;
     if (r() < 0.6) { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 14 + r() * (len - 24), off = (r() < 0.5 ? -1 : 1) * (5 + r() * 7); x = dx * d - dz * off; z = dz * d + dx * off; } // along the paths
     else { const ang = r() * Math.PI * 2, rad = 10 + r() * 120; x = Math.cos(ang) * rad; z = Math.sin(ang) * rad; }
-    if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 9 : 5.5))) continue; if (Math.abs(x) < 6 && z > 8) continue; if (pathDist(x, z).lateral < 4.2) continue; centres.push({ x, z });
+    if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 9 : 9))) continue; if (Math.abs(x) < 6 && z > 8) continue; if (pathDist(x, z).lateral < 4.2) continue; centres.push({ x, z });
   }
   guard = 0;
   while (k < count && guard++ < count * 40 && centres.length) {
-    const c0 = centres[Math.floor(r() * centres.length)], x = c0.x + (r() - 0.5) * 5, z = c0.z + (r() - 0.5) * 5; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 8 : 5))) continue; if (pathDist(x, z).lateral < 3.6) continue;
+    const c0 = centres[Math.floor(r() * centres.length)], x = c0.x + (r() - 0.5) * 5, z = c0.z + (r() - 0.5) * 5; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 8 : 8.5))) continue; if (pathDist(x, z).lateral < 3.6) continue;
     const sc = (kind === 'flower' ? 0.9 : 0.7) + r() * 0.9; e.set(kind === 'kelp' ? (r() - 0.5) * 0.3 : 0, r() * 6.28, kind === 'kelp' ? (r() - 0.5) * 0.3 : 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k, m);
     if (kind !== 'kelp') im.setColorAt(k, (kind === 'coral' ? CORALS : FLOWERS)[Math.floor(r() * (kind === 'coral' ? CORALS.length : FLOWERS.length))]); k++;
   }
@@ -236,7 +236,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
         if (kind === 'lamp' && i < n * 0.5) { z = 14 + ((i % 8) + 1) * 5.6 - 2; x = (i % 2 ? 1 : -1) * 4.9; } // a row of lamps down the start lane, both sides
         else if (r() < (kind === 'lamp' ? 0.6 : 0.7)) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = kind === 'lamp' ? 5.4 + r() * 1.5 : 6.5 + r() * 8; x = st.cx + Math.sin(a) * d; z = st.cz + Math.cos(a) * d; } // round each oshi building, also behind and beside it (the dock view)
         else { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 11 + r() * (len - 19), off = (r() < 0.5 ? -1 : 1) * (kind === 'lamp' ? 4.9 : 4.6 + r() * 4); x = dx * d - dz * off; z = dz * d + dx * off; }
-        if (laneBlocked(x, z) && !(kind === 'lamp' && Math.abs(x) > 4.4 && Math.abs(x) < 5.4) || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5))) continue;
+        if (laneBlocked(x, z) && !(kind === 'lamp' && Math.abs(x) > 4.4 && Math.abs(x) < 5.4) || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 8.5))) continue;
         put(x, z, kind === 'lamp' ? 1 : 0.9 + r() * 0.7); i++;
       }
       im.count = k; im.instanceMatrix.needsUpdate = true; scene.add(im);
@@ -278,22 +278,23 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   }
   const CAP = S.capsules + 8; const posts = postsMesh(CAP); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
   // the GAME SHELLS: each floating game is one CLOSED lavender clam (the Tripo console with its lid shut, closedShell.ts), ONE instanced draw, tinted by the game's genre (the maker's own games warm pearl), with the painted charm (the cover hint) as a small billboard above it
-  const SHELL_W = 4.6, SHELL_TILT = 0.85; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
+  const SHELL_W = 2.1, SHELL_TILT = 0.85; const fpos: { x: number; y: number; z: number; s: number }[] = []; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
   if (glbOn() && typeof window !== 'undefined' && S.capsules > 0) void loadClosedShell(2200).then((cs) => { if (!cs) return; shellSize = cs.size; const mat = bend(new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide }), 'sea-shell'); shells = new THREE.InstancedMesh(cs.geometry, mat, Math.max(1, CAP)); shells.count = 0; shells.frustumCulled = false; shells.name = 'gameShells'; shells.setColorAt(0, new THREE.Color('#ffffff')); scene.add(shells); (posts.material as THREE.ShaderMaterial).uniforms.uSize.value = 1.05; });
   const sq = new THREE.Quaternion(), se = new THREE.Euler(0, 0, 0, 'YXZ'), camP = new THREE.Vector3(0, 0, 60), sv = new THREE.Vector3(), ss = new THREE.Vector3();
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
-  const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
+  const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), sb = mk(Math.max(1, CAP * 4), true, SEA.size * 2.6, 0.9, 'shellBubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
   const w: NeptuneWorld = {
     scene, fog, stage: o.stage, tier,
     setFloating(items, o) {
       const hide = o?.hide ?? null, t = o?.t ?? 0, dt = Math.max(0, Math.min(0.1, t - lastT)); lastT = t; if (lastHide && !hide) appear.set(lastHide, 0); lastHide = hide; for (const [id, v] of appear) { const nv = v + dt / 0.5; if (nv >= 1) appear.delete(id); else appear.set(id, nv); }
-      const n = Math.min(items.length, CAP); posts.count = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
+      const n = Math.min(items.length, CAP); posts.count = n; fpos.length = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
       if (shells) shells.count = n;
       for (let i = 0; i < n; i++) {
         const f = items[i], mine = !!f.game.mine, k = mine ? 1.25 : 1, vis = f.game.id === hide ? 0 : appear.has(f.game.id) ? easeOut(appear.get(f.game.id)!) : 1, gy = f.y + groundHeight(f.x, f.z);
+        fpos[i] = { x: f.x, y: gy, z: f.z, s: SHELL_W * k * vis };
         if (shells) { se.set(SHELL_TILT + Math.sin(t * 0.6 + i) * 0.06, Math.atan2(camP.x - f.x, camP.z - f.z) + Math.sin(t * 0.35 + i * 1.7) * 0.35, Math.sin(t * 0.8 + i * 2.1) * 0.05); /* the best side (top three-quarter) always turned to the viewer */ sq.setFromEuler(se); const sc = SHELL_W * k * vis; sv.set(f.x, gy - shellSize.y * 0.35 * SHELL_W * k, f.z); ss.set(sc, sc, sc); fm.compose(sv, sq, ss); shells.setMatrixAt(i, fm); shells.setColorAt(i, (mine ? mineTint : genreTint.get(f.game.genre) ?? mineTint)); }
-        fm.compose(new THREE.Vector3(f.x, gy + (shells ? 2.5 * k * vis : 0), f.z), fq.identity(), new THREE.Vector3(k * vis, k * vis, k * vis)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game));
+        fm.compose(new THREE.Vector3(f.x, gy + (shells ? 1.35 * k * vis : 0), f.z), fq.identity(), new THREE.Vector3(k * vis, k * vis, k * vis)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game));
       }
       posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true; if (shells) { shells.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; }
     },
@@ -303,6 +304,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       camP.copy(camera.position);
       sky.position.copy(camera.position); wall.position.x = camera.position.x; wall.position.z = camera.position.z; const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
+      { const nb = sb.arr.length / 3; for (let m = 0; m < nb; m++) { const i = m >> 2, j = m & 3, f = fpos[i]; if (!f || f.s < 0.05) { sb.arr[m * 3 + 1] = -500; continue; } const ph = reduced ? (j + 1) / 5 : (t * 0.28 + j * 0.25 + i * 0.17) % 1, px = f.x + Math.sin(t * 0.9 + j * 2.1 + i) * 0.22 * f.s * (reduced ? 0 : 1) + (j - 1.5) * 0.18 * f.s, pz = f.z + 0.1 * f.s; sb.arr[m * 3] = px; sb.arr[m * 3 + 1] = f.y - 0.55 * f.s - ph * 2.2 + bendDrop(k, px, pz, fx, fz); sb.arr[m * 3 + 2] = pz; } sb.g.attributes.position.needsUpdate = true; }
       for (let i = 0; i < S.snow; i++) { particleAt(i + 1000, t, cx, cz, 'snow', reduced, p); snow.arr[i * 3] = p[0]; snow.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); snow.arr[i * 3 + 2] = p[2]; }
       reef.position.set(focus.x, -k * REEF.r * REEF.r - REEF.foot + REEF.h / 2, focus.z); G0.fx = focus.x; G0.fz = focus.z; glbRebuild?.(focus.x, focus.z);
       bub.g.attributes.position.needsUpdate = true; snow.g.attributes.position.needsUpdate = true;

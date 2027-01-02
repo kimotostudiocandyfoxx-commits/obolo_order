@@ -24,7 +24,7 @@ const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Ma
 const C = { snow: new THREE.Color('#f7f2f8'), shade: new THREE.Color('#dccdef'), pinkSnow: new THREE.Color('#f6e3ee'), cap: new THREE.Color('#fbf8fb'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), flag: new THREE.Color('#f09ab4'), cream: new THREE.Color('#f3e6d0'), pine: new THREE.Color('#9fb7d0') };
 const BOOKS = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type PlutoWorld = { glb(): { library: boolean; bases: number; lod: { hi: number; lo: number; nearHosts: number }[] }; setFloating(items: readonly Floating[], cam?: { x: number; y: number; z: number }): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus?: { x: number; z: number }): void; tris(): number; dispose(): void };
+export type PlutoWorld = { /** the painted models and the card sheets are all in: the scene may be shown */ ready(): boolean; glb(): { library: boolean; bases: number; lod: { hi: number; lo: number; nearHosts: number }[] }; setFloating(items: readonly Floating[], cam?: { x: number; y: number; z: number }): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus?: { x: number; z: number }): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 /** a painted box at a place (x, y of its bottom, z), with a yaw */
@@ -184,7 +184,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const cott = new THREE.Mesh(buildCottages(), curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam')); cott.name = 'cottages'; scene.add(cott);
   const pn = pines(S.pines); if (pn) scene.add(pn);
   // painted cut-out sheets (plutoC1 trees, plutoC2 props, plutoC3 floating books; 4 x 2 cells each, alpha): instanced upright cards replace the procedural pines, lamps, mounds and books when the sheets exist
-  const cardDisposers: (() => void)[] = []; let fbCards: { set(items: readonly CardItem[]): void } | null = null; const hide: THREE.Object3D[] = [];
+  const cardDisposers: (() => void)[] = []; let cardsLoaded = 0, cardsFailed = 0; let fbCards: { set(items: readonly CardItem[]): void } | null = null; const hide: THREE.Object3D[] = [];
   const treeSheet = { url: '/pluto/trees.webp', cols: 4, rows: 2, aspect: 0.75 }, propSheet = { url: '/pluto/props.webp', cols: 4, rows: 2, aspect: 0.75 }, bookSheet = { url: '/pluto/books.webp', cols: 4, rows: 2, aspect: 0.75 };
   const inFront = (x: number, z: number): boolean => OSHI_SITES.some((o) => o.cz < 6 && Math.abs(x - o.cx) < 5.2 && z > o.cz - 1 && z < o.cz + 15);
   const free = (x: number, z: number, pad = 1.5) => !inFront(x, z) && !ALL_SITES.some((q) => Math.hypot(x - q.cx, z - q.cz) < (q.kind === 'my' ? 8.5 : q.R + 4.2) + pad) && !(Math.abs(x) < 3.8 && z > 16);
@@ -199,7 +199,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
     // patches of forest with a natural outline: a slow noise says where the trees stand (no rectangle, no ring), round the middle of the planet up to and past the ring
     const wood = (x: number, z: number): number => 0.5 + 0.25 * Math.sin(x * 0.085 + 1.3) * Math.cos(z * 0.07 - 0.4) + 0.2 * Math.sin((x + z) * 0.052 + 2.1) + 0.12 * Math.sin(x * 0.19 - z * 0.13);
     g = 0; nb = 0; const patches = Math.round(S.pines * 6); while (nb < patches && g++ < patches * 60) { const a = r() * Math.PI * 2, rad = 12 + Math.sqrt(r()) * 62, x = Math.sin(a) * rad, z = -Math.cos(a) * rad; if (wood(x, z) < 0.5 + (r() - 0.5) * 0.12 || !free(x, z, 0.8) || trailDist(x, z).d < 3.2 || (Math.abs(x) < 6 && z > 0)) continue; const h = 5.5 + r() * 6; trees.push({ x, y: groundHeight(x, z) - h * 0.06, z, h, cell: Math.floor(r() * 8), flip: r() > 0.5 }); nb++; }
-    void loadCards(treeSheet, trees, 'trees', trees.length).then((c) => { if (!c) return; if (pn) pn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); }
+    void loadCards(treeSheet, trees, 'trees', trees.length, { clear: true }).then((c) => { if (!c) { cardsFailed++; return; } cardsLoaded++; if (pn) pn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); }
   { const r = mul(57); const props: CardItem[] = [];
     for (const [x, z] of lampSpots().slice(0, S.lamps)) props.push({ x, y: groundHeight(x, z) - 0.3, z, h: 4.4, cell: 0, flip: x < 0 });
     // the short painted fence at both lane edges in front of the clearing (plutoC2 cell 1), mirrored left / right, chunky and snow-capped; each span turns about 55 degrees toward the lane
@@ -212,8 +212,8 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
     for (const o of OSHI_SITES) for (let i = 0; i < 7; i++) { const a = r() * Math.PI * 2, rad = 3.6 + r() * 3, x = o.cx + Math.sin(a) * rad, z = o.cz + Math.cos(a) * rad; if (Math.abs(x - o.cx) < 2.6 && z > o.cz) continue; const k = r(); props.push({ x, y: groundHeight(x, z) - 0.15, z, h: 1.6 + r() * 1.2, cell: k < 0.4 ? 2 : k < 0.8 ? 3 : 6, flip: r() > 0.5 }); }
     props.push({ x: LIBRARY.door.x + 3.4, y: groundHeight(3.4, 3.6) - 0.05, z: LIBRARY.door.z + 0.6, h: 2.5, cell: 4 });
     for (const o of OSHI_SITES) { const L = Math.hypot(o.cx, o.cz) || 1; props.push({ x: o.cx + (o.cz / L) * 2.6 + 0.5, y: groundHeight(o.cx, o.cz) - 0.1, z: o.cz - (o.cx / L) * 2.6 + 2.2, h: 2.6, cell: 5 }); }
-    void loadCards(propSheet, props, 'props').then((c) => { if (!c) return; if (lp) lp.visible = false; if (mn) mn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); }
-  void loadCards(bookSheet, [], 'books', 32).then((c) => { if (!c) return; fbCards = c; scene.add(c.mesh); cardDisposers.push(c.dispose); });
+    void loadCards(propSheet, props, 'props', props.length, { clear: true }).then((c) => { if (!c) { cardsFailed++; return; } cardsLoaded++; if (lp) lp.visible = false; if (mn) mn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); }
+  void loadCards(bookSheet, [], 'books', 32).then((c) => { if (!c) { cardsFailed++; return; } cardsLoaded++; fbCards = c; scene.add(c.mesh); cardDisposers.push(c.dispose); });
  const sh = shadows([{ x: MY_SITE.cx + 0.6, z: MY_SITE.cz + 0.4, r: 7.5 }, ...OSHI_SITES.map((o) => ({ x: o.cx, z: o.cz, r: 4.6 })), ...lampSpots().slice(0, S.lamps).map(([x, z]) => ({ x, z, r: 0.9 }))]); if (sh) scene.add(sh); const mn = mounds(S.mounds); if (mn) { mn.frustumCulled = false; scene.add(mn); } const lp = lamps(S.lamps); if (lp) { lp.frustumCulled = false; scene.add(lp); }
   const mat = curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
@@ -247,6 +247,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
       fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); syncLib(); },
+    ready: () => (!glbOn() || (glbInfo.library && glbInfo.bases >= 4)) && cardsLoaded + cardsFailed >= 3,
     glb: () => ({ ...glbInfo, lod: lods.map((l) => ({ hi: Math.round(l.tris.hi), lo: Math.round(l.tris.lo), nearHosts: l.key.split(',').filter((x) => x === 'true').length })) }),
     update(t, camera, reduced, focus) {
       if (focus) { BEND.uFocus.value.set(focus.x, focus.z); for (const l of lods) { const near = l.items.map((it) => Math.hypot(it.x - focus.x, it.z - focus.z) < LOD_NEAR); const key = near.join(); if (key !== l.key) { l.key = key; l.hi.fill(l.items.filter((_, i) => near[i])); l.lo.fill(l.items.filter((_, i) => !near[i])); } } }

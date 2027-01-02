@@ -3,8 +3,8 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * My Saturn v1 on the lab's FAKE feed in MANUAL TIME (`?manual=1`: window.__saturn.step(sec) is the clock, so nothing here depends on the speed of the software GL).
  * Path: /lab/saturn (SATURN_LAB overrides it for the offline esbuild harness: scripts/saturnplay/build.sh -> lab.html).
- *   sky idle -> はしる -> rides onto the record (camera descends) -> a row of 3 arrives -> pick by lane -> the voice plays AT ONCE -> a tap stores it (no auto-collect) -> no tap = fades, nothing stored
- *   -> swipe skip = seen -> おりる (camera rises) -> 推し sheet toggle (PUT) -> reduced motion.
+ *   sky idle -> ride onto a record (camera descends) -> a row of 3 arrives -> pick by lane -> the voice plays AT ONCE -> 3 s after its end it is kept by itself (tap = at once, swipe = away)
+ *   -> おりる (camera rises) -> an oshi record: tap the record = race, tap the door = over the bridge and in -> the painted rooms -> reduced motion.
  */
 const LAB = process.env.SATURN_LAB ?? '/lab/saturn';
 test.use({ launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] } });
@@ -17,14 +17,15 @@ const log = (p: Page) => call(p, 'log') as Promise<{ seen: { id: string; action:
 /** drive onto the record and until a card opens (picking the lane the trike is in) */
 const toCard = async (p: Page) => { await call(p, 'run'); for (let i = 0; i < 40 && (await st(p)).phase === 'closed'; i++) await step(p, 0.5); expect((await st(p)).phase).not.toBe('closed'); };
 
-test('sky idle: parked on the sand, sky camera, the はしる button, no card', async ({ page }) => {
+test('sky idle: parked on the sand, sky camera, the shared screen icons, NO start buttons and no sheet', async ({ page }) => {
   await open(page); await step(page, 0.5); const s = await st(page);
   expect(s.mode).toBe('parked'); expect(s.camT).toBeCloseTo(0, 2); expect(s.fov).toBeCloseTo(54, 0); expect(s.phase).toBe('closed');
-  await expect(page.getByTestId('run')).toBeVisible(); await expect(page.getByTestId('voice-card')).toHaveCount(0);
+  await expect(page.getByTestId('voice-card')).toHaveCount(0); await expect(page.getByTestId('plaza-pouch')).toBeVisible(); await expect(page.getByTestId('plaza-home')).toBeVisible();
+  for (const t of ['run', 'house', 'sit', 'calm', 'genre-sheet', 'go-oshi', 'door-oshi', 'oshi-toggle', 'put']) await expect(page.getByTestId(t)).toHaveCount(0); for (const w of ['はしる', 'いえ', 'すわる', 'ゆったり', '推しにする', 'そこへいく', 'おと']) await expect(page.getByText(w, { exact: true })).toHaveCount(0);
 });
 
 test('riding onto the record switches to the race camera; おりる returns to the sky', async ({ page }) => {
-  await open(page); await page.getByTestId('run').click(); await step(page, 0.3); expect((await st(page)).mode).toBe('roam');
+  await open(page); await call(page, 'run'); await step(page, 0.3); expect((await st(page)).mode).toBe('roam');
   let sawPlate = false, camAtEntry = 1; for (let i = 0; i < 40; i++) { await step(page, 0.25); const s = await st(page); if (s.mode === 'plate' && !sawPlate) { sawPlate = true; camAtEntry = s.camT; } }
   expect(sawPlate).toBe(true); expect(camAtEntry).toBeLessThan(0.3); const s = await st(page); expect(s.camT).toBeGreaterThan(0.97); expect(s.fov).toBeGreaterThan(58); expect(Math.abs(s.roll)).toBeLessThanOrEqual((3 * Math.PI) / 180 + 1e-6);
   if ((await st(page)).phase !== 'closed') { await call(page, 'skip'); await step(page, 0.1); } // the leave button is for the moments without a card
@@ -32,31 +33,26 @@ test('riding onto the record switches to the race camera; おりる returns to t
   for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(55);
 });
 
-test('a row of 3 arrives; the lane the trike is in is picked; the voice plays AT ONCE; no tap = nothing is stored', async ({ page }) => {
-  await open(page); await toCard(page); const s0 = await st(page); expect(s0.phase).toBe('playing'); expect(s0.canCollect).toBe(true);
-  await expect(page.getByTestId('voice-card')).toBeVisible(); await expect(page.getByTestId('put')).toBeVisible();
+test('a row of 3 arrives; the lane the trike is in is picked; the voice plays AT ONCE; 3 s after its end it is kept by itself (as on Jupiter)', async ({ page }) => {
+  await open(page); await toCard(page); const s0 = await st(page); expect(s0.phase).toBe('playing'); await expect(page.getByTestId('voice-card')).toBeVisible();
   let l = await log(page); expect(l.seen.map((x) => x.action)).toContain('picked'); expect(l.collected).toEqual([]);
-  for (let i = 0; i < 60 && (await st(page)).phase !== 'closed'; i++) await step(page, 0.5);
-  expect((await st(page)).phase).toBe('closed'); l = await log(page); expect(l.seen.map((x) => x.action)).toEqual(['picked', 'finished']); expect(l.collected).toEqual([]);
+  for (let i = 0; i < 80 && (await st(page)).phase !== 'ended'; i++) await step(page, 0.25); await step(page, 2.4); expect((await st(page)).phase).toBe('ended'); expect((await log(page)).collected).toEqual([]);
+  await step(page, 0.7); await call(page, 'flush'); await step(page, 0.1); l = await log(page); expect(l.seen.map((x) => x.action)).toEqual(['picked', 'finished']); expect(l.collected).toEqual([s0.orb]); await expect(page.getByTestId('toast')).toHaveText('ブルーナに入れました');
 });
 
-test('a tap on the card while it plays stores it in Bluena once, with the minimal confirmation; the end window also works', async ({ page }) => {
+test('a tap on the card keeps at once, once only, while it plays and in the 3 s after the end', async ({ page }) => {
   await open(page); await toCard(page); await step(page, 0.4); await page.getByTestId('voice-card').click(); await call(page, 'flush');
   let l = await log(page); expect(l.collected).toHaveLength(1); await step(page, 0.1); await expect(page.getByTestId('toast')).toHaveText('ブルーナに入れました');
-  await page.getByTestId('voice-card').click().catch(() => undefined); await call(page, 'flush'); expect((await log(page)).collected).toHaveLength(1); // idempotent: no second collect
-  // next voice: tap in the few seconds after the end
-  for (let i = 0; i < 80 && (await st(page)).phase !== 'closed'; i++) await step(page, 0.5);
-  for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) await step(page, 0.5);
-  for (let i = 0; i < 80 && (await st(page)).phase !== 'ended'; i++) await step(page, 0.25); expect((await st(page)).phase).toBe('ended'); expect((await st(page)).canCollect).toBe(true);
-  await page.getByTestId('voice-card').click(); await call(page, 'flush'); await step(page, 0.2); l = await log(page); expect(l.collected).toHaveLength(2); await expect(page.getByTestId('toast')).toHaveText('ブルーナに入れました');
+  await page.getByTestId('voice-card').click().catch(() => undefined); await call(page, 'flush'); expect((await log(page)).collected).toHaveLength(1); // no second collect
+  const first = (await st(page)).orb; for (let i = 0; i < 160 && ((await st(page)).orb === first || (await st(page)).phase === 'closed'); i++) await step(page, 0.25);
+  for (let i = 0; i < 80 && (await st(page)).phase !== 'ended'; i++) await step(page, 0.1); expect((await st(page)).canCollect).toBe(true);
+  await page.getByTestId('voice-card').click(); await call(page, 'flush'); await step(page, 0.1); l = await log(page); expect(l.collected).toHaveLength(2);
 });
 
-test('the card fades away ~5 s after the end when nothing is tapped; swipe = skipped (seen), never collected', async ({ page }) => {
-  await open(page); await toCard(page); for (let i = 0; i < 80 && (await st(page)).phase !== 'ended'; i++) await step(page, 0.25);
-  await step(page, 4.4); expect((await st(page)).phase).toBe('ended'); await step(page, 0.8); expect((await st(page)).phase).toBe('closed'); expect((await log(page)).collected).toEqual([]);
-  for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) await step(page, 0.5); await step(page, 0.5);
-  const card = page.getByTestId('voice-card'); const b = (await card.boundingBox())!; await page.mouse.move(b.x + 40, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 300, b.y + b.height / 2, { steps: 4 }); await page.mouse.up(); await call(page, 'flush');
-  expect((await st(page)).phase).toBe('closed'); const l = await log(page); expect(l.seen.map((x) => x.action)).toContain('skipped'); expect(l.collected).toEqual([]);
+test('a swipe throws the voice away: never kept, while it plays (= skipped) and in the 3 s after its end', async ({ page }) => {
+  const swipe = async () => { const b = (await page.getByTestId('voice-card').boundingBox())!; await page.mouse.move(b.x + 60, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 280, b.y + b.height / 2, { steps: 4 }); await page.mouse.up(); await call(page, 'flush'); };
+  await open(page); await toCard(page); for (let i = 0; i < 80 && (await st(page)).phase !== 'ended'; i++) await step(page, 0.25); await step(page, 1); await swipe(); expect((await st(page)).phase).toBe('closed'); await step(page, 5); expect((await log(page)).collected).toEqual([]);
+  for (let i = 0; i < 160 && (await st(page)).phase !== 'playing'; i++) await step(page, 0.1); await swipe(); const l = await log(page); expect(l.seen.map((x) => x.action)).toContain('skipped'); expect(l.collected).toEqual([]);
 });
 
 test('lanes: tap the left / right third of the lower half and swipe; the middle third stays', async ({ page }) => {
@@ -69,14 +65,28 @@ test('lanes: tap the left / right third of the lower half and swipe; the middle 
   await step(page, 1.5); const s = await st(page); expect(s.laneCur).toBeCloseTo(-1, 1); expect(Math.abs(s.yawRate)).toBeLessThanOrEqual(0.41);
 });
 
-test('推し: tap a favourite record in the sky view opens the sheet; the toggle PUTs the genre set (fixed order); そこへいく rides there', async ({ page }) => {
-  await open(page); await step(page, 0.3); await call(page, 'openSheet', 'game'); await expect(page.getByTestId('genre-sheet')).toBeVisible();
-  await page.getByTestId('oshi-toggle').click(); await call(page, 'flush'); expect((await st(page)).oshi).toEqual(['game']);
-  await page.getByTestId('oshi-toggle').click(); await call(page, 'flush'); expect((await st(page)).oshi).toEqual([]);
-  await page.getByTestId('go-oshi').click(); for (let i = 0; i < 60; i++) await step(page, 0.25); const s = await st(page); expect(s.plateId).toBe('oshi-game'); expect(s.camT).toBeGreaterThan(0.95);
+/** where a world point is on the screen now (CSS px) */
+const onScreen = (p: Page, x: number, y: number, z: number) => p.evaluate(([a, b, c]) => { const w = window as unknown as { __saturnCamera: { matrixWorldInverse: { elements: number[] }; projectionMatrix: { elements: number[] } } }; const m = (e: number[], v: number[]) => [0, 1, 2, 3].map((i) => e[i] * v[0] + e[i + 4] * v[1] + e[i + 8] * v[2] + e[i + 12] * v[3]); const q = m(w.__saturnCamera.projectionMatrix.elements, m(w.__saturnCamera.matrixWorldInverse.elements, [a, b, c, 1])); return { x: (q[0] / q[3] / 2 + 0.5) * window.innerWidth, y: (0.5 - q[1] / q[3] / 2) * window.innerHeight }; }, [x, y, z] as const);
+const at = (i: number) => ({ x: Math.cos(Math.PI / 8 + (i * Math.PI) / 4) * 38, z: Math.sin(Math.PI / 8 + (i * Math.PI) / 4) * 38 });
+test('tap an oshi RECORD = ride onto it: the race starts there, rows of 3 of its genre, no sheet between; tap its DOOR = over the bridge and in', async ({ page }) => {
+  await open(page); await step(page, 0.3); const q = at(1); /* pet, in front at the right */ await page.evaluate(([x, z]) => { (window as unknown as { __satCam: number[] }).__satCam = [x, 30, z + 34, x, 0, z]; }, [q.x, q.z] as const); await step(page, 0.05);
+  const rec = await onScreen(page, q.x - 6, 0.2, q.z + 3.5); await page.mouse.click(rec.x, rec.y); await step(page, 0.1); expect((await st(page)).mode).toBe('roam'); await expect(page.locator('[data-testid="genre-sheet"]')).toHaveCount(0);
+  await page.evaluate(() => { delete (window as unknown as { __satCam?: number[] }).__satCam; }); for (let i = 0; i < 120 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); let s = await st(page); expect(s.plateId).toBe('oshi-pet');
+  let rows: { orbs: { genre: string; state: string }[] }[] = []; for (let i = 0; i < 60 && !rows.length; i++) { await step(page, 0.1); rows = ((await st(page)) as unknown as { rowsNow: typeof rows }).rowsNow; } expect(rows[0].orbs).toHaveLength(3); expect(rows[0].orbs.every((o) => o.genre === 'pet')).toBe(true);
+  for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) await step(page, 0.25); expect((await st(page)).phase).not.toBe('closed'); await call(page, 'skip'); await call(page, 'leave'); for (let i = 0; i < 120 && (await st(page)).mode !== 'parked'; i++) await step(page, 0.25);
+  await page.evaluate(([x, z]) => { (window as unknown as { __satCam: number[] }).__satCam = [x, 30, z + 34, x, 0, z]; }, [q.x, q.z] as const); await step(page, 0.05); const door = await onScreen(page, q.x, 3, q.z + 2.2); await page.mouse.click(door.x, door.y); await page.evaluate(() => { delete (window as unknown as { __satCam?: number[] }).__satCam; });
+  for (let i = 0; i < 200 && !(await page.getByTestId('house-room').isVisible()); i++) await step(page, 0.25); await expect(page.getByTestId('house-room')).toBeVisible(); await expect(page.getByTestId('house-room')).toHaveAttribute('data-oshi', 'pet'); s = await st(page); expect((s as unknown as { at: string }).at).toBe('oshi-pet');
 });
 
-test('reduced motion (ゆったり): a short veil cut, fixed pose, no bank, no FOV change', async ({ page }) => {
+test('voices of the last 88 h drift round a cottage; a tap = the rider dashes there, the shared card opens and the voice plays; 3 s after its end it is kept by itself; a swipe throws away', async ({ page }) => {
+  const more = async () => (await st(page)) as unknown as { drifting: number; card: { id: string; phase: string } | null; saying: string | null };
+  await open(page); await step(page, 0.3); await call(page, 'flush'); await step(page, 0.3); expect((await more()).drifting).toBeGreaterThanOrEqual(3); expect(await call(page, 'tapDrift', 'pet')).toBe(true); for (let i = 0; i < 80 && !(await more()).card; i++) await step(page, 0.25);
+  let m = await more(); expect(m.card?.phase).toBe('open'); expect(m.saying).toBe(m.card!.id); await expect(page.getByTestId('plaza-card')).toBeVisible(); await expect(page.getByTestId('taste-text')).not.toBeEmpty(); const id = m.card!.id; for (let i = 0; i < 40 && (await more()).saying; i++) await step(page, 0.25); await expect.poll(async () => (await log(page)).collected, { timeout: 12_000 }).toEqual([id]);
+  await expect(page.getByTestId('plaza-card')).toHaveCount(0); expect(await call(page, 'tapDrift', 'pet')).toBe(true); for (let i = 0; i < 80 && !(await more()).card; i++) await step(page, 0.25); m = await more(); expect(m.card!.id).not.toBe(id);
+  const b = (await page.getByTestId('plaza-card').boundingBox())!; await page.mouse.move(b.x + 60, b.y + 30); await page.mouse.down(); await page.mouse.move(b.x + 250, b.y + 30, { steps: 4 }); await page.mouse.up(); await step(page, 6); await expect(page.getByTestId('plaza-card')).toHaveCount(0); expect((await log(page)).collected).toEqual([id]);
+});
+
+test('reduced motion (the system setting): a short veil cut, fixed pose, no bank, no FOV change', async ({ page }) => {
   await open(page, '&calm=1'); await call(page, 'run'); let veil = 0; const fovs = new Set<number>(); for (let i = 0; i < 80; i++) { await step(page, 0.1); const s = await st(page); veil = Math.max(veil, s.veil); if (s.mode === 'plate') fovs.add(Math.round(s.fov)); if (s.camT >= 1 && s.mode === 'plate') break; }
   expect(veil).toBeGreaterThan(0.5); const s = await st(page); expect(s.roll).toBe(0); expect(s.reduced).toBe(true);
 });
@@ -93,17 +103,17 @@ test('Bluena (the Moon\'s 3D one) is ON by default, visible in the sky view AND 
   const race = (await st(page)) as unknown as { bluenaScreen: { x: number; y: number } | null }; expect(inView(race.bluenaScreen)).toBe(true);
 });
 
-test('picking an orb never slows the trike; the round face + the TEXT show above the bike (no bottom card)', async ({ page }) => {
+test('picking an orb never slows the trike; the small voice line sits LOW: it never covers the lanes, a cottage or the rider', async ({ page }) => {
   await open(page); await call(page, 'run'); let cruise = 0; for (let i = 0; i < 80 && (await st(page)).phase === 'closed'; i++) { await step(page, 0.25); cruise = (await st(page)).speed; }
   const s = await st(page); expect(s.phase).not.toBe('closed'); await step(page, 0.5); const s2 = await st(page); expect(s2.speed).toBeGreaterThanOrEqual(cruise - 0.05); // no drop on pick
-  const vp = page.viewportSize()!; const b = (await page.getByTestId('voice-card').boundingBox())!; expect(b.y + b.height).toBeLessThan(vp.height * 0.62); // above the bike, the bottom of the screen is free
+  const vp = page.viewportSize()!; const b = (await page.getByTestId('voice-card').boundingBox())!; expect(b.y).toBeGreaterThan(vp.height * 0.84); expect(b.height).toBeLessThan(100); expect(b.width).toBeLessThan(vp.width * 0.9);
   await expect(page.getByTestId('voice-text')).not.toHaveText(''); expect((await page.getByTestId('voice-text').innerText()).length).toBeGreaterThan(2);
 });
 
 test('the road: いえ rides up the walled road to the door (never off the road), then the enter hook shows; back to the record works', async ({ page }) => {
-  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
+  await open(page); await step(page, 0.3); await call(page, 'house'); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
   const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-interior')).toBeVisible(); /* the enter hook opens the interior (the outdoor scene rests) */
-  await page.getByTestId('in-exit').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
+  await page.getByTestId('in-exit').click(); await call(page, 'run'); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
 });
 
 test('swipe up = jump: a fixed arc, the speed is unchanged, it lands; no jump on the house road', async ({ page }) => {
@@ -138,12 +148,14 @@ test('the bridge: the race passes UNDER it every lap and never ends; the いえ 
   expect(top).toBeGreaterThan(1.2); // the plinth top 1.9 minus the planet-bend drop of the ground round the look-at expect(((await st(page)) as unknown as { at: string | null }).at).toBe('house');
 });
 
-test('a favourite record has the same bridge: いえ in its sheet rides up it to the cottage door and the genre sheet opens (enter hook)', async ({ page }) => {
-  await open(page); await step(page, 0.3); await call(page, 'openSheet', 'game'); await page.getByTestId('door-oshi').click();
-  let top = 0; for (let i = 0; i < 200; i++) { await step(page, 0.25); const s = (await st(page)) as unknown as { at: string | null; ty: number }; top = Math.max(top, s.ty); if (s.at) break; } await step(page, 1.2); top = Math.max(top, ((await st(page)) as unknown as { ty: number }).ty);
-  const s = (await st(page)) as unknown as { at: string | null; sheet: string | null; mode: string }; expect(s.at).toBe('oshi-game'); expect(s.sheet).toBe('game'); expect(s.mode).toBe('parked'); expect(top).toBeGreaterThan(1.2); await expect(page.getByTestId('genre-sheet')).toBeVisible();
-  // My Record: the camera never goes above the deck underside while it is under the bridge (a ceiling), and never clips
-  await page.getByTestId('go-oshi').click().catch(() => undefined);
+test('all eight oshi records: the door route ends at the door, the cottage and the rider are in the picture, then its room opens by itself and でる leaves', async ({ page }) => {
+  test.setTimeout(240_000); await open(page); await step(page, 0.3);
+  for (const [i, g] of ['food', 'pet', 'vent', 'retire', 'fan', 'game', 'murmur', 'voiceplay'].entries()) {
+    await call(page, 'door', g); let top = 0; for (let k = 0; k < 400; k++) { await step(page, 0.1); const s = (await st(page)) as unknown as { at: string | null; ty: number }; top = Math.max(top, s.ty); if (s.at) break; }
+    const s = (await st(page)) as unknown as { at: string; x: number; z: number; doorView: number }; expect(s.at).toBe('oshi-' + g); expect(top).toBeGreaterThan(1.2); expect(s.doorView).toBeGreaterThan(0.95); const vp = page.viewportSize()!, c = at(i);
+    for (const pt of [await onScreen(page, c.x, 2.4, c.z + 2), await onScreen(page, c.x, 6.6, c.z), await onScreen(page, s.x, 3.4, s.z), await onScreen(page, c.x - 2.2, 3, c.z), await onScreen(page, c.x + 2.2, 3, c.z)]) { expect(pt.x).toBeGreaterThan(8); expect(pt.x).toBeLessThan(vp.width - 8); expect(pt.y).toBeGreaterThan(60); expect(pt.y).toBeLessThan(vp.height - 60); }
+    await step(page, 1); await expect(page.getByTestId('house-room')).toHaveAttribute('data-oshi', g); await page.getByTestId('room-exit').click(); await expect(page.getByTestId('house-room')).toHaveCount(0);
+  }
 });
 
 // ---- the house interior (concept saturnIN1, 2026-12-30: a TRIKE RIDE up the helix): /lab/saturn?inside=1 on 24 fake own voices ----
@@ -154,7 +166,7 @@ const openIn = async (p: Page, q = '') => { await p.goto(`${LAB}${LAB.includes('
 const settle = async (p: Page, sec = 6) => { for (let i = 0; i < sec * 4; i++) await inCall(p, 'step', 0.25); };
 
 test('interior: the bike enters at the DOOR (porch, newest end), rides in to the first orb and plays it', async ({ page }) => {
-  await openIn(page); let s = await inSt(page); expect(s.n).toBe(24); expect(s.s).toBeLessThan(0); expect(s.intro).toBe(true); await settle(page, 2.5); s = await inSt(page); expect(s.intro).toBe(false); expect(s.s).toBeCloseTo(0, 1); expect(s.picks).toEqual([0]); expect(s.playing?.i).toBe(0);
+  await openIn(page); let s = await inSt(page); expect(s.n).toBe(21); /* 24 own voices, 3 of them still float outside (under 88 h) */ expect(s.s).toBeLessThan(0); expect(s.intro).toBe(true); await settle(page, 2.5); s = await inSt(page); expect(s.intro).toBe(false); expect(s.s).toBeCloseTo(0, 1); expect(s.picks).toEqual([0]); expect(s.playing?.i).toBe(0);
   await expect(page.getByTestId('in-bubble')).toBeVisible(); await expect(page.getByTestId('in-text')).not.toBeEmpty(); expect(s.drawn![0]).toBe(0); expect(s.drawn![1]).toBeLessThanOrEqual(22);
   await settle(page, 4); const a = (await inSt(page)).cam!; await inCall(page, 'step', 0.5); const b = (await inSt(page)).cam!; expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeLessThan(0.001); /* no idle camera shake: the lagging camera has settled */
 });
@@ -179,14 +191,14 @@ test('interior: tapping an orb on screen jumps to it; the empty state is calm; r
   await openIn(page, '&calm=1'); await settle(page, 3); const s0 = await inSt(page); expect(s0.s).toBeCloseTo(0, 1); await inCall(page, 'drag', -120 * 1.2); await inCall(page, 'step', 0.05); expect(Math.abs((await inSt(page)).s - 1.2)).toBeLessThan(0.05);
 });
 test('interior: riding back to the door leaves; the door button leaves; from the record the house opens it and でる returns to the road', async ({ page }) => {
-  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
-  await expect(page.getByTestId('house-interior')).toBeVisible(); await page.waitForFunction(() => (window as unknown as { __saturnIn?: { state(): { ready: boolean } } }).__saturnIn?.state().ready); await settle(page, 5); expect((await inSt(page)).n).toBe(24);
-  await inCall(page, 'drag', 120 * 1.6); for (let i = 0; i < 16; i++) { if (!(await inCall(page, 'step', 0.25).then(() => true, () => false))) break; } await expect(page.getByTestId('house-interior')).toHaveCount(0); await expect(page.getByTestId('run')).toBeVisible();
-  await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25); await page.getByTestId('in-exit').click(); await expect(page.getByTestId('house-interior')).toHaveCount(0);
+  await open(page); await step(page, 0.3); await call(page, 'house'); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await expect(page.getByTestId('house-interior')).toBeVisible(); await page.waitForFunction(() => (window as unknown as { __saturnIn?: { state(): { ready: boolean } } }).__saturnIn?.state().ready); await settle(page, 5); expect((await inSt(page)).n).toBe(21);
+  await inCall(page, 'drag', 120 * 1.6); for (let i = 0; i < 16; i++) { if (!(await inCall(page, 'step', 0.25).then(() => true, () => false))) break; } await expect(page.getByTestId('house-interior')).toHaveCount(0); await expect(page.getByTestId('plaza-home')).toBeVisible();
+  await call(page, 'house'); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25); await page.getByTestId('in-exit').click(); await expect(page.getByTestId('house-interior')).toHaveCount(0);
 });
-test('favourite record: parked at its door, はしる rides ONTO that record and the race starts (orbs of that genre)', async ({ page }) => {
+test('favourite record: standing at its door, riding goes ONTO that record and the race starts (orbs of that genre)', async ({ page }) => {
   await open(page); await step(page, 0.3); await call(page, 'door', 'game'); for (let i = 0; i < 200 && !(await st(page) as unknown as { at: string | null }).at; i++) await step(page, 0.25); expect(((await st(page)) as unknown as { at: string | null }).at).toBe('oshi-game');
-  await page.getByTestId('door-oshi').isVisible().catch(() => false); await page.getByRole('button', { name: 'とじる' }).click(); await page.getByTestId('run').click(); for (let i = 0; i < 160 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); const s = (await st(page)) as unknown as { mode: string; plateId: string };
+  await step(page, 1); await page.getByTestId('room-exit').click(); await call(page, 'run'); for (let i = 0; i < 160 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); const s = (await st(page)) as unknown as { mode: string; plateId: string };
   expect(s.mode).toBe('plate'); expect(s.plateId).toBe('oshi-game'); for (let i = 0; i < 60 && (await st(page)).phase === 'closed'; i++) await step(page, 0.5); expect((await st(page)).phase).not.toBe('closed');
 });
 
@@ -194,14 +206,14 @@ test('favourite record: parked at its door, はしる rides ONTO that record and
 type SH = { on: boolean; w: number; phase: string; arm: number; omega: number; phi: number; playing: { k: number; id: string; t: number; text: string; genre: string } | null; played: number; assigned: number; pending: number; empty: boolean; loops: number; slots: { state: string; alpha: number }[]; armYaw: number; armPitch: number; plateRot: number };
 const shSt = (p: Page) => call(p, 'show') as Promise<SH>;
 test('showtime: すわる rides to the sofa beside the tonearm; the needle drops, the plate turns, an orb plays by itself with icon + text; tap = stand: needle lifts, plate stops', async ({ page }) => {
-  await open(page); await step(page, 0.3); const s0 = await shSt(page); expect(s0.arm).toBe(0); expect(s0.armPitch).toBeLessThan(-0.1); /* raised */ await expect(page.getByTestId('sit')).toBeVisible(); await page.getByTestId('sit').click();
+  await open(page); await step(page, 0.3); const s0 = await shSt(page); expect(s0.arm).toBe(0); expect(s0.armPitch).toBeLessThan(-0.1); /* raised */ await call(page, 'sit');
   for (let i = 0; i < 160 && !(await shSt(page)).on; i++) await step(page, 0.25); expect((await shSt(page)).on).toBe(true); const at = (await st(page)) as unknown as { at: string | null; x: number; z: number; mode: string }; expect(at.at).toBe('seat'); expect(at.mode).toBe('parked'); expect(at.x).toBeGreaterThan(7);
   await step(page, 3.0); let s = await shSt(page); expect(s.phase).toBe('run'); expect(s.arm).toBe(1); expect(Math.abs(s.armPitch)).toBeLessThan(0.01); /* needle down */ await expect(page.getByTestId('stand')).toBeVisible();
   const r0 = s.plateRot; await step(page, 1.5); s = await shSt(page); expect(s.plateRot).not.toBe(r0); expect(s.omega).toBeGreaterThan(0);
   for (let i = 0; i < 80 && !(await shSt(page)).playing; i++) await step(page, 0.25); s = await shSt(page); expect(s.playing).not.toBeNull(); await expect(page.getByTestId('show-bubble')).toBeVisible(); await expect(page.getByTestId('show-text')).not.toBeEmpty(); await step(page, 1.2); expect((await shSt(page)).omega).toBeLessThan(0.2);
   const first = s.playing!.id; await page.getByTestId('show-bubble').click(); await step(page, 0.3); await expect(page.getByTestId('show-toast')).toBeVisible(); expect(((await log(page)).collected)).toContain(first);
   const played0 = s.played; for (let i = 0; i < 120 && (await shSt(page)).played < played0 + 1; i++) await step(page, 0.25); s = await shSt(page); expect(s.played).toBeGreaterThanOrEqual(played0 + 1); expect(s.playing === null || s.playing.id !== first).toBe(true);
-  await page.mouse.click(200, 300); await step(page, 0.3); s = await shSt(page); expect(s.on).toBe(false); for (let i = 0; i < 24; i++) await step(page, 0.25); s = await shSt(page); expect(s.phase).toBe('off'); expect(s.armPitch).toBeLessThan(-0.1); expect(s.omega).toBe(0); expect(s.w).toBeLessThan(0.2); await expect(page.getByTestId('run')).toBeVisible();
+  await page.mouse.click(200, 300); await step(page, 0.3); s = await shSt(page); expect(s.on).toBe(false); for (let i = 0; i < 24; i++) await step(page, 0.25); s = await shSt(page); expect(s.phase).toBe('off'); expect(s.armPitch).toBeLessThan(-0.1); expect(s.omega).toBe(0); expect(s.w).toBeLessThan(0.2); await expect(page.getByTestId('plaza-home')).toBeVisible();
 });
 test('showtime: nothing plays unless the needle is down; an empty feed stays calm (quiet plate, a line); reduced motion never turns the plate', async ({ page }) => {
   await open(page, '&pages=0'); await step(page, 0.3); await call(page, 'sit'); for (let i = 0; i < 160 && !(await shSt(page)).on; i++) await step(page, 0.25); await step(page, 4); let s = await shSt(page); expect(s.empty).toBe(true); expect(s.playing).toBeNull(); expect(s.omega).toBeGreaterThan(0.1); await expect(page.getByTestId('show-empty')).toBeVisible(); await call(page, 'stand'); for (let i = 0; i < 24; i++) await step(page, 0.25); expect((await shSt(page)).phase).toBe('off');
@@ -209,34 +221,34 @@ test('showtime: nothing plays unless the needle is down; an empty feed stays cal
 });
 
 // ---- the PAINTED room inside the house (?inside=room): the member's own past voices on the record shelves ----
-test('painted room: shelf sleeves play, the gramophone plays the newest, the shelf lists, the door leaves', async ({ page }) => {
-  await page.goto(`${LAB}${LAB.includes('?') ? '&' : '?'}inside=room&manual=1`); await page.waitForFunction(() => (window as unknown as { __saturnRoom?: { state(): { voices: number } } }).__saturnRoom?.state().voices! > 0, null, { timeout: 30000 });
-  const rs = () => page.evaluate(() => (window as unknown as { __saturnRoom: { state(): Record<string, unknown> } }).__saturnRoom.state());
-  expect(((await rs()).voices as number)).toBeGreaterThan(5);
-  await page.getByTestId('room-sleeve-0').click(); expect((await rs()).playing).not.toBeNull(); await expect(page.getByTestId('room-now')).toBeVisible();
-  await page.getByTestId('room-stop').click(); expect((await rs()).playing).toBeNull();
-  await page.getByTestId('room-gramophone').click(); expect((await rs()).playing).not.toBeNull(); await page.getByTestId('room-stop').click();
-  await page.getByTestId('room-shelf').click(); await expect(page.getByTestId('room-list')).toBeVisible(); await page.getByTestId('room-past-1').click(); expect((await rs()).playing).not.toBeNull();
-  await page.getByTestId('room-list-close').click(); await expect(page.getByTestId('room-list')).toHaveCount(0);
-  await expect(page.getByTestId('room-door')).toBeVisible(); await expect(page.getByTestId('room-exit')).toBeVisible();
+type Room = { voices: number; phase: string; playing: string | null; youngestH: number | null };
+const rs = (p: Page) => p.evaluate(() => (window as unknown as { __saturnRoom: { state(): unknown } }).__saturnRoom.state()) as Promise<Room>;
+const rstep = (p: Page, sec: number) => p.evaluate((n) => (window as unknown as { __saturnRoom: { step(x: number): void } }).__saturnRoom.step(n), sec);
+const roomReady = (p: Page) => p.waitForFunction(() => (window as unknown as { __saturnRoom?: { state(): { voices: number } } }).__saturnRoom?.state().voices! > 0, null, { timeout: 30000 });
+test('painted room: a sleeve gives its record to the gramophone, it lies exactly on the turntable, tap outside puts it back; only works past 88 h; no list button', async ({ page }) => {
+  await page.goto(`${LAB}${LAB.includes('?') ? '&' : '?'}inside=room&manual=1`); await roomReady(page); let s = await rs(page); expect(s.voices).toBe(21); expect(s.youngestH!).toBeGreaterThanOrEqual(88); await expect(page.getByTestId('room-list')).toHaveCount(0);
+  await page.getByTestId('room-sleeve-4').click(); await rstep(page, 2.2); s = await rs(page); expect(s.phase).toBe('play'); await expect(page.getByTestId('room-now')).toBeVisible();
+  const g = await page.evaluate(() => { const a = document.querySelector('[data-testid=room-record]')!.getBoundingClientRect(), b = document.querySelector('[data-testid=room-scroll] > div')!.getBoundingClientRect(); return { x: (a.x + a.width / 2 - b.x) / b.width, y: (a.y + a.height / 2 - b.y) / b.height, w: a.width / b.width, h: a.height / b.height }; });
+  expect(Math.abs(g.x - 1382.3 / 1536)).toBeLessThan(0.003); expect(Math.abs(g.y - 580.5 / 1024)).toBeLessThan(0.004); expect(Math.abs(g.w - 127 / 1536)).toBeLessThan(0.004); expect(Math.abs(g.h - 26 / 1024)).toBeLessThan(0.004); // the painted record's own ellipse
+  await page.mouse.click(190, 700); await rstep(page, 0.3); expect((await rs(page)).phase).toBe('back'); await rstep(page, 1); expect((await rs(page)).phase).toBe('shelf'); await expect(page.getByTestId('room-now')).toHaveCount(0);
+  await page.evaluate(() => (window as unknown as { __saturnRoom: { tapGramophone(): boolean } }).__saturnRoom.tapGramophone()); await rstep(page, 1); expect((await rs(page)).phase).toBe('play'); await rstep(page, 12); expect((await rs(page)).phase).toBe('shelf'); // the voice ends: back into its sleeve by itself
+  await expect(page.getByTestId('room-exit')).toBeVisible(); const b = (await page.getByTestId('room-exit').boundingBox())!; expect(b.x).toBeLessThan(40); expect(b.y).toBeLessThan(40); expect(b.height).toBeGreaterThanOrEqual(44);
 });
 
 test('the house opens the PAINTED room B with ?room=1 (the trike ride A stays the default)', async ({ page }) => {
-  await open(page, '&room=1'); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-room').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await open(page, '&room=1'); await step(page, 0.3); await call(page, 'house'); for (let i = 0; i < 160 && !(await page.getByTestId('house-room').isVisible().catch(() => false)); i++) await step(page, 0.25);
   await expect(page.getByTestId('house-room')).toBeVisible(); await expect(page.getByTestId('house-interior')).toHaveCount(0);
 });
 
 test('the house opens the trike ride A by default (no painted room)', async ({ page }) => {
-  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await open(page); await step(page, 0.3); await call(page, 'house'); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
   await expect(page.getByTestId('house-interior')).toBeVisible(); await expect(page.getByTestId('house-room')).toHaveCount(0);
 });
 
-test('pattern B at a favourite record: the cottage door opens the smaller painted room (recoloured), a sleeve plays, the 推す heart toggles the oshi, でる closes', async ({ page }) => {
-  await open(page, '&room=1'); await step(page, 0.3); await call(page, 'openSheet', 'game'); await page.getByTestId('door-oshi').click();
-  for (let i = 0; i < 240; i++) { await step(page, 0.25); if (await page.getByTestId('house-room').isVisible().catch(() => false)) break; }
-  await expect(page.getByTestId('house-room')).toBeVisible(); await expect(page.getByTestId('genre-sheet')).toHaveCount(0);
-  await page.waitForFunction(() => (window as unknown as { __saturnRoom?: { state(): { voices: number } } }).__saturnRoom?.state().voices! > 0, null, { timeout: 20000 });
-  await page.getByTestId('room-sleeve-0').click(); await expect(page.getByTestId('room-now')).toBeVisible(); await page.getByTestId('room-stop').click();
-  const before = await page.getByTestId('room-heart').getAttribute('aria-pressed'); await page.getByTestId('room-heart').click(); expect(await page.getByTestId('room-heart').getAttribute('aria-pressed')).not.toBe(before);
+test('an oshi room: its cloth in the place\'s colour, all its works on the shelf, a tap on the open work keeps it, the one heart toggles 推す', async ({ page }) => {
+  await open(page); await step(page, 0.3); await call(page, 'door', 'game'); for (let i = 0; i < 240 && !(await page.getByTestId('house-room').isVisible()); i++) await step(page, 0.25);
+  await roomReady(page); expect((await rs(page)).voices).toBe(40); expect((await rs(page)).youngestH!).toBeGreaterThanOrEqual(88); await expect(page.locator('[data-sleeve]')).toHaveCount(40); await expect(page.getByTestId('room-tint')).toBeVisible();
+  await page.evaluate(() => (window as unknown as { __saturnRoom: { tap(i: number): boolean } }).__saturnRoom.tap(2)); await rstep(page, 1); const id = (await rs(page)).playing; expect((await log(page)).collected).toEqual([]); await page.getByTestId('room-now').click(); await call(page, 'flush'); expect((await log(page)).collected).toEqual([id]); await expect(page.getByTestId('room-toast')).toHaveText('ブルーナに入れました');
+  const h = page.getByTestId('room-heart'); await expect(h).toHaveAttribute('data-on', '0'); await h.click(); await expect(h).toHaveAttribute('data-on', '1'); await expect(page.getByTestId('room-heart')).toHaveCount(1); await h.click(); await expect(h).toHaveAttribute('data-on', '0');
   await page.getByTestId('room-exit').click(); await expect(page.getByTestId('house-room')).toHaveCount(0);
 });

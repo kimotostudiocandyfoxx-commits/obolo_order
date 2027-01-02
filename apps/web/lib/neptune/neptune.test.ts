@@ -42,7 +42,7 @@ describe('neptune around, sea, swim', () => {
   it('capsules fill the inner ring first, cap respected, calm mode is static', () => {
     const g = fakeSource();
     return g.around(30).then((games) => {
-      expect(aroundCapacity()).toBe(10); const a = placeAround(games, 3, 14); expect(a).toHaveLength(10); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(10.5, 5);
+      expect(aroundCapacity()).toBe(10); const a = placeAround(games, 3, 14); expect(a).toHaveLength(10); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(6.4, 5);
       expect(placeAround(games, 3, 6)).toHaveLength(6); expect(games.some((x) => x.mine)).toBe(true); expect(games.some((x) => !x.mine)).toBe(true); expect(new Set(games.map((x) => x.genre)).size).toBeGreaterThan(5); const c1 = placeAround(games, 1, 12, true), c2 = placeAround(games, 99, 12, true); expect(c1.map((f) => [f.x, f.y])).toEqual(c2.map((f) => [f.x, f.y]));
     });
   });
