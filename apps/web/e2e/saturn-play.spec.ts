@@ -128,8 +128,10 @@ test('swipe up = jump: a fixed arc, the speed is unchanged, it lands; no jump on
 test('air orbs: a few orbs float in the air and are picked only by a jump (the row always gives a ground pick too)', async ({ page }) => {
   await open(page); await call(page, 'run'); for (let i = 0; i < 60 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25);
   let tried = false, gotAir = false;
+  let prev = await st(page);
   for (let i = 0; i < 60 * 70 && !gotAir; i++) {
-    await call(page, 'step', 1 / 30, 30); const s = await st(page);
+    // one second a step, but a tenth of it while an air orb is on its way: a whole second can carry it past the 1.2..2.6 window where the jump is tried, and then the test never jumped (timed out on a slow runner)
+    await call(page, 'step', 1 / 30, prev.air && prev.air.d < 9 ? 3 : 30); const s = await st(page); prev = s;
     if (s.phase !== 'closed') { if (s.pickedAir) gotAir = true; else { await call(page, 'skip'); } continue; }
     if (s.air && !tried) { await call(page, 'setLaneTo', s.air.lane); if (s.air.d < 2.6 && s.air.d > 1.2) { await call(page, 'jump'); tried = true; } }
     if (!s.air) tried = false;
