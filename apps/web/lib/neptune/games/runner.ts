@@ -9,13 +9,15 @@ export const localBest = (): BestStore => ({
   set: (g, v) => { try { window.localStorage.setItem(`neptune.best.${g}`, String(v)); } catch { /* no storage: the best is not kept */ } },
 });
 export type Phase = 'ready' | 'play' | 'over';
-const T = { start: 'タップでスタート', again: 'もういちど', score: 'スコア', best: 'ベスト', newBest: 'しんきろく！' };
+const T = { start: 'あそぶ', again: 'もういちど', score: 'スコア', best: 'ベスト', newBest: 'しんきろく！' };
 
 /**
  * Wraps one MiniGame with the parts every game shares: the start card, the play clock, the end card with score / best / retry, edge detection of the keys, the logical screen scaling, and the queue of sounds.
  * `update` is only called while the console is open, so a closed console pauses the game by itself.
  */
 export class Runner {
+  /** shown on the start card instead of the built-in game's own name (the member's game this shell stands in for) and its maker; the silent demo plays behind the start card */
+  title?: string; maker?: string; demoCtl?: (g: MiniGame) => Ctl;
   phase: Phase = 'ready'; t = 0; best: number; newBest = false; private over = 0; private seed = 1; private prev: Ctl = emptyCtl(); private sfx: GameSound[] = [];
   constructor(readonly game: MiniGame, private store: BestStore, seed = 1) { this.best = store.get(game.genre); this.seed = seed; game.init(seed); }
   setArt(a: Art): void { this.game.setArt?.(a); }
@@ -28,7 +30,7 @@ export class Runner {
   update(dt: number, raw: Ctl): void {
     const c = this.edges(raw); this.prev = { ...raw, hit: noKeys() }; dt = clamp(dt, 0, 0.05);
     const tap = c.hit.a || c.hit.b || c.pointer.pressed;
-    if (this.phase === 'ready') { if (tap) this.begin(); return; }
+    if (this.phase === 'ready') { if (this.demoCtl) { this.game.update(dt, this.demoCtl(this.game)); this.game.sounds(); if (this.game.done()) this.game.init(this.seed); } if (tap) this.begin(); return; }
     if (this.phase === 'over') { this.over += dt; if (this.over > 0.7 && tap) this.begin(); return; }
     this.t += dt; this.game.update(dt, c); this.sfx.push(...this.game.sounds());
     if (this.game.done() || this.t >= this.game.duration) this.finish();
@@ -50,8 +52,8 @@ export class Runner {
     g.restore();
   }
   private card(g: CanvasRenderingContext2D): void {
-    g.fillStyle = 'rgba(244,252,253,0.82)'; roundRect(g, 26, 16, LW - 52, LH - 32, 12); g.fill();
-    if (this.phase === 'ready') { text(g, this.game.name, LW / 2, 36, 16); text(g, this.game.hint, LW / 2, 60, 10); g.fillStyle = PAL.pink; roundRect(g, 56, 78, LW - 112, 22, 11); g.fill(); text(g, T.start, LW / 2, 89, 11, '#ffffff'); if (this.best > 0) text(g, `${T.best} ${this.best}`, LW / 2, 108, 9); return; }
+    g.fillStyle = this.phase === 'ready' ? 'rgba(244,252,253,0.62)' : 'rgba(244,252,253,0.82)'; roundRect(g, 26, 16, LW - 52, LH - 32, 12); g.fill();
+    if (this.phase === 'ready') { text(g, this.title ?? this.game.name, LW / 2, 34, 15); if (this.maker) text(g, `${this.maker}さんの ゲーム`, LW / 2, 52, 10); text(g, this.game.hint, LW / 2, 66, 9); g.fillStyle = PAL.pink; roundRect(g, 66, 76, LW - 132, 24, 12); g.fill(); text(g, T.start, LW / 2, 88, 12, '#ffffff'); if (this.best > 0) text(g, `${T.best} ${this.best}`, LW / 2, 108, 9); return; }
     text(g, `${T.score} ${this.game.score()}`, LW / 2, 36, 16); const x = this.game.extra(); if (x) text(g, x, LW / 2, 56, 11);
     text(g, this.newBest ? T.newBest : `${T.best} ${this.best}`, LW / 2, 74, 10, this.newBest ? PAL.coral : PAL.ink); g.fillStyle = PAL.pink; roundRect(g, 66, 84, LW - 132, 22, 11); g.fill(); text(g, T.again, LW / 2, 95, 11, '#ffffff');
   }

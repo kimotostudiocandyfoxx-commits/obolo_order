@@ -1,0 +1,3 @@
+- 2027-01-02T14:18 pluto: 1 job(s) to make: plutoR1; estimate ¥8.6; run cap ¥25; ledger ¥605.82 (incl. in-flight); total cap ¥700
+- 2027-01-02T14:18 pluto: plutoR1: image ok ¥7.55 (cost field 0.048737) 1536x1024, 519906 bytes (ledger ¥7.55)
+- 2027-01-02T14:18 pluto: run done: ¥7.6; ledger ¥7.55 of ¥700

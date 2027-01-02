@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createRoom, type Room } from './room';
+import { INSIDE_OUT, INSIDE_WORDS } from '@/lib/planet/insideUi';
 import { SHELF, genreOf } from '@/lib/pluto/config';
 import { clampRow, windowCells } from '@/lib/pluto/archive';
 import { loadPage, paginate, savePage, swipeTurn, type KV } from '@/lib/pluto/reader';
@@ -49,7 +50,7 @@ export function PlutoInterior({ source, onExit }: { source: PlutoSource; onExit:
       <div ref={host} data-testid="room3d" style={{ position: 'absolute', inset: 0 }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {roomStat && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(92px, calc(env(safe-area-inset-bottom) + 80px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(252,248,255,0.92)', color: '#6c5a86', borderRadius: 999, padding: '6px 16px', fontWeight: 700, fontSize: 14 }}>{roomStat}</div></div>}
       {books && books.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '44%', textAlign: 'center', color: '#6c5a86', fontWeight: 700 }}>まだ本がないよ</div>}
-      <button data-testid="exit" style={{ ...btn, position: 'absolute', left: '50%', bottom: 'max(24px, env(safe-area-inset-bottom))', transform: 'translateX(-50%)' }} onClick={onExit}>でる</button>
+      <button data-testid="exit" style={{ ...btn, ...INSIDE_OUT }} onClick={onExit}>{INSIDE_WORDS.out}</button>
       {book && open && (
         <div data-testid="reader" style={{ position: 'absolute', inset: 0, background: 'rgba(60,45,90,0.35)', display: 'flex', alignItems: 'center', justifyContent: 'center' }} onPointerDown={(e) => { touch.current = { x: e.clientX, y: e.clientY }; }} onPointerUp={(e) => { const t = touch.current; touch.current = null; if (!t) return; const d = swipeTurn(e.clientX - t.x, e.clientY - t.y); if (d) turn(d); }}>
           <div style={{ width: 'min(86vw, 360px)', height: 'min(62vh, 520px)', background: '#fbf4e6', borderRadius: 14, boxShadow: '0 10px 30px rgba(60,45,90,0.3)', padding: '22px 22px 16px', color: '#4e4060', display: 'flex', flexDirection: 'column', position: 'relative' }}>
