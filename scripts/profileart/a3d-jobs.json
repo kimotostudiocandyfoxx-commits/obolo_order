@@ -1,5 +1,5 @@
 {
- "totalCapYen": 2100,
+ "totalCapYen": 2300,
  "jobs": [
   {
    "id": "dogsheet",
@@ -768,6 +768,20 @@
    "estYen": 47,
    "approved": true,
    "note": "REBUILD v3 (ANIMAL-RIG.md): bare-face neutral-robe A-pose body from the approved wolfNfront/side/back (aligned by a3d-prep-v3.mjs: ear tip row 77, boot bottom row 1471, nose removed from the side, forehead moon removed from the front (it is a face part), silhouette outline softened). Same settings as wolfAtripo. Set approved:true to release; the coordinator dispatches."
+  },
+  {
+   "id": "wolfNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: the first body got TWO tails (the front picture showed the tail at the side, the back picture in the middle). The tail is now hidden in the front picture."
   }
  ]
 }
