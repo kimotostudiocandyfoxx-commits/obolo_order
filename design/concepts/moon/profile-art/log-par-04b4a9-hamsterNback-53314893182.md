@@ -1,0 +1,3 @@
+- 2027-01-02T15:07 a3d: 1 job(s) to make: hamsterNback; estimate ¥9.5; run cap ¥90; ledger ¥1599.3400000000001 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:07 a3d: hamsterNback: image ok ¥10.41 (cost field 0.067181) 1024x1536, 215054 bytes (ledger ¥10.41)
+- 2027-01-02T15:07 a3d: run done: ¥10.4; ledger ¥10.41 of ¥2300

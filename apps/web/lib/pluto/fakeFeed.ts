@@ -8,7 +8,7 @@ const TITLES: Record<PlutoGenreId, string[]> = {
 };
 const NAMES = ['もも', 'ゆず', 'そら', 'りん', 'はる', 'みお'];
 const DAY = 86_400_000;
-const bodyOf = (t: string) => `${t}\nむかしむかし、雪のふる夜のことです。\n小さな図書館に、あかりがひとつ、ともっていました。\n\n` + '本のページをめくると、あたたかい声が聞こえてきます。'.repeat(14);
+const bodyOf = (t: string) => `${t}\nむかしむかし、雪のふる夜のことです。\n小さな図書館に、あかりがひとつ、ともっていました。\n\n` + '本のページをめくると、あたたかい声が聞こえてきます。'.repeat(48);
 function book(i: number, genre: PlutoGenreId, own: boolean, now: number): PlutoBook {
   const t = TITLES[genre][i % 3]; const image = genre === 'picture' || genre === 'manga';
   return { id: `${own ? 'own' : 'oshi'}-${genre}-${i}`, title: t, genre, author: { userId: own ? 'me' : `u${i % 6}`, displayName: own ? 'わたし' : NAMES[i % NAMES.length] }, text: image ? null : bodyOf(t), imagePages: image ? 12 : 0, pages: image ? 12 : 3 + (i % 9), postedAt: now - (own ? (i + 1) * 2 * DAY : i * 6 * 3_600_000) };
