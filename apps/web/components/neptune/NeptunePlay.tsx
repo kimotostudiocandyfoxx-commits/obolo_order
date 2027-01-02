@@ -65,7 +65,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const frontQ = new URLSearchParams(window.location.search).get('view') === 'front'; // QA: the camera in front of the Bati (its face, the glasses)
     const tick = (dt: number) => {
       G.time += dt; stepSwim(swim, dt, { stage: G.stage, reduced: G.reduced });
-      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1 : 1.3) * zoomQ;
+      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1.25 : 1.3) * zoomQ;
       const tx = nook ? nook.cx : swim.x, tz = nook ? nook.cz + 1.5 : swim.z; G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk;
       BEND.uFocus.value.set(G.cx, G.cz); // the globe rolls away from where the camera looks
       const bob = G.reduced ? 0 : Math.sin(G.time * 1.3) * MOVE.bob; const gy = groundHeight(swim.x, swim.z); const by = gy + MOVE.height + bob + bendDrop(BEND.uBend.value, swim.x, swim.z, G.cx, G.cz);

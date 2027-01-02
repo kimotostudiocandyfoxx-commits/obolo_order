@@ -12,7 +12,7 @@ export type InteriorApi = { state(): Record<string, unknown>; turn(cols: number)
 const T = { exit: 'でる', empty: 'まだ ゲームがないよ', cabinet: '' };
 const mat = (hex: string): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ color: hex });
 
-export default function NeptuneInterior({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+function Interior3d({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
   const host = useRef<HTMLDivElement>(null); const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null);
   const [label, setLabel] = useState<string | null>(null); const api = useRef<{ tap: (n: number) => boolean; cab: () => boolean } | null>(null);
   useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
@@ -66,3 +66,41 @@ export default function NeptuneInterior({ source, manual, onExit }: { source: Ne
   );
 }
 function mergeGeos(gs: THREE.BufferGeometry[]): THREE.BufferGeometry { let pos: number[] = [], idx: number[] = [], base = 0; for (const g of gs) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i)); if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + base); base += p.count; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); void NEPTUNE_GENRES; return o; }
+
+/**
+ * The PAINTED inside (default): the painting neptI1 (public/neptune/inside.webp) as a scrollable room (drag sideways), with tap hotspots: the arcade cabinet opens the seashell console on the newest game, the bookshelf opens the list of past games
+ * (painted capsules by genre, newest first, at most the 88 cap), the door goes out. The 3D stand-in above (`?inside3d=1`) stays for tuning. A real 3D room needs the shelf-wall texture neptI3 and the cabinet model (neptI4 -> Tripo).
+ */
+export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') === '1') return <Interior3d {...p} />;
+  return <PaintedInside {...p} />;
+}
+function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+  const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
+  useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
+  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.55; }, [games]);
+  useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, list, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showList: () => setList(true) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, list]);
+  const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
+  const hot = (l: number, t: number, w: number, h: number, id: string, onClick: () => void) => <button key={id} data-ui data-testid={id} aria-label={id} onClick={onClick} style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, border: 'none', background: 'transparent', borderRadius: 24 }} />;
+  return (
+    <div data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#cfe9ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
+      <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+        <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/neptune/inside.webp)', backgroundSize: '100% 100%' }}>
+          {hot(10, 40, 14, 42, 'inside-door', onExit)}
+          {hot(71, 38, 18, 42, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
+          {hot(44, 6, 36, 48, 'inside-shelf', () => setList(true))}
+        </div>
+      </div>
+      {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
+      {list && !play && (
+        <div data-testid="inside-list" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 10px max(18px, env(safe-area-inset-bottom))', background: 'rgba(244,252,253,0.96)', borderRadius: '22px 22px 0 0', boxShadow: '0 -8px 24px rgba(50,110,140,0.25)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#3f6f86', fontWeight: 800, padding: '0 6px 8px' }}><span>{games?.length ? `${games.length}` : T.empty}</span><button data-ui style={{ ...btn, padding: '2px 14px', fontSize: 14 }} onClick={() => setList(false)}>×</button></div>
+          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 6 }}>
+            {(games ?? []).map((g, i) => { const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8; return <button key={g.id} data-ui data-testid={`past-${i}`} onClick={() => setPlay(g)} style={{ flex: '0 0 auto', width: 72, border: 'none', background: 'transparent', color: '#3f6f86', fontSize: 11, fontWeight: 700, textAlign: 'center' }}><div style={{ width: 64, height: 64, margin: '0 auto 4px', borderRadius: '50%', border: '2px solid #fff', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)' }} />{g.title}</button>; })}
+          </div>
+        </div>
+      )}
+      {play && <ShellConsole game={play} manual={manual} onClose={() => setPlay(null)} />}
+    </div>
+  );
+}
