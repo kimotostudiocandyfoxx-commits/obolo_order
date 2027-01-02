@@ -75,6 +75,9 @@
   ],
   [
    "plutoR1"
+  ],
+  [
+   "plutoR2"
   ]
  ],
  "jobs": [
@@ -894,7 +897,7 @@
    "id": "plutoR1",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide LANDSCAPE painting, the inside of MY LIBRARY, the chosen mushroom house, as a panorama the visitor drags left and right: a round warm room inside the cream stem, a tall CURVED SHELF WALL all round full of colourful book spines and little cubbies, with clearly separate spots to tap: a reading nook with a soft chair and a small table with an open book in the middle, a spiral wooden stair climbing the wall on the right, a round snowy window with a plum-brown frame on the left, a desk with a quill, ink and a stack of papers (the writing desk), a cosy shelf of the owner's own books glowing softly near the centre, brass lanterns, soft cream gill ribs fanning over the ceiling, a round rug on the floor, a few small open books floating near the ceiling. Calm, bright and uncluttered, the lower fifth a plain cream floor and rug. No people, no animals, no glow, no bloom, no neon, no text, no letters, no numbers, no logos, no watermark, no user interface, no faces on any object, nothing moon-like, no dark navy or black, never a photograph.",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide LANDSCAPE painting, the inside of MY LIBRARY, the chosen mushroom house, as a panorama the visitor drags left and right: a round warm room inside the cream stem, a tall CURVED SHELF WALL all round, floor to ceiling, packed with books standing in rows with their SPINES facing us, each spine a different soft colour with a small gold motif, a few books pulled halfway out; a big round soft RUG in the middle front of the room with space on it where a book can lie open; a reading nook with a soft chair, a spiral wooden stair climbing the wall on the right, a round snowy window with a plum-brown frame on the left, a writing desk with a quill and a stack of papers, brass lanterns, soft cream gill ribs fanning over the ceiling, a few small open books floating near the ceiling. Bright and uncluttered, the lower fifth a plain cream floor and rug. No people, no animals, no glow, no bloom, no neon, no text, no letters, no numbers, no logos, no watermark, no user interface, no faces on any object, nothing moon-like, no dark navy or black, never a photograph.",
    "refs": [
     "@plutoW3"
    ],
@@ -903,7 +906,22 @@
     1024
    ],
    "estYen": 8.6,
-   "note": "R8. LANDSCAPE painted drag-panorama of the inside of My Library (like Uranus / Saturn): hotspots = reading nook, writing desk, own-books shelf, stair, window. Wired into PlutoInterior after the run."
+   "note": "R8. LANDSCAPE painted drag-panorama of the inside of My Library: curved shelf wall with spines, rug where a book opens. Inside rule (PLANET-RECIPE-V2)."
+  },
+  {
+   "id": "plutoR2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE wide LANDSCAPE painting, the inside of a SMALL oshi reading room, a cosy little round room inside a small snowy mushroom house, as a panorama the visitor drags left and right: a curved wall of shelves with books standing with their SPINES facing us, each spine a soft colour with a small gold motif, a few books pulled halfway out; a soft round rug in the middle front where a book can lie open; one comfy reading chair and one small side table with a lantern; a small round snowy window; cream gill ribs fanning over the ceiling; a couple of small open books floating near the ceiling. Use a NEUTRAL soft cream, lilac and blush palette (it will be recoloured per genre in code), smaller and more intimate than a grand library, bright and uncluttered, lower fifth a plain cream floor and rug. No people, no animals, no glow, no bloom, no neon, no text, no letters, no numbers, no logos, no watermark, no user interface, no faces on any object, nothing moon-like, no dark navy or black, never a photograph.",
+   "refs": [
+    "@plutoW3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R9. LANDSCAPE painted drag-panorama of the SMALL oshi reading room (one room, recoloured per genre by the shader, one or two props per genre added in code)."
   }
  ]
 }

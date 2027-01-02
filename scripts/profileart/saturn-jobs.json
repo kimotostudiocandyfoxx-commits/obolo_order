@@ -2191,6 +2191,20 @@
       ],
       "estYen": 14,
       "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. The INSIDE of the honey-wood gramophone cottage of a voice planet, one wide painted room interior seen straight on from the middle of the floor like the two room references (same framing and painting style as the first two pictures), NO animal and NO people. Warm honey-wood curved walls with soft wood grain, a big round window on the right looking out onto pastel striped candy hills and a peach-lilac dusk sky with a ringed planet, a wall of wooden shelves filled with vinyl records in pastel sleeves and a few plump record-shaped cushions, a brass flower-horn gramophone on a little table, a round arched wooden door on the left with a brass handle, a warm hanging lamp, potted flowers, a big round rug painted like a vinyl record with a pastel label and grooves in the middle of the floor, a soft cream floor. Bright, cosy, cute, calm, plenty of clear floor space, no text, no UI."
+    },
+    {
+      "id": "saturnRM2",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "design/concepts/moon/profile-art/saturn-saturnRM1.webp"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "estYen": 14,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. A SMALLER, SIMPLER sibling of the first reference (the big gramophone cottage room): the inside of a small favourite-record candy cottage, one wide painted room interior seen straight on from the middle of the floor, same framing and painting style as the reference, NO animal and NO people, no text. Warm honey-wood curved walls, a single low wooden shelf wall of vinyl records in plain cream and pale-grey sleeves (leave the sleeves uncoloured so they can be tinted later), a small brass flower-horn gramophone on a little table, a small round window on the right showing soft candy hills and a peach-lilac dusk sky, a small round arched wooden door on the left with a brass handle, one warm hanging lamp, a round rug painted as a vinyl record with a plain cream label, two plump cream cushions, a little potted plant. Keep all soft furnishings (rug, cushions, sleeves, curtain) in neutral cream and pale peach so they can be recoloured per genre. Bright, cosy, calm, plenty of clear floor space."
     }
   ]
 }
