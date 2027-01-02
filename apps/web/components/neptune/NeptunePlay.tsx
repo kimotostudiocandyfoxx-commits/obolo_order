@@ -7,6 +7,9 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
+import { usePlazaCard } from '@/lib/planet/plaza/usePlazaCard';
+import { PlazaHud } from '@/components/planet/plaza/PlazaHud';
+import { readGame } from '@/lib/neptune/work';
 import { ALL_SITES, GLOBE, NEPTUNE_GENRES, MOVE, MY_SITE, RIDER_H, START, genreOf, hasDoor, siteById } from '@/lib/neptune/config';
 import { groundHeight } from '@/lib/neptune/terrain';
 import { bendDrop } from '@/lib/neptune/terrain';
@@ -30,7 +33,7 @@ export type NeptunePlayProps = {
 };
 type Ui = { mode: string; site: string | null; door: boolean; ready: boolean; reduced: boolean };
 export type NeptuneApi = {
-  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
+  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; inside(id?: string): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
   tapGame(i: number): string; openShell(): boolean; flush(): Promise<void>;
 };
 const T = { enter: 'はいる', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', shellKept: 'ブルーナに入れた', inside: 'なかは まだ つくってないよ' };
@@ -45,7 +48,15 @@ export function NeptunePlay(p: NeptunePlayProps) {
   const api = useRef<{ press: (k: string, a?: unknown) => void; tapGame: (i: number) => string } | null>(null);
   const fanRef = useRef<typeof fan>(null); fanRef.current = fan;
   useEffect(() => { let off = false; for (const g of fan?.games ?? []) { const tint = shellTintOf(genreOf(g.genre)?.hex ?? '#c9b6ea'); void closedShellThumb(tint, 128).then((u) => { if (u && !off) setThumbs((t) => (t[tint] ? t : { ...t, [tint]: u })); }); } return () => { off = true; }; }, [fan]);
-  const shellRef = useRef<NeptuneGame | null>(null); shellRef.current = shell; const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const shellRef = useRef<NeptuneGame | null>(null); shellRef.current = shell;
+  const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  /** keep is the shared rule (lib/planet/plaza): the opened shell takes the place of the card; kept after 3 s, or when it closes after playing; a swipe throws it away */
+  const card = usePlazaCard<NeptuneGame>({ planet: 'neptune', read: readGame, onKeep: (g) => { void p.source.keep(g.id); } });
+  const cardRef = useRef(card); cardRef.current = card; const x0Ref = useRef<number | null>(null); const playedRef = useRef(false);
+  useEffect(() => {
+    if (!shell) return; playedRef.current = false; cardRef.current.open(shell);
+    return () => { cardRef.current.hold('content', false); cardRef.current.leave(); };
+  }, [shell]);
   useEffect(() => {
     const el = host.current!; let disposed = false; let raf = 0; const tierS = neptuneTierSettings();
     const prevBend = { k: BEND.uBend.value, x: BEND.uFocus.value.x, y: BEND.uFocus.value.y }; BEND.uBend.value = GLOBE.bend; BEND.uFocus.value.set(START.x, START.z);
@@ -74,7 +85,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       G.cy += (by - G.cy) * kk;
       floatRef.current = placeAround(around, G.time, tierS.capsules, G.reduced); { const dk = swim.mode === 'dock' ? siteById(swim.site) : null, fg = fanRef.current; if (dk && fg && fg.site === dk.id) floatRef.current = [...floatRef.current, ...placeAroundSite(fg.games, G.time, 8, G.reduced, dk)]; }  world.setFloating(floatRef.current, { hide: shellRef.current?.id ?? null, t: G.time });
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); setInsideId('my'); setInside(true); }
-      if (topQ) { camera.position.set(0, 120, 28); camera.lookAt(0, 0, 0); BEND.uFocus.value.set(0, 0); } else if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); camera.position.set(G.cx + so * 22 * pull, G.cy + 13 * pull, G.cz + co * 22 * pull); if (swim.mode === 'dock') camera.lookAt(G.cx, G.cy + 3.4, G.cz); else camera.lookAt(G.cx - so * 12, G.cy + 3.5, G.cz - co * 12); } world.fog.near = topQ ? 900 : 40; if (topQ) world.fog.far = 2400; world.update(G.time, camera, G.reduced, topQ ? { x: 0, z: 0 } : { x: G.cx, z: G.cz });
+      if (topQ) { camera.position.set(0, 120, 28); camera.lookAt(0, 0, 0); BEND.uFocus.value.set(0, 0); } else if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); const dkS = swim.mode === 'dock' ? siteById(swim.site) : null, fx = dkS ? G.cx * 0.15 + dkS.cx * 0.85 : G.cx, fz = dkS ? G.cz * 0.15 + dkS.cz * 0.85 : G.cz; /* docked: the building is the middle of the picture */ camera.position.set(fx + so * 22 * pull, G.cy + 13 * pull, fz + co * 22 * pull); if (dkS) camera.lookAt(fx, G.cy + 3.4, fz); else camera.lookAt(G.cx - so * 12, G.cy + 3.5, G.cz - co * 12); } world.fog.near = topQ ? 900 : 40; if (topQ) world.fog.far = 2400; world.update(G.time, camera, G.reduced, topQ ? { x: 0, z: 0 } : { x: G.cx, z: G.cz });
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       if (!glOk) { glOk = true; reportGlOk('neptune'); }
@@ -116,6 +127,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       stats: () => ({ capsules: Math.min(tierS.capsules, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), bati: bati.tris(), tier: world.tier }),
       go: (x, z) => setTarget(swim, x, z), tp: (x, z, h) => { swim.x = x; swim.z = z; if (h !== undefined) swim.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; swim.mode = 'swim'; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; swim.target = null; swim.cool = 0; G.cx = swim.x; G.cz = swim.z; setTarget(swim, s.cx, s.cz); },
+      inside: (id) => { const st = id ? siteById(id) : MY_SITE; if (!st) return; setInsideId(st.id); setInside(true); },
       leave: () => leave(swim), stage: (n) => { G.stage = Math.max(0, Math.min(8, Math.round(n))); world.setStage(G.stage); }, setReduced: (b) => { G.reduced = b; }, door: () => { if (!hasDoor(G.stage)) return false; setTarget(swim, MY_SITE.cx, MY_SITE.cz); return true; },
       tapGame, openShell: () => { const g = fanRef.current?.games[0]; if (!g) return false; setShell(g); return true; }, flush: () => new Promise((r) => setTimeout(r, 30)),
     };
@@ -132,7 +144,8 @@ export function NeptunePlay(p: NeptunePlayProps) {
       {!shell && word && ui.mode !== 'swim' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.9)', color: '#3f6f86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#3f6f86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
       {inside && !shell && <NeptuneInterior site={insideId} avatar={p.avatar} source={p.source} manual={p.manual} onExit={() => { setInside(false); api.current?.press('leave'); }} />}
-      {shell && <ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onClose={() => setShell(null)} onKeep={(id) => { void p.source.keep(id); setToast(T.shellKept); window.setTimeout(() => setToast(null), 2000); }} />}
+      {shell && <div data-testid="shell-swipe" onPointerDown={(e) => { x0Ref.current = e.clientX; }} onPointerUp={(e) => { const x0 = x0Ref.current; x0Ref.current = null; if (x0 !== null && !playedRef.current && Math.abs(e.clientX - x0) > 90) { cardRef.current.swipe(e.clientX - x0, 0); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => { playedRef.current = true; cardRef.current.hold('content', true); }} onClose={() => setShell(null)} /></div>}
+      {!shell && !inside && <PlazaHud pouch={card.pouch} map={() => ({ radius: 70, me: { x: api.current ? (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().x ?? 0 : 0, z: (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().z ?? 0 }, places: ALL_SITES.map((st) => ({ x: st.cx, z: st.cz, colour: st.genre ? genreOf(st.genre)?.hex ?? '#c9b6ea' : '#f4a3bd', my: st.kind === 'my' })) })} onHome={() => { const w = (window as unknown as { __neptune?: { tp(x: number, z: number, h?: number): void } }).__neptune; w?.tp(START.x, START.z, Math.PI); }} />}
     </div>
   );
 }

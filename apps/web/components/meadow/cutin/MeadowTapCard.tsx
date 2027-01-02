@@ -23,6 +23,8 @@ import { BrushDabs, THUMB_CSS } from './ThumbRing';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import type { CardPhase, VisitEffects } from '@/lib/planet/visit';
+// the keep rule and its times are the same on every planet (lib/planet/plaza)
+import { AUTO_KEEP_CALM_MS, AUTO_KEEP_MS, MINI_LINGER_MS, SALE_CARD_MS, keepRuleOf } from '@/lib/planet/plaza/keepRule';
 
 /**
  * Tap feedback of the meadow, pattern A (client 2026-12-18): tap a friend -> it flies over (the meadow draws the brush pop from its magic circle)
@@ -39,20 +41,13 @@ type Phase = 'settle' | 'keep' | 'dismiss';
 type Card = { /** a for-sale work whose wrap has been opened (the mock purchase) */ unwrapped?: boolean; zoom?: { dx: number; dy: number; k: number }; fx: AnyStyle | 'frame'; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
 
 /** ?keep=auto (default, owner 2026-12-19): the card shows for a short beat, then the work is AUTOMATICALLY kept to Bluena unless the user swipes the card away; ?keep=tap = the old manual keep (tap the card) */
-export const keepModeOf = (search: string): 'auto' | 'tap' => (new URLSearchParams(search).get('keep') === 'tap' ? 'tap' : 'auto');
-/** the glanceable beat before the auto-keep (ms): about 1 s, shorter with reduced motion */
-export const AUTO_KEEP_MS = 3000; // owner 12/19: the tap card shows for 3 s
-export const AUTO_KEEP_CALM_MS = 2000;
-/** a for-sale work's card stays 5 s (never kept or bought by itself: it just closes) */
-export const SALE_CARD_MS = 5000;
+export const keepModeOf = keepRuleOf;
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
 /** the mini user at the card's lower left (R-PLAY-13): who made the work, their name below; tapping it flies to their plaza */
 export type CardMini = { userId: string; name: string };
-/** how long the mini stays after its card has gone (kept or swiped), so the second tap is easy to reach (ms) */
-export const MINI_LINGER_MS = 2200;
 type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s: number; head: string | null; note?: string; left?: boolean };
 
 const NEWMINI = cardFxOf() !== 'old';

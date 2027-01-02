@@ -255,7 +255,7 @@ Owner: functions and mechanism follow Jupiter, so do not invent functions. But t
 **Same as Jupiter (the mechanism)**
 - マイ〜 in the middle, eight 推しの〜 in the even ring; the door is the way in, for both.
 - Posts younger than 88 h float outside, older ones are inside, at most 88.
-- Tap to meet a work, tap again to keep it in Bluena, doing nothing keeps nothing.
+- Outside, tap a work = the rider dashes to it and it opens as a card. **After 3 s it is kept in Bluena by itself; a tap keeps at once; any swipe throws it away** (owner 2027-01-02: as Jupiter, automatic, on all planets). A for-sale work is never kept by itself. No undo. With sound, the 3 s count from the end of the voice or sample. A game, film or book started from the card: the count waits, and closing it keeps the work, unless it is swiped away. The shared card does all this (`lib/planet/plaza/card.ts`).
 - Who appears (me, friends, oshi; no strangers), visiting, 推す (one heart), which 88 a 推しの〜 holds (`lib/oshi/gallery.ts` bestAndRotating, no rank numbers), what an owner may do with their own works, growth steps, followers, rocket, Showtime.
 - No card row at the oshi places, no extra menus. Few buttons, few words.
 
@@ -272,7 +272,7 @@ Owner: functions and mechanism follow Jupiter, so do not invent functions. But t
 | Neptune | closed game shells on the shelves | tap a shell | the shell opens on its hinge and you play in it |
 | Pluto | books on the curved shelf wall | pull a book by its spine | the cover, then the book opens and you turn the pages |
 
-   The only common points inside: a way out that is always visible (でる, top left, 44 px), tap outside puts a work back, tap again keeps, a shelf shows all works up to 88 by moving along it (no separate list button), no opening act longer than about 1 s, reduced motion = a short fade.
+   The only common points inside: a way out that is always visible (でる, top left, 44 px), tap outside puts a work back, a tap on the open work keeps it (nothing is kept by itself inside), a shelf shows all works up to 88 by moving along it (no separate list button), no opening act longer than about 1 s, reduced motion = a short fade.
 2. How the ride feels: speed, weight, floating or rolling, the trail it leaves.
 3. How fresh works move outside: butterflies flutter, orbs roll, cookies bob, frames hang, shells drift and breathe bubbles, books flap.
 4. Going through the door: each planet's own short moment (curtain, bubble, snow, cloth).

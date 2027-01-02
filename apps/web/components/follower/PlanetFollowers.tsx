@@ -10,6 +10,10 @@ import { PAIR, SCENE_BATI, batiArtOf, bob, followersOn, sizesFor, spots, stepSpo
 
 const BatiTalkLazy = lazy(() => import('@/app/lab/bati-talk/BatiTalk').then((m) => ({ default: m.default })));
 
+/** the scene's own Bati was tapped (Saturn: the trike itself): the mounted <PlanetFollowers> opens the talk, also while `hidden` */
+const TALK_EVENT = 'follower:batiTalk';
+export const openBatiTalk = () => window.dispatchEvent(new Event(TALK_EVENT));
+
 /**
  * Bati and Bluena FOLLOW the user on every planet (owner 2026-12-29; the Moon draws its own 3D pair, this is the same pair for the other scenes). Two small floating sprites that trail the user
  * with a smooth lag (lib/follower/placement.ts). Tap Bluena = the Bluena shelf opens (the old, existing one: components/moon/Bluena.tsx); tap Bati = the Bati talk opens (the Moon's chat: app/lab/bati-talk).
@@ -26,6 +30,7 @@ export function PlanetFollowers({ scene, anchor, hidden = false, force }: { scen
     const q = new URLSearchParams(window.location.search).get('followers');
     setOn(force || followersOn({ core: coreActive(), signedIn: !!coreSession.get() || !!coreDevUser(), query: q }));
   }, [force]);
+  useEffect(() => { const f = () => setTalk(true); window.addEventListener(TALK_EVENT, f); return () => window.removeEventListener(TALK_EVENT, f); }, []);
   const bluenaEl = useRef<HTMLButtonElement>(null), batiEl = useRef<HTMLButtonElement>(null);
   const mode = SCENE_BATI[scene];
   const markPx = typeof window !== 'undefined' ? sizesFor({ w: window.innerWidth, h: window.innerHeight }, mode).bluena : 56;

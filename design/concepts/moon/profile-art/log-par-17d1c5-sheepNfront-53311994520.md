@@ -1,0 +1,3 @@
+- 2027-01-02T14:43 a3d: 1 job(s) to make: sheepNfront; estimate ¥9.5; run cap ¥90; ledger ¥1557.09 (incl. in-flight); total cap ¥2300
+- 2027-01-02T14:44 a3d: sheepNfront: image ok ¥10.57 (cost field 0.068216) 1024x1536, 193154 bytes (ledger ¥10.57)
+- 2027-01-02T14:44 a3d: run done: ¥10.6; ledger ¥10.57 of ¥2300

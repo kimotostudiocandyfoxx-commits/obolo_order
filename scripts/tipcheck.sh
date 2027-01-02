@@ -25,7 +25,11 @@ for wf in ci.yml visual.yml; do
   id=""; for _ in 1 2 3 4 5 6; do id="$(find_run "$wf")"; [ -n "$id" ] && break; sleep 10; done
   [ -n "$id" ] || { echo "$wf: NO VERDICT (no run found)"; none=1; continue; }
   echo "$wf: https://github.com/$REPO/actions/runs/$id"
-  gh run watch "$id" --repo "$REPO" >/dev/null 2>&1 || true
+  # wait until it is really finished (gh run watch can return early while a job is still queued)
+  for _ in $(seq 1 400); do
+    [ "$(gh api "repos/$REPO/actions/runs/$id" --jq .status)" = completed ] && break
+    sleep 20
+  done
   concl="$(gh api "repos/$REPO/actions/runs/$id" --jq '.conclusion // "none"')"
   case "$concl" in
     success) echo "$wf: GREEN" ;;

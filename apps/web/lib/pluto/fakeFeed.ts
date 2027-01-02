@@ -8,7 +8,7 @@ const TITLES: Record<PlutoGenreId, string[]> = {
 };
 const NAMES = ['もも', 'ゆず', 'そら', 'りん', 'はる', 'みお'];
 const DAY = 86_400_000;
-const bodyOf = (t: string) => `${t}\nむかしむかし、雪のふる夜のことです。\n小さな図書館に、あかりがひとつ、ともっていました。\n\n` + '本のページをめくると、あたたかい声が聞こえてきます。'.repeat(14);
+const bodyOf = (t: string) => `${t}\nむかしむかし、雪のふる夜のことです。\n小さな図書館に、あかりがひとつ、ともっていました。\n\n` + '本のページをめくると、あたたかい声が聞こえてきます。'.repeat(48);
 function book(i: number, genre: PlutoGenreId, own: boolean, now: number): PlutoBook {
   const t = TITLES[genre][i % 3]; const image = genre === 'picture' || genre === 'manga';
   return { id: `${own ? 'own' : 'oshi'}-${genre}-${i}`, title: t, genre, author: { userId: own ? 'me' : `u${i % 6}`, displayName: own ? 'わたし' : NAMES[i % NAMES.length] }, text: image ? null : bodyOf(t), imagePages: image ? 12 : 0, pages: image ? 12 : 3 + (i % 9), postedAt: now - (own ? (i + 1) * 2 * DAY : i * 6 * 3_600_000) };
@@ -20,6 +20,7 @@ export function fakeSource(o: { past?: number; empty?: boolean; now?: number } =
   return {
     kept,
     ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 24, now)),
+    room: async (g, limit) => (o.empty ? [] : Array.from({ length: Math.min(limit, 90) }, (_, i) => { const b = book(i, g, false, now); return { ...b, id: `oshi-${g}-r${i}`, postedAt: now - (i + 4) * 1.1 * DAY }; })),
     shelf: async (g, limit) => (o.empty ? [] : Array.from({ length: Math.min(limit, 8) }, (_, i) => book(i, g, false, now))),
     around: async (limit) => (o.empty ? [] : Array.from({ length: limit }, (_, i) => book(i, PLUTO_GENRES[i % 8].id, false, now))),
     keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
