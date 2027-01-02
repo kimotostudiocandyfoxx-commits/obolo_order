@@ -43,3 +43,7 @@ Dispatch (whole round = ¥25.8, use `max_yen=30`):
 ## 4. Next (after the owner picks)
 
 Sky / ground tile / oshi-place set / interior / growth strip jobs are added to the same jobs file in round 2, then Tripo for the chosen Bati body (one job, views committed first), exactly as Pluto / Neptune. Registry entry stays `available: false` until the scene is built.
+
+## Owner feedback 2027-01-02
+
+Buildings should be hot-air-balloon shaped. Round 2 sheets: `uranusW2` (4 compositions), `uranusB2` (6 My-place buildings).

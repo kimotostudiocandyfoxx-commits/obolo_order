@@ -8,6 +8,10 @@
    "marsW1",
    "marsV1",
    "marsB1"
+  ],
+  [
+   "marsW2",
+   "marsB2"
   ]
  ],
  "jobs": [
@@ -62,6 +66,38 @@
    ],
    "estYen": 8.6,
    "note": "My-building sheet: 6 designs of the enterable centre place. Owner picks one."
+  },
+  {
+   "id": "marsW2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte light, soft rounded chubby toy-like forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: sakura pink, peach, cream, soft apricot and pale lavender sky, balanced with fresh pastel sage and mint greens, butter yellow fields, powder-blue water and roofs in many soft colours; small warm lamp-yellow windows. The ground is rosy but plenty of green, flowers and water cover it, so the world feels LIVELY and lived-in, never an empty desert. Draw one clean sheet on cream paper showing FOUR separate landscape paintings in a neat 2 by 2 grid, each with a soft rounded border, no labels: four clearly different compositions of MY MARS, a cheerful world of videos and little films where a cosy TOWN and the COUNTRYSIDE are mixed together. Town side: chubby pastel apartment houses of 2 to 5 floors, little shops with striped awnings, rooftop gardens, a small clock tower, a tiny rounded tram on a track, big soft blank cinema screens on building walls, string lanterns. Country side: rolling fields in stripes, a windmill, a red-pink barn, a pond with a wooden bridge, orchards of cherry blossom, haystacks, picnic blankets, white fences. The two sides blend naturally (vegetable plots on roofs, a tram running through flower fields). In every one MY THEATRE (the biggest building, an enterable cinema) is in the centre and EIGHT smaller oshi theatres, each a different building shape and colour with a soft blank screen, stand in a ring around it. (1) left half town, right half country, My Theatre exactly on the border; (2) a busy little town in the middle, fields, pond and windmill all around it, oshi theatres where streets turn into farm lanes; (3) terraced hill town: houses climb the hill, rice-terrace-like flower fields between them, tram winding up; (4) small-planet view with a clearly curved round horizon, town houses and farms alternating round the globe, tram track circling it. Use the style reference pictures ONLY for painting style and softness: ignore their snow, colours, text, little people and especially their MUSHROOM houses. NO mushrooms, no mushroom-cap roofs, no spotted caps anywhere. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes, unevenly placed, never a mirrored pair beside a centred door), nothing moon-like (no big pale sphere, no crescents, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2: owner said R1 is a bit lonely; town + countryside mix."
+  },
+  {
+   "id": "marsB2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte light, soft rounded chubby toy-like forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: sakura pink, peach, cream, soft apricot and pale lavender sky, balanced with fresh pastel sage and mint greens, butter yellow fields, powder-blue water and roofs in many soft colours; small warm lamp-yellow windows. The ground is rosy but plenty of green, flowers and water cover it, so the world feels LIVELY and lived-in, never an empty desert. Draw one clean sheet on cream paper showing SIX separate building designs in a neat grid of 3 columns by 2 rows, each on its own small base, no labels, same scale and viewing angle: six clearly different designs of MY PLACE, the enterable centre building of MY MARS, a cheerful world of videos and little films where a cosy TOWN and the COUNTRYSIDE are mixed together. Town side: chubby pastel apartment houses of 2 to 5 floors, little shops with striped awnings, rooftop gardens, a small clock tower, a tiny rounded tram on a track, big soft blank cinema screens on building walls, string lanterns. Country side: rolling fields in stripes, a windmill, a red-pink barn, a pond with a wooden bridge, orchards of cherry blossom, haystacks, picnic blankets, white fences. The two sides blend naturally (vegetable plots on roofs, a tram running through flower fields). (1) a city cinema with a big round marquee whose roof is a flower meadow with a tiny windmill; (2) a pink barn turned into a cinema, with a small stacked town-apartment tower growing from its side; (3) a tram-station theatre: a rounded station hall with a little tram stopping at the porch and orchard trees around; (4) a tall chubby pastel apartment theatre of four stacked floors, each balcony a tiny garden or field, a big blank screen on its side wall; (5) a windmill theatre: film-reel shaped sails on a round tower, shop awnings at street level; (6) a greenhouse theatre: soft glass dome full of plants joined to a small town street front with a striped awning. Each shows hints of the inside: cushions, a small blank screen, shelves of film reels. Use the style reference pictures ONLY for painting style and softness: ignore their snow, colours, text, little people and especially their MUSHROOM houses. NO mushrooms, no mushroom-cap roofs, no spotted caps anywhere. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes, unevenly placed, never a mirrored pair beside a centred door), nothing moon-like (no big pale sphere, no crescents, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2: My building, town + countryside mix."
   }
  ]
 }

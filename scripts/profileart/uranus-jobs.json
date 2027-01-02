@@ -8,6 +8,10 @@
    "uranusW1",
    "uranusV1",
    "uranusB1"
+  ],
+  [
+   "uranusW2",
+   "uranusB2"
   ]
  ],
  "jobs": [
@@ -62,6 +66,38 @@
    ],
    "estYen": 8.6,
    "note": "My-building sheet: 6 designs of the enterable centre place. Owner picks one."
+  },
+  {
+   "id": "uranusW2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte light, soft rounded chubby toy-like forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: pale sky blue, powder blue, cream, soft lilac, blush pink, pale mint, butter yellow, a touch of pale gold; small warm lamp-yellow windows. The sky is pale blue, white and lilac with a few thin flat pastel planet rings arcing across it and plump clouds. Draw one clean sheet on cream paper showing FOUR separate landscape paintings in a neat 2 by 2 grid, each with a soft rounded border, no labels: four clearly different compositions of MY URANUS, a dreamy sky world of handmade 3D works (little figures, dioramas, vehicles) where EVERY BUILDING IS A HOT-AIR BALLOON: a big round plump fabric balloon with stitched panels above, joined by ropes to a real little house, workshop or basket-room below with a door and a small stair or rope ladder. In every one MY ATELIER (the biggest balloon building) is in the centre and EIGHT smaller oshi balloon workshops, each a different balloon shape, pattern and colour, form a clear ring around it. (1) balloons moored by ropes just above a frosted plain, short stairs down to the ground; (2) all floating in the open sky, linked by rope bridges and small cloud steps; (3) balloons at different heights tethered to a round stepped hill, the big one on top; (4) small-planet view with a clearly curved round pale-blue horizon, the balloons moored around the globe, ring arcs overhead. Use the style reference pictures ONLY for painting style and softness: ignore their snow, colours, text, little people and especially their MUSHROOM houses. NO mushrooms, no mushroom-cap roofs, no spotted caps anywhere. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes, unevenly placed, never a mirrored pair beside a centred door), nothing moon-like (no big pale sphere, no crescents, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2: owner asked for hot-air-balloon shaped buildings."
+  },
+  {
+   "id": "uranusB2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte light, soft rounded chubby toy-like forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: pale sky blue, powder blue, cream, soft lilac, blush pink, pale mint, butter yellow, a touch of pale gold; small warm lamp-yellow windows. The sky is pale blue, white and lilac with a few thin flat pastel planet rings arcing across it and plump clouds. Draw one clean sheet on cream paper showing SIX separate building designs in a neat grid of 3 columns by 2 rows, each on its own small base, no labels, same scale and viewing angle: six clearly different designs of MY PLACE, the enterable centre building of MY URANUS, a dreamy sky world of handmade 3D works (little figures, dioramas, vehicles) where EVERY BUILDING IS A HOT-AIR BALLOON: a big round plump fabric balloon with stitched panels above, joined by ropes to a real little house, workshop or basket-room below with a door and a small stair or rope ladder. (1) classic round striped balloon with a round wooden cottage hanging beneath, porch and steps; (2) a cluster of five small pastel balloons lifting a two-floor workshop house; (3) a balloon landed on the ground: the plump balloon itself is the domed building, with an arched door in its stitched side and a basket balcony on top; (4) a long soft airship-shaped balloon with a long gallery room with big windows showing little clay figures; (5) a flower-bud shaped balloon with petal panels and a round glass studio below; (6) a patchwork balloon with a planet ring around its middle and a round basket house with a spiral stair. Each shows hints of the inside: shelves of small handmade figures, a turntable, a workbench. Use the style reference pictures ONLY for painting style and softness: ignore their snow, colours, text, little people and especially their MUSHROOM houses. NO mushrooms, no mushroom-cap roofs, no spotted caps anywhere. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes, unevenly placed, never a mirrored pair beside a centred door), nothing moon-like (no big pale sphere, no crescents, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2: My building, hot-air-balloon shapes."
   }
  ]
 }
