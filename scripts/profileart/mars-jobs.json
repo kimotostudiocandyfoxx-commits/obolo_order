@@ -1062,6 +1062,38 @@
     "scripts/profileart/mars-refs/views/city-train-back.jpg"
    ],
    "note": "CITY. Views committed: monorail car (marsC2)."
+  },
+  {
+   "id": "marsC12",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the two reference pictures (the same dreamy near-future tent city in a cute Japanese anime world): bright hand-painted background art, clean soft shapes, pastels. Draw ONE full landscape painting, edge to edge: the INSIDE of a SMALL tent theatre, seen straight from its door. It is the little sister of the big room in the first reference: clearly smaller, lower and simpler, for about six visitors, with the same kind of display. IMPORTANT for colour: ALL CLOTH is one clear sakura pink with pearl-white stripes (roof, curtains, short pelmet, round rug, four cushions), because this cloth will be re-coloured later; EVERYTHING ELSE has NO pink at all: warm cream walls, pale honey wood, soft gold, white lamps, a little sage green. What is in it: a low round room under a striped tent roof with ONE small round clear bubble window in the roof showing pale aqua sky; in the middle of the far wall ONE wide screen in a slim soft-gold frame, exactly seen from the front, straight and level, fully visible with NOTHING in front of it, showing a plain pale-cream empty picture; curtains tied back at both sides of the screen; on the wall left and right of the screen FOUR empty picture frames, two on each side, one above the other, large, slim soft-gold frames with a plain cream inside, seen clearly, not covered; under them on each side one low cream shelf with a few round silver-and-gold film cans; left and right near the edges of the picture one empty pale wooden side table each, with nothing on it (things are put there later); four plump cushions in a loose half circle on the round rug, low, not in front of the screen; pale wooden floor; two white globe lamps high on the walls. The floor in the lower middle is free. Everything important (screen, frames, tables) lies in the middle two thirds of the height. NO black outlines, no glow, no bloom, no light rays, no lens flare, no neon, no emoji, no text, letters, numbers, logos or watermark, no user-interface, no people, no animals, no faces or eyes on any object, no mushrooms, no navy or black sky, not a photograph.",
+   "refs": [
+    "@marsC9",
+    "@marsR4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "INSIDE RULE. The oshi theatres' room: one painting, the cloth is re-coloured for the 8 genres by scripts/marsplay/assets.py."
+  },
+  {
+   "id": "marsC13",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted exactly in the style, light and colours of the two reference pictures (dreamy near-future tent city in a cute Japanese anime world): bright hand-painted props, clean soft shapes, pastels. Draw ONE sheet of TWELVE separate props on a perfectly plain flat WHITE background, in a clear grid of 4 columns and 3 rows, each prop alone in the middle of its cell, whole, seen from the front and very slightly from above, wide white space between them, nothing touching, no shadows on the background, no frames or lines between cells. Row 1: (1) a small stack of three pastel drawing books with a big soft-gold star-topped pencil standing in a cup; (2) a cream and gold film clapperboard with a small old film camera beside it; (3) a round-cornered pale leather suitcase with a little globe on top; (4) a pair of lilac ballet shoes with long ribbons hanging over a small music box. Row 2: (5) a rounded cream microphone on a short gold stand with pastel headphones leaning on it; (6) a cream mug, a small potted plant and a folded knitted blanket; (7) a small cake stand with three strawberry cream cakes; (8) an open paper folding fan in aqua and cream standing on a small square cushion. Row 3: (9) the LEFT half of a closed theatre curtain: a tall straight rectangle of heavy sakura-pink cloth in even vertical folds, with a soft-gold fringe at the bottom; (10) the RIGHT half of the same curtain, same size; (11) a neat stack of four round silver-and-gold film cans; (12) one open round film can lying flat with a film reel inside. Every prop is soft, rounded and toy-like, with gentle painted shading. NO black outlines, no glow, no bloom, no sparkles, no emoji, no text, letters, numbers, labels, logos or watermark, no people, no animals, no faces or eyes on any object, not a photograph.",
+   "refs": [
+    "@marsC9",
+    "@marsR4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "INSIDE RULE. One prop group per genre (8, in MARS_GENRES order: anime film travel dance mv daily food comedy by cell 1,2,3,4,5,6,7,8), the closed curtain for the opening act, film cans."
   }
  ],
  "proposedTotalCapYen": 950
