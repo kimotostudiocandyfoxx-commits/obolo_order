@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 1550,
+ "totalCapYen": 1700,
  "perRunCapYen": 150,
  "note": "VENUS world concept (owner approved cap 200). Ledger design/concepts/moon/profile-art/spent-venus.json. approved stays false until the coordinator flips it per run. | 2026-12-30 owner approved paid art incl. 3-view sheets. Prepared (approved:false, the coordinator flips it per run): P1 venusG1, venusG2, venusH2 (+ split) then venusT2; P2 venusS1, venusH4; P3 venusH1 (+ split) then venusT1. Tripo: one job per run, views committed first. See design/spec/moon-core/VENUS-DESIGN-V2.md section 16. | 2026-12-30 owner: DJ booth redesign sheets venusD1 (donut booth, 4 variants), venusD2 (other cute booth ideas), venusD3 (close-up of the picked donut variant, run after D1). | 2026-12-30 owner chose the MUSHROOM DJ booth (venusD2 bottom-right) and raised the cap to 260: venusM1 (clean 4-view sheet) -> split -> venusT3 (Tripo), optional venusM2 (growth sheet). | 2026-12-30 owner: total Venus art cap Y1000, design by image generation first (no procedural placeholder designs), no more per-run confirmations. Run order in VENUS-DESIGN-V2.md section 24.",
  "jobs": [
@@ -1650,6 +1650,111 @@
    ],
    "estYen": 8.6,
    "note": "ground tile without sprinkles (replaces ground.webp)"
+  },
+  {
+   "id": "venusIN1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE wide interior concept painting (landscape, a slightly wider-than-tall room to be scrolled sideways on a phone) of the INSIDE OF MY HALL: a cosy round room inside a giant ICE-CREAM CONE tower: warm golden WAFFLE-grid walls curving round, a soft strawberry-cream DOME ceiling with drips and sprinkles and a cherry, a big ROUND WINDOW with the painted pastel cloud sky outside (periwinkle blue, pink and lavender clouds), a round pink-and-white gingham rug on a cream floor, plump macaron and pillow cushions in pink, mint and lilac, small brass lamps. LAYOUT: a small arched wooden DOOR at the far left (about 12 percent from the left edge, clearly empty in front); in the centre a big curved CREAM SHELF WALL made of 4 rows of 8 round niches (each niche an empty round dish about the same size, evenly spaced, left empty so that record cookies can be placed on them later); on the right a little cookie-radio on a brass stand with a round speaker grille and a round dial. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "painted interior panorama for the tower (drag-scroll, hotspots: door left, shelf centre 4x8 niches, radio right)"
+  },
+  {
+   "id": "venusIN2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE wide interior concept painting (landscape, a slightly wider-than-tall room to be scrolled sideways on a phone) of the INSIDE OF MY HALL: a cosy round room inside a giant ICE-CREAM CONE tower: warm golden WAFFLE-grid walls curving round, a soft strawberry-cream DOME ceiling with drips and sprinkles and a cherry, a big ROUND WINDOW with the painted pastel cloud sky outside (periwinkle blue, pink and lavender clouds), a round pink-and-white gingham rug on a cream floor, plump macaron and pillow cushions in pink, mint and lilac, small brass lamps. LAYOUT: a small arched wooden DOOR at the far left (about 12 percent from the left edge, clearly empty in front); in the centre a big curved CREAM SHELF WALL made of 4 rows of 8 round niches (each niche an empty round dish about the same size, evenly spaced, left empty so that record cookies can be placed on them later); on the right a little cookie-radio on a brass stand with a round speaker grille and a round dial. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. Variant: the cream shelf wall is a tall scalloped icing shelf-rack with 4 shelves, and the round window is on the right above the cookie-radio. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "alternative of W1"
+  },
+  {
+   "id": "venusT19",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 9000,
+   "images": [
+    "scripts/profileart/venus-refs/views/platform-front.jpg",
+    "scripts/profileart/venus-refs/views/platform-side.jpg",
+    "scripts/profileart/venus-refs/views/platform-back.jpg"
+   ],
+   "note": "HI-RES platform (9000 faces) so the stair edges are not faceted; same views as T13. The height field is re-baked from it (platformField) and the platform GLB is simplified back to ~5k tris if needed."
+  },
+  {
+   "id": "venusCK1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SHEET of EIGHT separate ROUND RECORD COOKIES (a plump round vinyl-record-shaped iced cookie: a dark-cocoa grooved disc with a big round icing label in the middle, a thin golden cookie rim, soft painted highlights), seen straight from the front, in a 4 columns by 2 rows grid on a plain flat warm-white background with wide empty space between them, nothing overlapping or touching the edge, every cookie the SAME size and a perfect circle. Each cookie has a different colour of icing label and a different tiny sugar topping pattern (left to right, top row then bottom row): 1 indigo-periwinkle with tiny stars, 2 bubblegum pink with tiny hearts, 3 mint green with tiny leaves, 4 butter-yellow orange with tiny dots, 5 coral red with tiny sprinkles, 6 lilac-purple with tiny moons, 7 sky blue with tiny clouds, 8 pale violet with tiny sparkles. Clean soft painted edges, smooth and plump, not ragged. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "8 painted genre record cookies for the interior shelf (cut out with venus-cutout.mjs, 4x2 atlas, order = genres late, love, advice, chat, fan, scary, study, sleep)"
+  },
+  {
+   "id": "venusRP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painted background for a RADIO PLAYER screen (tall, for a phone): a cosy big cookie-radio seen from the front filling the screen: a plump macaron-shaped pastel-pink radio body with cream filling band, brass trim and a brass carrying handle on top, in the middle a LARGE perfectly round empty cream dial window (plain flat pale cream inside, about 70 percent of the body width, nothing drawn in it), under the dial a wide EMPTY cream rounded panel for three buttons (nothing drawn on it), two small round brass knobs at the sides, a little brass antenna; behind it a soft golden waffle-grid wall with cream icing drips at the top and soft pastel clouds at the bottom; everything ROUND, smooth, plump and hand-painted, symmetrical and centred. NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "radio player background: cookie radio body around an empty dial window; the dial and buttons are overlaid in DOM"
+  },
+  {
+   "id": "venusOA1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painting (tall, 2 by 3, for a phone held upright) of ARRIVING AT A FAVOURITE'S HALL in the world of the reference picture (the cloud-sea, goal picture): the camera stands low on a little cream path looking at ONE whole place: in the front-centre a big round CHOCOLATE-ICED DONUT STAGE lying flat on the clouds with a round hole in the middle (a soft cushioned hollow to lie in) and a tiny cream stair notch facing us, behind and a little above it, standing UPRIGHT and fully in frame, a charming SWEETS BUILDING of about the same height as the whole picture's middle third: a DONUT SHOP with a striped awning, a big pink-iced donut on its roof and a round door, above the building's door a blank rounded wooden NAME PLATE board hanging on two brass chains (completely empty, no writing), round pastel pearl orbs with brass rings hanging in the sky, plump painted cloud banks and big soft whipped-cream swirls with pastel pearls around the edges, a narrow cream path winding back toward a small distant platform of pancake tiers on the horizon (the home hall), and two tiny far-off neighbouring donut halls in the clouds. Everything ROUND, smooth, plump and hand-painted, same warm painted look as the reference; the lower fifth of the picture is calm cloud floor (empty, for UI cards). NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg",
+    "scripts/profileart/venus-refs/uranus-oshi-bar.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall arrival goal (donut shop); composition bar = uranus oshi dock view"
+  },
+  {
+   "id": "venusOA2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT painting (tall, 2 by 3, for a phone held upright) of ARRIVING AT A FAVOURITE'S HALL in the world of the reference picture (the cloud-sea, goal picture): the camera stands low on a little cream path looking at ONE whole place: in the front-centre a big round CHOCOLATE-ICED DONUT STAGE lying flat on the clouds with a round hole in the middle (a soft cushioned hollow to lie in) and a tiny cream stair notch facing us, behind and a little above it, standing UPRIGHT and fully in frame, a charming SWEETS BUILDING of about the same height as the whole picture's middle third: a giant pastel MACARON building (two fat macaron shells with a cream layer, a round arched door and a round window), above the building's door a blank rounded wooden NAME PLATE board hanging on two brass chains (completely empty, no writing), round pastel pearl orbs with brass rings hanging in the sky, plump painted cloud banks and big soft whipped-cream swirls with pastel pearls around the edges, a narrow cream path winding back toward a small distant platform of pancake tiers on the horizon (the home hall), and two tiny far-off neighbouring donut halls in the clouds. Everything ROUND, smooth, plump and hand-painted, same warm painted look as the reference; the lower fifth of the picture is calm cloud floor (empty, for UI cards). NO glow, NO bloom, NO lens flare, NO neon, no emoji, NO people, NO humans, NO animals, NO faces or eyes on any object, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg",
+    "scripts/profileart/venus-refs/uranus-oshi-bar.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall arrival goal (macaron variant)"
   }
  ]
 }

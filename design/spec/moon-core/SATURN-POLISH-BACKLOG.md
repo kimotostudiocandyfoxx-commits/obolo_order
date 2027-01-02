@@ -86,3 +86,20 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 - Painted hill ring (saturnR9hills1 -> public/saturn/hill-ring.webp, alpha keyed): one cylinder strip following the camera, base follows camera height; hides the faceted 3D mesas when loaded. Sky strip lower 55% blended with saturnR9skyfix1 (no more curtain streaks).
 - Start framing dist 39 / pitch 18 / ahead 12; 44 stepping stones; small bushes flanking the path. Painted ground-patch decals tried and dropped (square edges).
 - Still open: oshi cottages are not in the start frame (plates occupy the sides); lower third of the start view is sand with stones only; a painted ground texture or near-field sprites would help.
+
+## Round r11-r12 (goal painting saturnG1)
+- Start view built toward saturnG1: camera fov 58 / dist 40 / pitch 19 / ahead 12 (portrait sees the sides), record-groove path (ribbon, cream verge, dashes, pastel discs) winding from the ramp foot, ground flattened along it, cut-out cards from saturnN1 (public/saturn/cards.webp: bushes, flowers, gumdrop trees, lanterns, pebbles) on one y-billboard instanced draw, two scenery cottages, hill ring with foot blended into the fog.
+- Open: path is flat purple (no groove texture, saturnN2 tile not used yet), ground is still plain sand (G1 has striped dunes and green verges), oshi cottages are only scenery.
+
+## Round r13
+- components/saturn/startMeadow.ts: S-curve road (canvas-painted groove texture, swapped for public/saturn/road-strip.webp when saturnP1 lands), record-label discs lying on it, ~150 mirrored cut-out cards in layers from cards.webp; saturnN3 (dunes/fences/note lanterns on stumps) plugs in as a second sheet via cardMesh().
+- Camera fov 54 / dist 33 (house ~25% larger), peach cloud puffs lower behind the house, the member furniture hidden in the race view.
+- Waiting on saturnN3 + saturnP1 dispatch.
+
+## Round r14
+- saturnP1 road strip (public/saturn/road-strip.webp) and saturnN3 sheet (cards3.webp: striped dunes, fences, note lanterns on stumps, blossom bush/tree, flower patch, lavender, mushrooms) wired into startMeadow.ts; green meadow blotches under the cards; planked viaduct has stronger contrast; the start cards are hidden from the showtime camera.
+- Open: no arches under the viaduct; cottage doors only roughly toward the camera; right side a little sparser than left; tipcheck not available in this checkout.
+
+## Round r15
+- Road taper so it ends centred and wide at the bottom (both verges visible on the phone); meadow blotches removed (cream sand + striped dunes with flowers at their feet); place words draw over the cards (depthTest off); ramp fades fully and is hidden in the race (no pale block); card colour grade; scenery cottages scaled 1.3, doors to +z.
+- Open: viaduct wall in the race view is still a plain plank slab (no arches); rigid-bend helper not needed (cards bend by their foot point).

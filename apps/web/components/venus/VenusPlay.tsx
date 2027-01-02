@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
-import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, RIDER_H, START, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
+import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, OSHI_HALLS, RIDER_H, START, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
 import { groundHeight, groundSlope, houseLift } from '@/lib/venus/bowl';
 import { createRide, goDoor, relocate, setTarget, standAtDoor, stepRide, standUp } from '@/lib/venus/ride';
 import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
@@ -48,7 +48,7 @@ export function VenusPlay(p: VenusPlayProps) {
     const board = loadCloudBoard(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(board.root);
     const fig = createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = -0.5 * RIDER_H; holder.add(fig.root); fig.root.visible = false; }
-    const furn = mountPlanetFurniture({ scene: world.scene, planet: 'venus', released: () => true, material: () => new THREE.MeshLambertMaterial({ vertexColors: true }) }); furn.group.scale.setScalar(RIDER_H / 2.9); furn.group.position.set(-5.5 + 5 * (RIDER_H / 2.9), groundHeight(-5.5, 24.5), 24.5 - 5 * (RIDER_H / 2.9));
+    const furn = mountPlanetFurniture({ scene: world.scene, planet: 'venus', released: () => true, material: () => new THREE.MeshLambertMaterial({ vertexColors: true }) }); furn.group.scale.setScalar(RIDER_H / 2.9); furn.group.position.set(1.4, groundHeight(1.4, 17.5), 17.5); /* on the cloud beside the start, fully inside the phone frame */
     bendScene(world.scene);
     const orbs = createOrbField(Math.min(tierS.orbs, 9)); world.scene.add(orbs.group);
     const crowd = createCrowdField(Math.min(tierS.crowd, 12)); world.scene.add(crowd.group); void p.source.next(null, 24).then((os) => { crowd.set(createCrowd(os, tierS.crowd)); }).catch(() => undefined);
@@ -94,11 +94,15 @@ export function VenusPlay(p: VenusPlayProps) {
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 5)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
       const ap = G.camKind === 'follow' && ride.mode === 'ride' ? Math.max(0, Math.min(1, (G.cz - 8) / 14)) : 0; // on the approach to My Hall: a raised 3/4 view with the whole stack, booth and tower top in frame
       const tp = new THREE.Vector3(G.cx, G.cy + up + 7 * ap, G.cz + back - 5 * ap), tl = new THREE.Vector3(G.cx, G.cy + 1.2 + 4.6 * ap, G.cz - 3 - 8 * ap); fov += 3 * ap;
+      // arriving at a favourite's hall: the camera swings behind the My Hall side of the hall and rises, so the whole place is in frame: the donut stage in front and its sweets building upright behind it
+      if (G.camKind === 'follow') { let best: { cx: number; cz: number; d: number } | null = null; for (const h of OSHI_HALLS) { const d = Math.hypot(ride.x - h.cx, ride.z - h.cz); if (!best || d < best.d) best = { cx: h.cx, cz: h.cz, d }; }
+        if (best && best.d < 27.5) { const t = Math.max(0, Math.min(1, (27.5 - best.d) / 9)); const oa = t * t * (3 - 2 * t); const out = Math.hypot(best.cx, best.cz), ux = best.cx / out, uz = best.cz / out; const hy = groundHeight(best.cx, best.cz);
+          tp.lerp(new THREE.Vector3(best.cx - ux * 36, hy + 17, best.cz - uz * 36), oa); tl.lerp(new THREE.Vector3(best.cx + ux * 10, hy + 1.4, best.cz + uz * 10), oa); fov += 11 * oa; } }
       stepLook(look, dt, G.reduced); const ld = lookDir(look, G.bodyYaw);
       const ef = new THREE.Vector3(Math.sin(G.bodyYaw), 0, Math.cos(G.bodyYaw)); const ex = ride.x + ef.x * RIDER_H * 0.38, ez = ride.z + ef.z * RIDER_H * 0.38; G.eye.set(ex, groundHeight(ex, ez) + 0.34 + LOOK.eye, ez);
       const fl = new THREE.Vector3().copy(G.eye).add(v3.set(ld.x, ld.y, ld.z).multiplyScalar(10));
       camera.position.lerpVectors(tp, G.eye, lieT); G.camLook.lerpVectors(tl, fl, lieT); camera.lookAt(G.camLook); const f = fov + (LOOK.fov - fov) * lieT; if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); }
-      world.fog.near = 70 + 90 * lieT; world.fog.far = 300 + 200 * lieT; world.update(G.time, camera);
+      world.horizon.visible = G.camKind !== 'sky'; world.fog.near = 70 + 90 * lieT; world.fog.far = 300 + 200 * lieT; world.update(G.time, camera);
       // orbs
       const fade = Math.max(0, Math.min(1, (ride.lieK - 0.55) / 0.45)); const hall = hallById(ride.hall);
       if (ride.mode === 'lie' || ride.mode === 'rise') { const need = stepOrbPlan(plan, dt).needMore; if (need > 0 && ride.mode === 'lie') refill(); }

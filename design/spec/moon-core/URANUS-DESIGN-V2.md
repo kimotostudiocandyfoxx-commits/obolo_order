@@ -53,7 +53,7 @@ Buildings should be hot-air-balloon shaped. Round 2 sheets: `uranusW2` (4 compos
 * Source picture: two designs of `uranusB2`, kept as `scripts/profileart/uranus-refs/ownerPick.jpg` (crops `myBalloon.jpg`, `oshiBalloon.jpg`; layout ref `smallPlanet.jpg` = `uranusW2` bottom-right).
 * **マイバルーン** (centre, enterable, past works inside): the plump stitched patchwork balloon that sits on the clouds. **推しのバルーン** (ring of 8): the patchwork balloon with the tilted planet ring, hanging a small round house.
 * Content = members' 3D works (figures, dioramas). Ground = cloud and blue-mint moss sphere. Sky = pale blue and lilac clouds with planet rings.
-* **Bati: two candidates are built in 3D** (`uranusV1` top-left = spinning top, bottom-left = saucer), the owner picks later. Lab switch `?bati=top` / `?bati=saucer`.
+* **Bati: two candidates are built in 3D** (`uranusV1` top-left = spinning top, bottom-left = saucer), **the owner picked the spinning top (2027-01-02)**: it is the default everywhere (registry `uranustop`, lab, stills, video). The saucer stays only behind `?bati=saucer`.
 
 ### Which parts come from where (lesson from Venus: hero objects are painted image-to-3D, never code stand-ins)
 
@@ -83,3 +83,22 @@ Wave A (images): G1 G2 Z1 Z2a Z2b Z2c Z3 V2a V2b V3. Wave B (images): P1 P2 R1 C
 * `components/lab/uranusTown/Showcase.tsx` -> `components/goods3d/GoodsViewer`: drag to turn, pinch to come closer. First candidate for "look at and turn a past work".
 * `components/lab/uranusTown/sphere/balloonHouse.ts`, `townScene.ts`, `components/lab/uranus3d`, `uranusWalk3d`: code-built balloon houses and painted-card towns from 2026-12. Not reused for the look (this is the code-stand-in style the owner rejected on Venus).
 * `public/lab/planet-mini/bati-uranus.glb` and `bati-uranus-v2.glb`: older Uranus Bati models, comparison only.
+
+## 6. Built (lab, closed): `/lab/uranus-balloon`, 2027-01-02
+
+Code: `lib/uranusBalloon/*` (pure, tested), `components/uranusBalloon/*`, `lib/rider/uranusBatiMount.ts`. Offline harness: `scripts/uranusplay`. Registry `uranus`: `available: false`, area `uranusBalloon` off. The older `/uranus` screens are untouched; `PLANETS.uranus.home` still says マイアトリエ because the old screens use it, the new scene uses マイバルーン / 推しのバルーン.
+
+* **Flow:** start -> ride -> door -> inside (past works on a turning table, tap = look closely and turn by finger) -> out; oshi balloons float in the sky and come down when the visitor is within about 20 units, 1st tap = the work turns in front, 2nd tap = keep.
+* **Sphere:** `PLANET` / `curve` in kit.ts, K = `kFor(2.2, 1.3)` and 2.3 times more round to the sides (`SIDE`), so the planet's edge shows beside My Balloon on a narrow phone. Taps use `rayOnPlanet`. Tall buildings use `bendRigid` (kit.ts): the foot follows the ground, the rest moves as one piece. Plain per-vertex bending sank the flag pole behind the deck.
+* **The camera never turns**, so bushes, pots, plinths, clouds and islets are painted cut-outs (`cards.webp`), one draw.
+* **Oshi:** three bodies, patch colours swapped in the shader by chroma, ring cloth by row of `bands.webp`, one 2048 atlas.
+* **Colour:** `GRADE` in kit.ts restores what image-to-3D washed out.
+* **Growth 0-8:** the balloon scales up; no door before stage 2 (its plain side faces the visitor), pots 3, plinths 5, ropes 6, deck 7, flag 8.
+* QA switches: `?bati=top|saucer ?stage= ?start=nook|door ?inside=1 ?own=N ?empty=1 ?calm=1 ?tier= ?cam=up,back,aimY,aimZ,fov ?manual=1`.
+
+* **Size:** `tier=high` and `mid`, 6 standing points each: at most 67k triangles on a phone, 76k on an iPad (limit 80k), 25 draws. Floating works share a budget of 6000 triangles (`FLY_TRIS`).
+
+* **Sound** (`lib/uranusBalloon/cues.ts`, `components/uranusBalloon/sound.ts`): the planets' existing effects bus, no new files. Code-made effects: tick, puff, poyo, bell, chime, flutter, bubble, chip, page, and a soft wind that follows the speed. One recording: `/sfx/lab/sparkle.mp3` (効果音ラボ, listed in docs/sfx/LICENSES.md) when a work is kept. Silent before the first tap and at volume オフ. The おと button is the app-wide 効果音の音量.
+* **Plants:** hedges round all 8 landing places; a card that stands between the camera and the visitor folds down.
+
+Open: a real iPhone / iPad pass, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.

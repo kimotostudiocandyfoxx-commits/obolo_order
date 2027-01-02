@@ -11,9 +11,9 @@ export const WHALE = {
   /** the model's face direction -> +z (first guess, measure on the stills; `?glbyaw=whale:1.57` overrides) */
   faceYaw: -Math.PI / 2,
   /** the body's longest horizontal side in mount units (one figure is about 0.95) */
-  length: 1.3,
+  length: 1.15,
   /** how far the seat sinks below the body's top, as a fraction of the body length */
-  sink: 0.2,
+  sink: 0.03,
   /** the seat sits a little BEHIND the body's middle so the curled tuft stays in front of the rider (the tuft is at the front-top of the head) */
   seatZ: -0.05,
 } as const;

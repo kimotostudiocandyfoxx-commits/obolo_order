@@ -214,3 +214,20 @@ Rule while aligning: one feature at a time, per planet before/after capture (iPh
 3. **Avatar alignment of Jupiter/Mercury: PENDING (being re-asked).** Default: a separate workstream behind a flag, finished before the release, with the owner's iPad check (D1). Does not block Venus.
 4. **DECIDED:** growth stages for the My ~ place of EVERY planet, Saturn's My Record included: 8 stages by works count, thresholds 1-3-6-11-20-33-55-88 (unless the owner changes them); Jupiter's My Tree (`meadow/myTreeGrowth.ts`) is the reference. This is now an L1 contract: config `growth` + a per-planet stage visual set. Design note for later (not built): Saturn's gramophone house grows by plinth height and width, then props on it (mic stand, speaker boxes, pennants), then horn size and a brass ring; stage 0 = bare record with a small needle post. Needs an image-first owner pass.
 5. **DECIDED:** Mercury is reachable by rocket. Connect it to Jupiter's platform features now, behind flags: registry/release table, rocket landing and departure, furniture slot, followers, 88 h. Keep the production `/mercury` route unchanged until the 3D reef route is ready; open together with the final release (backlog P1-7).
+
+## What made My Uranus match its painting (2027-01-02)
+
+The owner rejected Venus because code-built shapes did not look like the painting. Uranus used the method below and its start view is close to the goal painting. Use it for the other planets.
+
+1. **Two goal paintings first:** the whole world, and the iPhone start view from the real camera. After every change put your own still beside the goal and list the differences.
+2. **Everything visible is painted.** Large objects: turnaround sheet, then image-to-3D. Ground, sky, rope, wood and cloth: painted tiles and bands. Code only places, bends and animates.
+3. **Leave thin parts out of the turnaround** (ropes, rings, flag cloth) and build them in code with a painted band. A chunky spiral stair did survive image-to-3D.
+4. **Split the sheets with `scripts/profileart/uranus-split.py`.** The older splitter turned cream walls white and wiped small mouths.
+5. **If the camera never turns, use painted cut-outs** for bushes, pots, clouds and far islands. They cost one draw and look more like the painting than models.
+6. **Unlit materials plus a small colour correction** (`GRADE` in `components/uranusBalloon/kit.ts`): image-to-3D comes back paler, with greener leaves.
+7. **Bend tall buildings as one piece** (`bendRigid`). Bending each vertex hides the back of a wide building behind its front.
+8. **Compose the start view by hand:** path width, flowers, corner clouds and which balloons are whole in the picture. A random scatter only fills the rest.
+9. **Three base models, eight places:** swap the painted patch colours in the shader.
+10. **Order of work:** paintings, sheets, ride, hero building, side buildings, then props. Look at each result before paying for the next.
+
+Cost for Uranus: about 701 yen (concepts, 21 images and 10 models).
