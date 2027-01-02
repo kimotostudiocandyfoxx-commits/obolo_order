@@ -277,8 +277,8 @@ test.describe('controls, persistence, errors, fallback (390x844)', () => {
     const z0 = await ts<number>(page, 't.rig().z');
     await page.touchscreen.tap(195, 700); await page.waitForTimeout(250);
     await expect(page.locator('[data-fp-marker]')).toHaveCSS('opacity', '1');
-    await page.waitForTimeout(1500);
-    expect(await ts<number>(page, 't.rig().z')).toBeLessThan(z0 - 0.8); // walked toward the tapped ground point
+    // walked toward the tapped ground point (waited for, not read at a fixed 1.5 s: on a slow software-GL runner the frames are few and the walk is slower in real time)
+    await expect.poll(() => ts<number>(page, 't.rig().z'), { timeout: 8000, message: 'the tap on the ground walks there' }).toBeLessThan(z0 - 0.8);
     await tele(page, 0, 9, 0); await page.waitForTimeout(300);
     await page.touchscreen.tap(195, 120); await page.waitForTimeout(1800); // the sky / far part: forward
     expect(await ts<number>(page, 't.rig().z')).toBeLessThan(8.4);
