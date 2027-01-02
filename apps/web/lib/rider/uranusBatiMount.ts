@@ -1,4 +1,4 @@
-// The two Uranus Bati candidates as rider MOUNTS (owner 2027-01-02: build BOTH of uranusV1 top-left and bottom-left in 3D, the owner picks): form 'uranustop' = the SPINNING TOP (tall jelly dome, brass tip, a narrow cream ring with stars), form 'uranussaucer' = the
+// The two Uranus Bati candidates as rider MOUNTS (owner 2027-01-02: BOTH of uranusV1 top-left and bottom-left were built in 3D; the owner PICKED THE TOP, the saucer stays only behind ?bati=saucer): form 'uranustop' = the SPINNING TOP (tall jelly dome, brass tip, a narrow cream ring with stars), form 'uranussaucer' = the
 // SAUCER (low dome and belly, a wide lilac / cream ring with gold studs). Body = Tripo (uranusTB1 / TB2, body alone, no glasses: the engine mounts them, GLASSES_TUNE). The RING is a separate mesh painted with the strips of uranusV3, so it turns
 // slowly while the face stays forward; the pearl clasp stays at the front. Same Mount shape as plutoPenguinMount.ts. A lathe stand-in in the same colours is used while the model is missing.
 import * as THREE from 'three';
