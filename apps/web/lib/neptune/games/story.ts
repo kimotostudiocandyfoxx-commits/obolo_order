@@ -57,7 +57,7 @@ export class SeaStory implements MiniGame {
   draw(g: CanvasRenderingContext2D): void {
     const n = this.cur; sea(g, this.t, n.scene === 'sleep' ? '#9fb2e2' : '#bfe8f0', n.scene === 'sleep' ? '#7f8ed0' : '#a9b4ea'); this.picture(g, n.scene);
     g.fillStyle = 'rgba(255,255,255,0.7)'; roundRect(g, 96, 14, 128, 58, 9); g.fill(); n.lines.forEach((l, i) => text(g, l, 160, 28 + i * 15, 11, PAL.ink));
-    const ch = n.choices ?? []; ch.forEach((c, i) => { const b = this.btn(i, ch.length), on = this.sel === i; g.fillStyle = on ? '#fdf6d8' : 'rgba(255,255,255,0.85)'; roundRect(g, b.x, b.y, b.w, b.h, 11); g.fill(); if (on) { g.strokeStyle = PAL.coral; g.lineWidth = 2; roundRect(g, b.x, b.y, b.w, b.h, 11); g.stroke(); } text(g, c.label, b.x + b.w / 2, b.y + b.h / 2 + 1, 11.5); });
+    const ch = n.choices ?? []; ch.forEach((c, i) => { const b = this.btn(i, ch.length), on = this.sel === i; g.fillStyle = on ? '#fdf6d8' : 'rgba(255,255,255,0.85)'; roundRect(g, b.x, b.y, b.w, b.h, 11); g.fill(); if (on) { g.strokeStyle = PAL.coral; g.lineWidth = 2; roundRect(g, b.x, b.y, b.w, b.h, 11); g.stroke(); } text(g, c.label, b.x + b.w / 2, b.y + b.h / 2 + 1, c.label.length > 7 ? 9.5 : 11.5); });
     this.fx.draw(g); void LH;
   }
 }
