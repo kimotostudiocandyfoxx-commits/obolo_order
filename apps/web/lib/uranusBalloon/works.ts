@@ -18,11 +18,13 @@ const M = (f: string) => `/lab/moon/items/${f}.glb`, Y = -Math.PI / 2;
 /** sample models: the three made for this planet and some that are already in the app */
 const MODELS: readonly { title: string; glb: string; yaw?: number; g: CraftGenreId }[] = [
   { title: 'ふうせんくまさん', glb: '/uranus-balloon/bear.glb', yaw: Y, g: 'figure' }, { title: 'なかよしの だい', glb: '/uranus-balloon/plinth.glb', yaw: Y, g: 'figure' }, { title: 'いけのほとりのおうち', glb: '/uranus-balloon/diorama.glb', yaw: Y, g: 'diorama' }, { title: 'ほしのぬいぐるみ', glb: M('star-plush'), g: 'creature' }, { title: 'わくせいスタンド', glb: M('planet-stand'), g: 'building' },
-  { title: 'そらの望遠鏡', glb: M('telescope'), g: 'robot' }, { title: 'つきのランプ', glb: M('moon-lamp'), g: 'building' }, { title: 'つきのおはな', glb: M('moon-flower'), g: 'food' }, { title: 'パッチワークの机', glb: M('quilt-table'), g: 'fashion' }, { title: 'おてがみポスト', glb: M('moon-mailbox'), g: 'diorama' }, { title: 'みかづきブランコ', glb: M('crescent-swing'), g: 'vehicle' },
+  { title: 'そらの望遠鏡', glb: M('telescope'), g: 'robot' }, { title: 'くものクッション', glb: M('cloud-cushion'), g: 'figure' }, { title: 'えびのぬいぐるみ', glb: '/goods3d/free/ebi-plush.glb', g: 'food' }, { title: 'パッチワークの机', glb: M('quilt-table'), g: 'fashion' }, { title: 'おてがみポスト', glb: M('moon-mailbox'), g: 'diorama' }, { title: 'そらのおみせ', glb: '/uranus-balloon/oshi-b.glb', yaw: Y, g: 'vehicle' },
 ];
-const WHO = ['もも', 'ゆず', 'そら', 'りん', 'はる', 'みお'], H = 3_600_000;
-export function fakeSource(o: { past?: number; empty?: boolean; now?: number } = {}): CraftSource & { kept: string[] } {
-  const now = o.now ?? Date.UTC(2027, 0, 2), kept: string[] = []; const mk = (i: number, own: boolean, genre: CraftGenreId | null, age: number): CraftWork => { const k = MODELS[i % MODELS.length]; return { id: `${own ? 'own' : 'oshi'}-${genre ?? 'all'}-${i}`, title: k.title, genre: genre ?? k.g, author: own ? { userId: 'me', displayName: 'わたし' } : { userId: `u${i % 6}`, displayName: WHO[i % 6] }, glb: k.glb, yaw: k.yaw, postedAt: now - age, keeps: (i * 7) % 23 }; };
+/** who made the samples: people the demo plazas know (lib/planet/plazas.ts), so that tapping a maker visits them */
+const WHO = [['mio', 'ミオ'], ['sola', 'ソラ'], ['haru', 'ハル'], ['mina', 'ミナ'], ['yuki', 'ユキ'], ['riku', 'リク']] as const, H = 3_600_000;
+/** `host` = someone else's plaza: their own works inside, and their friends' (not their own) outside */
+export function fakeSource(o: { past?: number; empty?: boolean; now?: number; host?: { userId: string; displayName: string } } = {}): CraftSource & { kept: string[] } {
+  const now = o.now ?? Date.UTC(2027, 0, 2), kept: string[] = [], who = WHO.filter((w) => w[0] !== o.host?.userId); const mk = (i: number, own: boolean, genre: CraftGenreId | null, age: number): CraftWork => { const k = MODELS[i % MODELS.length]; return { id: `${o.host ? o.host.userId + '-' : ''}${own ? 'own' : 'oshi'}-${genre ?? 'all'}-${i}`, title: k.title, genre: genre ?? k.g, author: own ? o.host ?? { userId: 'me', displayName: 'わたし' } : { userId: who[i % who.length][0], displayName: who[i % who.length][1] }, glb: k.glb, yaw: k.yaw, postedAt: now - age, keeps: (i * 7) % 23 }; };
   return {
     kept, ownPast: async () => (o.empty ? [] : Array.from({ length: Math.min(PAST_CAP, o.past ?? 12) }, (_, i) => mk(i, true, null, (i + 4) * 24 * H))),
     shelf: async (g, n) => (o.empty ? [] : Array.from({ length: Math.min(14, n) }, (_, i) => mk(i + GENRES.findIndex((x) => x.id === g), false, g, (i + 5) * 20 * H))),
