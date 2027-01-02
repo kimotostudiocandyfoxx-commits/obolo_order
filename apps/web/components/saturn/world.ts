@@ -7,6 +7,7 @@ import { ALL_PLATES, ARM, ARM_LEN, BRIDGES, NEEDLE, SEAT, MY_PLATE, OSHI_PLATES,
 import { laneRadius } from '@/lib/saturnplay/lanes';
 import { blobTexture, paintGrooveOverlay, paintRecordFromImage, recordTexture, rng, sandTexture, wordTexture } from './paint';
 import { loadProp } from '@/lib/saturn/props';
+import { SATURN_BASE } from '@/lib/saturn/trike';
 import { cottageGroups, cottagePropName } from '@/lib/saturnplay/cottageSet';
 import { LABEL_OF_GENRE, SKY_SPAN, type SaturnTextures } from './saturnTextures';
 import { BEND, bend, bendY } from '@/components/meadow/look';
@@ -164,7 +165,7 @@ export function buildBridges(tx?: SaturnTextures): { pieces: BridgePieces[]; ram
   const deckMat = lamb({ side: THREE.DoubleSide }), rampMat = lamb({ side: THREE.DoubleSide, transparent: true }); const pieces: BridgePieces[] = [];
   /* the painted honey planks (wood atlas cell 0, mirror-tiled every ~4 u) on every UP-facing face of the deck / ramp (aWood); rails, posts, plinth sides keep their colours */
   const woodUV = (g: THREE.BufferGeometry) => { const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2), w = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 12; uv[i * 2 + 1] = p.getZ(i) / 12; w[i] = n && n.getY(i) > 0.7 ? 1 : 0; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aWood', new THREE.BufferAttribute(w, 1)); return g; };
-  if (tx) for (const m of [deckMat, rampMat]) { m.map = tx.wood; m.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float aWood; varying float vWood; varying vec2 vWUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vWood = aWood; vWUv = uv;'); sh.fragmentShader = 'varying float vWood; varying vec2 vWUv;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 mm = abs(fract(vWUv * 3.0 * 0.5) * 2.0 - 1.0); mm = mm * 0.98 + 0.01; vec4 wt = texture2D(map, vec2(mm.x / 3.0, 0.5 + mm.y * 0.5)); diffuseColor.rgb *= mix(vec3(1.0), mix(wt.rgb, vec3(1.0), 0.25) * 1.2, vWood * 0.6);`); }; }
+  if (tx) for (const m of [deckMat, rampMat]) { m.map = tx.wood; m.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float aWood; varying float vWood; varying vec2 vWUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vWood = aWood; vWUv = uv;'); sh.fragmentShader = 'varying float vWood; varying vec2 vWUv;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 mm = abs(fract(vWUv * 3.0 * 0.5) * 2.0 - 1.0); mm = mm * 0.98 + 0.01; vec4 wt = texture2D(map, vec2(mm.x / 3.0, 0.5 + mm.y * 0.5)); diffuseColor.rgb *= mix(vec3(1.0), mix(wt.rgb, vec3(1.0), 0.25) * 1.2, vWood * 0.6);`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (1.0 - vWood) * vec3(0.30, 0.24, 0.15); /* undersides, sides and rails: only the hemisphere ground light reaches them, so they read dark brown (race view) */'); }; }
   for (const p of ALL_PLATES) { const main: THREE.BufferGeometry[] = [], ramp: THREE.BufferGeometry[] = []; bridgeParts(p, BRIDGES[p.id], main, ramp); const deck = new THREE.Mesh(tx ? woodUV(bakeAO(merge(main), 0, 0.1, 0.5)) : bakeAO(merge(main), 0, 0.1, 0.5), deckMat); deck.name = 'bridge-' + p.id; deck.frustumCulled = false; const rm = new THREE.Mesh(tx ? woodUV(merge(ramp)) : merge(ramp), rampMat); rm.name = 'ramp-' + p.id; rm.frustumCulled = false; pieces.push({ plateId: p.id, cx: p.cx, cz: p.cz, deck, ramp: rm }); }
   // My Record's tonearm + needle: a brass pivot post on the sand right of the ramp, an arm curving over the ramp's side, a headshell with a needle pointing at the record's rim
   // My Record's TONEARM (Showtime = a record player, owner 2026-12-30): a brass pivot post on the sand beside the sofa (static) and the ARM in a pivot group that swings and lowers: RAISED normally, the needle drops onto the outer lane
@@ -197,6 +198,11 @@ function genreSigns(tx: SaturnTextures): THREE.Object3D {
   const discG = new THREE.CircleGeometry(0.95, 28); const disc = new THREE.InstancedMesh(discG, new THREE.MeshBasicMaterial({ map: tx.labels, side: THREE.DoubleSide, alphaTest: 0.35 }), OSHI_PLATES.length);
   const pc = new Float32Array(OSHI_PLATES.length), dc = new Float32Array(OSHI_PLATES.length);
   OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; M.compose(V.set(x, 0, z), Q.identity(), S); posts.setMatrixAt(i, M); Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 2.2, z + 0.1), Q, S); disc.setMatrixAt(i, M); pc[i] = 0; dc[i] = LABEL_OF_GENRE[p.genre as GenreId] ?? 3; });
+  /* the 8 genre medallions (saturnVQmarks1: bowl, paw, cloud, leaf, heart, pad, bubble, bars): a round icon crowning each sign, atlas 4 x 2 in the fixed genre order */
+  const marksTex = new THREE.TextureLoader().load(`${SATURN_BASE}/marks-atlas.webp`); marksTex.colorSpace = THREE.NoColorSpace; marksTex.anisotropy = 4;
+  const markG = new THREE.CircleGeometry(0.56, 28); const marks = new THREE.InstancedMesh(markG, new THREE.MeshBasicMaterial({ map: marksTex, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }), OSHI_PLATES.length); const mcs = new Float32Array(OSHI_PLATES.length);
+  OSHI_PLATES.forEach((p, i) => { const x = p.cx - 3.9, z = p.cz + p.R + 2.6; Q.setFromEuler(new THREE.Euler(-0.12, 0.25, 0)); M.compose(V.set(x, 3.95, z + 0.12), Q, S); marks.setMatrixAt(i, M); mcs[i] = i; });
+  markG.setAttribute('aCell', new THREE.InstancedBufferAttribute(mcs, 1)); cellPatch(marks.material as never, 'signmark', 4, 2, 'sprite'); marks.frustumCulled = false; marks.name = 'sign-marks'; grp.add(marks);
   posts.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(pc, 1)); discG.setAttribute('aCell', new THREE.InstancedBufferAttribute(dc, 1));
   cellPatch(posts.material as never, 'signpost', 3, 2, 'mirror', [1.4, 3.0]); cellPatch(disc.material as never, 'signdisc', 2, 2, 'sprite');
   for (const m of [posts, disc]) { m.frustumCulled = false; grp.add(m); } posts.name = 'sign-posts'; disc.name = 'sign-discs'; return grp;
@@ -252,6 +258,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const useGlb = async () => {
     try {
       const [h, c] = await Promise.all([loadProp('my-record-house'), loadProp('fav-cottage')]); if (gone) { h.dispose(); c.dispose(); return; }
+      candyBoost(h.mesh.material as THREE.MeshLambertMaterial, 0.86, 1.3);
       h.root.position.set(MY_PLATE.cx, BRIDGES.my.plinthTop - 0.14, MY_PLATE.cz); h.root.scale.setScalar(HOUSE_S); bendAll(h.root); scene.remove(house); scene.add(h.root); house.visible = false; house.userData.horn = new THREE.Object3D(); world.house = h.root;
       /* the 8 cottages: one instanced mesh per LOADED per-genre variant (COTTAGE_AVAILABLE) + one for everything that falls back to the shared fav-cottage */
       const q = new THREE.Quaternion(); cottageMats = OSHI_PLATES.map((p) => { const mm = new THREE.Matrix4(); q.identity(); mm.compose(new THREE.Vector3(p.cx, BRIDGES[p.id].plinthTop - 0.1, p.cz), q, new THREE.Vector3(COTTAGE_S, COTTAGE_S, COTTAGE_S)); return mm; });
