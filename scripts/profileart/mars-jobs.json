@@ -1047,7 +1047,7 @@
     "scripts/profileart/mars-refs/views/city-theatre-side.jpg",
     "scripts/profileart/mars-refs/views/city-theatre-back.jpg"
    ],
-   "note": "CITY. HOLD until the views are split and committed: My Theatre (marsC1)."
+   "note": "CITY. Views committed: My Theatre (marsC1)."
   },
   {
    "id": "marsT15",
@@ -1061,7 +1061,7 @@
     "scripts/profileart/mars-refs/views/city-train-side.jpg",
     "scripts/profileart/mars-refs/views/city-train-back.jpg"
    ],
-   "note": "CITY. HOLD until the views are split and committed: monorail car (marsC2)."
+   "note": "CITY. Views committed: monorail car (marsC2)."
   }
  ],
  "proposedTotalCapYen": 950
