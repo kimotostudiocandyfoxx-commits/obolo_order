@@ -231,3 +231,12 @@ The owner rejected Venus because code-built shapes did not look like the paintin
 10. **Order of work:** paintings, sheets, ride, hero building, side buildings, then props. Look at each result before paying for the next.
 
 Cost for Uranus: about 701 yen (concepts, 21 images and 10 models).
+
+## Layout rule for every planet (owner 2027-01-02)
+
+"推しの〜 stands round マイ〜, eight of them, evenly; Jupiter and Mercury are right, use them as the reference." So on every planet:
+
+* MY place at the centre (0, 0); exactly 8 oshi places in ONE even ring: 45 degrees apart, one radius, half-step offset so the south (start, path to the door) is a gap. Use `lib/planet/oshiRing.ts` (`oshiRingAt`), and add `isEvenOshiRing(OSHI_SITES)` to the planet's test.
+* Far enough apart to read as separate places. Jupiter: ring radius 25 for a 9 high centre tree and 5.6 high oshi trees (2.8 centre heights). Not tighter than that; the visitor rides from one to the next.
+* The start is at the south, just outside or in the ring's gap, looking through it at MY place (Jupiter: z 28 for radius 25).
+* Never move, hide or cluster oshi places to fill the start picture. Fill it with scenery (cards, flowers, lamps) instead. This overrides earlier framing notes and the number of oshi buildings seen in the goal paintings.
