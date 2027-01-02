@@ -42,7 +42,7 @@ export const landed = (s: Site, x: number, z: number): number => sm((OSHI.far - 
 /** nobody rides farther out than this; the map's edge */
 export const EDGE = 56;
 export const START = { x: 0, z: 21.5, heading: Math.PI } as const;
-export const MOVE = { cruise: 7, turnRate: 1.7, accel: 8, brake: 11, walk: 3.4, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rim: 1 } as const;
+export const MOVE = { cruise: 5.8, turnRate: 1.6, accel: 6.8, brake: 11, walk: 3.4, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rim: 1 } as const;
 
 /** growth by the works inside (the template thresholds 1-3-6-11-20-33-55-88): the balloon swells and gets its parts one by one */
 export const GROWTH_PARTS = ['cloth', 'small', 'taller', 'pots', 'path', 'plinths', 'ropes', 'deck', 'flag'] as const;
