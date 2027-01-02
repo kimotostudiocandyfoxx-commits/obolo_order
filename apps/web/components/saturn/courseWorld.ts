@@ -70,7 +70,10 @@ export function pavingTexture(tintHex: string): THREE.CanvasTexture {
   const t = new THREE.Color(tintHex), petal = '#' + t.clone().lerp(new THREE.Color('#ffffff'), 0.25).getHexString(), petal2 = '#' + t.clone().lerp(new THREE.Color('#ffffff'), 0.55).getHexString();
   for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; g.save(); g.translate(cx + Math.cos(a) * cx * 0.78, cx + Math.sin(a) * cx * 0.78); g.rotate(a); g.fillStyle = k % 2 ? petal : petal2; g.beginPath(); g.ellipse(0, 0, cx * 0.13, cx * 0.075, 0, 0, 7); g.fill(); g.restore(); }
   for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.save(); g.translate(cx + Math.cos(a) * cx * 0.46, cx + Math.sin(a) * cx * 0.46); g.rotate(a); g.fillStyle = petal2; g.beginPath(); g.ellipse(0, 0, cx * 0.1, cx * 0.055, 0, 0, 7); g.fill(); g.restore(); }
-  g.restore(); return tex(c, undefined, 4);
+  g.restore(); const pt = tex(c, undefined, 4);
+  // the painted plaza disc (saturnXKtexPetal) replaces the drawn one as soon as it has loaded, softly tinted with the genre colour; the drawn one stays if it cannot load
+  if (typeof Image !== 'undefined') { const im = new Image(); im.onload = () => { g.clearRect(0, 0, S, S); g.drawImage(im, 0, 0, S, S); g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.16; g.fillStyle = tintHex; g.fillRect(0, 0, S, S); g.restore(); pt.needsUpdate = true; }; im.src = '/saturn/xk/tex-petal.webp'; }
+  return pt;
 }
 const SEA_Y = -16; // the cloud sea under the viaduct (the deck's piers end here)
 export function createCourseWorld(c: Course, genre: GenreId | null, tx: SaturnTextures | null, hallStage: HallStage = 0): CourseWorld {
