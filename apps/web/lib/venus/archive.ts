@@ -11,7 +11,7 @@ export const clampFocus = (f: number, n: number): number => Math.max(0, Math.min
 export function windowOf(focus: number, n: number): { from: number; to: number } { return { from: Math.max(0, Math.floor(focus) - ARCHIVE.window[0]), to: Math.min(n - 1, Math.ceil(focus) + ARCHIVE.window[1]) }; }
 /** the camera: on the inside of the spiral, near the stem, looking outward at the focused item (a gentle, level, first-person view) */
 export function cameraFor(focus: number): { pos: { x: number; y: number; z: number }; look: { x: number; y: number; z: number } } {
-  const s = slotOfIndex(focus); const r = 1.5;
+  const s = slotOfIndex(focus); const r = 0.3; /* from near the middle of the room: the shelf is about 4 away, so a disc is a small round object, not a wall */
   return { pos: { x: Math.sin(s.angle) * r, y: s.y + 1.7, z: -Math.cos(s.angle) * r }, look: { x: s.x, y: s.y + 1.15, z: s.z } };
 }
 /** dragging: `dy` px up moves the focus to OLDER items (finger up = up the spiral), momentum decays; clamped at both ends, no bounce */

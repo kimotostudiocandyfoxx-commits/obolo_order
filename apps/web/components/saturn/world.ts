@@ -28,7 +28,7 @@ export function createSky(tex: THREE.Texture | null, strip = false): THREE.Mesh 
       void main(){ vec3 d = normalize(camQ * normalize(vec3(vN.x * tanV * aspect, vN.y * tanV, -1.0))); float el = asin(clamp(d.y, -1.0, 1.0)); float az = atan(d.x, -d.z);
         vec3 fall = mix(vec3(0.97, 0.84, 0.76), vec3(0.62, 0.55, 0.9), smoothstep(0.0, 1.0, el * 1.4));
         float v = strip > 0.5 ? 0.02 + max(el, 0.0) * 1.7 : 0.13 + max(el, 0.0) / 0.62 * 0.87; float u = strip > 0.5 ? 0.5 + az / span : 0.5 + az / 0.95; vec3 c = has > 0.5 ? texture2D(map, vec2(u, clamp(v, 0.001, 0.999))).rgb : fall;
-        c = mix(c, vec3(0.97, 0.84, 0.74), smoothstep(0.02, -0.12, el) * 0.9); float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (gr - 0.5) * 0.022; /* paper grain: breaks banding and the 'screen print' look */
+        c = mix(c, mix(vec3(1.0, 0.88, 0.78), vec3(0.76, 0.68, 0.95), smoothstep(0.0, 0.75, el)), 0.2); /* richer storybook gradient: gold at the horizon, lilac overhead */ c = mix(c, vec3(0.97, 0.84, 0.74), smoothstep(0.02, -0.12, el) * 0.9); float gr = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (gr - 0.5) * 0.022; /* paper grain: breaks banding and the 'screen print' look */
         gl_FragColor = vec4(c * tint, 1.0);
         #include <colorspace_fragment>
       }` });
@@ -102,6 +102,9 @@ function scatter(tx?: SaturnTextures): THREE.Object3D {
   const trees = new THREE.InstancedMesh(tree, lamb(), ts.length); ts.forEach((s, i) => { m.compose(new THREE.Vector3(s.x, 0, s.z), q.identity(), new THREE.Vector3(s.s, s.s, s.s)); trees.setMatrixAt(i, m); }); trees.name = 'cypress'; trees.frustumCulled = false; grp.add(trees); return grp;
 }
 
+/** a soft WHITE round puff (blobTexture is a black shadow blob): petals and clouds tint it by colour */
+let puffTex: THREE.CanvasTexture | null = null;
+function puffTexture(): THREE.CanvasTexture { if (puffTex) return puffTex; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; const gr = g.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); puffTex = new THREE.CanvasTexture(c); return puffTex; }
 /** the baked candy textures (Tripo) are pale and the hemisphere + sun light blows them out to near white: darken the base colour and lift the saturation so the pastel stripes read (display-referred app: plain multiply + a luminance mix) */
 function candyBoost(m: THREE.MeshLambertMaterial, k = 0.8, sat = 1.7) {
   m.color.setScalar(k); const prev = m.onBeforeCompile;
@@ -188,7 +191,7 @@ const nearBridge = (x: number, z: number, pad = 0): boolean => ALL_PLATES.some((
 export function bakeAO(g: THREE.BufferGeometry, y0 = 0, k = 0.14, h = 0.6): THREE.BufferGeometry { const p = g.attributes.position, c = g.attributes.color; if (!c) return g; for (let i = 0; i < p.count; i++) { const f = 1 - k * Math.exp(-Math.max(0, p.getY(i) - y0) / h); c.setXYZ(i, c.getX(i) * f, c.getY(i) * f, c.getZ(i) * f); } c.needsUpdate = true; return g; }
 /** soft contact shadows: ONE instanced pass of blob planes under the house, the cottages, the tonearm post and the sofa (no shadow maps) */
 function contactShadows(): THREE.Mesh {
-  const spots: { x: number; y: number; z: number; s: number; a: number }[] = [{ x: MY_PLATE.cx, y: PLATE_TOP + 0.04, z: MY_PLATE.cz, s: 17.5, a: 0.5 }, ...OSHI_PLATES.map((p) => ({ x: p.cx, y: PLATE_TOP + 0.04, z: p.cz, s: 8.4, a: 0.45 })), { x: ARM.px, y: 0.06, z: ARM.pz, s: 3.6, a: 0.5 }, { x: SEAT.x, y: 0.06, z: SEAT.z, s: 5.4, a: 0.5 }];
+  const spots: { x: number; y: number; z: number; s: number; a: number }[] = [{ x: MY_PLATE.cx, y: PLATE_TOP + 0.04, z: MY_PLATE.cz, s: 17.5, a: 0.5 }, ...OSHI_PLATES.map((p) => ({ x: p.cx, y: PLATE_TOP + 0.04, z: p.cz, s: 8.4, a: 0.45 })), { x: ARM.px, y: 0.06, z: ARM.pz, s: 3.6, a: 0.5 }, { x: SEAT.x, y: 0.06, z: SEAT.z, s: 5.4, a: 0.5 }, ...scatterPlan().mesas.map((m) => ({ x: m.x, y: 0.04, z: m.z, s: (16 + m.s * 14) * 2.3, a: 0.35 })), ...scatterPlan().cypress.map((t) => ({ x: t.x, y: 0.04, z: t.z, s: 7 * t.s * 0.9, a: 0.35 }))];
   const g = new THREE.PlaneGeometry(1, 1); g.rotateX(-Math.PI / 2); const mat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); bend(mat, 'blobs'); mat.userData.bent = true;
   const m = new THREE.InstancedMesh(g, mat, spots.length); const M = new THREE.Matrix4(); spots.forEach((s, i) => { M.compose(new THREE.Vector3(s.x, s.y, s.z), new THREE.Quaternion(), new THREE.Vector3(s.s, 1, s.s)); m.setMatrixAt(i, M); }); m.name = 'contact-shadows'; m.frustumCulled = false; m.renderOrder = 1; return m;
 }
@@ -230,7 +233,7 @@ export type World = {
   update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number; focus?: { x: number; z: number } }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
 };
 export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): World {
-  const scene = new THREE.Scene(); const fog = new THREE.Fog(0xfae0b8, 500, 1200); scene.fog = fog; scene.background = new THREE.Color(0xfae0b8);
+  const scene = new THREE.Scene(); const fog = new THREE.Fog(0xf9dfc4, 150, 720); scene.fog = fog; scene.background = new THREE.Color(0xfae0b8);
   const hemi = new THREE.HemisphereLight(0xfff3e6, 0xeed3c4, 1.9); const sun = new THREE.DirectionalLight(0xffe7c8, 2.0); sun.position.set(-60, 120, 80); scene.add(hemi, sun);
   const sky = createSky(tx ? tx.sky : skyTex, !!tx); scene.add(sky);
   scene.add(dunes(tx), scatter(tx));
@@ -260,7 +263,18 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const hues = ['#f4b3c8', '#fbd77f', '#b9a4e8', '#a9d9c4', '#9cc7ee']; const pg = [pennantGeo(MY_PLATE.cx, MY_PLATE.cz, MY_PLATE.R - 0.7, NP, PLATE_TOP + 1.2, hues), ...OSHI_PLATES.map((p) => pennantGeo(p.cx, p.cz, p.R - 0.5, 8, PLATE_TOP + 0.8, hues))];
   const pen = new THREE.Mesh(merge(pg), lamb({ side: THREE.DoubleSide })); pen.name = 'pennants'; scene.add(pen);
   // word flags (genre) over each favourite record (sprites)
-  const flags: THREE.Sprite[] = []; OSHI_PLATES.forEach((p, i) => { const g = SATURN_GENRES_LOCAL[i]; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: wordTexture(g.label, g.hex), transparent: true, depthWrite: false, fog: false })); sp.scale.set(6, 2.25, 1); sp.position.set(p.cx, BRIDGES[p.id].plinthTop + 3.6, p.cz); sp.userData.y0 = BRIDGES[p.id].plinthTop + 3.6; sp.name = 'flag-' + g.id; scene.add(sp); flags.push(sp); });
+  const flags: THREE.Sprite[] = []; /* (kept for the World type; the 8 genre word flags are now ONE instanced billboard mesh on a word atlas: 1 draw instead of 8) */
+  const flagAtlasCv = document.createElement('canvas'); flagAtlasCv.width = 512; flagAtlasCv.height = 384; const fag = flagAtlasCv.getContext('2d')!; let flagCs: THREE.ColorSpace = THREE.SRGBColorSpace;
+  OSHI_PLATES.forEach((p, i) => { const g = SATURN_GENRES_LOCAL[i]; const wt = wordTexture(g.label, g.hex); flagCs = wt.colorSpace; fag.drawImage(wt.image as CanvasImageSource, (i % 2) * 256, Math.floor(i / 2) * 96); wt.dispose(); });
+  const flagTex = new THREE.CanvasTexture(flagAtlasCv); flagTex.colorSpace = flagCs; flagTex.anisotropy = 2;
+  const flagQ = new THREE.PlaneGeometry(1, 1); flagQ.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(OSHI_PLATES.map((_, i) => i)), 1));
+  const flagMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: flagTex }, uBend: BEND.uBend, uFocus: BEND.uFocus }, vertexShader: `uniform float uBend; uniform vec2 uFocus; attribute float aCell; varying vec2 vUv;
+    void main(){ float col = mod(aCell, 2.0); float row = floor(aCell / 2.0); vUv = (vec2(col, 3.0 - row) + uv) / vec2(2.0, 4.0);
+      vec4 c = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); vec2 bd = c.xz - uFocus; c.y -= uBend * dot(bd, bd); vec2 sc = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)); vec4 mv = viewMatrix * c; mv.xy += position.xy * sc; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = t;\n#include <colorspace_fragment>\n}` });
+  const flagMesh = new THREE.InstancedMesh(flagQ, flagMat, OSHI_PLATES.length); flagMesh.name = 'flag-words'; flagMesh.frustumCulled = false; scene.add(flagMesh);
+  const flagY0 = OSHI_PLATES.map((p) => BRIDGES[p.id].plinthTop + 3.6);
+  const updateFlags = (cam: THREE.Vector3, visible: boolean) => { const m = new THREE.Matrix4(); OSHI_PLATES.forEach((p, i) => { const d = Math.hypot(p.cx - cam.x, flagY0[i] - cam.y, p.cz - cam.z); const k = Math.min(1.3, Math.max(0.8, d / 60)); m.compose(new THREE.Vector3(p.cx, flagY0[i], p.cz), new THREE.Quaternion(), new THREE.Vector3(visible ? 6 * k : 0, 2.25 * k, 1)); flagMesh.setMatrixAt(i, m); }); flagMesh.instanceMatrix.needsUpdate = true; };
   // lane bands (3 soft rings on My Record; the trike's lane glows)
   const laneBands: THREE.Mesh[] = [-1, 0, 1].map((u) => { const r = laneRadius(MY_PLATE, u); const g = new THREE.RingGeometry(r - MY_PLATE.laneW * 0.48, r + MY_PLATE.laneW * 0.48, 128, 1); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xfff1cc, transparent: true, opacity: 0, depthWrite: false, fog: false })); m.position.y = PLATE_TOP + 0.03; m.renderOrder = 1; scene.add(m); return m; });
   // a pin over the trike in the sky view
@@ -291,18 +305,21 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
   /* My Record's garden: one house-kit GLB (lantern post + bunting + pots) per stage, instanced, filled round the plinth (lib/saturnplay/houseGrowth.ts) */
-  let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null;
-  const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
+  let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null; const gardenBase: THREE.Matrix4[] = [];
+  const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); gardenBase[i] = mm.clone(); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
   const loadGarden = async () => { try { const kit = await loadProp('house-kit'); if (gone) { kit.dispose(); return; } candyBoost(kit.mesh.material as THREE.MeshLambertMaterial, 0.86, 1.3); const inst = new THREE.InstancedMesh(kit.mesh.geometry, kit.mesh.material as THREE.Material, 8); inst.count = 0; inst.frustumCulled = false; inst.name = 'garden-kit'; bendAll(inst); scene.add(inst); gardenInst = inst; applyGarden(); } catch (e) { console.warn('saturn: house-kit.glb could not be loaded, no garden', e); } };
+  /** idle sway (instance matrices only, no GLB change): near trees and the garden lanterns lean a hair and back, each on its own phase */
+  const swayM = new THREE.Matrix4(), swayOut = new THREE.Matrix4();
+  const updateSway = (time: number) => { const T = treeNear; if (T) { for (let n = 0; n < T.pick.length; n++) { swayM.makeRotationZ(Math.sin(time * 0.9 + n * 1.7) * 0.07).multiply(swayOut.makeRotationX(Math.cos(time * 0.7 + n) * 0.05)); T.near.setMatrixAt(n, swayOut.copy(T.glb[T.pick[n]]).multiply(swayM)); } T.near.instanceMatrix.needsUpdate = true; } if (gardenInst && gardenInst.count > 0) { for (let i = 0; i < gardenInst.count; i++) { swayM.makeRotationZ(Math.sin(time * 1.1 + i * 2.1) * 0.1); gardenInst.setMatrixAt(i, swayOut.copy(gardenBase[i]).multiply(swayM)); } gardenInst.instanceMatrix.needsUpdate = true; } };
   const TREE_NEAR_N = 6, TREE_NEAR_D = 50;
-  let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
+  let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; pick: number[]; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
   const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
   /** sprite far / GLB near: re-pick the nearest trees when the camera moved 3 u (the explore cliff hides everything past its rim: same rule) */
   const updateTrees = (cx: number, cz: number) => {
     const T = treeNear; if (!T || Math.hypot(cx - T.last.x, cz - T.last.z) < 3) return; T.last.set(cx, 0, cz);
-    const cliff = !!scene.getObjectByName('cliff'); const cand: { i: number; d: number }[] = [];
+    const cliff = !!scene.getObjectByName('cliff'); const cand: { i: number; d: number }[] = []; T.pick.length = 0;
     T.spots.forEach((p, i) => { const hid = cliff && Math.hypot(p.x, p.z) > 90; if (hid) { T.far.setMatrixAt(i, T.base[i].clone().multiply(zeroM)); return; } const d = Math.hypot(p.x - cx, p.z - cz); if (d < TREE_NEAR_D) cand.push({ i, d }); else T.far.setMatrixAt(i, T.base[i]); });
-    cand.sort((a, b) => a.d - b.d); let n = 0; cand.forEach((c, k) => { if (k < TREE_NEAR_N) { T.near.setMatrixAt(n++, T.glb[c.i]); T.far.setMatrixAt(c.i, T.base[c.i].clone().multiply(zeroM)); } else T.far.setMatrixAt(c.i, T.base[c.i]); });
+    cand.sort((a, b) => a.d - b.d); let n = 0; cand.forEach((c, k) => { if (k < TREE_NEAR_N) { T.pick[n] = c.i; T.near.setMatrixAt(n++, T.glb[c.i]); T.far.setMatrixAt(c.i, T.base[c.i].clone().multiply(zeroM)); } else T.far.setMatrixAt(c.i, T.base[c.i]); });
     T.near.count = n; T.near.instanceMatrix.needsUpdate = true; T.far.instanceMatrix.needsUpdate = true;
   };
   /** the candy hill (saturnT4) and the gumdrop tree (saturnT5) replace the procedural mesas / cypress sprites, instanced at the same spots (scatterPlan); on any failure the procedural ones stay */
@@ -322,7 +339,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
       if (farTrees?.isInstancedMesh) {
         const base: THREE.Matrix4[] = [], glb: THREE.Matrix4[] = []; const near = new THREE.InstancedMesh(tree.mesh.geometry, tree.mesh.material as THREE.Material, TREE_NEAR_N);
         plan.cypress.forEach((p, i) => { const b = new THREE.Matrix4(); farTrees.getMatrixAt(i, b); base.push(b); const S = 7.0 * p.s; glb.push(new THREE.Matrix4().compose(new THREE.Vector3(p.x, -0.05, p.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, 0)), new THREE.Vector3(S, S, S))); });
-        near.count = 0; near.frustumCulled = false; near.name = 'cypressNear'; bendAll(near); scene.add(near); treeNear = { far: farTrees, near, base, glb, spots: plan.cypress, last: new THREE.Vector3(1e9, 0, 1e9) };
+        near.count = 0; near.frustumCulled = false; near.name = 'cypressNear'; bendAll(near); scene.add(near); treeNear = { far: farTrees, near, pick: [], base, glb, spots: plan.cypress, last: new THREE.Vector3(1e9, 0, 1e9) };
       }
       for (const n of ['mesas']) { const o = scene.getObjectByName(n); if (o) { o.parent?.remove(o); (o as THREE.Mesh).geometry?.dispose(); } }
       scene.add(hills);
@@ -331,23 +348,34 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   /** gentle drifting petals (a soft storybook detail, 1 draw): pastel dots that fall slowly round the camera */
   const PET_N = 70; const petalPos = new Float32Array(PET_N * 3), petalCol = new Float32Array(PET_N * 3), petalSeed: number[] = []; { const pr = rng(41); const pal = ['#f9c6d6', '#cfc8e8', '#ffe9a6', '#c4ebdd', '#ffffff']; for (let i = 0; i < PET_N; i++) { petalSeed.push(pr(), pr(), pr()); const c = new THREE.Color(pal[i % pal.length]); petalCol.set([c.r, c.g, c.b], i * 3); } }
   const petalGeo = new THREE.BufferGeometry(); petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3)); petalGeo.setAttribute('color', new THREE.BufferAttribute(petalCol, 3));
-  const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, map: blobTexture(), transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true, fog: false })); petals.name = 'petals'; petals.frustumCulled = false; scene.add(petals);
+  const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, map: puffTexture(), transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true, fog: false })); petals.name = 'petals'; petals.frustumCulled = false; scene.add(petals);
   const updatePetals = (time: number, cx: number, cy: number, cz: number) => { for (let i = 0; i < PET_N; i++) { const [a, b, c] = [petalSeed[i * 3], petalSeed[i * 3 + 1], petalSeed[i * 3 + 2]]; const fall = (time * (0.35 + c * 0.3) + b * 20) % 20; petalPos[i * 3] = cx + (a - 0.5) * 70 + Math.sin(time * 0.4 + b * 20) * 1.6; petalPos[i * 3 + 1] = cy + 14 - fall; petalPos[i * 3 + 2] = cz + (b - 0.5) * 70 + Math.cos(time * 0.3 + a * 20) * 1.6; } petalGeo.attributes.position.needsUpdate = true; };
   /** sand sprinkles (polish batch 6): ~260 tiny pastel capsules lying on the sand, 1 draw: the ground reads as sugared, not bare */
   { const sr = rng(57); const sg = new THREE.PlaneGeometry(0.44, 0.13); sg.rotateX(-Math.PI / 2); /* a flat rounded-rectangle sprinkle: 2 triangles */ const cols = ['#f4b3c8', '#fbd77f', '#b9a4e8', '#a9d9c4', '#9cc7ee', '#ffffff']; const N = 420; const sp = new THREE.InstancedMesh(sg, new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), N); let n = 0; const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), cc = new THREE.Color();
     while (n < N) { const a = sr() * Math.PI * 2, d = 16 + sr() * 70, cx0 = Math.cos(a) * d, cz0 = Math.sin(a) * d; if (ALL_PLATES.some((p) => Math.hypot(cx0 - p.cx, cz0 - p.cz) < p.R + 3) || nearBridge(cx0, cz0, 4)) continue; /* a clump of 7 in one pastel pair of colours */ const c1 = cols[Math.floor(sr() * cols.length)], c2 = cols[Math.floor(sr() * cols.length)]; for (let k = 0; k < 7 && n < N; k++) { const ox = (sr() - 0.5) * 3.2, oz = (sr() - 0.5) * 3.2; qq.setFromEuler(new THREE.Euler(0, sr() * 6.28, 0)); mm.compose(new THREE.Vector3(cx0 + ox, 0.02, cz0 + oz), qq, new THREE.Vector3(3.2, 3.2, 3.2)); sp.setMatrixAt(n, mm); cc.set(k % 2 ? c1 : c2); sp.setColorAt(n, cc); n++; } }
     sp.frustumCulled = false; sp.name = 'sprinkles'; bendAll(sp); scene.add(sp); }
+  /** painted cloud puffs (saturnVQcloud1, white keyed to alpha, 3 x 2 atlas): 14 billboards drifting slowly round the sky, 1 draw */
+  const CL_N = 14; const cloudSeed: number[] = []; { const cr = rng(83); for (let i = 0; i < CL_N; i++) cloudSeed.push(cr(), cr(), cr()); }
+  const cloudTex = new THREE.TextureLoader().load(`${SATURN_BASE}/cloud-puffs.webp`); cloudTex.colorSpace = THREE.NoColorSpace;
+  const cloudQ = new THREE.PlaneGeometry(1, 1); cloudQ.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: CL_N }, (_, i) => i % 6)), 1));
+  const cloudMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { map: { value: cloudTex }, uBend: BEND.uBend, uFocus: BEND.uFocus }, vertexShader: `uniform float uBend; uniform vec2 uFocus; attribute float aCell; varying vec2 vUv;
+    void main(){ float col = mod(aCell, 3.0); float row = floor(aCell / 3.0); vUv = (vec2(col, 1.0 - row) + uv) / vec2(3.0, 2.0);
+      vec4 c = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float s = length(instanceMatrix[0].xyz); vec4 mv = viewMatrix * c; mv.xy += position.xy * s; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main(){ vec4 t = texture2D(map, vUv); gl_FragColor = vec4(t.rgb, t.a * 0.7);\n#include <colorspace_fragment>\n}` });
+  const clouds = new THREE.InstancedMesh(cloudQ, cloudMat, CL_N); clouds.name = 'cloud-puffs'; clouds.frustumCulled = false; clouds.renderOrder = -1; scene.add(clouds);
+  const cM = new THREE.Matrix4(), cQ = new THREE.Quaternion();
+  const updateClouds = (time: number) => { for (let i = 0; i < CL_N; i++) { const a = cloudSeed[i * 3] * Math.PI * 2 + time * (0.004 + cloudSeed[i * 3 + 2] * 0.004), d = 150 + cloudSeed[i * 3 + 1] * 190, sc = 50 + cloudSeed[i * 3 + 2] * 50; cM.compose(new THREE.Vector3(Math.cos(a) * d, 38 + cloudSeed[i * 3 + 2] * 46, Math.sin(a) * d), cQ, new THREE.Vector3(sc, sc, 1)); clouds.setMatrixAt(i, cM); } clouds.instanceMatrix.needsUpdate = true; };
   const world: World = {
     setHouseStage(st) { gardenStage = Math.max(0, Math.min(8, Math.floor(st))); applyGarden(); },
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
-      updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z);
+      updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z); updateClouds(time); updateSway(time);
       { const sm = o.t * o.t * (3 - 2 * o.t); const m = rd.rampMat; m.opacity = 1 - 0.82 * sm; m.depthWrite = m.opacity > 0.99; }
       if (o.focus) { cullCottages(o.focus.x, o.focus.z, o.t > 0.5); cullBridges(o.focus.x, o.focus.z, o.t > 0.5); } updateSky(sky, cam); (house.userData.horn as THREE.Mesh).rotation.y = Math.sin(time * 0.5) * 0.04;
       laneBands.forEach((b, i) => { const u = i - 1; const k = o.onPlate ? Math.max(0, 1 - Math.abs(o.laneCur - u)) : 0; const mm = b.material as THREE.MeshBasicMaterial; mm.opacity += (0.2 * k - mm.opacity) * 0.2; b.visible = mm.opacity > 0.01; });
-      for (const s of flags) { const d = s.position.distanceTo(cam.position); const k = Math.min(1.3, Math.max(0.8, d / 60)); s.scale.set(6 * k, 2.25 * k, 1); s.position.y = (s.userData.y0 as number) + bendY(s.position.x, s.position.z); s.visible = o.t <= 0.6; }
+      updateFlags(cam.position, o.t <= 0.6);
     },
-    setMood(m) { if (m === 'evening') { hemi.color.set(0xf3d2ff); sun.color.set(0xffb892); sun.intensity = 1.5; fog.color.set(0xe6b9b8); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1.0, 0.82, 0.86); (scene.background as THREE.Color).set(0xe6b9b8); } else { hemi.color.copy(base.hemi); sun.color.copy(base.sun); sun.intensity = 2.0; fog.color.set(0xfae0b8); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1, 1, 1); (scene.background as THREE.Color).set(0xfae0b8); } },
+    setMood(m) { if (m === 'evening') { hemi.color.set(0xf3d2ff); sun.color.set(0xffb892); sun.intensity = 1.5; fog.color.set(0xe6b9b8); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1.0, 0.82, 0.86); (scene.background as THREE.Color).set(0xe6b9b8); } else { hemi.color.copy(base.hemi); sun.color.copy(base.sun); sun.intensity = 2.0; fog.color.set(0xf9dfc4); (sky.material as THREE.ShaderMaterial).uniforms.tint.value.set(1, 1, 1); (scene.background as THREE.Color).set(0xfae0b8); } },
     dispose() { gone = true; scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh || (o as THREE.Sprite).isSprite) { m.geometry?.dispose(); const mt = m.material as THREE.Material | THREE.Material[]; for (const x of Array.isArray(mt) ? mt : [mt]) { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); } } }); },
   };
   return world;

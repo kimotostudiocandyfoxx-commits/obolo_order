@@ -190,8 +190,8 @@ export function SaturnPlay(p: SaturnPlayProps) {
   useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);
   const P = (k: string, a?: unknown) => api.current?.press(k, a);
   const g = ui.sheet ? genreOf(ui.sheet) : null; const orb = ui.orb; const mem = orb?.author.avatarSpec ? MEMBER_COLORS[orb.author.avatarSpec.colour].hex : '#d7c8ee'; const og = orb ? genreOf(orb.genre) : null;
-  const btn = 'pointer-events-auto select-none rounded-full px-6 py-3 text-[17px] font-bold tracking-wide shadow-[0_6px_18px_rgba(90,60,120,0.25)] active:scale-95 transition-transform';
-  const pill = { background: 'rgba(255,250,236,0.94)', color: '#6a5384', border: '2px solid #e8d3a0' } as const;
+  const btn = 'pointer-events-auto select-none rounded-full px-6 py-3 min-h-[46px] text-[17px] font-bold tracking-[0.06em] shadow-[0_6px_18px_rgba(90,60,120,0.22)] active:scale-95 transition-[transform,box-shadow] duration-150';
+  const pill = { background: 'linear-gradient(180deg, rgba(255,252,242,0.96), rgba(255,244,222,0.94))', color: '#6a5384', border: '2px solid #e8d3a0', boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.85), 0 5px 14px rgba(120,80,130,0.16)', backdropFilter: 'blur(6px)' } as const;
   return (
     <div ref={host} data-testid="saturn-play" className="relative h-full w-full overflow-hidden" style={{ touchAction: 'none', background: '#f6d6bf', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none', WebkitUserSelect: 'none' }}>
       <div className="pointer-events-none absolute inset-0" style={{ background: '#fff4e0', opacity: ui.veil }} aria-hidden />

@@ -1,0 +1,3 @@
+- 2027-01-02T07:33 saturn: 1 job(s) to make: saturnT12; estimate ¥46.5; run cap ¥50; ledger ¥2079.3199999999997 (incl. in-flight); total cap ¥2250
+- 2027-01-02T07:34 saturn: saturnT12: tripo ok 871864 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T07:34 saturn: run done: ¥46.5; ledger ¥46.5 of ¥2250

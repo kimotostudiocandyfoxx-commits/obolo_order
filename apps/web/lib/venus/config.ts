@@ -24,7 +24,7 @@ export const genreOf = (id: string) => VENUS_GENRES.find((g) => g.id === id) ?? 
  * `lift` = the height of the top above the cloud plain, `layers` = optional stacked discs [radius, height] (My Hall: 3 discs and wide steps on the south side). `depth` is kept at 0 (the old bowl depth, unused).
  */
 export type BowlSpec = { R: number; depth: number; pedestalR: number; lift: number; layers?: readonly (readonly [number, number])[]; /** wide steps on the side facing +z: half angle (rad) */ steps?: number };
-export const MY_BOWL: BowlSpec = { R: 31, depth: 0, pedestalR: 15, lift: 3.8, layers: [[26, 1.3], [21, 2.6], [15, 3.8]], steps: 0.6 };
+export const MY_BOWL: BowlSpec = { R: 31, depth: 0, pedestalR: 15, lift: 3.8, layers: [[26, 1.3], [21, 2.6], [15, 3.8]], steps: 0.62 };
 /** the 推しホール are DONUT rings (venusT6, about 24 wide): the platform foot (R 16.5) lies outside the ring (outer radius 12, the flat top reaches 12.5) so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
 export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;

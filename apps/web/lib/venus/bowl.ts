@@ -7,17 +7,18 @@ import { ALL_HALLS, HOUSE, type BowlSpec, type Hall } from './config';
 const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
 
 /**
- * The height of a hall's PANCAKE PLATFORM above the cloud plain at (x, z) (>= 0): My Hall = three stacked discs with soft rounded edges (each edge a smoothstep over about 3.2 units) and, on the +z side (the way you arrive), a broad stair ramp of four steps
+ * The height of a hall's PANCAKE PLATFORM above the cloud plain at (x, z) (>= 0): My Hall = three stacked discs with soft rounded edges (each edge a smoothstep over about 2.4 units) and, on the +z side (the way you arrive), a broad stair ramp of four steps
  * blended in over +-`steps` radians; the small halls = one disc with a gentle rounded foot. Pure and tested.
  */
 export function hallLift(h: BowlSpec & { cx: number; cz: number }, x: number, z: number): number {
   const dx = x - h.cx, dz = z - h.cz, d = Math.hypot(dx, dz); if (d >= h.R) return 0;
   let layered = 0;
-  if (h.layers) { let prev = 0; for (const [r, hh] of h.layers) { layered += (hh - prev) * smooth((r - d) / 3.2); prev = hh; } } else layered = h.lift * smooth((h.R - d) / (h.R - h.pedestalR));
+  if (h.layers) { let prev = 0; for (const [r, hh] of h.layers) { layered += (hh - prev) * smooth((r - d) / 2.4); prev = hh; } } else layered = h.lift * smooth((h.R - d) / (h.R - h.pedestalR));
   if (!h.steps) return layered;
-  const ang = Math.atan2(dx, dz); const w = smooth(1 - Math.abs(ang) / h.steps * 1.0 + 0.0); if (w <= 0) return layered; // 1 on the +z axis, 0 at the edge of the sector
-  const t = Math.max(0, Math.min(1, (h.R - d) / (h.R - h.pedestalR))); const u = t * 4, f = Math.floor(u); const ramp = h.lift * Math.min(1, (f + smooth(Math.max(0, Math.min(1, (u - f) * 1.7 - 0.35)))) / 4);
-  return layered + (Math.max(layered, ramp) - layered) * w;
+  // the broad STEPS (+z side): 8 real treads over the run from the foot to the flat top, risers smoothed over 0.6 units; the wedge is exactly the steps inside +-(steps - 0.18) rad and blends to the layered edge over the last 0.18 rad
+  const ang = Math.abs(Math.atan2(dx, dz)); const w = smooth((h.steps - ang) / 0.18); if (w <= 0) return layered;
+  const n = 8, run = h.R - h.pedestalR; const u = Math.max(0, Math.min(n, ((h.R - d) / run) * n)); const f = Math.floor(Math.min(u, n - 1e-9)); const tread = h.lift * (f / n); const next = h.lift * Math.min(1, (f + 1) / n); const fr = u - f; const ramp = tread + (next - tread) * smooth((fr - (1 - 0.6 / (run / n))) / (0.6 / (run / n)));
+  return layered + (ramp - layered) * w;
 }
 /** the top height of a hall (the flat top) */
 export const hallTop = (h: BowlSpec): number => h.lift;

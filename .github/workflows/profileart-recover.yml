@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'saturn | venus | pluto | neptune | a3d'
+        description: 'saturn | venus | pluto | neptune | mars | mercury | uranus | a3d'
         required: true
         default: 'neptune'
       run_ids:

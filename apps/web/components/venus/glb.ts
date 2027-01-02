@@ -62,7 +62,7 @@ export function tintedSet(glb: VenusGlb, capacity: number, name: string): Tinted
     fill(items) {
       const n = Math.min(capacity, items.length);
       for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.35) : white); }
-      im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.count = n; im.visible = n > 0; /* an empty set draws nothing (no draw call) */ im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     },
     dispose() { mat.dispose(); },
   };

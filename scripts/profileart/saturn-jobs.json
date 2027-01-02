@@ -1198,6 +1198,55 @@
    "phase": 9
   },
   {
+   "id": "saturnVQmesa3vE",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of ONE tall soft STRIPED CANDY-SAND HILL, a taller sibling of the plump candy hill: a smooth rounded gumdrop column about 1.6 times taller than wide, a softly domed top, wide soft diagonal pastel stripes in peach, cream, lilac, mint and blush (paint only, the surface stays smooth), a few tiny grass tufts on top and two small striped boulders at the base. NO door, NO window, NO thin spires, NO arches with holes, NO overhangs. Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [
+    "scripts/profileart/saturn-refs/refA.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "Tier B: tall candy hill 3-view (no door), a second hill silhouette for the skyline; feeds Tripo saturnT12",
+   "tier": "B",
+   "phase": 2
+  },
+  {
+   "id": "saturnVQcloud1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look: gentle gouache and watercolour washes with visible paper grain, delicate thin warm pencil edges (NO black outlines). Draw ONE sheet of SIX SOFT CLOUD PUFFS in a 3 by 2 grid on a PURE FLAT WHITE background (#ffffff, no paper texture, no shadow, no scenery): plump rounded sugar-cloud puffs made of three to five overlapping round lobes, flat bottoms not required, in cream white with a hint of blush pink on the lower edge, a hint of lilac in the shadows and a soft butter-gold glow on the top edge; two small, two medium, two wide and flat. Each puff fully inside its cell with wide white margins, edges soft and slightly transparent. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "cloud puff atlas for the Saturn sky (white keyed to alpha like orb-bubbles); replaces the procedural soft dots",
+   "tier": "B",
+   "phase": 9
+  },
+  {
+   "id": "saturnT12",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/mesaE-front.jpg",
+    "scripts/profileart/saturn-refs/views/mesaE-side.jpg",
+    "scripts/profileart/saturn-refs/views/mesaE-back.jpg"
+   ],
+   "faceLimit": 2500,
+   "estYen": 46.5,
+   "note": "tall candy hill, <= 2.5k tris | needs the split of saturnVQmesa3vE first: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnVQmesa3vE.webp scripts/profileart/saturn-refs/views/mesaE row3 front,side,back (commit the 3 jpg before the paid run)",
+   "tier": "B",
+   "phase": 2,
+   "needsSplit": "saturnVQmesa3vE"
+  },
+  {
    "id": "saturnVQwing3v",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",

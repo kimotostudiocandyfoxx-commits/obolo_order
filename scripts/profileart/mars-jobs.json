@@ -1,0 +1,67 @@
+{
+ "approved": true,
+ "totalCapYen": 120,
+ "perRunCapYen": 40,
+ "note": "MARS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-mars.json. Design: design/spec/moon-core/MARS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
+ "runs": [
+  [
+   "marsW1",
+   "marsV1",
+   "marsB1"
+  ]
+ ],
+ "jobs": [
+  {
+   "id": "marsW1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte warm SAKURA-PINK dusk light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: sakura pink, blush, peach, warm terracotta-rose, cream, soft apricot and pale lavender sky, a touch of pale gold and warm lamp-yellow for very small lamps, screens and window panes only. The world is a soft rose-pink desert of rounded dunes and gentle mesas, with a few tiny cherry-blossom-coloured shrubs; the sky is a light peach, pink and lavender dusk (never navy, never black, never red-alarm), a few small flat pale dots for stars and drifting petals. Draw one clean sheet on cream paper showing FOUR separate small paintings in a neat grid, each framed by a soft rounded border, no labels, no numbers (2 columns by 2 rows), each a LANDSCAPE: four different COMPOSITIONS of MY MARS, a cosy open-air CINEMA world of short films, music videos and animation. Each shows MY THEATRE, the enterable cinema building at the centre (a round-domed little theatre with a projector tower and a soft screen) and eight smaller oshi THEATRES (each a small pavilion with a screen in one genre colour) evenly around it (the ring of eight reads clearly in every composition; the centre building is the biggest thing). Small floating film reels and tiny screens drift in each. The four compositions: (1) a round rose-pink desert basin seen from high above, the eight screens in a perfect ring, My Theatre in the middle; (2) a drive-in: a big half-circle amphitheatre of terraced dunes with the eight screens along the rim facing the centre, My Theatre at the bottom; (3) a ring of eight mesa stages on stilts round a sandy plaza with string lanterns, My Theatre in the middle; (4) a small-planet view: the curved horizon of the rosy planet, the eight pavilions spaced round the globe-top around My Theatre. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "composition sheet: 4 layouts (2x2, landscape) of My place centre + 8 oshi places ring. Owner picks one."
+  },
+  {
+   "id": "marsV1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte warm SAKURA-PINK dusk light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: sakura pink, blush, peach, warm terracotta-rose, cream, soft apricot and pale lavender sky, a touch of pale gold and warm lamp-yellow for very small lamps, screens and window panes only. The world is a soft rose-pink desert of rounded dunes and gentle mesas, with a few tiny cherry-blossom-coloured shrubs; the sky is a light peach, pink and lavender dusk (never navy, never black, never red-alarm), a few small flat pale dots for stars and drifting petals. Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft base, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a BATI vehicle for MY MARS, a cosy open-air CINEMA world of short films, music videos and animation seen in RIDING VIEW, alternating three-quarter front and side views. The four shapes: (1) a hot-air BALLOON Bati (the jelly body is the gondola under a soft striped cream-and-sakura balloon with a film-reel charm), (2) a paper-kite / winged-reel Bati (soft cloth wings with a round film reel hub, ribbon tail), (3) a PROJECTOR-CART Bati (a little round projector cart on two wheels with a tiny lens barrel at the front, a screen-cloth sail), (4) a POPCORN-MOTH Bati (plump soft wings, a popcorn-bucket shaped body rim, antennae tufts). THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The theme shape shows ONLY as a soft body cue in the same pink jelly; NO second face and no faces on any cue. Each stays glossy rose-pink jelly with the tuft and the Bati face with sunglasses; only small theme-coloured details. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati vehicle sheet: 4 options with a fox rider. Owner picks one."
+  },
+  {
+   "id": "marsB1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte warm SAKURA-PINK dusk light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: sakura pink, blush, peach, warm terracotta-rose, cream, soft apricot and pale lavender sky, a touch of pale gold and warm lamp-yellow for very small lamps, screens and window panes only. The world is a soft rose-pink desert of rounded dunes and gentle mesas, with a few tiny cherry-blossom-coloured shrubs; the sky is a light peach, pink and lavender dusk (never navy, never black, never red-alarm), a few small flat pale dots for stars and drifting petals. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft base, no labels, no numbers, same scale and same viewing angle for all (3 columns by 2 rows): six variants of MY PLACE, the enterable centre building of MY MARS, a cosy open-air CINEMA world of short films, music videos and animation: (1) a round-domed DOME THEATRE: a pink dome with a scalloped awning, arched door, a few steps; (2) a PROJECTOR-TOWER house: a round tower with a big reel-shaped top and a spiral stair; (3) a DRIVE-IN HUT: a small curved-roof hut with a tall soft screen panel on the side and a ticket window; (4) a TENT CINEMA: a striped circus-style tent with a lantern string and a round door; (5) a CLAPPER-ROOF house: a cottage with a roof like a soft wavy curtain valance and a little stage porch; (6) a MESA OBSERVATORY-THEATRE: a cave-like rounded mesa house with a round projection window and a ladder. Every one is enterable by a visible door or stair, has a few small round or arched windows spaced unevenly (never a mirrored pair, never like a face), and shows through its skin hints of the inside: shelves of tiny film reels, a little round screen, rows of cushions, a popcorn cart. Little lamp posts, a ribbon flag and a few flowers at the base. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My-building sheet: 6 designs of the enterable centre place. Owner picks one."
+  }
+ ]
+}
