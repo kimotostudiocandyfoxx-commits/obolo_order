@@ -73,7 +73,7 @@ export function VenusPlay(p: VenusPlayProps) {
       // board + rider (on the board) or fig (on foot); the Bati trails as a companion on foot
       const k = ride.boardK; board.setRidden(ride.mode === 'ride', k);
       if (ride.mode === 'ride') { board.root.position.set(ride.x, gy, ride.z); board.root.rotation.set(0, ride.heading, 0); board.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.12); }
-      else { const bx = ride.x - Math.sin(ride.heading) * 2.4 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.4 - Math.sin(ride.heading) * 1.6; board.root.position.set(bx, groundHeight(bx, bz) + Math.sin(G.time * 2) * (G.reduced ? 0 : 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
+      else { const far = 1 + 2.2 * ride.lieK; /* lying: the Bati companion drifts well clear of the looking-up camera */ const bx = ride.x - Math.sin(ride.heading) * 2.4 * far + Math.cos(ride.heading) * 1.6 * far, bz = ride.z - Math.cos(ride.heading) * 2.4 * far - Math.sin(ride.heading) * 1.6 * far; board.root.position.set(bx, groundHeight(bx, bz) + Math.sin(G.time * 2) * (G.reduced ? 0 : 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
       board.update(dt, ride.speed / RIDER_H);
       if (fig) {
         const showFig = ride.mode !== 'ride'; fig.root.visible = showFig && fig.loaded();
@@ -92,7 +92,8 @@ export function VenusPlay(p: VenusPlayProps) {
       const pull = ride.mode === 'ride' ? 1 : 1.18; let back = 29 * pull, up = 18 * pull; let fov = 38; let tx = ride.x, tz = ride.z;
       if (G.camKind === 'sky') { back = 70; up = 120; tx = 0; tz = 20; fov = 42; } else if (G.camKind === 'bowl') { back = 42; up = 30; tx = 0; tz = 6; fov = 44; } else if (G.camKind === 'booth') { back = 25; up = 12; tx = 0; tz = 0; fov = 40; }
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 5)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
-      const tp = new THREE.Vector3(G.cx, G.cy + up, G.cz + back), tl = new THREE.Vector3(G.cx, G.cy + 1.2, G.cz - 3);
+      const ap = G.camKind === 'follow' && ride.mode === 'ride' ? Math.max(0, Math.min(1, (G.cz - 8) / 14)) : 0; // on the approach to My Hall: a raised 3/4 view with the whole stack, booth and tower top in frame
+      const tp = new THREE.Vector3(G.cx, G.cy + up + 7 * ap, G.cz + back - 5 * ap), tl = new THREE.Vector3(G.cx, G.cy + 1.2 + 4.6 * ap, G.cz - 3 - 8 * ap); fov += 3 * ap;
       stepLook(look, dt, G.reduced); const ld = lookDir(look, G.bodyYaw);
       const ef = new THREE.Vector3(Math.sin(G.bodyYaw), 0, Math.cos(G.bodyYaw)); const ex = ride.x + ef.x * RIDER_H * 0.38, ez = ride.z + ef.z * RIDER_H * 0.38; G.eye.set(ex, groundHeight(ex, ez) + 0.34 + LOOK.eye, ez);
       const fl = new THREE.Vector3().copy(G.eye).add(v3.set(ld.x, ld.y, ld.z).multiplyScalar(10));

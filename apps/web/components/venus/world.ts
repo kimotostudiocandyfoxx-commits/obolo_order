@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALL_HALLS, HOUSE, MY_HALL, OSHI_HALLS, OSHI_RING_R, SWEETS_OUT, VENUS_GENRES } from '@/lib/venus/config';
+import { ALL_HALLS, BOOTH, HOUSE, MY_HALL, OSHI_HALLS, OSHI_RING_R, SWEETS_OUT, VENUS_GENRES } from '@/lib/venus/config';
 import { groundHeight, hallLift, lumpAt } from '@/lib/venus/bowl';
 import { buildBooth, buildSmallBooths, type Booth } from './booth';
 import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
+import { PLATFORM_SCALE } from '@/lib/venus/platformField';
 import { glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
 import { buildSweets, NEAR_HALLS, type Sweets } from './sweets';
 
@@ -19,7 +20,7 @@ const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParam
  * Draws: ground 1, outer plane 1, sky 1, puffs 1, poles 1, pennants 1, small booths 1, hall pennant words 1, My Hall booth 1-2.
  */
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const C = { cream: new THREE.Color('#fffafa'), apricot: new THREE.Color('#fbe4ec'), peach: new THREE.Color('#f8dbe8'), rose: new THREE.Color('#f2c6dc'), shade: new THREE.Color('#d2c0ee'), cotton: new THREE.Color('#fff0f6'), pancake: new THREE.Color('#f7dcb4'), pancakeEdge: new THREE.Color('#d99a58'), tread: new THREE.Color('#fff8f8'), path: new THREE.Color('#ffeaf2'), pathEdge: new THREE.Color('#f6b3d0') };
+const C = { cream: new THREE.Color('#fffafa'), apricot: new THREE.Color('#fbe4ec'), peach: new THREE.Color('#f8dbe8'), rose: new THREE.Color('#f2c6dc'), shade: new THREE.Color('#ecd6f0'), cotton: new THREE.Color('#fff0f6'), pancake: new THREE.Color('#f7dcb4'), pancakeEdge: new THREE.Color('#d99a58'), tread: new THREE.Color('#fff8f8'), path: new THREE.Color('#ffeaf2'), pathEdge: new THREE.Color('#f6b3d0') };
 /**
  * The Venus globe bend (owner 2027-01-01: the ground must READ as a small planet): the drop is flat inside a core of radius R0 round the focus (the rider) so the bowls, the house terrace and the halls the rider is in stay exactly as designed,
  * and beyond it the ground falls away quadratically: drop = K * max(0, |xz - focus| - R0)^2. Own uniforms (Saturn and the meadow keep their shared BEND). The horizon, for an eye 8 above the ground, is about 46 units away: the halls (r 52) show their tops, the sweets buildings beyond them and everything further sink under the curve.
@@ -72,6 +73,7 @@ function loadArt(url: string, wrap: THREE.Wrapping, done: (t: THREE.Texture) => 
   new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = wrap; t.anisotropy = 4; done(t); }, undefined, () => undefined);
 }
 
+const SKYU = { pan: { value: new THREE.Texture() as THREE.Texture }, up: { value: new THREE.Texture() as THREE.Texture }, has: { value: 0 } };
 function skyDome(): { mesh: THREE.Mesh; load(): void } {
   const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count; const a = new Float32Array(n * 3);
   const top = new THREE.Color('#8fe0d8'), mid = new THREE.Color('#c9c2f0'), hor = new THREE.Color('#eadcf6'); const c = new THREE.Color();
@@ -82,19 +84,37 @@ function skyDome(): { mesh: THREE.Mesh; load(): void } {
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   // the painted panel pinches into vertical streaks at the zenith (all the azimuths meet there): fade to the painted zenith tone above 0.72 of the elevation
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyY = normalize(position).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n /* the painted sky is the owner pick (venusR6 bottom-left: mint / turquoise to soft lavender, white-pink and lilac clouds), used as painted */\n diffuseColor.rgb = mix(vec3(0.80, 0.66, 0.92), diffuseColor.rgb, smoothstep(-0.42, -0.34, vSkyY)); /* under the horizon (the bent ground now drops below it) the sky is the plain horizon glow */\n#endif');
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSkyD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyD = normalize(position);');
+    // the PAINTED sky (venusV1 panorama round the horizon, venusV2 overhead for lying down), with the procedural gradient as the fallback while they load
+    sh.uniforms.uPan = SKYU.pan; sh.uniforms.uUp = SKYU.up; sh.uniforms.uHas = SKYU.has;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vSkyD;
+uniform sampler2D uPan;
+uniform sampler2D uUp;
+uniform float uHas;`).replace('#include <map_fragment>', `#include <map_fragment>
+ {
+  vec3 d = normalize(vSkyD); float el = d.y;
+  vec3 top = vec3(0.56, 0.78, 0.97), mid = vec3(0.78, 0.74, 0.97), hor = vec3(0.99, 0.84, 0.91);
+  vec3 c = mix(hor, mid, smoothstep(-0.24, 0.0, el)); c = mix(c, top, smoothstep(0.0, 0.34, el));
+  if (uHas > 0.5) {
+   float u = atan(d.x, -d.z) * 0.15915494 + 0.5; float v = clamp((el + 0.6) / 1.8, 0.0, 1.0);
+   vec3 pan = texture2D(uPan, vec2(u, v)).rgb;
+   c = pan;
+   if (el > 0.45) { vec2 q = d.xz * 0.95 / (d.y + 0.3) * 0.5 + 0.5; c = mix(pan, texture2D(uUp, q).rgb, smoothstep(0.5, 0.95, el)); }
+  }
+  diffuseColor.rgb = c;
+ }`);
   };
-  return { mesh, load() { loadArt(ART.sky, THREE.MirroredRepeatWrapping, (t) => { m.vertexColors = false; m.map = t; m.needsUpdate = true; }); } };
+  return { mesh, load() { let got = 0; const one = (url: string, set: (t: THREE.Texture) => void, wrap: THREE.Wrapping): void => loadArt(url, wrap, (t) => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; set(t); got++; if (got === 2) SKYU.has.value = 1; }); one('/venus/skyV1.webp', (t) => { SKYU.pan.value = t; }, THREE.RepeatWrapping); one('/venus/skyUp.webp', (t) => { SKYU.up.value = t; }, THREE.MirroredRepeatWrapping); } };
 }
 function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): void } {
   const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const bowlA = new Float32Array(pos.count); const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y);
+    const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z) - 0.75 * Math.min(1, hallLift(MY_HALL, x, z) / 0.8); pos.setY(i, y); /* under the platform the ground sits a little low so the model's own sides are never cut by the coarse mesh */
     let inside = 0; for (const h of ALL_HALLS) { const l = hallLift(h, x, z) / h.lift; if (l > inside) inside = l; }
     c.copy(C.cream); if (inside > 0) c.lerp(C.pancake, Math.min(1, inside * 1.4) * 0.12);
-    const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.pancakeEdge : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
+    const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.cream : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
     { /* the broad steps on the arrival side read as pale treads and golden risers; a cream-pink path leads from the start to them (goal R1 / R3) */ const rr = Math.hypot(x, z); const ax = Math.abs(x); if (z > 30 && ax < 3.2) { c.lerp(ax < 2.3 ? C.path : C.pathEdge, 0.7 * Math.min(1, (z - 30) / 2)); } } // the pancake edges read golden, the cream slopes softly shaded
     c.lerp(C.cotton, Math.min(1, lumpAt(x, z) * 1.6) * 0.7 * (1 - inside)); // the lump tops read cotton-candy cream-pink, the valleys stay rosy
     const fleck = Math.sin(x * 1.7) * Math.sin(z * 1.3) * 0.015; c.offsetHSL(0, 0, fleck);
@@ -104,11 +124,11 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
   // the painted tiles ride on the vertex colours as DETAIL (tile / its mean colour, so the overall tone stays the procedural one): the cloud ground tile outside, the bowl tile inside the bowls (blend = aBowl)
   const U = { uG1: { value: white() as THREE.Texture }, uG2: { value: white() as THREE.Texture }, uM1: { value: new THREE.Vector3(1, 1, 1) }, uM2: { value: new THREE.Vector3(1, 1, 1) } };
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); mat.color.setRGB(1.14, 1.07, 1.0); /* brighter and warmer: no grey cloud floor */
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBowl;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBowl = aBowl;\nvWUv = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.9); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.5); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.9);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0, 2.5).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.9); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.5); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.6);');
   };
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'ground';
   return { mesh, load() {
@@ -132,7 +152,7 @@ function puffs(count: number, rand: () => number, farOnly = false): THREE.Instan
  * on the bowl rims, round the house and scattered over the plain. Each grows in softly as the camera comes within `appear.full` and shrinks away to `appear.gone` (nothing pops); only the visible ones are drawn (packed at the front, `count`).
  * Low tier has none (ground texture only).
  */
-export const PUFF_FIELD = { mid: 92, high: 130, low: 0, appear: { full: 70, gone: 120 } } as const;
+export const PUFF_FIELD = { mid: 0, high: 0, low: 0, appear: { full: 70, gone: 120 } } as const;
 type PuffInst = { p: THREE.Vector3; s: number; sy: number; cell: number };
 export type PuffField = { mesh: THREE.InstancedMesh; inst: PuffInst[]; update(camera: THREE.Camera): void; tris: number };
 function puffField(count: number, rand: () => number): PuffField | null {
@@ -168,11 +188,13 @@ function puffField(count: number, rand: () => number): PuffField | null {
  * A bank of big painted cloud sprites on the horizon (not bent, follows the camera): the bent ground drops under the horizon, so the flat band that used to show there is now a soft cloud sea like the goal paintings.
  */
 function horizonClouds(rand: () => number): { mesh: THREE.InstancedMesh; update(camera: THREE.Camera): void } {
-  const N = 30; const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
-  const mat = new THREE.MeshBasicMaterial({ alphaTest: 0.4, side: THREE.DoubleSide, fog: true }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.3333333, 0.3333333) + aCell;\n#endif'); };
-  const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/puffs.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
-  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff8fb', '#f8f4ff'];
-  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2 + rand() * 0.2, r = 150 + rand() * 50, w = 70 + rand() * 60, h = (w / 1.5) * (0.8 + rand() * 0.3); Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, -6 + h * 0.3 + rand() * 6, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 9); cells[i * 2] = (c % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(c / 3) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); }
+  // 3 rings of painted cloud-bank cards (venusV3 cut out, a 2 by 3 atlas, soft alpha edges): between the platform and the horizon; the base of each card sits on the dropped ground
+  const rings = [{ r: 62, n: 14, w: 46 }, { r: 105, n: 16, w: 78 }, { r: 160, n: 18, w: 120 }]; const N = rings.reduce((q, g) => q + g.n, 0);
+  const geo = new THREE.PlaneGeometry(1, 1); const cells = new Float32Array(N * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+  const mat = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.01, depthWrite: false, side: THREE.DoubleSide, fog: false }); mat.userData.bent = true; mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.5, 0.3333333) + aCell;\n#endif'); };
+  const im = new THREE.InstancedMesh(geo, mat, N); im.name = 'horizonClouds'; im.frustumCulled = false; im.visible = false; loadArt('/venus/clouds.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(); const col = new THREE.Color(); const tints = ['#ffffff', '#fff6fa', '#f6f2ff']; let i = 0;
+  for (const g of rings) for (let k = 0; k < g.n; k++) { const a = (k / g.n) * Math.PI * 2 + rand() * 0.25, r = g.r + (rand() - 0.5) * g.r * 0.18, w = g.w * (0.75 + rand() * 0.5), h = (w / 2.25) * (0.9 + rand() * 0.2); const base = -VBEND.k.value * Math.pow(Math.max(0, r - VBEND.r0.value), 2) - 0.5; Q.setFromAxisAngle(Y, Math.atan2(-Math.sin(a), -Math.cos(a))); M.compose(P.set(Math.sin(a) * r, base + h * 0.42, Math.cos(a) * r), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); const c = Math.floor(rand() * 6); cells[i * 2] = (c % 2) / 2; cells[i * 2 + 1] = 1 - (Math.floor(c / 2) + 1) / 3; im.setColorAt(i, col.set(tints[i % 3])); i++; }
   return { mesh: im, update(camera) { im.position.set(camera.position.x, 0, camera.position.z); } };
 }
 /**
@@ -183,11 +205,11 @@ function hallGarden(rand: () => number): THREE.Group {
   const parts: THREE.BufferGeometry[] = []; cap.scale(1, 0.62, 1); cap.translate(0, 0.78, 0); parts.push(cap, stem.translate(0, 0.4, 0)); const n = parts.reduce((a, q) => a + q.attributes.position.count, 0);
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0; parts.forEach((q, k) => { pos.set(q.attributes.position.array as Float32Array, o * 3); for (let i = 0; i < q.attributes.position.count; i++) { const px = q.attributes.position.getX(i), py = q.attributes.position.getY(i), pz = q.attributes.position.getZ(i); const spot = k === 0 && Math.sin(Math.atan2(px, pz) * 4) * Math.sin(py * 6 + 0.8) > 0.5; const c = k === 0 ? (spot ? [1, 1, 1] : [0.84, 0.8, 0.9 + py * 0.05]) : [1, 0.96, 0.92]; col.set(c, (o + i) * 3); } o += q.attributes.position.count; });
   const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); mg.setAttribute('color', new THREE.BufferAttribute(col, 3)); mg.computeVertexNormals();
-  const mush = new THREE.InstancedMesh(mg, new THREE.MeshLambertMaterial({ vertexColors: true }), 10); mush.name = 'gardenMushrooms'; const cg = new THREE.SphereGeometry(1, 10, 6); cg.scale(1, 0.55, 1); const cush = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: 0xffffff }), 14); cush.name = 'gardenCushions';
+  const mush = new THREE.InstancedMesh(mg, new THREE.MeshLambertMaterial({ vertexColors: true }), 6); mush.name = 'gardenMushrooms'; const cg = new THREE.SphereGeometry(1, 10, 6); cg.scale(1, 0.55, 1); const cush = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial({ color: 0xffffff }), 10); cush.name = 'gardenCushions';
   const pastel = ['#f5b3c1', '#c9b6e8', '#a9dcc6', '#f7d39a', '#9ccfe8', '#f6b9a6']; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color();
-  const spot = (): { x: number; z: number } => { for (let t = 0; t < 60; t++) { const a = rand() * 6.283, r = 6.5 + rand() * 7; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.hypot(x, z + 0.0) < 5.5) continue; if (Math.hypot(x - HOUSE.x, z - HOUSE.z) < HOUSE.padR + 3) continue; if (Math.abs(x) < 6 && z > 9) continue; return { x, z }; } return { x: 12, z: 0 }; };
-  for (let i = 0; i < 10; i++) { const p = spot(); const sc = 0.7 + rand() * 0.9; Q.setFromEuler(E.set(0, rand() * 6, 0)); M.compose(P.set(p.x, groundHeight(p.x, p.z) - 0.05, p.z), Q, S.setScalar(sc)); mush.setMatrixAt(i, M); mush.setColorAt(i, C.set(pastel[i % 6])); }
-  for (let i = 0; i < 14; i++) { const p = i < 8 ? { x: Math.sin(0.35 + i * 0.55 - 1.3) * (8.5 + (i % 2) * 1.6), z: Math.cos(0.35 + i * 0.55 - 1.3) * (8.5 + (i % 2) * 1.6) + 0.5 } : spot(); const sc = i < 8 ? 1.25 + rand() * 0.5 : 0.8 + rand() * 1.0; /* the first 8 make the lying pad of plump cushions south of the booth */ M.compose(P.set(p.x, groundHeight(p.x, p.z) + sc * 0.2, p.z), Q.identity(), S.set(sc, sc, sc)); cush.setMatrixAt(i, M); cush.setColorAt(i, C.set(pastel[(i + 3) % 6])); }
+  const MP = [[-8.0, -4.0], [0.8, -6.8], [8.3, -4.8], [-1.8, -7.6], [-8.3, 4.6], [7.4, 7.0]]; const RUG = { x: 2.4, z: 5.0 }; const CP = [[-1.8, -0.6], [-0.4, -1.2], [1.2, -0.5], [2.0, 0.8], [0.7, 1.4], [-1.0, 0.9], [-2.6, 0.5], [3.1, -0.2], [-0.2, 0.2], [1.6, -1.6]];
+  for (let i = 0; i < 6; i++) { const sc = 0.95 + rand() * 0.5; Q.setFromEuler(E.set(0, rand() * 6, 0)); M.compose(P.set(MP[i][0], groundHeight(MP[i][0], MP[i][1]) - 0.05, MP[i][1]), Q, S.setScalar(sc)); mush.setMatrixAt(i, M); mush.setColorAt(i, C.set(pastel[i % 6])); }
+  for (let i = 0; i < 10; i++) { const x = RUG.x + CP[i][0], z = RUG.z + CP[i][1]; const sc = i === 8 ? 1.5 : 0.95 + rand() * 0.4; M.compose(P.set(x, groundHeight(x, z) + sc * 0.3, z), Q.setFromEuler(E.set(0, rand() * 6, 0)), S.set(sc, sc, sc)); cush.setMatrixAt(i, M); cush.setColorAt(i, C.set(pastel[(i + 2) % 6])); }
   g.add(mush, cush); return g;
 }
 /**
@@ -258,7 +280,7 @@ function sparkles(rand: () => number): { mesh: THREE.InstancedMesh; update(t: nu
 }
 /** The 8 broad STEPS of My Hall (the ground under them is the same 8 treads, `hallLift`): pale treads and rose-gold risers as ONE small vertex-coloured mesh (about 330 tris), sitting 0.04 above the height field */
 function stairsMesh(): THREE.Mesh {
-  const h = MY_HALL; const n = 8, run = h.R - h.pedestalR, dr = run / n; const A = (h.steps ?? 0.6) - 0.18; const SEG = 10; const pos: number[] = [], col: number[] = [], idx: number[] = []; let vi = 0;
+  const h = MY_HALL; const n = 8, run = h.R - h.pedestalR, dr = run / n; const A = (h.steps ?? 0.3) - 0.05; const SEG = 6; const pos: number[] = [], col: number[] = [], idx: number[] = []; let vi = 0;
   const tread = new THREE.Color('#fff7f8'), riser = new THREE.Color('#f6c0d4'), edge = new THREE.Color('#ffffff');
   const P = (a: number, d: number, y: number) => [h.cx + Math.sin(a) * d, y, h.cz + Math.cos(a) * d] as const;
   const quad = (a: readonly number[], b: readonly number[], c: readonly number[], e: readonly number[], color: THREE.Color) => { for (const q of [a, b, c, e]) { pos.push(q[0], q[1], q[2]); col.push(color.r, color.g, color.b); } idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3); vi += 4; };
@@ -285,20 +307,81 @@ function bakeStatic(parts: (THREE.Mesh | THREE.InstancedMesh)[], name: string): 
   const merged = mergeGeometries(out, false)!; out.forEach((g) => g.dispose());
   const mesh = new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mesh.name = name; return mesh;
 }
+/**
+ * PROP SPRITES (venusP1, cut out by scripts/profileart/venus-cutout.mjs into public/venus/props.webp, a 3 by 3 atlas): candy-striped flag post, macaron speaker, cupcake, macaron, strawberry cake slice, spotted mushroom, tufted cushion, lollipop, lantern with bunting.
+ * ONE instanced mesh of upright billboards (yaw to the camera, bottom on the ground), placed on My Hall's tiers: speakers and lanterns beside the steps, sweets and mushrooms along the inner rims, cushions and lollipops on the top. Low tier has none.
+ */
+const PROP_H = [3.4, 2.7, 2.1, 1.7, 1.9, 2.4, 1.5, 2.8, 2.3]; // world heights of the 9 props (post, speaker, cupcake, macaron, cake, mushroom, cushion, lollipop, lantern)
+function propSprites(rand: () => number, count: number): { mesh: THREE.InstancedMesh; update(camera: THREE.Camera): void } | null {
+  if (count <= 0) return null;
+  const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0); const cells = new Float32Array(count * 2); geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cells, 2));
+  const mat = new THREE.MeshBasicMaterial({ alphaTest: 0.35, side: THREE.DoubleSide }); mat.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aCell;').replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vMapUv * vec2(0.3333333, 0.3333333) + aCell;\n#endif'); };
+  const im = new THREE.InstancedMesh(geo, mat, count); im.name = 'propSprites'; im.frustumCulled = false; im.visible = false; loadArt('/venus/props.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
+  const items: { x: number; z: number; k: number; sc: number }[] = []; const add = (x: number, z: number, k: number, sc = 1) => { if (items.length < count) items.push({ x, z, k, sc }); };
+  const ring = (r: number, k: number, n: number, a0: number, a1: number, sc = 1) => { for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n + (rand() - 0.5) * 0.08; add(Math.sin(a) * r, Math.cos(a) * r, k, sc * (0.85 + rand() * 0.3)); } };
+  // only where the owner goal has them, all on the TOP tier (r < 8.6): two speakers flanking the booth side and the rug, a cupcake, a cake slice, two macarons
+  add(-2.9, 6.2, 6, 1.0); add(3.1, 6.6, 6, 0.95); add(-1.6, 3.2, 3, 0.8); add(2.2, 3.0, 3, 0.8); add(-4.2, 2.2, 4, 0.8); add(-6.4, -3.8, 3, 0.9); add(4.6, 7.0, 3, 0.8);
+  void ring;
+  const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  const update = (camera: THREE.Camera): void => { items.forEach((it, i) => { const h = PROP_H[it.k] * it.sc / 0.82; const w = h * 1.5; Q.setFromAxisAngle(Y, Math.atan2(camera.position.x - it.x, camera.position.z - it.z)); M.compose(P.set(it.x, groundHeight(it.x, it.z) - 0.05, it.z), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); cells[i * 2] = (it.k % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(it.k / 3) + 1) / 3; }); im.count = items.length; im.instanceMatrix.needsUpdate = true; (geo.attributes.aCell as THREE.InstancedBufferAttribute).needsUpdate = true; };
+  return { mesh: im, update };
+}
+/** the fluffy CLOUD WALL round the lowest tier (goal painting venusP2 / X8): two rings of big cream cotton balls (pink and lilac tinted), opening at the steps; baked with the pancake edges (no extra draw), about 2.7k tris */
+function cloudWall(rand: () => number): THREE.InstancedMesh {
+  const g = new THREE.SphereGeometry(1, 12, 8); const rings: { r: number; n: number; s0: number; s1: number; up: number }[] = [{ r: 19.0, n: 30, s0: 2.3, s1: 3.1, up: 0.5 }, { r: 17.2, n: 24, s0: 1.5, s1: 2.1, up: 0.55 }]; const total = rings.reduce((a, q) => a + q.n, 0);
+  const im = new THREE.InstancedMesh(g, new THREE.MeshLambertMaterial({ color: 0xffffff }), total); im.name = 'cloudWall'; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(), C = new THREE.Color(); const tints = ['#ffffff', '#fff1f6', '#f6eeff', '#fff8ef']; let i = 0;
+  for (const rg of rings) for (let k = 0; k < rg.n; k++) { const a = (k / rg.n) * Math.PI * 2 + rand() * 0.04; const fz = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); const sc = rg.s0 + rand() * (rg.s1 - rg.s0); if (fz < (MY_HALL.steps ?? 0.3) + 0.2) { M.compose(P.set(0, -50, 0), Q.identity(), S.setScalar(0.001)); im.setMatrixAt(i, M); im.setColorAt(i, C.set('#ffffff')); i++; continue; } const r = rg.r + (rand() - 0.5) * 0.6; const x = Math.sin(a) * r, z = Math.cos(a) * r; Q.setFromEuler(E.set(0, rand() * 6, 0)); M.compose(P.set(x, groundHeight(x, z) + sc * rg.up, z), Q, S.set(sc, sc * 0.85, sc)); im.setMatrixAt(i, M); im.setColorAt(i, C.set(tints[Math.floor(rand() * 4)])); i++; }
+  return im;
+}
+/**
+ * The pancake STACK of My Hall as ONE smooth lathe-style mesh (about 4.5k tris): three fat golden tiers, each with a cream rim, glossy chocolate syrup flowing down in round drips (the drip length follows the angle smoothly, so the colour boundary is round, not spiky) and golden pancake below; creamy tops.
+ * It is the procedural stand-in for the Tripo platform (venusT13); it follows the same tier profile as `hallLift` (without the steps: the stair wedge is left open for `stairsMesh`).
+ */
+function pancakeSkin(): THREE.Mesh {
+  const h = MY_HALL; const layers = h.layers!; const SEG = 96; const ds: number[] = []; const nearEdge = (d: number) => layers.some(([r]) => d > r - 2.6 && d < r + 0.3); for (let d = h.R; d > 0.01; d -= nearEdge(d) ? 0.2 : 1.6) ds.push(d); ds.push(0); const ND = ds.length;
+  const sm = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
+  const prof = (d: number) => { let y = 0, prev = 0; for (const [r, hh] of layers) { y += (hh - prev) * sm((r - d) / 2.4); prev = hh; } return y; };
+  const cream = new THREE.Color('#fff4ea'), choc = new THREE.Color('#7a4429'), chocL = new THREE.Color('#9a5a36'), gold = new THREE.Color('#e9ab57'), goldL = new THREE.Color('#f3c77e'), c = new THREE.Color();
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  for (let k = 0; k <= SEG; k++) {
+    const a = (k / SEG) * Math.PI * 2; const sx = Math.sin(a), cz = Math.cos(a);
+    for (let j = 0; j < ND; j++) {
+      const d = ds[j]; const x = h.cx + sx * d, z = h.cz + cz * d; pos.push(x, prof(d) + 0.3, z);
+      let done = false; c.copy(cream);
+      for (let i = 0; i < layers.length; i++) { const r = layers[i][0]; if (d >= r - 2.4 && d <= r + 0.01) { const sT = (d - (r - 2.4)) / 2.4; const drip = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 9 + i * 2.3 + Math.sin(a * 3 + i) * 1.1), 1.6); if (sT < 0.13) c.copy(cream); else if (sT < drip) c.copy(choc).lerp(chocL, sm((sT - 0.13) / 0.4)); else c.copy(gold).lerp(goldL, sm(1 - sT)); const edge = 0.06; if (Math.abs(sT - drip) < edge && sT > 0.13) c.lerp(gold, 0.35); done = true; break; } }
+      if (!done) c.copy(cream);
+      col.push(c.r, c.g, c.b);
+    }
+  }
+  const stairHalf = (h.steps ?? 0.3) - 0.03;
+  for (let k = 0; k < SEG; k++) { const am = ((k + 0.5) / SEG) * Math.PI * 2; const fz = Math.abs(Math.atan2(Math.sin(am), Math.cos(am))); if (fz < stairHalf) continue; for (let j = 0; j < ND - 1; j++) { const i0 = k * ND + j, i1 = (k + 1) * ND + j; idx.push(i0, i1, i0 + 1, i1, i1 + 1, i0 + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'pancakeSkin'; return m;
+}
+/** the gingham picnic RUG (pink and white check, 12 by 7 cells, thin, rounded by a cream border) as vertex-coloured quads, baked with the stack (about 170 tris) */
+function picnicRug(): THREE.Mesh {
+  const cx = 2.4, cz = 5.0, W = 6.4, D = 3.8, NX = 12, NZ = 7; const pos: number[] = [], col: number[] = [], idx: number[] = []; let vi = 0; const pink = new THREE.Color('#f7b4cc'), white = new THREE.Color('#fff7fa'), band = new THREE.Color('#fbd0e0');
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) {
+    const x0 = cx - W / 2 + (W * i) / NX, x1 = cx - W / 2 + (W * (i + 1)) / NX, z0 = cz - D / 2 + (D * j) / NZ, z1 = cz - D / 2 + (D * (j + 1)) / NZ; const cc = (i + j) % 2 === 0 ? pink : ((i % 2) && (j % 2) ? band : white);
+    for (const [x, z] of [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) { pos.push(x, groundHeight(x, z) + 0.07, z); col.push(cc.r, cc.g, cc.b); } idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3); vi += 4;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
+}
 const CANDY = ['#f7a8b8', '#b9a6dd', '#9fd6c0', '#f6cf8a', '#8ec9e8', '#f4b9a0'];
-function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
-  const N = 16, R = 16.4, H = 4.2; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 9.5 && -Math.cos(a) * R > 0); }; // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
-  const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = new THREE.CylinderGeometry(0.17, 0.2, H, 8, 8); { const pc = new Float32Array(poleGeo.attributes.position.count * 3); const c1 = new THREE.Color('#f59bb8'), c2 = new THREE.Color('#fff5f8'); for (let i = 0; i < poleGeo.attributes.position.count; i++) { const band = Math.floor(((poleGeo.attributes.position.getY(i) + H / 2) / H) * 8 - 0.001); const cc = band % 2 ? c1 : c2; pc.set([cc.r, cc.g, cc.b], i * 3); } poleGeo.setAttribute('color', new THREE.BufferAttribute(pc, 3)); } const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true }); /* candy-striped posts */ const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
+function polesAndPennants(N = 18, R = 7.4, H = 2.7, inner = true): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
+  const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 3.6 && -Math.cos(a) * R > 0) && (!inner || (Math.hypot(Math.sin(a) * R - HOUSE.x, -Math.cos(a) * R - HOUSE.z) > 4.4 && Math.hypot(Math.sin(a) * R - BOOTH.x, -Math.cos(a) * R - BOOTH.z) > 3.9)); }; // on the edge of the top tier; clear of the steps (+z), the tower and the booth // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
+  const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = (() => { const pts = [[0.001, 0], [0.3, 0], [0.32, 0.05], [0.27, 0.13], [0.22, 0.2], [0.24, 0.27], [0.2, 0.33]].map(([r, y]) => new THREE.Vector2(r, y)); for (let k = 1; k <= 14; k++) pts.push(new THREE.Vector2(0.17, 0.33 + ((H - 0.33) * k) / 14)); const lg = new THREE.LatheGeometry(pts, 10); lg.translate(0, -H / 2, 0); const pc = new Float32Array(lg.attributes.position.count * 3); const c1 = new THREE.Color('#f6aac2'), c2 = new THREE.Color('#fff3ee'), br = new THREE.Color('#d9a94f'), cc = new THREE.Color(); for (let i = 0; i < lg.attributes.position.count; i++) { const y = lg.attributes.position.getY(i) + H / 2; if (y < 0.36) cc.copy(br); else cc.copy(c1).lerp(c2, Math.min(1, Math.max(0, 0.5 + 0.9 * Math.sin(y * 7.5)))); pc.set([cc.r, cc.g, cc.b], i * 3); } lg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); return lg; })(); /* brass-footed post, soft hand-painted candy stripe */ const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true }); /* candy-striped posts */ const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
   const tops: THREE.Vector3[] = []; let pi = 0;
   for (const i of kept) { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = groundHeight(x, z); m.makeTranslation(x, y + H / 2, z); poles.setMatrixAt(pi++, m); tops.push(new THREE.Vector3(x, y + H - 0.2, z)); }
-  const ballGeo = new THREE.SphereGeometry(0.42, 10, 8); const balls = new THREE.InstancedMesh(ballGeo, new THREE.MeshLambertMaterial({ color: '#f59bb8' }), kept.length); balls.name = 'poleBalls'; kept.forEach((i, k) => { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; m.makeTranslation(x, groundHeight(x, z) + H + 0.1, z); balls.setMatrixAt(k, m); }); poles.userData.balls = balls;
+  const ballGeo = new THREE.SphereGeometry(0.42, 8, 6); const balls = new THREE.InstancedMesh(ballGeo, new THREE.MeshLambertMaterial({ color: '#f59bb8' }), kept.length); balls.name = 'poleBalls'; kept.forEach((i, k) => { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; m.makeTranslation(x, groundHeight(x, z) + H + 0.1, z); balls.setMatrixAt(k, m); }); poles.userData.balls = balls;
   const pos: number[] = [], colr: number[] = []; const c = new THREE.Color();
   for (let i = 0; i < kept.length; i++) {
     if (kept[(i + 1) % kept.length] !== (kept[i] + 1) % N) continue; // no string across the open start path
     const a = tops[i], b = tops[(i + 1) % kept.length]; const K = 7;
     for (let k = 0; k < K; k++) {
-      const t0 = (k + 0.15) / K, t1 = (k + 0.85) / K; const at = (t: number) => new THREE.Vector3().lerpVectors(a, b, t).add(new THREE.Vector3(0, -Math.sin(Math.PI * t) * 1.5, 0));
-      const p0 = at(t0), p1 = at(t1), mid = at((t0 + t1) / 2); mid.y -= 1.5;
+      const t0 = (k + 0.15) / K, t1 = (k + 0.85) / K; const at = (t: number) => new THREE.Vector3().lerpVectors(a, b, t).add(new THREE.Vector3(0, -Math.sin(Math.PI * t) * 0.45, 0));
+      const p0 = at(t0), p1 = at(t1), mid = at((t0 + t1) / 2); mid.y -= 0.55;
       pos.push(p0.x, p0.y, p0.z, p1.x, p1.y, p1.z, mid.x, mid.y, mid.z); c.set(CANDY[(i * 3 + k) % CANDY.length]); for (let j = 0; j < 3; j++) colr.push(c.r, c.g, c.b);
     }
   }
@@ -320,20 +403,21 @@ function wordFlags(): { mesh: THREE.Mesh; tex: THREE.CanvasTexture } {
 }
 
 export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): VenusWorld {
-  const tier = o.tier ?? venusTier(); const S = venusSettings(tier); const scene = new THREE.Scene(); const fog = new THREE.Fog('#e6dcf4', 70, 300); scene.fog = fog;
+  const tier = o.tier ?? venusTier(); const S = venusSettings(tier); const scene = new THREE.Scene(); const fog = new THREE.Fog('#f5e6f3', 130, 330); scene.fog = fog;
   const rand = mul(20261230);
   const skyD = skyDome(); const sky = skyD.mesh; scene.add(sky);
-  const hemi = new THREE.HemisphereLight('#f2fffc', '#c9b8ea', 1.3); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff6fb', 0.95)); const sun = new THREE.DirectionalLight('#fff7f0', 3.1); sun.position.set(-70, 22, 40); scene.add(sun);
+  const hemi = new THREE.HemisphereLight('#fff6ee', '#e3cdee', 0.95); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff1e8', 0.85)); const sun = new THREE.DirectionalLight('#ffe9d2', 1.5); sun.position.set(-70, 22, 40); scene.add(sun);
   const outer = new THREE.Mesh(new THREE.RingGeometry(70, 520, 72, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#efe4fb' })); outer.position.y = -0.06; outer.name = 'outer'; /* the outer ring is gone: the bent ground sinks into the painted cloud sea of the sky */ outer.visible = false;
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
-  const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
-  const hz = horizonClouds(rand); scene.add(hz.mesh);
-  scene.add(bakeStatic(hallGarden(rand).children as THREE.InstancedMesh[], 'hallGarden')); scene.add(bakeStatic([pancakeEdges(rand), stairsMesh()], 'pancakeStack')); if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); { const wc = whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 20 : 40, tier === 'low' ? 0 : tier === 'mid' ? 50 : 80); if (wc.children.length) scene.add(bakeStatic(wc.children as THREE.InstancedMesh[], 'whippedCream')); }
+  const pf = puffs(tier === 'low' ? 16 : 22, rand, true); if (tier === 'low') scene.add(pf); /* the flat violet skyline lumps are replaced by the painted cloud banks (mid / high) */ /* the far skyline puffs only; the near ones are the clusters below */
+  const hz = horizonClouds(rand); scene.add(hz.mesh); /* the 3 rings of painted cloud banks (soft-edged cards) */
+  let fallbackStack: THREE.Mesh | null = null;
+  void hallGarden; void picnicRug; /* the props below are the Tripo pieces (rug + cushions, speakers, cake stand) */ if (MY_HALL.layers) { fallbackStack = bakeStatic([pancakeSkin(), stairsMesh(), cloudWall(rand)], 'pancakeStack'); scene.add(fallbackStack); } /* only when My Hall is the stacked-disc stand-in; the Tripo platform needs none */ if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const props = propSprites(rand, tier === 'low' ? 0 : tier === 'mid' ? 44 : 60); if (props) scene.add(props.mesh); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); void whippedCream; /* the faceted cream peaks and beans are replaced by the swirl GLB (placed after the models load) */
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);
-  const pp = polesAndPennants(); scene.add(bakeStatic([pp.poles, pp.poles.userData.balls as THREE.InstancedMesh, pp.pennants], 'postsAndGarlands'));
+  const pp = polesAndPennants(); const p2 = polesAndPennants(20, 11.6, 2.4, false); scene.add(bakeStatic([pp.poles, pp.poles.userData.balls as THREE.InstancedMesh, pp.pennants, p2.poles, p2.poles.userData.balls as THREE.InstancedMesh, p2.pennants], 'postsAndGarlands'));
   const useGlb = glbOn();
-  const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); scene.add(smalls.mesh);
-  const flags = wordFlags(); scene.add(flags.mesh);
+  const smalls = buildSmallBooths(OSHI_HALLS.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, hex: VENUS_GENRES.find((g) => g.id === h.genre)!.hex, face: 0 }))); if (tier === 'low') scene.add(smalls.mesh); /* the pink radio boxes only on the low tier; the sweets buildings replace them elsewhere */
+  const flags = wordFlags(); /* the floating word flag is gone (it read as a leftover blue sign); the halls carry their words on the buildings */
   let glbHouse: VenusGlb | null = null, glbBooth: VenusGlb | null = null; let sweets: Sweets | null = null;
   const glbShell = <T extends House | Booth>(g: VenusGlb, x: number, z: number, st: number, k = 1): T => { const grp = new THREE.Group(); grp.scale.setScalar(k); const mesh = new THREE.Mesh(g.geometry, glbMaterial(g.map)); mesh.name = 'glb'; grp.add(mesh); grp.position.set(x, groundHeight(x, z), z); return { group: grp, stage: st, tris: g.tris, draws: 1, dispose() { (mesh.material as THREE.Material).dispose(); } } as T; };
   const w: VenusWorld = {
@@ -344,10 +428,10 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
       if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
       if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st, 0.4 + 0.6 * (st - GLB_FROM.house) / (8 - GLB_FROM.house)); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
       scene.add(w.house.group);
-      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st, 0.55 + 0.45 * (st - GLB_FROM.booth) / (8 - GLB_FROM.booth)); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
+      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, BOOTH.x, BOOTH.z, st, 0.55 + 0.45 * (st - GLB_FROM.booth) / (8 - GLB_FROM.booth)); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
       scene.add(w.booth.group); bendScene(w.house.group); bendScene(w.booth.group);
     },
-    update(_t, camera) { spark?.update(_t, camera); sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); hz.update(camera); },
+    update(_t, camera) { spark?.update(_t, camera); props?.update(camera); sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); hz.update(camera); },
     tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
     dispose() {
       w.booth?.dispose(); w.house?.dispose(); smalls.dispose(); flags.tex.dispose();
@@ -357,6 +441,15 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   bendScene(scene); // the static world (the booth / house are bent again on every stage change)
   w.setStage(o.stage ?? 8);
   if (useGlb) {
+    loadVenusGlb('platform').then((g) => { const m = new THREE.Mesh(g.geometry, glbMaterial(g.map)); m.name = 'platformGlb'; m.scale.set(PLATFORM_SCALE.xz, PLATFORM_SCALE.y, PLATFORM_SCALE.xz); m.position.set(MY_HALL.cx, 0, MY_HALL.cz); scene.add(m); bendScene(m); if (fallbackStack) { scene.remove(fallbackStack); fallbackStack.geometry.dispose(); fallbackStack = null; } }).catch(() => undefined);
+    if (tier !== 'low') loadVenusGlb('swirl').then((g) => { // the swirl GLB simplified to about 730 tris (meshopt), 24 instances (14 on mid) with pearls: the whipped-cream swirls of the goal
+      const n = tier === 'high' ? 20 : 10; const im = new THREE.InstancedMesh(g.geometry, glbMaterial(g.map), n); im.name = 'swirls'; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), E = new THREE.Euler(); const rnd = mul(777); const at: [number, number, number][] = [];
+      for (let t = 0; at.length < n && t < 400; t++) { const a = rnd() * Math.PI * 2, r = 17 + rnd() * 40; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x) < 7 && z > 8) continue; if (OSHI_HALLS.some((h) => Math.hypot(x - h.cx, z - h.cz) < h.R + 4)) continue; if (at.some(([ax, az]) => Math.hypot(ax - x, az - z) < 6)) continue; at.push([x, z, 1.1 + rnd() * 1.1]); }
+      for (let i = 0; i < at.length; i++) { const [x, z, k] = at[i]; Q.setFromEuler(E.set(0, rnd() * 6.3, 0)); M.compose(P.set(x, groundHeight(x, z) - 0.05, z), Q, S.setScalar(k)); im.setMatrixAt(i, M); } im.count = at.length; scene.add(im); bendScene(im);
+      const pr = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 8, 6), new THREE.MeshLambertMaterial({ color: 0xffffff }), at.length * 2); const cols = ['#f9b8d0', '#bfeadf', '#d9c8f5', '#fff0c8']; const C = new THREE.Color(); for (let i = 0; i < at.length; i++) for (let q = 0; q < 2; q++) { const [x, z, k] = at[i]; const a = rnd() * 6.3; const px = x + Math.sin(a) * k * 1.5, pz = z + Math.cos(a) * k * 1.5; M.compose(P.set(px, groundHeight(px, pz) + 0.25, pz), Q.identity(), S.setScalar(0.7 + rnd() * 0.6)); pr.setMatrixAt(i * 2 + q, M); pr.setColorAt(i * 2 + q, C.set(cols[(i + q) % 4])); } scene.add(pr); bendScene(pr); }).catch(() => undefined);
+    const place = (kind: 'speaker' | 'speakerMint' | 'rug' | 'cakestand' | 'swirl', x: number, z: number, yaw: number, k: number): void => { loadVenusGlb(kind).then((g) => { const m = new THREE.Mesh(g.geometry, glbMaterial(g.map)); m.name = kind + 'Glb'; m.scale.setScalar(k); m.rotation.y = yaw; m.position.set(x, groundHeight(x, z), z); scene.add(m); bendScene(m); }).catch(() => undefined); };
+    { const SEG = 64, ring: number[] = [], col: number[] = [], idx: number[] = []; const top = MY_HALL.lift + 0.05; const c0 = new THREE.Color('#fff4ea'), c1 = new THREE.Color('#f8dcea'), c = new THREE.Color(); ring.push(0, top, 0); col.push(c0.r, c0.g, c0.b); for (let k = 0; k <= SEG; k++) { const a = (k / SEG) * Math.PI * 2; for (const [rr, t] of [[0.55, 0.0], [1.0, 1.0]] as const) { const R = (6.3 + 0.45 * Math.sin(a * 7 + 1) + 0.25 * Math.sin(a * 13)) * rr; ring.push(MY_HALL.cx + Math.sin(a) * R, top, MY_HALL.cz + Math.cos(a) * R); c.copy(c0).lerp(c1, t * 0.7); col.push(c.r, c.g, c.b); } } for (let k = 0; k < SEG; k++) { const a = 1 + k * 2, b = 1 + (k + 1) * 2; idx.push(0, a, b, a, a + 1, b + 1, a, b + 1, b); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(ring, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'topCloud'; scene.add(m); bendScene(m); } /* cream-pink cloud cover over the brown top */
+    place('rug', 0, 4.9, 0, 1.7); place('speaker', -6.3, 3.9, 0.55, 1.05); place('speakerMint', 6.3, 3.5, -0.55, 1.05); place('cakestand', -0.4, -3.4, 0.2, 0.85);
     loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     loadVenusGlb('donutbooth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */

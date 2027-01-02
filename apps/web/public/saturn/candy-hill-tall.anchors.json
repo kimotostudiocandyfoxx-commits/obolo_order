@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "unit": "height 1.0; tall candy hill (saturnT12 from saturnVQmesa3vE), base y=0, centred",
+ "front": "+z",
+ "size": [
+  0.588,
+  1,
+  0.652
+ ],
+ "door": {
+  "pos": [
+   0,
+   0,
+   0
+  ],
+  "width": 0,
+  "height": 0
+ },
+ "budget": {
+  "tris": 972,
+  "draws": 1
+ }
+}

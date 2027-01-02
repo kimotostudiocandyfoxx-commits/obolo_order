@@ -1,6 +1,7 @@
 // SATURN EXPLORE, phase P2: everything the HOME scene needs for the take-off, in ONE new file so SaturnPlay.tsx only gets a few guarded hook lines (see the report): the cliff at My Saturn's edge (rails + a sea of clouds, no falling), the THREE permanent
 // take-off ramps (record-road ramps jutting out of the cliff, centre / left / right), the とびたつ button (drives to the nearest ramp), the take-off and landing cutscenes (wings sprout / fold, the veil) and a soft stop at the cliff.
 // All procedural (canvas + merged vertex-coloured geometry), cost 0. Hidden / not created unless the host passes `explore`.
+import { cue } from '@/lib/saturnplay/cue';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BEND, bend, bendY } from '@/components/meadow/look';
@@ -46,7 +47,7 @@ function buildCliff(scene: THREE.Scene, tx?: SaturnTextures): { group: THREE.Gro
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.name === 'dunes' && m.isMesh) { const p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getZ(i)); if (r > CLIFF.edge) p.setY(i, p.getY(i) - Math.min(60, (r - CLIFF.edge) * 4 + 6)); } p.needsUpdate = true; m.geometry.computeVertexNormals(); }
-    if ((m.name === 'mesas' || m.name === 'cypress') && (m as THREE.InstancedMesh).isInstancedMesh) { const im = m as THREE.InstancedMesh, mat = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, mat); mat.decompose(pos, q, sc); if (Math.hypot(pos.x, pos.z) > CLIFF.edge - 22) { sc.set(0, 0, 0); mat.compose(pos, q, sc); im.setMatrixAt(i, mat); } } im.instanceMatrix.needsUpdate = true; }
+    if ((/^mesas/.test(m.name) || m.name === 'cypress') && (m as THREE.InstancedMesh).isInstancedMesh) { const im = m as THREE.InstancedMesh, mat = new THREE.Matrix4(), pos = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, mat); mat.decompose(pos, q, sc); if (Math.hypot(pos.x, pos.z) > CLIFF.edge - 22) { sc.set(0, 0, 0); mat.compose(pos, q, sc); im.setMatrixAt(i, mat); } } im.instanceMatrix.needsUpdate = true; }
   });
   // the cliff WALL: a vertical ring face (mesa strata) from the edge down into the clouds, so the drop reads as a cliff, not a stretched slope
   { // 24 panels round the ring, each picks one of three strata cells (hashed) and may be mirrored, so the face does not repeat like a wallpaper
@@ -85,7 +86,7 @@ export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
   const veilEl = document.createElement('div'); veilEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;background:#fff4e0;opacity:0;z-index:3'; veilEl.setAttribute('aria-hidden', 'true'); c.host.appendChild(veilEl);
   const css = document.createElement('style'); css.textContent = '[data-xp="busy"] [data-testid="run"],[data-xp="busy"] [data-testid="house"],[data-xp="busy"] [data-testid="sit"]{display:none!important}'; c.host.appendChild(css);
   const btn = document.createElement('button'); btn.dataset.ui = '1'; btn.dataset.testid = 'takeoff'; btn.setAttribute('data-testid', 'takeoff'); btn.textContent = T.go; btn.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);bottom:calc(max(28px, env(safe-area-inset-bottom)) + 70px);z-index:4;pointer-events:auto;border-radius:9999px;padding:8px 22px;font:700 16px "Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;background:rgba(255,250,236,0.94);color:#6a5384;border:2px solid #e8d3a0;box-shadow:0 6px 18px rgba(90,60,120,0.25)'; c.host.appendChild(btn);
-  const startTakeoff = () => { if (phase !== 'idle') return; const d = c.drive; if (d.mode === 'plate') return; ramp = nearestRamp(d.x, d.z); const a = rampWorld(ramp, -30), b = rampWorld(ramp, TAKEOFF.startL); d.at = null; d.goal = null; d.goalPlate = null; d.leaveReq = false; d.routeTag = 'ramp'; d.mode = 'roam'; d.route = [...routeAround({ x: d.x, z: d.z }, a), b]; phase = 'toRamp'; };
+  const startTakeoff = () => { if (phase !== 'idle') return; cue('takeoff'); const d = c.drive; if (d.mode === 'plate') return; ramp = nearestRamp(d.x, d.z); const a = rampWorld(ramp, -30), b = rampWorld(ramp, TAKEOFF.startL); d.at = null; d.goal = null; d.goalPlate = null; d.leaveReq = false; d.routeTag = 'ramp'; d.mode = 'roam'; d.route = [...routeAround({ x: d.x, z: d.z }, a), b]; phase = 'toRamp'; };
   btn.addEventListener('click', startTakeoff);
   if (c.landing) queueMicrotask(() => api.land(c.landing)); else if (c.auto) queueMicrotask(() => startTakeoff());
   const place = (p: CutPose, rr: RampSpec, reverse: boolean) => {
@@ -99,7 +100,7 @@ export function createTakeoffAddon(c: AddonCtx): TakeoffAddon {
   const bluenaTo = (w: { x: number; z: number }, y: number, h: number, dt: number) => { const fx = Math.sin(h), fz = Math.cos(h), rx = -Math.cos(h), rz = Math.sin(h); const tgt = new THREE.Vector3(w.x - fx * 1.9 + rx * 1.7, y + 2.6 + bendY(w.x, w.z), w.z - fz * 1.9 + rz * 1.7); c.bluena.position.lerp(tgt, 1 - Math.exp(-6 * dt)); };
   const api: TakeoffAddon = {
     phase: () => phase, takeoff: startTakeoff,
-    land(id) { ramp = RAMPS.find((r) => r.id === id) ?? RAMPS[1]; phase = 'landing'; t = 0; const d = c.drive; d.mode = 'parked'; d.speed = 0; d.route = null; d.routeTag = null; ws.u = 1; ws.target = 1; },
+    land(id) { cue('land'); ramp = RAMPS.find((r) => r.id === id) ?? RAMPS[1]; phase = 'landing'; t = 0; const d = c.drive; d.mode = 'parked'; d.speed = 0; d.route = null; d.routeTag = null; ws.u = 1; ws.target = 1; },
     after(dt, cam) {
       void cam; const d = c.drive, red = c.reduced();
       btn.style.display = phase === 'idle' && d.mode !== 'plate' && !d.leaving ? 'block' : 'none';

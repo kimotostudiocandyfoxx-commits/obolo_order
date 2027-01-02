@@ -1,0 +1,110 @@
+'use client';
+// The INSIDE of My Bubble (NEPTUNE-DESIGN-V2 section 5): a cosy round room inside the soap bubble. The wall is a curved shelf of game cartridges, 8 columns x 11 rows = the 88 cap, newest lowest, past games (older than 88 h) only;
+// a small arcade cabinet stands by the door, a round porthole shows the painted sea, a round rug, warm lamps. Drag sideways turns the room, drag up / down climbs the rows. Tap a cartridge (or the cabinet) = the seashell console opens on that game.
+// ¥0 stand-in: procedural geometry (1 draw for the shelves + cartridges, a few for the room); the painted room (neptI1) replaces it when it exists. ?manual=1 hands the clock to window.__neptuneIn.
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { SHELF, genreOf, NEPTUNE_GENRES } from '@/lib/neptune/config';
+import type { NeptuneGame, NeptuneSource } from '@/lib/neptune/types';
+import { ShellConsole } from './ShellConsole';
+
+export type InteriorApi = { state(): Record<string, unknown>; turn(cols: number): void; climb(rows: number): void; tap(n: number): boolean; tapCabinet(): boolean; step(sec: number): void };
+const T = { exit: 'でる', empty: 'まだ ゲームがないよ', cabinet: '' };
+const mat = (hex: string): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ color: hex });
+
+function Interior3d({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+  const host = useRef<HTMLDivElement>(null); const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null);
+  const [label, setLabel] = useState<string | null>(null); const api = useRef<{ tap: (n: number) => boolean; cab: () => boolean } | null>(null);
+  useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
+  useEffect(() => {
+    if (!games) return; const el = host.current!; let raf = 0; let disposed = false;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: !!manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
+    const scene = new THREE.Scene(); scene.background = new THREE.Color('#e6f4f3'); scene.add(new THREE.HemisphereLight('#fffaf2', '#f1e2f0', 1.6)); scene.add(new THREE.AmbientLight('#fff6ea', 0.9));
+    const R = 4.2, ROW_H = 1.25, ROW0 = 0.4, PER = 14; /* 14 cartridges round each shelf, 7 shelves = the 88 cap (this room's own layout: a phone shows about 4 x 3) */ const cam = new THREE.PerspectiveCamera(66, 0.5, 0.1, 60);
+    // room: floor + rug + ceiling film + wall backdrop ring
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(R, 40), mat('#f5ead6')); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(R * 0.55, 32), mat('#cfeadf')); rug.rotation.x = -Math.PI / 2; rug.position.y = 0.01; scene.add(rug); const rug2 = new THREE.Mesh(new THREE.RingGeometry(R * 0.38, R * 0.44, 32), mat('#e9c9da')); rug2.rotation.x = -Math.PI / 2; rug2.position.y = 0.02; scene.add(rug2);
+    const wall = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.3, R + 0.3, 16, 48, 1, true), new THREE.MeshLambertMaterial({ color: '#eaf7f2', side: THREE.BackSide })); wall.position.y = 8; scene.add(wall);
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(R + 0.3, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#dff0f2', side: THREE.BackSide, transparent: true, opacity: 0.55 })); dome.position.y = 12; scene.add(dome);
+    // shelf wall: boards (torus rings) + cartridges for slot n: column (angle) = n % 8, row = n / 8
+    const rows = Math.ceil(SHELF.cap / PER); const boards: THREE.BufferGeometry[] = []; for (let r = 0; r <= rows; r++) { const g = new THREE.TorusGeometry(R - 0.05, 0.05, 6, 64); g.rotateX(Math.PI / 2); g.translate(0, ROW0 + r * ROW_H - 0.07, 0); boards.push(g); }
+    const bm = new THREE.Mesh(mergeGeos(boards), mat('#b98f6e')); scene.add(bm);
+    const cg = new THREE.BoxGeometry(1.3, 1.0, 0.22); const cart = new THREE.InstancedMesh(cg, new THREE.MeshLambertMaterial(), SHELF.cap); cart.count = 0; scene.add(cart); const idx: number[] = []; const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color();
+    const n = Math.min(games.length, SHELF.cap);
+    for (let i = 0; i < n; i++) { const sr = Math.floor(i / PER), sc = i % PER, a = (sc / PER) * Math.PI * 2; const s = { row: sr, col: sc }; e.set(0, a + Math.PI, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(Math.sin(a) * (R - 0.25), ROW0 + s.row * ROW_H + 0.5 + ((i * 7) % 3) * 0.02, Math.cos(a) * (R - 0.25)), q, new THREE.Vector3(1, 1, 1)); cart.setMatrixAt(i, m); cart.setColorAt(i, c.set(genreOf(games[i].genre)?.hex ?? '#cccccc').lerp(new THREE.Color('#ffffff'), 0.3)); idx.push(i); }
+    const lab = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.5, 0.05), new THREE.MeshLambertMaterial({ color: '#fff7ea' }), SHELF.cap); lab.count = n; const lm = new THREE.Matrix4(), lv = new THREE.Vector3(); for (let i = 0; i < n; i++) { cart.getMatrixAt(i, lm); lv.setFromMatrixPosition(lm); const a = ((i % PER) / PER) * Math.PI * 2; lm.setPosition(lv.x - Math.sin(a) * 0.15, lv.y + 0.08, lv.z - Math.cos(a) * 0.15); lab.setMatrixAt(i, lm); } scene.add(lab);
+    cart.count = n; cart.instanceMatrix.needsUpdate = true; if (cart.instanceColor) cart.instanceColor.needsUpdate = true;
+    // the arcade cabinet by the door (angle 0 = the door side, +z), a porthole opposite, lamps
+    const cab = new THREE.Group(); const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4, 1.0), mat('#a8a0d8')); body.position.y = 1.2; cab.add(body); const scr = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.7, 0.06), mat('#9fd8f0')); scr.position.set(0, 1.7, 0.53); cab.add(scr); const deck = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.2, 0.7), mat('#f4b3c6')); deck.position.set(0, 1.0, 0.6); cab.add(deck);
+    cab.position.set(-1.6, 0, 1.6); cab.rotation.y = -Math.PI / 5 + Math.PI * 0.05; scene.add(cab); cab.name = 'cabinet';
+    const port = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({ color: '#8fd2e4' })); port.position.set(0, 3.6, -(R - 0.08)); scene.add(port); const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 32), mat('#c9a35a')); ring.position.copy(port.position); scene.add(ring);
+    new THREE.TextureLoader().load('/neptune/water.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; (port.material as THREE.MeshBasicMaterial).map = t; (port.material as THREE.MeshBasicMaterial).color.set('#ffffff'); (port.material as THREE.MeshBasicMaterial).needsUpdate = true; });
+    for (const a of [0.8, 2.4, 4.0, 5.5]) { const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 8), new THREE.MeshBasicMaterial({ color: '#f7d98a' })); lamp.position.set(Math.sin(a) * (R - 0.5), ROW0 + (rows + 0.3) * ROW_H, Math.cos(a) * (R - 0.5)); scene.add(lamp); }
+    const S = { yaw: 0, row: 0, time: 0 }; // yaw: the room turns; row: the first visible row (float)
+    const resize = () => { const r = el.getBoundingClientRect(); renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false); cam.aspect = Math.max(1, r.width) / Math.max(1, r.height); cam.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+    const place = () => { const yawA = S.yaw; cam.position.set(0, 2.3 + S.row * ROW_H, 0); cam.lookAt(Math.sin(yawA) * 5, 2.2 + S.row * ROW_H, Math.cos(yawA) * 5); };
+    const draw = () => { place(); renderer.render(scene, cam); }; draw();
+    let down: { x: number; y: number; yaw: number; row: number; moved: boolean } | null = null; const cv = renderer.domElement; const ray = new THREE.Raycaster();
+    const tapAt = (cx: number, cy: number): boolean => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1), cam); const hc = ray.intersectObject(cab, true)[0]; const hi = ray.intersectObject(cart)[0]; if (hi && hi.instanceId !== undefined && (!hc || hi.distance < hc.distance)) { setPlay(games[hi.instanceId]); return true; } if (hc) { if (games[0]) { setPlay(games[0]); return true; } } return false; };
+    const pd = (ev: PointerEvent) => { down = { x: ev.clientX, y: ev.clientY, yaw: S.yaw, row: S.row, moved: false }; };
+    const pm = (ev: PointerEvent) => { if (!down) return; const dx = ev.clientX - down.x, dy = ev.clientY - down.y; if (Math.abs(dx) + Math.abs(dy) > 6) down.moved = true; S.yaw = down.yaw - dx * 0.006; S.row = Math.max(0, Math.min(Math.max(0, Math.ceil(n / PER) - 3), down.row + dy * 0.012)); draw(); };
+    const pu = (ev: PointerEvent) => { const d = down; down = null; if (d && !d.moved) tapAt(ev.clientX, ev.clientY); };
+    cv.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu);
+    let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, (now - prev) / 1000); prev = now; S.time += dt; draw(); }; if (!manual) raf = requestAnimationFrame(loop);
+    const w = window as unknown as { __neptuneIn?: InteriorApi };
+    w.__neptuneIn = { state: () => ({ games: n, yaw: S.yaw, row: S.row, tris: renderer.info.render.triangles, calls: renderer.info.render.calls }), turn: (cols) => { S.yaw += (cols / SHELF.cols) * Math.PI * 2; draw(); }, climb: (r) => { S.row = Math.max(0, S.row + r); draw(); }, tap: (k) => { if (!games[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games[0]) return false; setPlay(games[0]); return true; }, step: () => draw() };
+    setLabel(n === 0 ? T.empty : null); api.current = null;
+    return () => { disposed = true; void disposed; cancelAnimationFrame(raf); ro.disconnect(); cv.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); cart.dispose(); lab.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneIn; };
+  }, [games, manual]);
+  const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
+  return (
+    <div ref={host} data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#dff2f4', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
+      {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
+      {label && <div style={{ position: 'absolute', left: 0, right: 0, top: '45%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ ...btn }}>{label}</div></div>}
+      {play && <ShellConsole game={play} manual={manual} onClose={() => setPlay(null)} />}
+    </div>
+  );
+}
+function mergeGeos(gs: THREE.BufferGeometry[]): THREE.BufferGeometry { let pos: number[] = [], idx: number[] = [], base = 0; for (const g of gs) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) pos.push(p.getX(i), p.getY(i), p.getZ(i)); if (g.index) for (let i = 0; i < g.index.count; i++) idx.push(g.index.getX(i) + base); base += p.count; } const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); o.setIndex(idx); o.computeVertexNormals(); void NEPTUNE_GENRES; return o; }
+
+/**
+ * The PAINTED inside (default): the painting neptI1 (public/neptune/inside.webp) as a scrollable room (drag sideways), with tap hotspots: the arcade cabinet opens the seashell console on the newest game, the bookshelf opens the list of past games
+ * (painted capsules by genre, newest first, at most the 88 cap), the door goes out. The 3D stand-in above (`?inside3d=1`) stays for tuning. A real 3D room needs the shelf-wall texture neptI3 and the cabinet model (neptI4 -> Tripo).
+ */
+export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') === '1') return <Interior3d {...p} />;
+  return <PaintedInside {...p} />;
+}
+/** where the 8 x 4 shelf cells of the painted room sit, in percent of the picture (tuned on the repaint neptI1b); newest work lowest-left, filling upwards */
+const PSHELF = { x: 33, y: 9, w: 40, h: 40, cols: 8, rows: 4 } as const;
+function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+  const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
+  useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
+  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.55; }, [games]);
+  useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, list, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showList: () => setList(true) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, list]);
+  const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
+  const hot = (l: number, t: number, w: number, h: number, id: string, onClick: () => void) => <button key={id} data-ui data-testid={id} aria-label={id} onClick={onClick} style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, border: 'none', background: 'transparent', borderRadius: 24 }} />;
+  return (
+    <div data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#cfe9ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
+      <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
+        <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/neptune/inside.webp)', backgroundSize: '100% 100%' }}>
+          {hot(10, 40, 14, 42, 'inside-door', onExit)}
+          {hot(71, 38, 18, 42, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
+          {(games ?? []).slice(0, PSHELF.cols * PSHELF.rows).map((g, i) => { const col = i % PSHELF.cols, row = PSHELF.rows - 1 - Math.floor(i / PSHELF.cols), cw = PSHELF.w / PSHELF.cols, chh = PSHELF.h / PSHELF.rows; const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8;
+            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${PSHELF.x + col * cw + cw / 2}%`, top: `${PSHELF.y + row * chh + chh / 2}%`, transform: 'translate(-50%,-50%)', height: `${chh * 0.78}%`, aspectRatio: '1', border: 'none', padding: 0, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.35)', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 2px 5px rgba(80,110,130,0.3)' }} />; })}
+          {hot(PSHELF.x, PSHELF.y - 2, PSHELF.w, 2, 'inside-shelf', () => setList(true))}
+        </div>
+      </div>
+      {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
+      {list && !play && (
+        <div data-testid="inside-list" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 10px max(18px, env(safe-area-inset-bottom))', background: 'rgba(244,252,253,0.96)', borderRadius: '22px 22px 0 0', boxShadow: '0 -8px 24px rgba(50,110,140,0.25)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#3f6f86', fontWeight: 800, padding: '0 6px 8px' }}><span>{games?.length ? `${games.length}` : T.empty}</span><button data-ui style={{ ...btn, padding: '2px 14px', fontSize: 14 }} onClick={() => setList(false)}>×</button></div>
+          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 6 }}>
+            {(games ?? []).map((g, i) => { const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8; return <button key={g.id} data-ui data-testid={`past-${i}`} onClick={() => setPlay(g)} style={{ flex: '0 0 auto', width: 72, border: 'none', background: 'transparent', color: '#3f6f86', fontSize: 11, fontWeight: 700, textAlign: 'center' }}><div style={{ width: 64, height: 64, margin: '0 auto 4px', borderRadius: '50%', border: '2px solid #fff', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)' }} />{g.title}</button>; })}
+          </div>
+        </div>
+      )}
+      {play && <ShellConsole game={play} manual={manual} onClose={() => setPlay(null)} />}
+    </div>
+  );
+}

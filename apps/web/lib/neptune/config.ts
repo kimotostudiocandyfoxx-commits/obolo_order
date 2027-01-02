@@ -21,27 +21,27 @@ export const NEPTUNE_GENRES: readonly { id: NeptuneGenreId; word: string; hex: s
 export const genreOf = (id: string) => NEPTUNE_GENRES.find((g) => g.id === id) ?? null;
 
 /** the globe: the shared bend (components/meadow/look.ts BEND.uBend) the scene sets: the sea floor and everything on it rolls away like a small planet. y drop at distance d = GLOBE.bend * d^2 */
-export const GLOBE = { bend: 0.0035 } as const;
+export const GLOBE = { bend: 0.0025 } as const;
 
 export type HollowSpec = { /** rim radius (the hollow ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** flat floor radius under the building */ floorR: number };
-export const MY_HOLLOW: HollowSpec = { R: 22, depth: 1.6, floorR: 9 };
-export const OSHI_HOLLOW: HollowSpec = { R: 9, depth: 0.5, floorR: 4 };
-export const OSHI_RING_R = 58;
+export const MY_HOLLOW: HollowSpec = { R: 15, depth: 1.4, floorR: 8 };
+export const OSHI_HOLLOW: HollowSpec = { R: 7, depth: 0.4, floorR: 3.6 };
+export const OSHI_RING_R = 30;
 export type Site = HollowSpec & { id: string; kind: 'my' | 'oshi'; genre: NeptuneGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_HOLLOW };
-/** 8 oshi bubbles on a ring, 45 degrees apart, the first straight ahead (north, -z) of My Bubble */
-export const OSHI_SITES: readonly Site[] = NEPTUNE_GENRES.map((g, i) => { const a = (i * Math.PI) / 4; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_HOLLOW }; });
+/** 8 oshi bubbles on a ring, 45 degrees apart, turned 22.5 degrees so there is a GATE (no bubble) straight south: the start lane from the player to My Bubble's door runs through it */
+export const OSHI_SITES: readonly Site[] = NEPTUNE_GENRES.map((g, i) => { const a = (i * Math.PI) / 4 + Math.PI / 8; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_HOLLOW }; });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 
 /** the swim numbers (tune in the lab, freeze after the owner's iPad pass). The Bati glides at `height` above the sea floor (one thumb steers on the floor plane), a slow bob on top */
 export const MOVE = { cruise: 5.5, turnRate: 1.5, accel: 6, brake: 9, approach: 3.2, arrive: 0.6, rimHyst: 1.2, coolSec: 2.2, height: 2.4, bob: 0.18 } as const;
-export const START = { x: 0, z: 40, heading: Math.PI } as const;
+export const START = { x: 0, z: 31, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
 /** My Bubble: footprint and door (local units, entrance toward +z) */
-export const BUBBLE = { halfW: 3.9, door: { x: 0, z: 3.6 }, doorStand: { x: 0, z: 6.4 }, tap: 2.4, height: 10.7 } as const;
+export const BUBBLE = { halfW: 4.7, door: { x: 0, z: 4.3 }, doorStand: { x: 0, z: 7.2 }, tap: 2.8, height: 12.8 } as const;
 /** My Bubble = the STACKED BUBBLE TOWER (owner 2027-01-02, sheet neptB2 top-middle): three joined bubble rooms that appear one by one (stage 1 the lower room, 4 the middle room, 6 the top room), a spiral stair up the right side (from stage 5). Centres / radii in bubble-local units (y from the sand); the GLB carries the solid parts, these spheres are the translucent skins in both cases */
 export const ROOMS: readonly { piece: GrowthPiece; x: number; y: number; z: number; r: number }[] = [
   { piece: 'body', x: 0, y: 3.1, z: 0, r: 2.6 }, { piece: 'upper', x: 1.9, y: 6.4, z: -0.6, r: 2.0 }, { piece: 'annex', x: -0.9, y: 9.0, z: -0.8, r: 1.7 },

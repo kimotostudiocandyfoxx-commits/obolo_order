@@ -43,3 +43,28 @@ Dispatch (whole round = ¥25.8, use `max_yen=30`):
 ## 4. Next (after the owner picks)
 
 Sky / ground tile / oshi-place set / interior / growth strip jobs are added to the same jobs file in round 2, then Tripo for the chosen Bati body (one job, views committed first), exactly as Pluto / Neptune. Registry entry stays `available: false` until the scene is built.
+
+## Owner feedback 2027-01-02
+
+R1 feels a little lonely. Direction: town and countryside mixed together. Round 2 sheets: `marsW2` (4 compositions), `marsB2` (6 My-place buildings).
+
+## Round 3, 2027-01-02: the owner's pick = the striped tent cinema (wins over sections 1-4 and round 2)
+
+* Look: design 4 of `marsB1` (`scripts/profileart/mars-refs/owner-tent.jpg`): striped pink / cream tent, scalloped edge, curtains, open side with screen + cushions + reels, arched wooden door, lantern strings, blossom shrubs, rosy rocks, mesas, peach-lavender sky. The town + countryside round (`marsW2` / `marsB2`) and the mushroom-like theatres of `marsW1` are NOT used.
+* My Theatre in the centre (enterable, past films inside), 8 small oshi theatres in a ring, ground = a sphere (`lib/planet/sphereGround.ts`). Lively: lantern strings between tents, popcorn carts, blossom trees, cushions, petals, paths.
+* Oshi theatres: 4 models (A tall pavilion, B covered wagon, C awning stall, D tipi), each used twice with the pink cloth hue-tinted per genre.
+* Bati = the popcorn CART (`marsV2` top right, `mars-refs/batiCart.jpg`). Body (`marsV3`) without awning, rider or glasses; the awning (`marsV4`) is a separate part so the riding camera can raise or hide it; the four wheels are cut off the mesh and turn. Later: a mount form like `lib/rider/plutoPenguinMount.ts` and a `GLASSES_TUNE` entry.
+* Every visible object is a Tripo model or a painted sprite / texture; code only makes ground, placement, instancing, string curves and petals.
+* Jobs (`mars-jobs.json` `runs`): wave 1 = `marsG1 Z1 S1 N1 I1 I2`; Bati = `marsV3 V4` (no dependency); wave 2 (needs `marsG1` committed) = `marsG2 I3 Z2-Z5 P1-P4 K1`, optional `P5 P6`; then split the views into `mars-refs/views/` and run `marsT1..T9`, `T12 T13`, optional `T10 T11`.
+* Split: `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/mars-marsZ1.webp scripts/profileart/mars-refs/views/theatre grid2 front,side,back,top` (prefix per sheet in each job's note).
+* Budget: spent 59.8; images 180.6; Tripo 604.5; retakes about 105: proposed total cap 950.
+* Triangle plan: My Theatre 6k, oshi 8 x about 1.8k, trees / carts / posts / mesas decimated and instanced (about 16k in view), rider 12k, ground about 8k.
+
+## PAUSED 2027-01-02: the owner wants new looks (tent desert not picked)
+
+New patterns (`marsA1-A6`) are being drawn. Nothing below is wired: no page, no registry change (`mars` stays `available: false`, scene `none`).
+* Independent of the look, reusable: `apps/web/lib/marsplay/` `ride.ts` (ride, walk, watch, door, goes round solid buildings), `around.ts` (88 h films), `wall.ts` (88 past films), `types.ts`, `fakeFeed.ts`, `tier.ts`; `config.ts` holds the sites as data (change positions, sizes, the 4 model names and colours there; the eight words are placeholders). Tests: `marsplay.test.ts`.
+* Tools: `scripts/marsplay/models.mjs` (Tripo result to app GLB: turn, simplify, webp, cut wheels, paint out a blemish), `scripts/marsplay/assets.py` (textures, sprite atlas, lab pictures and clips).
+* Chosen for now: the popcorn-cart Bati, `public/mars/bati-cart.glb` (wheels are separate nodes `wheelFL/FR/RL/RR`) + `bati-awning.glb`. Mounted 2027-01-02: `lib/rider/marsCartMount.ts` (ride form `popcart`): the animal sits in the popcorn, the wheels roll with the road, `fit(rider)` stretches the awning posts to the ears, `look(camera)` each frame takes the awning away when it would hide the animal or the road. QA page: `scripts/marsplay/cart.sh <dir>`.
+* Tent look only: `public/mars/theatre.glb`, `props.webp`, `cloth.webp`, `sand.webp`, `sky.webp`, `poster-*`, `clip-*`, `ground.ts` paths and `growth` pieces in `config.ts`.
+* Not written yet: the 3D scene, the lab page, the film player, the interior.

@@ -66,3 +66,23 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 **Round 10 (2027-01-02):** the 8 genre word flags are one instanced billboard mesh on a 2 x 4 word atlas (8 draws -> 1; pennants were already merged). Sway amplitude raised (trees ~4 deg, lanterns ~6 deg): a 2-frame diff of the plinth region (1.6 s apart) clearly lights up the lanterns (`/tmp/claude-0/saturn-media-next/r5/sway-diff.jpg`). Learned the hard way: a GLSL `#include` must sit on its own line (my first flag shader failed to compile and the flags silently vanished; e2e did not catch it, the still did; worth an e2e assertion that the flag mesh renders). Draw audit after this: 41 draws / 75.9k tris at stage 6 low tier; what is left to merge is the sign frames + medallions + posts (3 textures) and the per-plate bridges (deliberately separate for culling). Transition / cue-sound hooks and lit-window tint: still not done (no mask; no safe hook).
 
 **Round 11 (2027-01-02):** the painted cloud puffs (saturnVQcloud1, background flood-keyed to alpha, `cloud-puffs.webp` 34 KB) replace the procedural dots: 14 drifting billboards, 1 draw. saturnVQmesa3vE split into `views/mesaE-*.jpg` (tall candy hill, no door); `saturnT12` is ready to dispatch (MAX_YEN 50).
+
+**Round 12 (2027-01-02):** saturnT12 tall candy hill integrated (`candy-hill-tall.glb`, 972 tris, every 10th hill = 5 tall ones; explore's cliff code now hides `mesas*`), sign frames + genre medallions merged into ONE alpha-cut atlas draw (`sign-atlas.webp`, posts stay a second draw), Saturn cue sounds (`lib/saturnplay/cue.ts`: WebAudio bells / whoosh / soft landing thump, silent under `?manual`, hooked to take-off and landing in the explore addon), more sprinkle clumps near the start. Budget: race stage 8 = 79.4k tris, 39 draws (e2e budget test green); the showtime view at stage 6 measures 86.9k (not asserted by any test: the seated view adds the ring and hides the rider; to be trimmed if a low-end device complains). Weakest spots left in the final stills: (1) the pale wall-like bridge underside overhead in the race view, (2) the bare sand between the bridge foot and the hills in the sky view, (3) the far hills are low-contrast in the haze.
+
+## Round r8 (owner: blank sky / empty sand)
+- Sky camera now fov 46 / pitch 19 / dist 40 so the horizon and painted clouds show; fog 170-520; sky bend 0.0030; strip v map 0.52+1.2*el with haze only below el 0.16.
+- Bridge ramp narrower (4.8 / 3.4) and shorter (+8.5); wood planks also on back faces; stylus tube 14x40 + emissive lift.
+- Foreground: no hills or near-tree GLB within ~40 u of the start (the faceted rock in the start corner).
+- Showtime budget: tall hills, near trees and garden kit hidden while seated: 89k -> 74k tris.
+- Open: blank beige viaduct underside in the race view; candy hills/cottages still mostly hidden behind the plate in the start view; takeoff veil unverified.
+
+## Round r9
+- Planked soffit + sides on the bridges from saturnR9plank1 (public/saturn/plank-candy.webp, second sampler in the deck shader).
+- Trike handlebar thicker (the thin sticks with balls in race stills were the handlebar ends, not arms); rounded stylus head; seat frame is a rounded pillow; stepping stones (34, 1 draw) and side meadow bushes/trees at the start.
+- Takeoff/landing checked with frame sequences (explore=1): ramp drive, wings, arch, wing fold all show; veil stays 0 in sampled frames.
+- Waiting: saturnR9hills1 + saturnR9skyfix1 (failed 4:1, jobs now 1536x512, need re-dispatch) for the painted hill ring and the sky lower band.
+
+## Round r10
+- Painted hill ring (saturnR9hills1 -> public/saturn/hill-ring.webp, alpha keyed): one cylinder strip following the camera, base follows camera height; hides the faceted 3D mesas when loaded. Sky strip lower 55% blended with saturnR9skyfix1 (no more curtain streaks).
+- Start framing dist 39 / pitch 18 / ahead 12; 44 stepping stones; small bushes flanking the path. Painted ground-patch decals tried and dropped (square edges).
+- Still open: oshi cottages are not in the start frame (plates occupy the sides); lower third of the start view is sand with stones only; a painted ground texture or near-field sprites would help.

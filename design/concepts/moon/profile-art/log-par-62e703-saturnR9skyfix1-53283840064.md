@@ -1,0 +1,3 @@
+- 2027-01-02T10:21 saturn: 1 job(s) to make: saturnR9skyfix1; estimate ¥14.0; run cap ¥45; ledger ¥2125.8199999999997 (incl. in-flight); total cap ¥2250
+- 2027-01-02T10:21 saturn: saturnR9skyfix1: error Error: 400 [{"code":"invalidAspectRatio","message":"Invalid aspect ratio for parameter 'width/height'. The ratio (width/height) must be between 0.33333333333333 and 3.","parameter":"width/height","type":"number","documentation":"https://runware.ai/docs/image-inference/api-reference#request-aspectratio","min":0.3333333333333333,"max":3,"taskUUID":"f81bc728-9c22-450b-bdeb-93886b18948b"}] (no blind retry: it may have been paid; the reservation stays until released by hand, check the ledger)
+- 2027-01-02T10:21 saturn: run done: ¥0.0; ledger ¥0 of ¥2250

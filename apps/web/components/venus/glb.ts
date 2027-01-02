@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe';
+export type GlbKind = 'house' | 'booth' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
   house: { url: '/venus/house.glb', height: 7.2, yaw: -Math.PI / 2 },
@@ -14,12 +14,21 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
   /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
   /** the chocolate donut DJ booth of My Hall (venusT12): height 2.8 (the ring is about 2.2 tall plus the arch and flag), the footprint about 6.6 wide like the old booth */
-  donutbooth: { url: '/venus/donutbooth.glb', height: 3.4, yaw: -Math.PI / 2 },
-  cone: { url: '/venus/cone.glb', height: 9.0, yaw: -Math.PI / 2 },
+  donutbooth: { url: '/venus/donutbooth.glb', height: 4.2, yaw: -Math.PI / 2 },
+  cone: { url: '/venus/cone.glb', height: 11.0, yaw: -Math.PI / 2 },
   shop: { url: '/venus/shop.glb', height: 5.2, yaw: -Math.PI / 2 },
   puff: { url: '/venus/puff.glb', height: 5.6, yaw: -Math.PI / 2 },
   macaron: { url: '/venus/macaron.glb', height: 6.0, yaw: -Math.PI / 2 },
   crepe: { url: '/venus/crepe.glb', height: 4.4, yaw: -Math.PI / 2 },
+  /** My Hall's goal-picture pieces (venusT13-T17): the pancake platform (stairs toward +z), a whipped-cream swirl, a macaron speaker on a brass stand, the rug with cushions, a cake stand pair */
+  platform: { url: '/venus/platform.glb', height: 4.6, yaw: -Math.PI / 2 },
+  swirl: { url: '/venus/swirl.glb', height: 2.8, yaw: -Math.PI / 2 },
+  speaker: { url: '/venus/speaker.glb', height: 2.8, yaw: -Math.PI / 2 },
+  speakerMint: { url: '/venus/speakerMint.glb', height: 2.8, yaw: -Math.PI / 2 }, /* the speaker with the pink texels hue-shifted to mint */
+  /** far LOD of the sweets halls (meshopt, about 1k tris, 512 px texture) */
+  donutLo: { url: '/venus/donutLo.glb', height: 10.8, yaw: -Math.PI / 2 }, shopLo: { url: '/venus/shopLo.glb', height: 5.2, yaw: -Math.PI / 2 }, puffLo: { url: '/venus/puffLo.glb', height: 5.6, yaw: -Math.PI / 2 }, macaronLo: { url: '/venus/macaronLo.glb', height: 6.0, yaw: -Math.PI / 2 }, crepeLo: { url: '/venus/crepeLo.glb', height: 4.4, yaw: -Math.PI / 2 },
+  rug: { url: '/venus/rug.glb', height: 1.0, yaw: -Math.PI / 2 },
+  cakestand: { url: '/venus/cakestand.glb', height: 1.8, yaw: -Math.PI / 2 },
 };
 export type VenusGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
 const cache = new Map<GlbKind, Promise<VenusGlb>>();
@@ -41,7 +50,7 @@ export function loadVenusGlb(kind: GlbKind): Promise<VenusGlb> {
   });
   cache.set(kind, p); return p;
 }
-export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map });
+export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map, color: 0xeadfd6 }) /* a touch of warm grey so the painted whites are not blown out */;
 
 /** an InstancedMesh of one GLB whose pale pixels (low saturation, high luma: icing, cream, macaron filling) take a per-instance tint; `fill` packs the given instances at the front and sets `count` (so only the near ones are drawn) */
 export type TintedSet = { mesh: THREE.InstancedMesh; fill(items: readonly { x: number; y: number; z: number; yaw: number; tint: string | null; scale?: number }[]): void; dispose(): void };
@@ -52,7 +61,8 @@ export function tintedSet(glb: VenusGlb, capacity: number, name: string): Tinted
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
       { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
         float sat = (mx - mn) / max(mx, 0.001); float pale = smoothstep(0.5, 0.72, lu) * (1.0 - smoothstep(0.16, 0.36, sat));
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vTint * 1.18, pale); }`);
+        vec3 k = mix(vec3(1.0), vTint * 1.18, clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0)); /* a white tint leaves the painted colours alone (it used to brighten them to pure white) */
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * k, pale) * vec3(0.95, 0.92, 0.9); }`);
   };
   const im = new THREE.InstancedMesh(glb.geometry, mat, capacity); im.name = name; im.frustumCulled = false; im.count = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), p = new THREE.Vector3(), sc = new THREE.Vector3(); const white = new THREE.Color('#ffffff');
