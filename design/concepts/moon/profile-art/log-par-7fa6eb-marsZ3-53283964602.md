@@ -1,0 +1,3 @@
+- 2027-01-02T10:22 mars: 1 job(s) to make: marsZ3; estimate ¥8.6; run cap ¥140; ledger ¥127.26 (incl. in-flight); total cap ¥950
+- 2027-01-02T10:23 mars: marsZ3: image ok ¥9.91 (cost field 0.063905) 1536x1024, 187844 bytes (ledger ¥9.91)
+- 2027-01-02T10:23 mars: run done: ¥9.9; ledger ¥9.91 of ¥950
