@@ -23,7 +23,7 @@ import { loadPenguinBati } from './penguin';
 export type PlutoPlayProps = {
   source: PlutoSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number;
   /** QA start: ride (outside), nook (sitting at the first oshi place), door (standing at My Library's door) */ start?: 'ride' | 'nook' | 'door'; reducedMotion?: boolean; noRider?: boolean;
-  /** the rider reached My Library's door: the host shows the inside */ onHouse?: () => void; onExit?: () => void;
+  /** the rider reached My Library's door: the host shows the inside */ onHouse?: () => void; onExit?: () => void; /** tap an oshi library's building while at its place: the host shows its reading room */ onEnter?: (siteId: string) => void;
   anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 };
 type Ui = { mode: string; site: string | null; door: boolean; ready: boolean; reduced: boolean };
@@ -87,7 +87,8 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const steer = (x: number, y: number) => { if (ride.mode === 'nook' || ride.mode === 'door') leave(ride); if (ride.mode !== 'ride') return; const gp = groundAt(x, y); if (gp) setTarget(ride, gp.x, gp.z); };
     const pickFloat = (cx: number, cy: number): number => { const r = rect(); let best = -1, bd = 44; G.floats.forEach((f, i) => { const q = new THREE.Vector3(f.x, f.y - PLUTO_K * ((f.x - G.cx) ** 2 + (f.z - G.cz) ** 2), f.z).project(camera); const d = Math.hypot(r.left + (q.x * 0.5 + 0.5) * r.width - cx, r.top + (-q.y * 0.5 + 0.5) * r.height - cy); if (d < bd) { bd = d; best = i; } }); return best; };
     const pickHouse = (cx: number, cy: number): { x: number; z: number } | null => { const r = rect(); const at = (x: number, z: number, h: number, rad: number): boolean => { const q = new THREE.Vector3(x, groundHeight(x, z) + h - PLUTO_K * ((x - G.cx) ** 2 + (z - G.cz) ** 2), z).project(camera); return q.z < 1 && Math.hypot(r.left + (q.x * 0.5 + 0.5) * r.width - cx, r.top + (-q.y * 0.5 + 0.5) * r.height - cy) < rad; }; if (ride.mode === 'ride' && at(MY_SITE.cx, MY_SITE.cz, 7, 120)) return { x: MY_SITE.cx, z: MY_SITE.cz }; for (const os of OSHI_SITES) if (ride.mode === 'ride' && at(os.cx, os.cz, 3, 70)) return { x: os.cx, z: os.cz }; return null; };
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; const hit = pickFloat(e.clientX, e.clientY); if (hit >= 0) { tapBook(hit); return; } const ho = pickHouse(e.clientX, e.clientY); if (ho) { setTarget(ride, ho.x, ho.z); return; } down = { x: e.clientX, y: e.clientY }; steer(e.clientX, e.clientY); };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; const hit = pickFloat(e.clientX, e.clientY); if (hit >= 0) { tapBook(hit); return; } if (ride.mode === 'nook' && ride.site) { const os = siteById(ride.site); if (os) { const r = rect(); const q = new THREE.Vector3(os.cx, groundHeight(os.cx, os.cz) + 3 - PLUTO_K * ((os.cx - G.cx) ** 2 + (os.cz - G.cz) ** 2), os.cz).project(camera); if (Math.hypot(r.left + (q.x * 0.5 + 0.5) * r.width - e.clientX, r.top + (-q.y * 0.5 + 0.5) * r.height - e.clientY) < 110) { p.onEnter?.(os.id); return; } } }
+    const ho = pickHouse(e.clientX, e.clientY); if (ho) { setTarget(ride, ho.x, ho.z); return; } down = { x: e.clientX, y: e.clientY }; steer(e.clientX, e.clientY); };
     const onMove = (e: PointerEvent) => { if (down) steer(e.clientX, e.clientY); };
     const onUp = () => { down = null; };
     const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';

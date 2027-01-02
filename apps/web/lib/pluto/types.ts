@@ -16,5 +16,7 @@ export interface PlutoSource {
   shelf(genre: PlutoGenreId, limit: number): Promise<PlutoBook[]>;
   /** friends' and oshi's books posted within 88 h (flying), newest first: they float round My Library */
   around(limit: number): Promise<PlutoBook[]>;
+  /** everything of a genre that an oshi library may hold (old and young; the 88 are chosen with oshi88, the young ones float outside): the reading room's source */
+  room?(genre: PlutoGenreId, limit: number): Promise<PlutoBook[]>;
   keep(id: string): Promise<void>;
 }
