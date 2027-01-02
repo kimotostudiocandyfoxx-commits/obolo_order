@@ -38,3 +38,8 @@ export function routeOf(ax: number, az: number, bx: number, bz: number): { x: nu
 export function pathDist(x: number, z: number): number { let best = Infinity; for (const t of CURVES) if (!beyond(t, x, z, best)) for (let i = 0; i + 1 < t.pts.length; i++) best = Math.min(best, seg(x, z, t.pts[i], t.pts[i + 1]) - t.w / 2); return best; }
 /** the same with soft rounded joints where paths meet (a smooth minimum): what the ground is painted with */
 export function pathSoft(x: number, z: number): number { const R = 1.5; let d = 9; for (const t of CURVES) { if (beyond(t, x, z, d + R)) continue; let b = Infinity; for (let i = 0; i + 1 < t.pts.length; i++) b = Math.min(b, seg(x, z, t.pts[i], t.pts[i + 1])); b -= t.w / 2; const h = Math.max(R - Math.abs(d - b), 0) / R; d = Math.min(d, b) - h * h * R * 0.25; } return d; }
+/** the nearest free ground (a path, away from the theatres) for the leaving rocket */
+export function freeSpot(x: number, z: number): { x: number; z: number } {
+  const ok = (a: number, b: number) => pathDist(a, b) < -0.9 && ALL_SITES.every((s) => Math.hypot(a - s.cx, b - s.cz) > s.solid + 2); if (ok(x, z)) return { x, z };
+  for (let r = 1; r < 24; r++) for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (ok(u, v)) return { x: u, z: v }; } return { x, z };
+}

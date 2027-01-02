@@ -24,8 +24,8 @@ const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { ge
 
 /** how the shared layer reads one of my own programmes (88 h and the 88 limit are its rules; the owner order / pin / back to the Moon are its tools) */
 const readPast: WorkReader<PastWork> = (w) => ({ id: w.workId, title: w.title, cover: '', postedAt: w.postedAt, authorId: 'me', authorName: '' });
-export function VenusInteriorPainted(p: { source: VenusSource; manual?: boolean; onExit?: () => void }) {
-  const place = useMyPlace<PastWork>({ planet: 'venus', read: readPast }, () => p.source.ownPast()); const items: PastWork[] | null = place ? place.works().slice(0, ARCHIVE.cap) : null; const [undo, setUndo] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null); const sc = useRef<HTMLDivElement>(null);
+export function VenusInteriorPainted(p: { source: VenusSource; /** someone else's tower: look and listen, arrange nothing */ guest?: boolean; manual?: boolean; onExit?: () => void }) {
+  const place = useMyPlace<PastWork>({ planet: 'venus', read: readPast, owner: !p.guest }, () => p.source.ownPast()); const items: PastWork[] | null = place ? place.works().slice(0, ARCHIVE.cap) : null; const [undo, setUndo] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null); const sc = useRef<HTMLDivElement>(null);
   const kv = useMemo((): KV => { try { return window.localStorage; } catch { return FALLBACK_KV(); } }, []);
   useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.5; }, [items]);
   useEffect(() => {
@@ -49,8 +49,8 @@ export function VenusInteriorPainted(p: { source: VenusSource; manual?: boolean;
       {items && items.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '22%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.92)', color: '#6e5a86', borderRadius: 999, padding: '8px 20px' }}>{T.empty}</div></div>}
       {!playing && <button data-ui data-testid="out" style={{ ...btn, ...INSIDE_OUT }} onClick={() => p.onExit?.()}>{INSIDE_WORDS.out}</button>}
       {playing && <PlayerOverlay work={playing} kv={kv} onClose={() => setPlaying(null)} />}
-      {playing && place && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', zIndex: 5 }}><OwnerTools place={place} id={playing.workId} onMoon={() => { setPlaying(null); setUndo((n) => n + 1); }} /></div>}
-      {undo > 0 && !playing && place && <div style={{ position: 'absolute', right: 14, bottom: 'max(84px, calc(env(safe-area-inset-bottom) + 70px))' }}><MoonUndo key={undo} place={place} onGone={() => setUndo(0)} /></div>}
+      {playing && place && !p.guest && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', zIndex: 5 }}><OwnerTools place={place} id={playing.workId} onMoon={() => { setPlaying(null); setUndo((n) => n + 1); }} /></div>}
+      {undo > 0 && !playing && place && !p.guest && <div style={{ position: 'absolute', right: 14, bottom: 'max(84px, calc(env(safe-area-inset-bottom) + 70px))' }}><MoonUndo key={undo} place={place} onGone={() => setUndo(0)} /></div>}
     </div>
   );
 }

@@ -6,7 +6,7 @@ const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); re
 const ALL = ['jupiter', 'mercury', 'saturn', 'venus', 'mars', 'uranus', 'neptune', 'pluto'], only = args.includes('--table') ? [] : opt('--only')?.split(',') ?? ALL;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.css': 'text/css' };
 const srv = createServer((q, r) => { const f = path.join(dir, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!existsSync(f) || statSync(f).isDirectory()) return void r.writeHead(404).end(); r.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f)); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
-const QUERY = { jupiter: 'animalplaza=1&sky=off&debug=1', mercury: 'animalplaza=1&sky=off&debug=1' };
+const QUERY = { jupiter: 'animalplaza=1&sky=off&debug=1', mercury: 'animalplaza=1&sky=off&debug=1', mars: 'stayout=1' };
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 
 /** runs in the page: everything that can be read from the last rendered frame */
@@ -49,7 +49,7 @@ for (const planet of only) {
       await put(a.x, a.z + 3.6); await step(2); const L = Math.hypot(a.x - b.x, a.z + 3.6 - b.z); let done = false; neighbour = await steerTo(b, 4, async (d) => { if (!done && d < L * 0.55) { done = true; ride = await probe(); await shot('ride'); } }); await step(1.5); arrive = await probe(); await shot('arrive');
       home = async () => { await put(0, F.startD); await step(1); return steerTo({ x: 0, z: 0 }, 5.5); };
     } else {
-      const inRide = `(() => { const s = window['${F.api}'].state(); return ${planet === 'saturn' ? "s.mode !== 'parked'" : "['ride','swim'].includes(s.mode)"}; })()`;
+      const inRide = `(() => { const s = window['${F.api}'].state(); return ${planet === 'saturn' ? "s.mode !== 'parked'" : "['ride','swim'].includes(s.mode) && s.moving !== false" /* Venus: nobody gets off by arriving, the ride ends when it stands still */}; })()`;
       const go = (p) => ev(([p, sat]) => { const A = window[window.__facts.api]; if (sat) p.id === 'my' ? A.house() : A.door(p.id); else A.go(p.x, p.z); }, [p, planet === 'saturn']);
       const until = async (max, each) => { let t = 0; while (t < max) { await step(0.1); t += 0.1; if (!(await ev(inRide))) return t; await each?.(); } return NaN; };
       home = async () => { await ev((z) => window[window.__facts.api].tp?.(0, z, Math.PI), F.startD); await step(0.5); await go({ x: 0, z: 0, id: 'my' }); await step(0.05); return until(40); };

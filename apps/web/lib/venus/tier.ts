@@ -2,12 +2,12 @@ import { lightOf, type LightInputs } from '@/lib/perf/lightMode';
 import { capsFor, type QualityTier } from '@/lib/perf/qualityTier';
 
 /**
- * Venus's use of the SHARED quality tier (lib/perf/qualityTier.ts: the type, the pixel-ratio caps): which tier to start in, and the Venus knobs per tier (orbs, crowd, ground grid).
+ * Venus's use of the SHARED quality tier (lib/perf/qualityTier.ts: the type, the pixel-ratio caps): which tier to start in, and the Venus knobs per tier (crowd, ground grid).
  *   ?tier=high|mid|low forces it; light mode (data saver, slow net, <= 2 GB, <= 3 cores, slow frame probe) is 'low'; a small device (<= 4 cores / <= 4 GB) is 'mid'; the rest 'high'.
  * Pure (inputs injected, tested); `venusTier()` reads the live browser once.
  */
-export type VenusTierSettings = { maxDpr: number; orbs: number; crowd: number; /** ground grid cell size in world units (bigger = fewer triangles) */ groundStep: number };
-const KNOBS: Record<QualityTier, Omit<VenusTierSettings, 'maxDpr'>> = { high: { orbs: 9, crowd: 12, groundStep: 2 }, mid: { orbs: 7, crowd: 8, groundStep: 2.5 }, low: { orbs: 5, crowd: 4, groundStep: 3.2 } };
+export type VenusTierSettings = { maxDpr: number; crowd: number; /** ground grid cell size in world units (bigger = fewer triangles) */ groundStep: number };
+const KNOBS: Record<QualityTier, Omit<VenusTierSettings, 'maxDpr'>> = { high: { crowd: 12, groundStep: 2 }, mid: { crowd: 8, groundStep: 2.7 }, low: { crowd: 4, groundStep: 3.2 } };
 export const venusSettings = (t: QualityTier): VenusTierSettings => ({ maxDpr: capsFor(t).dpr, ...KNOBS[t] });
 export type TierInputs = LightInputs & { dpr?: number };
 export function tierOf(i: TierInputs): QualityTier {

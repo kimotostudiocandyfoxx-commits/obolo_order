@@ -45,6 +45,7 @@ q = im('P1'); sp['cart'] = key(q.crop((0, 0, q.width // 2, round(q.height * 0.49
 lb = sp['lantern'].getchannel('A').getbbox(); sp['lantern'] = sp['lantern'].crop(lb)
 q = Image.open('design/concepts/moon/profile-art/mars-plaza-animals.webp').convert('RGBA')   # the small round visitors on the plaza, cut out of marsR4
 for i, n in enumerate(['pair', 'bunny', 'bear', 'cub']): c = q.crop((i * 420, 0, i * 420 + 420, 240)); sp[n] = c.crop(c.getchannel('A').getbbox())
+sp['cushion'] = Image.open('design/concepts/moon/profile-art/mars-cushion.webp').convert('RGBA')   # the striped cushion one sits on for Showtime, cut out of marsC12
 rects = pack(sp, (2048, 2048), 'props.webp'); rects['_screen'] = inner + [0]
 def ragged(i, left):
     """the outer side of a blossom bank is cut straight in the painting: bite blossom-sized rounds out of it, so that a wide screen shows no edge"""

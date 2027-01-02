@@ -33,7 +33,7 @@ export async function buildSweets(near: number): Promise<Sweets> {
   const nearCount = () => ({ d: donut.mesh.count, b: Object.values(bld).reduce((n, x) => n + x.mesh.count, 0), p: proxyD.count });
   const update = (camera: THREE.Camera, focus?: Hall | null): void => {
     const dist = (a: Hall) => (a === focus ? -1 : Math.hypot(a.cx - camera.position.x, a.cz - camera.position.z)); const sorted = [...OSHI_HALLS].sort((a, b) => dist(a) - dist(b));
-    const nearH = sorted.slice(0, near), farH = sorted.slice(near);
+    const k = focus ? near : 0, nearH = sorted.slice(0, k), farH = sorted.slice(k); // the full models only for the hall the visitor is at
     donut.fill(nearH.map((h) => ({ x: h.cx, y: groundY(h) - 3.6, z: h.cz, yaw: hallPose(h).yaw, tint: glazeOf(h) })));
     for (const b of BASES) bld[b].fill(nearH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 3.6 }; }));
     donutLo.fill(farH.map((h) => ({ x: h.cx, y: groundY(h) - 3.6, z: h.cz, yaw: hallPose(h).yaw, tint: glazeOf(h) })));

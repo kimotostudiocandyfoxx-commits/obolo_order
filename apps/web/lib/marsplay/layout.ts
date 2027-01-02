@@ -1,4 +1,4 @@
-import { OSHI_SITES, RING_R, START, THEATRE_SCALE, hasPiece } from './config';
+import { ALL_SITES, OSHI_SITES, RING_R, seatOf, START, THEATRE_SCALE, hasPiece } from './config';
 import { RING_PATH, groundHeight, pathDist } from './ground';
 import type ATLAS from './atlas.json';
 
@@ -31,6 +31,8 @@ export function cards(stage: number, scatter: number): Card[] {
   a('cart', -4.3, 12.5, 2.3); a('cart', 5.6, 12.3, 2.2, true); two('tree', 9.2, 15.4, 4.6, 0.8); two('tree', 11, 20.4, 4.7, 0.6); two('tree', 8.4, 11, 4); two('tree', 12.6, 15.6, 4.5); two('bushTall', 7.2, 13.2, 2.2); two('bushTall', 8.9, 18.2, 2.2); two('bushWide', 6.6, 12, 1.5); two('cypress', 10.2, 13.2, 3.2); two('green', 13.4, 11.4, 4);
   // ---- the small round visitors of the painting, in front of My Theatre (they belong to the place, they are not members)
   a('bunny', 2.9, 10.3, 1.6); a('bear', -1.1, 11.3, 1.3); a('cub', 1, 9.7, 1.3); a('pair', -3, 10.3, 1.9);
+  // ---- the striped cushions to sit on for Showtime
+  for (const s of ALL_SITES) { const q = seatOf(s); a('cushion', q.x, q.z, 1.15); }
   const h = rng(23), K: CardKind[] = ['bushTall', 'bushWide', 'flowers', 'bushWide', 'planter', 'bushTall', 'flowers', 'bushWide']; let hi = 0;
   const hedge = (pts: readonly (readonly [number, number])[], gap: number, size: number) => { for (let i = 0; i + 1 < pts.length; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / gap)); for (let k = 0; k < n; k++) { const t = (k + 0.2 + h() * 0.6) / n, kind = K[hi++ % K.length], x = x0 + (x1 - x0) * t + (h() - 0.5) * 0.7, z = z0 + (z1 - z0) * t; if (pathDist(x, z) < 0.1) continue; a(kind, x, z, size * (kind === 'bushTall' ? 1.4 : kind === 'flowers' ? 0.7 : kind === 'planter' ? 0.85 : 1) * (0.85 + h() * 0.35), h() < 0.5); } } };
   for (const s of [-1, 1]) { hedge([[s * 3.2, S + 30], [s * 3.2, S + 23]], 1, 1.1); hedge([[s * 4.8, S + 28], [s * 5, S + 23.6]], 1.3, 1.6); hedge([[s * 3.3, 23], [s * 4.2, 17], [s * 5.4, 12.6]], 1.1, 1.05); hedge([[s * 6.8, 22.4], [s * 9.6, 19.4], [s * 7.4, 12.6]], 1.2, 1.5); }
@@ -43,7 +45,7 @@ export function cards(stage: number, scatter: number): Card[] {
   // ---- every oshi theatre stands in its own clearing: blossom behind and beside it, lamps and flowers in front, lanterns between its posts
   OSHI_SITES.forEach((s, i) => {
     const k = i % 2 ? 1 : -1; a('tree', s.cx - 5.2, s.cz - 2, 4.4); a('tree', s.cx + 5.2, s.cz - 2.3, 4.5, true); a('tree', s.cx - 2.6, s.cz - 4.8, 4.3, true); a('tree', s.cx + 2.7, s.cz - 5, 4.4); a('cypress', s.cx - k * 4.3, s.cz - 3.6, 3.5); a('green', s.cx + k * 6.6, s.cz - 4.6, 4.2);
-    two2(s.cx, s.cz + 1.4, 'bushTall', 4.5, 1.9); two2(s.cx, s.cz + 2.9, 'bushWide', 4.3, 1.1); a('planter', s.cx - k * 2.9, s.cz + 3.2, 0.95); a('flowers', s.cx + k * 3.2, s.cz + 3.8, 0.8); two2(s.cx, s.cz + 5.9, 'lamp', 3, 2.6); a('cart', s.cx + k * 5.3, s.cz + 4.2, 2); a('bushTall', s.cx - k * 5.9, s.cz + 3.4, 2, k > 0);
+    two2(s.cx, s.cz + 1.4, 'bushTall', 4.5, 1.9); two2(s.cx, s.cz + 2.9, 'bushWide', 4.3, 1.1); a('planter', s.cx - k * 2.9, s.cz + 3.2, 0.95); a('flowers', s.cx + k * 3.2, s.cz + 3.8, 0.8); two2(s.cx, s.cz + 5.9, 'lamp', 4.1, 2.6); a('cart', s.cx + k * 5.3, s.cz + 4.2, 2); a('bushTall', s.cx - k * 5.9, s.cz + 3.4, 2, k > 0);
   });
   // ---- the far side of the planet beyond the rail, then the blossom woods everywhere else (the door, the paths, the clearings and the view to every theatre stay free)
   const r = rng(7), F: CardKind[] = ['tree', 'tree', 'cypress', 'tree', 'green', 'tree', 'tree', 'green', 'tree'], N: CardKind[] = ['tree', 'bushWide', 'tree', 'bushTall', 'tree', 'flowers', 'bushTall', 'tree', 'bushWide', 'cypress', 'tree', 'green']; let n = 0;

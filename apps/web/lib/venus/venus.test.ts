@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_HALLS, GROWTH_PIECES, LOOK, MOVE, MY_BOWL, MY_HALL, OSHI_BOWL, OSHI_HALLS, ORBS, PIECES_AT, START, VENUS_GENRES, stageOfWorks } from './config';
+import { ALL_HALLS, EDGE, GROWTH_PIECES, MOVE, MY_BOWL, MY_HALL, OSHI_BOWL, OSHI_HALLS, PIECES_AT, START, VENUS_GENRES, stageOfWorks } from './config';
 import { groundHeight, groundSlope, hallAt, hallLift, lieSpotOf } from './bowl';
-import { createRide, relocate, setTarget, standUp, stepRide, type Ride } from './ride';
-import { createLook, dragLook, lookDir, stepLook } from './lookCam';
-import { SHOWTIME, createOrbPlan, createShowtime, pickScreen, pushOrbs, slotPos, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from './orbPlan';
+import { createRide, freeGround, frontOf, goTo, halt, setTarget, standAtDoor, standUp, stepRide, waitAt, type Ride } from './ride';
+import { COOKIES, MY_COOKIES, SKY_COOKIES, cookieAt, createSeats, pickScreen, seatMore, seatTaken, seated, underCookie } from './cookies';
 import { DIAL_SWEEP, MAX_SEC, SKIP_SEC, angleOfPoint, createFakeEngine, createResumeStore, dialToSec, formatTime, nextSpeed, resumePoint, secToDial, skip } from './radioResume';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { PLANETS } from '@/lib/planet/planets';
@@ -67,57 +66,40 @@ describe('ride / walk / lie state machine', () => {
     expect(maxTurn).toBeLessThanOrEqual(MOVE.turnRate + 1e-6); expect(maxSpeed).toBeLessThanOrEqual(MOVE.cruise + 1e-6);
     expect(Math.hypot(r.x + 20, r.z - 27)).toBeLessThan(2);
   });
-  it('crossing the rim dismounts, walks to the spot and lies down; standing up rides out and the hall is locked until clear', () => {
-    const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 0);
-    let sawDismount = false, sawWalk = false; for (let i = 0; i < 60 * 20 && r.mode !== 'lie'; i++) { stepRide(r, 1 / 60); sawDismount ||= r.mode === 'dismount'; sawWalk ||= r.mode === 'walk'; }
-    expect(sawDismount && sawWalk && r.mode === 'lie').toBe(true); expect(r.hall).toBe('my');
-    run(r, 2); expect(r.lieK).toBe(1); expect(r.boardK).toBe(0);
-    const d = Math.hypot(r.x, r.z); expect(d).toBeGreaterThan(6); expect(d).toBeLessThan(MY_BOWL.pedestalR);
-    expect(standUp(r)).toBe(true); run(r, 3);
-    expect(r.mode).toBe('ride'); expect(r.boardK).toBe(1); expect(r.lock).toBe('my'); expect(r.target).not.toBeNull();
-    run(r, 8); expect(r.mode).toBe('ride'); expect(r.hall).toBeNull(); // rode out, did not fall back in
+  it('a hall is solid: riding at it (or through it) never dismounts, the rider goes round it', () => {
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 0); run(r, 12); expect(r.mode).toBe('ride'); expect(Math.hypot(r.x, r.z)).toBeGreaterThanOrEqual(MY_BOWL.R);
+    for (const h of OSHI_HALLS) { const q = createRide(START.x, START.z, START.heading); setTarget(q, h.cx, h.cz, true); let near = Infinity; for (let i = 0; i < 60 * 25 && q.target; i++) { stepRide(q, 1 / 60); for (const a of ALL_HALLS) near = Math.min(near, Math.hypot(q.x - a.cx, q.z - a.cz) - a.R); } expect(q.target).toBeNull(); expect(near).toBeGreaterThan(0.25); const f = frontOf(h); expect(Math.hypot(q.x - f.x, q.z - f.z)).toBeLessThan(2); }
+    const q = createRide(0, -18, 0); setTarget(q, 0, 25); run(q, 20); expect(Math.hypot(q.x, q.z - 25)).toBeLessThan(2); // from behind My Hall to the start
   });
-  it('standUp works only while lying or walking; relocate keeps the spot on the band', () => {
-    const r = createRide(START.x, START.z, START.heading); expect(standUp(r)).toBe(false);
-    setTarget(r, 0, 10); run(r, 15); expect(['walk', 'lie']).toContain(r.mode);
-    expect(relocate(r, 10, 0)).toBe(true); run(r, 10); expect(r.mode).toBe('lie'); expect(Math.hypot(r.x - 10, r.z)).toBeLessThan(MY_BOWL.R);
+  it('free ground: never inside a hall, never beyond the edge; letting go stops, a dash goes on', () => {
+    for (let x = -90; x <= 90; x += 7) for (let z = -90; z <= 90; z += 7) { const p = freeGround(x, z); expect(hallAt(p.x, p.z)).toBeNull(); expect(Math.hypot(p.x, p.z)).toBeLessThanOrEqual(EDGE + 1e-6); }
+    const r = createRide(START.x, START.z, 0); setTarget(r, 0, 60); run(r, 1); halt(r); run(r, 2); expect(r.speed).toBe(0); setTarget(r, 20, 40, true); halt(r); expect(r.target).not.toBeNull();
   });
-  it('reduced motion shortens the eases but ends in the same place', () => {
-    const a = createRide(START.x, START.z, START.heading), b = createRide(START.x, START.z, START.heading); setTarget(a, 0, 0); setTarget(b, 0, 0);
-    run(a, 25); run(b, 25, { reduced: true }); expect(a.mode).toBe('lie'); expect(b.mode).toBe('lie'); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeLessThan(0.5);
+  it('a tapped seat: to the steps, off the cloud, up on foot, lies on the flat top; standing up rides out over the steps', () => {
+    for (const h of [MY_HALL, OSHI_HALLS[2]]) for (const reduced of [false, true]) {
+      const r = createRide(START.x, START.z, START.heading); expect(goTo(r, { kind: 'seat', hall: h.id })).toBe(true); let walked = false; for (let i = 0; i < 60 * 30 && r.mode !== 'lie'; i++) { stepRide(r, 1 / 60, { reduced }); walked ||= r.mode === 'walk'; }
+      expect(walked && r.mode === 'lie' && r.hall === h.id).toBe(true); run(r, 2, { reduced }); expect(r.lieK).toBe(1); expect(r.boardK).toBe(0); expect(Math.hypot(r.x - h.cx, r.z - h.cz)).toBeLessThan(h.pedestalR);
+      expect(standUp(r)).toBe(true); run(r, 3, { reduced }); expect(r.mode).toBe('ride'); run(r, 8); expect(r.mode).toBe('ride'); expect(r.lock).toBeNull(); expect(Math.hypot(r.x - h.cx, r.z - h.cz)).toBeGreaterThan(h.R); expect(standUp(r)).toBe(false);
+    }
   });
-  it('a small hall works the same', () => {
-    const h = OSHI_HALLS[2]; const r = createRide(h.cx, h.cz + 20, Math.PI); setTarget(r, h.cx, h.cz); run(r, 25); expect(r.hall).toBe(h.id); expect(r.mode).toBe('lie');
+  it('leaving the rug for somewhere else still goes down over the steps, never through the cake', () => { const r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'seat', hall: 'my' }); run(r, 20); standUp(r); for (let i = 0; i < 600 && r.mode !== 'ride'; i++) stepRide(r, 1 / 60); goTo(r, { kind: 'door', hall: OSHI_HALLS[1].id }); for (let i = 0; i < 1200 && Math.hypot(r.x, r.z) < MY_BOWL.R; i++) { stepRide(r, 1 / 60); expect(Math.abs(r.x)).toBeLessThan(3); } for (let i = 0; i < 1800 && !r.knock; i++) stepRide(r, 1 / 60); expect(r.knock).toBe(OSHI_HALLS[1].id); });
+  it('steering or a tap elsewhere drops the goal', () => { const r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'seat', hall: 'my' }); setTarget(r, 10, 30); run(r, 12); expect(r.mode).toBe('ride'); expect(r.goal).toBeNull(); });
+  it('the door of a favourite: to the front of its steps, then it knocks; from a seat it gets up first', () => {
+    const h = OSHI_HALLS[5], r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'door', hall: h.id }); for (let i = 0; i < 60 * 30 && !r.knock; i++) stepRide(r, 1 / 60); expect(r.knock).toBe(h.id); expect(r.mode).toBe('ride');
+    const q = createRide(0, 0, 0); waitAt(q, h); goTo(q, { kind: 'seat', hall: h.id }); run(q, 20); expect(q.mode).toBe('lie'); goTo(q, { kind: 'door', hall: h.id }); for (let i = 0; i < 60 * 20 && !q.knock; i++) stepRide(q, 1 / 60); expect(q.knock).toBe(h.id);
   });
 });
-describe('lying camera', () => {
-  it('never turns faster than 90 deg/s, stays inside the limits, reduced motion cuts', () => {
-    const l = createLook(); dragLook(l, 9000, -9000); let maxV = 0; for (let i = 0; i < 300; i++) { stepLook(l, 1 / 60); maxV = Math.max(maxV, Math.abs(l.vYaw), Math.abs(l.vPitch)); }
-    expect(maxV).toBeLessThanOrEqual(LOOK.rateMax + 1e-6); expect(Math.abs(l.yaw)).toBeLessThanOrEqual(LOOK.yawMax + 1e-9); expect(l.pitch).toBeGreaterThanOrEqual(LOOK.pitchMin - 1e-9);
-    const q = createLook(); dragLook(q, 200, 0); stepLook(q, 1 / 60, true); expect(q.yaw).toBeCloseTo(q.tYaw, 9);
+describe('record cookies', () => {
+  const now = Date.now(), feed = (n: number) => Array.from({ length: n }, (_, i) => fakeOrb('chat', i, now));
+  it('a fixed number of places; a kept one leaves, only its place changes; stale and double programmes never enter', () => {
+    const s = createSeats(); seatMore(s, feed(11), now); expect(s.at.every(Boolean)).toBe(true); expect(s.queue).toHaveLength(3); const before = s.at.map((o) => o!.workId); seatTaken(s, before[2]); expect(s.at.map((o) => o?.workId ?? null)).toEqual(before.map((id, i) => (i === 2 ? null : id))); seatTaken(s, before[3]); expect(s.at.filter((o) => !o)).toHaveLength(2); seatTaken(s, before[4]); expect(s.at.every(Boolean)).toBe(true); expect(s.at[0]!.workId).toBe(before[0]);
+    seatMore(s, feed(11).slice(0, 2), now); expect(new Set(seated(s).map((o) => o.workId)).size).toBe(seated(s).length); const t = createSeats(); seatMore(t, [{ ...fakeOrb('chat', 1, now), postedAt: now - 89 * 3600_000 }], now); expect(seated(t)).toHaveLength(0);
   });
-  it('looks up and past the head by default', () => { const d = lookDir(createLook(), 0); expect(d.y).toBeGreaterThan(0.5); expect(d.z).toBeGreaterThan(0.5); });
-});
-describe('radio orbs', () => {
-  const feed = (n: number) => Array.from({ length: n }, (_, i) => fakeOrb('chat', i));
-  it('at most 9 visible on distinct slots; the rest wait; slots do not overlap', () => {
-    const p = createOrbPlan(); pushOrbs(p, feed(14)); stepOrbPlan(p, 0.1);
-    expect(p.orbs).toHaveLength(ORBS.max); expect(p.queue).toHaveLength(5); expect(new Set(p.orbs.map((o) => o.slot)).size).toBe(9);
-    for (let i = 0; i < 9; i++) for (let j = i + 1; j < 9; j++) { const a = slotPos(i), b = slotPos(j); expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeGreaterThan(ORBS.size * 3.2); }
+  it('none hangs in front of a door, all keep apart, and the rider can reach every one from outside the platform', () => {
+    expect(MY_COOKIES).toHaveLength(COOKIES.max); for (let i = 0; i < COOKIES.max; i++) { const p = underCookie(i); expect(hallAt(p.x, p.z)).toBeNull(); const c = cookieAt(MY_HALL, i); /* seen from the start camera (height 13, 18 behind the rider) */ const cam = { y: 13, z: 43 }, at = (x: number, y: number, z: number) => [x / (cam.z - z), (y - cam.y) / (cam.z - z)], q = at(c.x, c.y, c.z), d0 = at(HOUSE.door.x, MY_HALL.lift + 1.5, HOUSE.door.z); expect(Math.hypot(q[0] - d0[0], q[1] - d0[1]) > 0.08 || c.z < HOUSE.z).toBe(true); for (let j = 0; j < i; j++) { const d = cookieAt(MY_HALL, j); expect(Math.hypot(c.x - d.x, c.y - d.y, c.z - d.z)).toBeGreaterThan(3); } }
+    for (const h of OSHI_HALLS) { const a = cookieAt(h, 0), b = cookieAt(h, 1); expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeCloseTo(15, 6); } for (let i = 0; i < SKY_COOKIES.length; i++) for (let j = 0; j < i; j++) expect(Math.hypot(SKY_COOKIES[i][0] - SKY_COOKIES[j][0], SKY_COOKIES[i][1] - SKY_COOKIES[j][1], SKY_COOKIES[i][2] - SKY_COOKIES[j][2])).toBeGreaterThan(3);
   });
-  it('the tier limits the count', () => { const p = createOrbPlan(venusSettings('low').orbs); pushOrbs(p, feed(12)); stepOrbPlan(p, 0.1); expect(p.orbs).toHaveLength(5); });
-  it('tap = plays at once; second tap = kept; nothing = not kept; a new pick stops the old one; the orb leaves after it ends', () => {
-    const p = createOrbPlan(); pushOrbs(p, feed(9)); stepOrbPlan(p, 0.1); const [a, b] = p.orbs;
-    expect(tapOrb(p, a.orb.workId)).toBe("picked"); expect(p.playing).toBe(a); stepOrbPlan(p, 1.3); expect(a.state).toBe('playing');
-    expect(tapOrb(p, b.orb.workId)).toBe('picked'); expect(a.state).toBe('leaving'); expect(p.keptIds).toEqual([]);
-    expect(tapOrb(p, b.orb.workId)).toBe('kept'); expect(p.keptIds).toEqual([b.orb.workId]); expect(tapOrb(p, b.orb.workId)).toBe('none');
-    stepOrbPlan(p, 1.3); stepOrbPlan(p, b.orb.durationSec + 0.1); expect(b.state).toBe('ended'); stepOrbPlan(p, 5.1); expect(b.state).toBe('leaving'); stepOrbPlan(p, 2.3); expect(p.orbs.includes(b)).toBe(false);
-  });
-  it('stopping (standing up) is not a keep; screen picking takes the nearest within its radius', () => {
-    const p = createOrbPlan(); pushOrbs(p, feed(3)); stepOrbPlan(p, 0.1); tapOrb(p, p.orbs[0].orb.workId); stopPlaying(p); expect(p.playing).toBeNull(); expect(p.keptIds).toEqual([]);
-    const pts = [{ id: 'a', x: 100, y: 100, r: 30 }, { id: 'b', x: 160, y: 100, r: 30 }];
-    expect(pickScreen(pts, 110, 100)).toBe('a'); expect(pickScreen(pts, 300, 300)).toBeNull(); expect(pickScreen(pts, 150, 100)).toBe('b');
-  });
+  it('screen picking takes the nearest within its radius', () => { const pts = [{ id: 'a', x: 100, y: 100, r: 30 }, { id: 'b', x: 160, y: 100, r: 30 }]; expect(pickScreen(pts, 110, 100)).toBe('a'); expect(pickScreen(pts, 300, 300)).toBeNull(); expect(pickScreen(pts, 150, 100)).toBe('b'); });
 });
 describe('radio player rules', () => {
   it('resume: under 5 s or near the end starts from the top, else where you stopped', () => {
@@ -141,24 +123,10 @@ describe('fake feed and quality tier', () => {
   });
   it('the tier: ?tier forces, light mode is low, a small phone is mid, the rest high', () => {
     expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '?light=1' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(tierOf({ search: '?tier=high&light=1' })).toBe('high');
-    expect(venusSettings('high').orbs).toBe(ORBS.max); expect(venusSettings('low').groundStep).toBeGreaterThan(venusSettings('high').groundStep); expect(venusSettings('low').maxDpr).toBe(1);
+    expect(venusSettings('low').groundStep).toBeGreaterThan(venusSettings('high').groundStep); expect(venusSettings('low').maxDpr).toBe(1);
   });
 });
 
-describe('showtime (lying = hands-free)', () => {
-  const run = (p: ReturnType<typeof createOrbPlan>, st: ReturnType<typeof createShowtime>, sec: number) => { for (let i = 0; i < Math.round(sec * 20); i++) { stepOrbPlan(p, 0.05); stepShowtime(p, st, 0.05); } };
-  it('off = nothing happens; on = it picks the first orb after the gap, plays at most 15 s, then the next one; nothing is kept', () => {
-    const p = createOrbPlan(); pushOrbs(p, Array.from({ length: 5 }, (_, i) => ({ ...fakeOrb('chat', i), durationSec: 40 }))); stepOrbPlan(p, 0.1); const st = createShowtime();
-    run(p, st, 5); expect(p.playing).toBeNull();
-    st.on = true; run(p, st, SHOWTIME.gap + 0.3); expect(p.playing?.orb.workId).toBe('fake-chat-0');
-    run(p, st, 1.3 + SHOWTIME.cap + SHOWTIME.gap + 0.6); expect(p.playing?.orb.workId).not.toBe("fake-chat-0"); expect(st.played).toBeGreaterThanOrEqual(2);
-    expect(p.keptIds).toEqual([]);
-  });
-  it('a short programme is not cut at 15 s; turning it off lets the current one finish', () => {
-    const p = createOrbPlan(); pushOrbs(p, [{ ...fakeOrb('chat', 0), durationSec: 6 }, { ...fakeOrb('chat', 1), durationSec: 6 }]); stepOrbPlan(p, 0.1); const st = createShowtime(); st.on = true;
-    run(p, st, SHOWTIME.gap + 1.3 + 0.5); expect(p.playing?.orb.durationSec).toBe(6); st.on = false; const id = p.playing!.orb.workId; run(p, st, 1); expect(p.playing?.orb.workId).toBe(id);
-  });
-});
 describe('radio player helpers', () => {
   it('format, pointer angle (clamped to the sweep) and the fake engine', () => {
     expect(formatTime(0)).toBe('0:00'); expect(formatTime(75.9)).toBe('1:15'); expect(formatTime(3725)).toBe('1:02:05'); expect(formatTime(-3)).toBe('0:00');
@@ -166,8 +134,9 @@ describe('radio player helpers', () => {
     const e = createFakeEngine(120); e.play(); e.setRate(1.5); e.step!(10); expect(e.position()).toBeCloseTo(15, 9); e.seek(500); expect(e.position()).toBe(120); e.step!(5); expect(e.playing()).toBe(false);
   });
 });
-import { createCrowd, walkerPos } from './crowd';
+import { createCrowd, crowdTaken, walkerPos } from './crowd';
 describe('plaza crowd', () => {
+  it('every rider carries a programme of their own; once it is kept they carry their next one, or leave', () => { const os = Array.from({ length: 12 }, (_, i) => fakeOrb('chat', i)), c = createCrowd(os, 6); expect(c.every((w) => w.orb.author.userId === w.id)).toBe(true); const id = c[0].orb.workId, n = crowdTaken(c, id, os, (x) => x === id); expect(n).toHaveLength(c.length); expect(n[0].orb.workId).not.toBe(id); expect(n[0].orb.author.userId).toBe(c[0].id); expect(crowdTaken(c, id, [], () => false)).toHaveLength(c.length - 1); });
   const orbs = Array.from({ length: 40 }, (_, i) => fakeOrb(VENUS_GENRES[i % 8].id, i));
   it('one rider per author, capped by the tier, deterministic', () => {
     const c = createCrowd(orbs, 12); expect(c.length).toBeLessThanOrEqual(12); expect(new Set(c.map((w) => w.id)).size).toBe(c.length); expect(createCrowd(orbs, 12)).toEqual(c); expect(createCrowd(orbs, 4)).toHaveLength(4); expect(createCrowd([], 8)).toEqual([]);
@@ -178,7 +147,6 @@ describe('plaza crowd', () => {
 });
 import { HOUSE, HOUSE_AT, HOUSE_PIECES, houseHasDoor, ARCHIVE } from './config';
 import { HOUSE_PAD_Y } from './bowl';
-import { goDoor, standAtDoor } from './ride';
 import { clampFocus, createScroller, dateLabel, dragScroll, frontIndex, slotOfIndex, stepScroll, windowOf } from './archive';
 import { fakePast } from './fakeFeed';
 describe('house mushroom', () => {
@@ -192,15 +160,15 @@ describe('house mushroom', () => {
     expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(4.5);
     let worst = 0; for (let x = 2.5; x <= 7; x += 0.5) for (let z = -5; z <= 1.5; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.8); /* the corners of the region reach the rim of the top disc */
   });
-  it('riding to the door dismounts at the rim, walks to the door and enters; the door works from stage 0', () => {
-    const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 0)).toBe(true);
+  it('a tap on the door: to the steps, on foot to the door, in; the door works from stage 0', () => {
+    const a = createRide(START.x, START.z, START.heading); expect(goTo(a, { kind: 'door', hall: 'my' }, 0)).toBe(true);
     let sawWalk = false; for (let i = 0; i < 60 * 20 && !a.doorDone; i++) { stepRide(a, 1 / 60); sawWalk ||= a.mode === 'walk'; }
     expect(sawWalk && a.doorDone && a.mode === 'enter').toBe(true); expect(Math.hypot(a.x - HOUSE.doorStand.x, a.z - HOUSE.doorStand.z)).toBeLessThan(0.5);
   });
-  it('from lying: gets up first, then walks to the door; back from the house it stands at the door and can ride again', () => {
-    const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 4); run(r, 15); expect(r.mode).toBe('lie');
-    expect(goDoor(r, 8)).toBe(true); expect(r.mode).toBe('rise'); run(r, 16); expect(r.doorDone).toBe(true);
-    standAtDoor(r); expect(r.mode).toBe('stand'); expect(r.doorDone).toBe(false); expect(standUp(r)).toBe(true); run(r, 4); expect(r.mode).toBe('ride');
+  it('from the rug: gets up, then walks to the door; back outside it stands at the door and can ride again', () => {
+    const r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'seat', hall: 'my' }); run(r, 15); expect(r.mode).toBe('lie');
+    expect(goTo(r, { kind: 'door', hall: 'my' })).toBe(true); expect(r.mode).toBe('rise'); run(r, 16); expect(r.doorDone).toBe(true);
+    standAtDoor(r); expect(r.mode).toBe('stand'); expect(r.doorDone).toBe(false); expect(standUp(r)).toBe(true); run(r, 6); expect(r.mode).toBe('ride'); expect(Math.hypot(r.x, r.z)).toBeGreaterThan(MY_BOWL.R);
   });
 });
 describe('house stair lift', () => {
@@ -228,7 +196,7 @@ import { doorPath } from './ride';
 import { houseLift, lumpAt } from './bowl';
 describe('door path', () => {
   it('goes round the booth (radius >= 6 from the centre, never through it) and ends at the door stand', () => {
-    for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { const p = doorPath(x, z); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }
+    for (const [x, z] of [[0, 20], [8, 10], [-7, 4], [0, 6.5], [0, -3], [3, 5]] as readonly (readonly [number, number])[]) { void x; void z; const p = doorPath(); expect(p[p.length - 1]).toEqual({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); for (const q of p.slice(0, -1)) expect(Math.hypot(q.x, q.z)).toBeGreaterThanOrEqual(6.3); }
   });
 });
 
