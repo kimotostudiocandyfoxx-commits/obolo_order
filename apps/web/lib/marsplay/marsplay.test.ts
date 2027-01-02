@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_SITES, MARS_GENRES, MY_SITE, OSHI_SITES, START, THEATRE, WALL, NAMES, hasPiece, stageOfWorks } from './config';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
-import { aroundCapacity, placeAround, placeOver } from './around';
+import { aroundCapacity, meetSpot, placeAround, placeOver } from './around';
 import { fakePast, fakeSource, flying } from './fakeFeed';
 import { groundHeight, pathDist } from './ground';
 import { RAIL_LENGTH, pillars, railAt } from './rail';
@@ -24,6 +24,13 @@ describe('My Mars logic (independent of the look)', () => {
   });
   it('the cart keeps to the paths on its way to a theatre (never through the blossom)', () => {
     for (const s of ALL_SITES) { const r = createRide(START.x, START.z, START.heading); setTarget(r, s.cx, s.cz); let off = 0; for (let i = 0; i < 2400 && r.mode === 'ride'; i++) { stepRide(r, 1 / 60, { stage: 8 }); off = Math.max(off, pathDist(r.x, r.z)); } expect(r.mode).toBe('dismount'); expect(off).toBeLessThan(1.2); }
+  });
+  it('a finger, a film or home never leads through a door: only a tapped theatre does', () => {
+    for (const s of ALL_SITES) { const r = createRide(START.x, START.z, START.heading); setTarget(r, s.cx, s.cz, { free: true }); run(r, 20, (q) => q.target === null || q.mode !== 'ride'); expect(r.mode).toBe('ride'); }
+  });
+  it('the cart can stop under every floating film, outside the theatres, and comes home along the paths', async () => {
+    const f = await fakeSource().around(4); const spots = [...placeAround(f, 1, 9).map((p) => meetSpot(p, null)), ...OSHI_SITES.flatMap((s) => placeOver(f, s, 1).map((p) => meetSpot(p, s)))];
+    for (const m of spots) { for (const s of ALL_SITES) expect(Math.hypot(m.x - s.cx, m.z - s.cz)).toBeGreaterThan(s.solid + 0.5); const r = createRide(START.x, START.z, START.heading); setTarget(r, m.x, m.z, { free: true, path: true, dash: true }); run(r, 30, (q) => q.target === null); expect(Math.hypot(r.x - m.x, r.z - m.z)).toBeLessThan(1); setTarget(r, START.x, START.z, { free: true, path: true, dash: true }); run(r, 30, (q) => q.target === null); expect(Math.hypot(r.x - START.x, r.z - START.z)).toBeLessThan(1); }
   });
   it('passing a place does not stop the ride; My Theatre opens at every growth stage', () => {
     const far = OSHI_SITES[0]; const r = createRide(0, 13, Math.PI); setTarget(r, far.cx - 4, far.cz - 9); run(r, 40, (q) => q.target === null); expect(r.mode).toBe('ride');

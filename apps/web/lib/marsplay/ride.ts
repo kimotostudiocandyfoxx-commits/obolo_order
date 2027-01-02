@@ -6,9 +6,10 @@ import { ALL_SITES, MOVE, myStand, siteAt, siteById, type Site } from './config'
  * Unlike Pluto the walk starts only when the TARGET lies in a theatre's circle, so riding past a theatre never stops you (the ring is compact), and every theatre is solid: both the ride and the walk slide round it.
  */
 export type Mode = 'ride' | 'dismount' | 'walk' | 'watch' | 'door' | 'mount';
-export type Ride = { mode: Mode; x: number; z: number; heading: number; speed: number; yawRate: number; target: { x: number; z: number } | null; site: string | null; t: number; rideK: number; doorDone: boolean; /** the rest of the way along the paths to a theatre; null = not looked up yet */ route: { x: number; z: number }[] | null };
-export const createRide = (x: number, z: number, heading: number): Ride => ({ mode: 'ride', x, z, heading, speed: 0, yawRate: 0, target: null, site: null, t: 0, rideK: 1, doorDone: false, route: null });
-export const setTarget = (r: Ride, x: number, z: number): void => { if (r.mode === 'ride') { r.target = { x, z }; r.route = null; } };
+export type Ride = { mode: Mode; x: number; z: number; heading: number; speed: number; yawRate: number; target: { x: number; z: number } | null; site: string | null; t: number; rideK: number; doorDone: boolean; /** the rest of the way along the paths; null = not looked up yet */ route: { x: number; z: number }[] | null; /** how the target was given: `free` = a place, not a theatre's door (only a tapped door leads in), `path` = along the paths, `dash` = faster */ how: RideHow };
+export type RideHow = { free?: boolean; path?: boolean; dash?: boolean };
+export const createRide = (x: number, z: number, heading: number): Ride => ({ mode: 'ride', x, z, heading, speed: 0, yawRate: 0, target: null, site: null, t: 0, rideK: 1, doorDone: false, route: null, how: {} });
+export const setTarget = (r: Ride, x: number, z: number, how: RideHow = { dash: true }): void => { if (r.mode === 'ride') { r.target = { x, z }; r.route = null; r.how = how; } };
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 export const goalOf = (s: Site, stage: number): { x: number; z: number } => { const p = s.kind === 'my' ? myStand(stage) : s.stand; return { x: s.cx + p.x, z: s.cz + p.z }; };
 /** the heading toward (tx, tz) that goes round a theatre standing in the way (tangent on the shorter side; dead centre goes round clockwise) */
@@ -17,7 +18,7 @@ export function steer(x: number, z: number, tx: number, tz: number): number {
   for (const s of ALL_SITES) {
     const dx = s.cx - x, dz = s.cz - z, d = Math.hypot(dx, dz), R = s.solid + 0.9; if (d > dist + R || d < 1e-6) continue;
     const c = Math.atan2(dx, dz), off = wrap(a - c), half = d <= R ? Math.PI / 2 : Math.asin(R / d); if (Math.abs(off) >= half) continue;
-    if (dist < d && Math.hypot(tx - s.cx, tz - s.cz) >= s.solid && d > R + 1) continue; // the goal is in front of it
+    const k = dist > 1e-6 ? Math.max(0, Math.min(1, ((tx - x) * dx + (tz - z) * dz) / (dist * dist))) : 0; if (Math.hypot(x + (tx - x) * k - s.cx, z + (tz - z) * k - s.cz) >= s.solid) continue; // the straight way stays outside it
     a = wrap(c + (off < 0 ? -1 : 1) * half);
   }
   return a;
@@ -28,12 +29,12 @@ export function stepRide(r: Ride, dt: number, o: { stage: number; reduced?: bool
   if (r.mode === 'ride') {
     r.rideK = Math.min(1, r.rideK + dt / MOVE.standSec);
     if (r.target) {
-      const s = siteAt(r.target.x, r.target.z); const g = s ? goalOf(s, o.stage) : null;
+      const s = r.how.free ? null : siteAt(r.target.x, r.target.z); const g = s ? goalOf(s, o.stage) : null;
       if (s && g && (Math.hypot(r.x - s.cx, r.z - s.cz) < s.R || Math.hypot(g.x - r.x, g.z - r.z) < MOVE.arrive + 0.4)) { r.mode = 'dismount'; r.site = s.id; r.t = 0; r.target = null; return; }
-      if (!r.route) r.route = g ? routeOf(r.x, r.z, g.x, g.z) : []; while (r.route.length && (Math.hypot(r.route[0].x - r.x, r.route[0].z - r.z) < 2.4 || (r.route.length > 1 && Math.hypot(r.route[1].x - r.x, r.route[1].z - r.z) < Math.hypot(r.route[1].x - r.route[0].x, r.route[1].z - r.route[0].z)))) r.route.shift(); const via = r.route[0];
+      if (!r.route) r.route = g ? routeOf(r.x, r.z, g.x, g.z) : r.how.path ? routeOf(r.x, r.z, r.target.x, r.target.z) : []; while (r.route.length && (Math.hypot(r.route[0].x - r.x, r.route[0].z - r.z) < 2.4 || (r.route.length > 1 && Math.hypot(r.route[1].x - r.x, r.route[1].z - r.z) < Math.hypot(r.route[1].x - r.route[0].x, r.route[1].z - r.route[0].z)))) r.route.shift(); const via = r.route[0];
       const tx = via ? via.x : g ? g.x : r.target.x, tz = via ? via.z : g ? g.z : r.target.z, d = via ? 9 : Math.hypot(tx - r.x, tz - r.z);
       if (d < MOVE.arrive) r.target = null;
-      else { const diff = wrap(steer(r.x, r.z, tx, tz) - r.heading), m = MOVE.turnRate * dt, turn = Math.max(-m, Math.min(m, diff)); r.heading = wrap(r.heading + turn); r.yawRate = turn / Math.max(dt, 1e-6); const want = MOVE.cruise * Math.max(0.3, 1 - Math.abs(diff) / 1.5) * Math.min(1, 0.35 + d / 4); r.speed += Math.max(-MOVE.brake * dt, Math.min(MOVE.accel * dt, want - r.speed)); }
+      else { const diff = wrap(steer(r.x, r.z, tx, tz) - r.heading), fast = r.how.dash && d > 6 ? MOVE.dash : 1, m = MOVE.turnRate * (r.how.dash ? MOVE.dash : 1) * dt, turn = Math.max(-m, Math.min(m, diff)); r.heading = wrap(r.heading + turn); r.yawRate = turn / Math.max(dt, 1e-6); const want = Math.min(MOVE.cruise * fast * Math.max(0.3, 1 - Math.abs(diff) / 1.5) * Math.min(1, 0.35 + d / 4), Math.sqrt(8 * d)); /* it can still stop in time */ r.speed += Math.max(-MOVE.brake * dt, Math.min(MOVE.accel * dt, want - r.speed)); }
     }
     if (!r.target) { r.speed = Math.max(0, r.speed - MOVE.brake * dt); r.yawRate *= 0.8; }
     fwd(); return;

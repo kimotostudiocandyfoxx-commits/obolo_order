@@ -34,7 +34,7 @@ export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) =
 /** the site whose R contains the point (nearest centre wins) */
 export function siteAt(x: number, z: number): Site | null { let best: Site | null = null, bd = Infinity; for (const s of ALL_SITES) { const d = Math.hypot(x - s.cx, z - s.cz); if (d < s.R && d < bd) { best = s; bd = d; } } return best; }
 
-export const MOVE = { cruise: 7.5, turnRate: 1.7, accel: 7, brake: 10, walk: 3.2, dismountSec: 0.8, standSec: 0.8, arrive: 0.7 } as const;
+export const MOVE = { cruise: 7.5, /** going to a tapped theatre or film, or home */ dash: 1.35, turnRate: 1.7, accel: 7, brake: 10, walk: 3.2, dismountSec: 0.8, standSec: 0.8, arrive: 0.7 } as const;
 export const START = { x: 0, z: 30, heading: Math.PI } as const;
 export const RIDER_H = 2.55;
 
