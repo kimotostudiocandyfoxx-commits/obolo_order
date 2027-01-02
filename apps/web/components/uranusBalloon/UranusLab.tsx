@@ -8,6 +8,7 @@ import { fakeSource, type CraftWork } from '@/lib/uranusBalloon/works';
 import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
 import { usePlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
 import { PlazaVisitLayer } from '@/components/planet/plaza/PlazaHud';
+import { BrushArrival } from '@/components/moon3d/BrushArrival';
 import { avatarSpecOf } from '@/lib/avatar/spec';
 import { UranusPlay } from './UranusPlay';
 import { UranusInterior } from './UranusInterior';
@@ -24,5 +25,5 @@ export default function UranusLab({ followers }: { followers?: (anchor: Anchor) 
   const [inside, setInside] = useState<string | null>(() => { const v = q.get('inside'); return v === '1' ? 'my' : v; }); const [round, setRound] = useState(0), [from, setFrom] = useState<string | undefined>(q.get('at') ?? undefined); const s = q.get('start'); const start = round > 0 && from ? (from === 'my' ? 'door' : 'nook') : s === 'nook' || s === 'door' ? s : 'ride'; const calm = q.get('calm') === '1', manual = q.get('manual') === '1';
   useEffect(() => { setInside((i) => (v.flight ? null : i)); setFrom(undefined); drawn.current = false; }, [v.at]); // eslint-disable-line react-hooks/exhaustive-deps
   if (inside) return <UranusInterior site={inside} guest={v.guest} source={source} manual={manual} reducedMotion={calm} onExit={() => { setFrom(inside); setInside(null); setRound((r) => r + 1); }} />;
-  return <div style={{ position: 'fixed', inset: 0 }}><UranusPlay key={`${v.at ?? 'me'}-${round}`} visit={v} face={faceOf} onReady={() => { drawn.current = true; }} source={source} avatar={{ animal, colour, look }} manual={manual} stage={v.stage ?? (q.get('stage') === null ? 8 : Number(q.get('stage')))} start={start} reducedMotion={calm} noRider={q.get('norider') === '1'} at={from} onEnter={setInside} anchorRef={anchor} />{followers?.(anchor)}<PlazaVisitLayer planet="uranus" v={v} ready={() => drawn.current} paper="rgba(253,251,255,0.97)" ink="#67608f" /></div>;
+  return <div style={{ position: 'fixed', inset: 0 }}><UranusPlay key={`${v.at ?? 'me'}-${round}`} visit={v} face={faceOf} onReady={() => { drawn.current = true; }} source={source} avatar={{ animal, colour, look }} manual={manual} stage={v.stage ?? (q.get('stage') === null ? 8 : Number(q.get('stage')))} start={start} reducedMotion={calm} noRider={q.get('norider') === '1'} at={from} onEnter={setInside} anchorRef={anchor} />{followers?.(anchor)}<BrushArrival planet="uranus" /><PlazaVisitLayer planet="uranus" v={v} ready={() => drawn.current} paper="rgba(253,251,255,0.97)" ink="#67608f" /></div>;
 }
