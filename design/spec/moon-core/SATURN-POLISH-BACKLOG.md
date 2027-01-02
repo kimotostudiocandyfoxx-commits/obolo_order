@@ -86,3 +86,7 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 - Painted hill ring (saturnR9hills1 -> public/saturn/hill-ring.webp, alpha keyed): one cylinder strip following the camera, base follows camera height; hides the faceted 3D mesas when loaded. Sky strip lower 55% blended with saturnR9skyfix1 (no more curtain streaks).
 - Start framing dist 39 / pitch 18 / ahead 12; 44 stepping stones; small bushes flanking the path. Painted ground-patch decals tried and dropped (square edges).
 - Still open: oshi cottages are not in the start frame (plates occupy the sides); lower third of the start view is sand with stones only; a painted ground texture or near-field sprites would help.
+
+## Round r11-r12 (goal painting saturnG1)
+- Start view built toward saturnG1: camera fov 58 / dist 40 / pitch 19 / ahead 12 (portrait sees the sides), record-groove path (ribbon, cream verge, dashes, pastel discs) winding from the ramp foot, ground flattened along it, cut-out cards from saturnN1 (public/saturn/cards.webp: bushes, flowers, gumdrop trees, lanterns, pebbles) on one y-billboard instanced draw, two scenery cottages, hill ring with foot blended into the fog.
+- Open: path is flat purple (no groove texture, saturnN2 tile not used yet), ground is still plain sand (G1 has striped dunes and green verges), oshi cottages are only scenery.

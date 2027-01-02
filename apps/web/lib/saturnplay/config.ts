@@ -41,7 +41,7 @@ export const PLAY = {
 
 export const CAM = {
   /** owner 2026-12-29: the normal camera is Jupiter's (components/meadow/MeadowCanvas.tsx: FOV 38, pitch 33 deg, dist 30 for a ~1.2 u figure, focus 8.6 u ahead of the hero, bend 0.011) scaled to our 1.7 u rider: dist 42, ahead 12, bend 0.0056 (same curvature in figure heights) */
-  sky: { fov: 46, dist: 39, pitchDeg: 18, ahead: 12, lag: 0.25 },
+  sky: { fov: 58, dist: 40, pitchDeg: 19, ahead: 12, lag: 0.25 },
   /** the b8 starting offsets (2.2 / 5.5) were for a ~1 u trike: this trike is drawn 1.7 u long, so height 3.0 / behind 6.4 keeps the middle lane's orbs clear of the rider's head (tune on a real phone) */
   chase: { fov: 62, height: 3.0, behind: 6.4, ahead: 9.5, lookY: 1.4, laneFollow: 0.6 },
   /** critically damped omega for t: 4.6 / seconds (down 1.4 s, up 1.2 s) */ omegaDown: 4.6 / 1.4, omegaUp: 4.6 / 1.2,
