@@ -47,7 +47,7 @@
     "cloudR": 0.9,
     "cloudA": 0.42,
     "grow": 0.005,
-    "mottle": 0.1
+    "mottle": 0.16
   },
   "bridge": {
     "endDy": -0.012,
@@ -57,10 +57,10 @@
   },
   "temple": {
     "dy": -0.021,
-    "len": 0.036,
-    "thick": 0.0165,
+    "len": 0.044,
+    "thick": 0.022,
     "stepAt": 0.62,
-    "stepThick": 0.019,
+    "stepThick": 0.025,
     "cap": {
       "w": 0.0105,
       "extra": 0.0016,

@@ -77,7 +77,7 @@ export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = 
       group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * TP.armThick / 0.5 * 0.5 + 0.0002, 8), goldFlat)); void edgeMat;
     });
     // bridge: one painted plane, arch above the lens middle, flared ends that sit on the rims
-    const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (bp.h / 2 - yEndPlane) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
+    const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (yEndPlane - bp.h / 2) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
     info.glassesZ = zP;
   }
 
