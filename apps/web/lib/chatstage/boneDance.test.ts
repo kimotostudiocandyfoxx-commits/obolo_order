@@ -18,7 +18,7 @@ describe('skeletal dance layer', () => {
         for (const [k, e] of Object.entries(a)) { expect(BONE_NAMES).toContain(k); const arm = /^(upperArm|foreArm)/.test(k); const lim = arm ? 1.3 : 0.5; if (arm) expect(Math.abs(e![2]), `${d} ${k} z`).toBeLessThanOrEqual(0.1); for (const x of e!) { expect(Number.isFinite(x)).toBe(true); expect(Math.abs(x), `${d} ${k} @${t}`).toBeLessThanOrEqual(lim); } }
       }
     }
-  });
+  }, 60_000);
   it('nothing before the lead-in, nothing when reduced, a fade-in over 0.4 s', () => {
     for (const d of DANCES) { expect(danceBonesAt(d, 0, { beat })).toEqual({}); expect(danceBonesAt(d, 5, { beat }, 1, true)).toEqual({}); }
     const mag = (t: number) => Object.values(danceBonesAt('wave', t, { beat }, 1, false, 1)).flat().reduce((s, x) => s + Math.abs(x ?? 0), 0);

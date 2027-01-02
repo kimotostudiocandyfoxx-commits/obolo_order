@@ -1,9 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildMoonWorld, ME } from './moonMock';
 import { DEMO_FRIEND_IDS } from '@/lib/moon3d/demoFriends';
 import { layoutRing } from './ringLayout';
 
 describe('moon mock world', () => {
+  // the mock world seeds the chat past relative to `nowMs` but the ring bands (near / mid / far) read the live clock: pin it, or the test ages with the calendar (it failed 13 days after 2026-12-20)
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 20) }));
+  afterEach(() => void vi.useRealTimers());
   it('has a ring in pages of 12 with chatted friends first and never-chatted last', async () => {
     const w = buildMoonWorld(Date.UTC(2026, 11, 20));
     const p1 = await w.api.ring({ limit: 12 });

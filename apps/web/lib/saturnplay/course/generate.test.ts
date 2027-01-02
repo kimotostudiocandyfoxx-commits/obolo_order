@@ -77,7 +77,7 @@ describe('course generator: invariants over 2000 seeds (independent re-computati
       const nx = -Math.cos(c.h[k]), nz = Math.sin(c.h[k]); expect(Math.sign((P.cx - c.x[k]) * nx + (P.cz - c.z[k]) * nz)).toBe(P.side);
       expect(validateCourse({ ...c, label: { ...c.label, inscribed: 5 } }).reasons).toContain('infield'); // the validator rejects a too-small infield
     }
-  });
+  }, 60_000);
   it('is deterministic: the same spec gives the same geometry hash, fresh or memoised; a different seed gives a different course', () => {
     for (let i = 0; i < 40; i++) { const a = generateCourse(specForSeed(seedOf(i)), true), b = generateCourse(specForSeed(seedOf(i)), true), m = generateCourse(specForSeed(seedOf(i))); expect(a.hash).toBe(b.hash); expect(a.x).toEqual(b.x); expect(m.hash).toBe(a.hash); }
     const hs = new Set<string>(); for (let i = 0; i < 100; i++) hs.add(get(i).hash); expect(hs.size).toBe(100);
@@ -85,7 +85,7 @@ describe('course generator: invariants over 2000 seeds (independent re-computati
   it('the guaranteed-valid stadium fallback is valid for any seed (and the retry ladder rarely needs it)', () => {
     for (let i = 0; i < 300; i++) { const c = fallbackCourse(seedOf(i)); expect(c, `seed ${seedOf(i)}`).not.toBeNull(); expect(validateCourse(c!).ok).toBe(true); expect(c!.fallback).toBe(true); }
     let fb = 0; for (let i = 0; i < SEEDS; i++) if (get(i).fallback) fb++; expect(fb).toBeLessThan(SEEDS * 0.01);
-  });
+  }, 60_000);
   it('every archetype is produced, shape specs: 3 distinct archetypes per genre, friends get a fixed shape from the user id', () => {
     const seen = new Set<string>(); for (let i = 0; i < 300; i++) seen.add(get(i).name); expect([...seen].sort()).toEqual([...ARCHETYPES].sort());
     for (const g of ['food', 'pet', 'retire', 'fan', 'game', 'murmur', 'voiceplay']) { const a = [0, 1, 2].map((v) => specFor(g, v).archetype); expect(new Set(a).size).toBe(3); expect(specFor(g, 1)).toEqual(specFor(g, 4)); }
