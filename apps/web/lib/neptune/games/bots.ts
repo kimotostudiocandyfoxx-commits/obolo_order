@@ -1,7 +1,11 @@
 import { BubbleJump } from './action';
 import { PearlMatch, findMatches, count, type Grid } from './puzzle';
 import { COURSE, TurtleRace } from './race';
+import { CosyTank } from './cosy';
+import { SeaQuiz } from './quiz';
 import { ShellBeat } from './rhythm';
+import { BubbleShoot } from './shooting';
+import { SeaStory, nodeOf } from './story';
 import { emptyCtl, type Ctl, type MiniGame } from './types';
 
 /**
@@ -26,6 +30,15 @@ export function botCtl(game: MiniGame): Ctl {
     if (!safe(game.lane)) { const order = [game.lane - 1, game.lane + 1].filter((l) => l >= 0 && l < COURSE.lanes && safe(l)); if (order.length) { if (order[0] < game.lane) c.hit.up = true; else c.hit.down = true; } }
     else { const want = game.gems.filter((k) => !k.got && k.x > game.x && k.x < game.x + 45).sort((a, b) => a.x - b.x)[0]; if (want && want.lane !== game.lane && safe(want.lane) && Math.abs(want.lane - game.lane) === 1) { if (want.lane < game.lane) c.hit.up = true; else c.hit.down = true; } }
     if (game.energy > 0 && game.dashT <= 0 && game.x > 200 && game.rocks.every((k) => k.got || k.lane !== game.lane || k.x - game.x > 70 || k.x < game.x)) c.hit.a = true;
+  } else if (game instanceof BubbleShoot) {
+    // line up with the nearest jelly that is still ahead, then blow a bubble when close to level
+    const t = game.jellies.filter((j) => j.x > 40).sort((a, b) => a.x - b.x)[0]; if (t) { if (t.y - game.y > 4) c.down = true; else if (t.y - game.y < -4) c.up = true; if (Math.abs(t.y - game.y) < 7 && !game.fish.some((f) => Math.abs(f.y - game.y) < 9 && f.x < t.x)) c.hit.a = true; }
+  } else if (game instanceof SeaQuiz) {
+    if (game.picked === null && game.left < 8 - 2.5 - (game.n % 3) * 0.4) game.answer(game.n % 4 === 3 ? (game.cur.right + 1) % game.cur.a.length : game.cur.right);
+  } else if (game instanceof SeaStory) {
+    if (!game.finished && game.t - game.page > 1.2) game.choose(game.path.length % 2 && nodeOf(game.node).choices!.length > 1 ? 1 : 0);
+  } else if (game instanceof CosyTank) {
+    const k = Math.floor(game.time / 2.5) % 7; if (k === 0 && game.supply > 0) { game.tool = 0; c.hit.a = true; game.hand = game.fish[0].x; } else if (k === 3 && Math.floor(game.time * 10) % 25 === 0) { game.tool = 1 + (game.deco.length % 4); game.hand = 30 + (game.deco.length * 37) % 180; c.hit.a = true; }
   } else if (game instanceof ShellBeat) {
     const n = game.notes.find((q) => q.state === 0 && q.t - game.song < 0.01 + (game.song * 7 % 1) * 0.02 && q.t - game.song > -0.05); if (n) game.hitLane(n.lane);
   }
