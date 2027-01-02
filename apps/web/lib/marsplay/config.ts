@@ -8,31 +8,31 @@ import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
 export type MarsGenreId = 'anime' | 'film' | 'travel' | 'dance' | 'mv' | 'daily' | 'food' | 'comedy';
 /** the 4 painted theatre models (marsZ2-Z5), each used twice with its own cloth colour */
 export type OshiBase = 'pavilion' | 'wagon' | 'awning' | 'tipi';
-/** the 8 working words (placeholders until the owner names them): cloth colour and theatre type after marsR4, and the place on the small planet (x east, z south). The ring is an oval, long from north to south, so that a narrow phone picture shows theatres on both sides of My Theatre (marsR1-R4); the south one stands right of the start lane */
-export const MARS_GENRES: readonly { id: MarsGenreId; word: string; hex: string; base: OshiBase; x: number; z: number }[] = [
-  { id: 'anime', word: 'アニメ', hex: '#c3aee0', base: 'pavilion', x: 0, z: -29 },
-  { id: 'film', word: '短編', hex: '#d9a3c2', base: 'awning', x: 7.6, z: -20 },
-  { id: 'travel', word: '旅', hex: '#f0d6b2', base: 'tipi', x: 9.3, z: -7 },
-  { id: 'dance', word: 'ダンス', hex: '#a3d6d0', base: 'pavilion', x: 11.6, z: 5.5 },
-  { id: 'mv', word: 'MV', hex: '#cf8fb0', base: 'wagon', x: 10.4, z: 19 },
-  { id: 'daily', word: '日常', hex: '#a9bfe6', base: 'awning', x: -11.6, z: 5.5 },
-  { id: 'food', word: 'ごはん', hex: '#f4b8a8', base: 'tipi', x: -9.3, z: -7 },
-  { id: 'comedy', word: 'お笑い', hex: '#b2d4b8', base: 'wagon', x: -7.6, z: -20 },
+/** the 8 working words (placeholders until the owner names them): cloth colour and theatre type after marsR4, and the place on the small planet (x east, z south). The ring is an oval, long from north to south, so that a narrow phone picture shows theatres on both sides of My Theatre (marsR1-R4): a smaller pair left and right of the lane in the middle distance and the two tipis beside My Theatre are seen whole from the start */
+export const MARS_GENRES: readonly { id: MarsGenreId; word: string; hex: string; base: OshiBase; x: number; z: number; /** size (1 = the full 7 units) */ k?: number }[] = [
+  { id: 'anime', word: 'アニメ', hex: '#c3aee0', base: 'pavilion', x: 0, z: -21.6 },
+  { id: 'film', word: '短編', hex: '#d9a3c2', base: 'awning', x: 8.4, z: -18.4 },
+  { id: 'travel', word: '旅', hex: '#f0d6b2', base: 'tipi', x: 10, z: -5.9 },
+  { id: 'dance', word: 'ダンス', hex: '#a3d6d0', base: 'pavilion', x: 12.6, z: 7 },
+  { id: 'mv', word: 'MV', hex: '#cf8fb0', base: 'awning', x: 4.95, z: 16.4, k: 0.7 },
+  { id: 'daily', word: '日常', hex: '#a9bfe6', base: 'wagon', x: -4.95, z: 16.4, k: 0.7 },
+  { id: 'food', word: 'ごはん', hex: '#f4b8a8', base: 'tipi', x: -10, z: -5.9 },
+  { id: 'comedy', word: 'お笑い', hex: '#b2d4b8', base: 'wagon', x: -8.4, z: -18.4 },
 ];
 export const genreOf = (id: string) => MARS_GENRES.find((g) => g.id === id) ?? null;
 
-export type Site = { id: string; kind: 'my' | 'oshi'; genre: MarsGenreId | null; base: OshiBase | null; cx: number; cz: number; /** crossing this radius (with a target inside) starts the walk */ R: number; /** nobody walks or rides inside this radius */ solid: number; /** where the visitor stands, relative to the centre */ stand: { x: number; z: number } };
+export type Site = { id: string; kind: 'my' | 'oshi'; genre: MarsGenreId | null; base: OshiBase | null; /** size */ k: number; cx: number; cz: number; /** crossing this radius (with a target inside) starts the walk */ R: number; /** nobody walks or rides inside this radius */ solid: number; /** where the visitor stands, relative to the centre */ stand: { x: number; z: number } };
 /** My Theatre: 12.8 wide, 9.1 tall with the pole; the arched door is at the right front (as painted) */
 export const THEATRE = { width: 12.8, door: { x: 4.3, z: 5.6 }, top: 9.1 } as const;
-export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, base: null, cx: 0, cz: 0, R: 8.2, solid: 6.5, stand: { x: 4.3, z: 7.5 } };
-export const OSHI_SITES: readonly Site[] = MARS_GENRES.map((g) => ({ id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, base: g.base, cx: g.x, cz: g.z, R: 4.7, solid: 3.1, stand: { x: 0, z: 4.3 } }));
+export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, base: null, k: 1, cx: 0, cz: 0, R: 8.2, solid: 6.5, stand: { x: 4.3, z: 7.5 } };
+export const OSHI_SITES: readonly Site[] = MARS_GENRES.map((g) => ({ id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, base: g.base, k: g.k ?? 1, cx: g.x, cz: g.z, R: 4.7 * (g.k ?? 1), solid: 3.1 * (g.k ?? 1), stand: { x: 0, z: 4.3 * (g.k ?? 1) } }));
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 /** the site whose R contains the point (nearest centre wins) */
 export function siteAt(x: number, z: number): Site | null { let best: Site | null = null, bd = Infinity; for (const s of ALL_SITES) { const d = Math.hypot(x - s.cx, z - s.cz); if (d < s.R && d < bd) { best = s; bd = d; } } return best; }
 
 export const MOVE = { cruise: 6, turnRate: 1.7, accel: 7, brake: 10, walk: 3.2, dismountSec: 0.8, standSec: 0.8, arrive: 0.7 } as const;
-export const START = { x: 0, z: 22.5, heading: Math.PI } as const;
+export const START = { x: 0, z: 25.5, heading: Math.PI } as const;
 export const RIDER_H = 2.55;
 
 /**

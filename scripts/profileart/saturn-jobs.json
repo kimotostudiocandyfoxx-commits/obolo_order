@@ -2181,8 +2181,8 @@
       "kind": "image",
       "model": "openai:gpt-image@2.5-sunburst",
       "refs": [
-        "apps/web/public/neptune/inside.webp",
-        "apps/web/public/venus/inside.webp",
+        "scripts/profileart/saturn-refs/room-neptune.jpg",
+        "scripts/profileart/saturn-refs/room-venus.jpg",
         "design/concepts/moon/profile-art/saturn-saturnG1.webp"
       ],
       "size": [
