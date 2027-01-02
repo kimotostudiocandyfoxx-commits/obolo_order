@@ -3,13 +3,14 @@
 import * as THREE from 'three';
 import { BRIDGES, OSHI_PLATES, type GenreId, type Plate } from '@/lib/saturnplay/config';
 import { FAKE_NOW } from '@/lib/saturnplay/fakeFeed';
+import { MEMBER_COLORS } from '@/lib/planet/memberColor';
 import { isFresh } from '@/lib/planet/plaza/rules';
 import type { Orb, OrbRow, SaturnSource } from '@/lib/saturnplay/types';
 import { createOrbField, type OrbItem } from './orbField';
 
 export const DRIFT_N = 3;
 /** where voice k hovers: angle from the door (rad, 0 = the door side), distance from the cottage's axis, height above the plinth; none stands within ~55 degrees of the door */
-export const DRIFT_SPOTS = [{ a: -1.55, d: 3.9, y: 1.9 }, { a: 1.5, d: 3.7, y: 3.0 }, { a: -2.5, d: 2.9, y: 4.5 }] as const;
+export const DRIFT_SPOTS = [{ a: -1.55, d: 3.9, y: 1.9 }, { a: 1.6, d: 3.0, y: 3.7 }, { a: -2.3, d: 2.7, y: 4.6 }] as const;
 export const driftAt = (p: Plate, k: number, t: number) => { const s = DRIFT_SPOTS[k % DRIFT_SPOTS.length], a = s.a + Math.sin(t * 0.22 + k * 2.1 + p.cx) * 0.22; return { x: p.cx + Math.sin(a) * s.d, y: BRIDGES[p.id].plinthTop + s.y + Math.sin(t * 0.9 + k * 1.9) * 0.16, z: p.cz + Math.cos(a) * s.d }; };
 
 type Feed = { cursor: string | null; done: boolean; busy: boolean; asked: boolean };
@@ -20,7 +21,7 @@ export type DriftVoices = {
   pick(cam: THREE.Camera, sx: number, sy: number, w: number, h: number): { orb: Orb; plate: Plate } | null;
   /** it was opened (kept or thrown away afterwards): it no longer drifts */ take(id: string): void;
   /** the next rows of a genre for the race; [] = nothing more */ nextRows(g: GenreId, rows: number): Promise<OrbRow[]>;
-  done(g: GenreId): boolean; iconOf(o: Orb): HTMLCanvasElement; count(): number; first(g: GenreId): Orb | null; dispose(): void;
+  done(g: GenreId): boolean; /** the drifting voices as dots for the map */ places(): { x: number; z: number; colour: string }[]; iconOf(o: Orb): HTMLCanvasElement; count(): number; first(g: GenreId): Orb | null; dispose(): void;
 };
 export function createDriftVoices(source: SaturnSource): DriftVoices {
   const field = createOrbField({ stands: false }); field.group.name = 'drift-voices'; const feeds = new Map<GenreId, Feed>(), here = new Map<GenreId, Orb[]>(); let shown: { orb: Orb; plate: Plate }[] = [];
@@ -37,6 +38,6 @@ export function createDriftVoices(source: SaturnSource): DriftVoices {
     },
     pick(cam, sx, sy, w, h) { const hit = field.pick(cam, sx, sy, w, h, 34); return hit ? shown.find((s) => s.orb.workId === hit.workId) ?? null : null; },
     take(id) { for (const [g, l] of here) here.set(g, l.filter((o) => o.workId !== id)); },
-    nextRows: ask, done: (g) => feed(g).done, iconOf: (o) => field.iconOf(o), count: () => shown.length, first: (g) => here.get(g)?.[0] ?? null, dispose: () => field.dispose(),
+    places: () => shown.map(({ orb, plate }, k) => ({ x: plate.cx + [3, -3, 0][k % 3] * 1.6, z: plate.cz - 4, colour: orb.author.avatarSpec ? MEMBER_COLORS[orb.author.avatarSpec.colour].hex : '#d7c8ee' })), nextRows: ask, done: (g) => feed(g).done, iconOf: (o) => field.iconOf(o), count: () => shown.length, first: (g) => here.get(g)?.[0] ?? null, dispose: () => field.dispose(),
   };
 }

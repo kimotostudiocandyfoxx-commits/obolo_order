@@ -54,7 +54,7 @@ export const CAM = {
   /** the race on a favourite record: the circle is small, so the camera looks along the chord to the lane ahead (turned `inward` rad from the heading) from behind and above the rider: the row of 3 stands right above the rider's head, the cottage at the inner side */
   oshiChase: { behind: 6.4, height: 4.1, inward: 0.6, ahead: 6.5, lookY: 0.9 },
   /** arriving at a favourite record's door: the cottage whole, its door to the camera, the rider on the bridge in front of it; seen a little from the right so the rider never covers the door */
-  door: { x: 6.4, y: 7.4, z: 16.5, lookY: 4.1, lookZ: 1.2, fov: 50, secs: 0.55 },
+  door: { x: 7.6, y: 7.4, z: 16, lookY: 4.1, lookZ: 1.2, fov: 50, secs: 0.55 },
   /** behind My Record the follow camera would stand inside the gramophone: it rises over the house */
   over: { near: 12, far: 25, lift: 21 },
 } as const;
@@ -85,6 +85,8 @@ export const SEAT = { x: 12.1, z: 15.3, yaw: Math.atan2(-(NEEDLE.x - 12.1), -(NE
 const sd = Math.hypot(NEEDLE.x - SEAT.x, NEEDLE.z - SEAT.z);
 export const SEAT_PARK = { x: SEAT.x + ((NEEDLE.x - SEAT.x) / sd) * 2.2, z: SEAT.z + ((NEEDLE.z - SEAT.z) / sd) * 2.2, heading: Math.atan2(NEEDLE.x - SEAT.x, NEEDLE.z - SEAT.z) };
 
+/** where the door view stands for a record: a little to the right; at the record in front of My Record on the right, a little to the left, so My Record's gramophone is never behind its cottage */
+export const doorCam = (p: Plate) => ({ x: p.cx + CAM.door.x * (p.cx > 0 && p.cz > 20 ? -1 : 1), z: p.cz + CAM.door.z });
 /** top surface of every record plate above the sand */
 export const PLATE_TOP = 0.3;
 /**

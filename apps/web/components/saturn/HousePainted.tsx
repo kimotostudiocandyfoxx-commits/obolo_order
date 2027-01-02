@@ -31,7 +31,7 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 /** the place's colour for the cloth: the genre's pastel, a little richer so eight rooms are eight colours (never dark) */
 export function clothColour(hex: string): string { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return `rgb(${c.map((x) => Math.round(Math.max(120, Math.min(255, g + (x - g) * 1.55 + 2)))).join(',')})`; }
 const PAPER: React.CSSProperties = { background: 'rgba(255,250,236,0.95)', color: '#6a5384', border: '2px solid #e8d3a0' };
-const VINYL = 'repeating-radial-gradient(circle at 50% 50%, #43385a 0 2.2%, #54486c 2.6% 4.4%)';
+const VINYL = 'repeating-radial-gradient(circle at 50% 50%, #453b52 0 2.2%, #574c63 2.6% 4.4%)';
 const labelOf = (g: GenreId) => genreOf(g)?.hex ?? '#f4b3c8';
 
 export function HousePainted(p: { source: SaturnSource; manual?: boolean; onExit: () => void; /** a favourite record's room (its genre) */ oshi?: GenreId }) {
@@ -88,7 +88,7 @@ export function HousePainted(p: { source: SaturnSource; manual?: boolean; onExit
           {/* the shelf: one strip over its boards; move along it for all the works */}
           <div ref={shelf} data-room-scroll data-scroll data-testid="room-shelf" style={{ position: 'absolute', left: `${R.shelf.x}%`, width: `${R.shelf.w}%`, top: `${stripTop}%`, height: `${stripH}%`, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none', overscrollBehaviorX: 'contain' }}>
             <div style={{ position: 'relative', height: '100%', width: `${(wide / R.shelf.w) * 100}%` }}>
-              {(works ?? []).map((v, i) => { const { row, col } = shelfCell(i, rows), h = hash(v.id), cell = (h + i * 5) % 16, mine2 = open?.i === i;
+              {(works ?? []).map((v, i) => { const { row, col } = shelfCell(i, rows), h = hash(v.id), cell = (i * 7 + (i >> 4) * 3) % 16, /* neighbours never share a cover */ mine2 = open?.i === i;
                 return <button key={v.id} data-ui data-sleeve={i} data-testid={`room-sleeve-${i}`} aria-label={`${dateLabel(v.postedAt)} ${v.text}`} onClick={(e) => { e.stopPropagation(); choose(i); }} style={{ position: 'absolute', left: `${((col * R.shelf.step + 0.5) / wide) * 100}%`, bottom: `${((stripTop + stripH - R.shelf.rows[row]) / stripH) * 100}%`, width: `${(R.shelf.size / wide) * 100}%`, aspectRatio: '1', padding: 0, border: 'none', background: 'transparent', transform: `rotate(${((h >> 5) % 5 - 2) * 0.7}deg) translateY(${mine2 && open?.phase !== 'back' ? -9 : 0}%)`, transformOrigin: '50% 100%', transition: 'transform .25s ease-out' }}>
                   {!mine2 && <span style={{ position: 'absolute', left: '22%', top: '7%', width: '88%', height: '88%', borderRadius: '50%', background: `radial-gradient(circle, ${labelOf(v.genre)} 0 17%, transparent 17.6%), ${VINYL}` }} />}
                   <span style={{ position: 'absolute', left: 0, top: 0, width: '94%', height: '100%', borderRadius: 3, backgroundImage: 'url(/saturn/sleeves.webp)', backgroundSize: '400% 400%', backgroundPosition: `${((cell % 4) / 3) * 100}% ${(Math.floor(cell / 4) / 3) * 100}%`, boxShadow: 'inset 0 0 0 1px rgba(255,248,235,0.55), 1px 1px 2px rgba(110,70,50,0.35)' }} />

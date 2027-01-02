@@ -44,7 +44,7 @@ def flat(quad):
 def hue(i, deg, sat=1.0):
     h = np.asarray(i.convert('HSV')).astype(int); h[..., 0] = (h[..., 0] + int(deg * 255 / 360)) % 256; h[..., 1] = np.clip(h[..., 1] * sat, 0, 255); return Image.fromarray(h.astype('uint8'), 'HSV').convert('RGB')
 base = [flat(x) for x in quads]; plan = [(0, 0), (1, 0), (3, 0), (6, 0), (5, 0), (2, 0), (4, 0), (0, 45), (3, 120), (6, -45), (1, 50), (5, 60), (4, -50), (0, -75), (3, -60), (6, 75)]
-sh = Image.new('RGB', (S * 4, S * 4)); [sh.paste(hue(base[i], g, 1.1 if g == 0 else 0.72), ((n % 4) * S, (n // 4) * S)) for n, (i, g) in enumerate(plan)]; sh.save(f'{out}/sleeves.webp', quality=84, method=6)
+sh = Image.new('RGB', (S * 4, S * 4)); [sh.paste(hue(base[i], g, 1.1 if g == 0 else 0.45 if g > 0 else 0.72), ((n % 4) * S, (n // 4) * S)) for n, (i, g) in enumerate(plan)]; sh.save(f'{out}/sleeves.webp', quality=84, method=6)
 # --- the small arm of each gramophone
 for name, pic, box in (('oshi', im, (1450, 551, 1496, 580)), ('room', rm, (1417, 554, 1462, 582))):
     c = pic.crop(box).resize(((box[2] - box[0]) * 4, (box[3] - box[1]) * 4), 3); k = Image.new('L', c.size, 0); d = ImageDraw.Draw(k); f = lambda *v: [x * 4 for x in v]

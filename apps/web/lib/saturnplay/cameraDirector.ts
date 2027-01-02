@@ -2,7 +2,7 @@
 // interruptible: reversing mid-way keeps the velocity, ~1.4 s down / ~1.2 s up). The pose is interpolated in SPHERICAL form round a look-at target (target, distance, pitch, yaw) so the camera travels on an
 // arc, never a straight dive. FOV eases with t. Bank is a low-passed yaw rate, <= 3 deg, race mode only. No shake, no bob, no speed FOV push. Reduced motion: a 0.6 s veil + straight cut to a fixed chase pose,
 // no bank, no FOV change. Pure maths: the three.js camera just copies `pos / look / fov / roll`.
-import { CAM, type Plate } from './config';
+import { CAM, doorCam, type Plate } from './config';
 import { wrapPi } from './lanes';
 
 export type V3 = { x: number; y: number; z: number };
@@ -66,7 +66,7 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   { const d0 = Math.hypot(pos.x, pos.z), ov = CAM.over; pos.y += ov.lift * (1 - sm((d0 - ov.near) / (ov.far - ov.near))) * (1 - sm(t * 1.6)) * sm((-k.z - 4) / 10); }
   // the DOOR view: the cottage whole, its door to the camera, the rider coming up the bridge in front of it
   if (i.door) c.door = i.door; const pwT = i.door ? 1 : 0; c.pw = i.reduced ? pwT : c.pw + (pwT - c.pw) * (1 - Math.exp(-dt / CAM.door.secs));
-  if (c.door && c.pw > 0.001) { const q = c.door, D = CAM.door, e = sm(c.pw); pos = { x: lerp(pos.x, q.cx + D.x, e), y: lerp(pos.y, D.y, e), z: lerp(pos.z, q.cz + D.z, e) }; look = { x: lerp(look.x, q.cx, e), y: lerp(look.y, D.lookY, e), z: lerp(look.z, q.cz + D.lookZ, e) }; fov = lerp(fov, D.fov, e); }
+  if (c.door && c.pw > 0.001) { const q = c.door, D = CAM.door, e = sm(c.pw); pos = { x: lerp(pos.x, doorCam(q).x, e), y: lerp(pos.y, D.y, e), z: lerp(pos.z, doorCam(q).z, e) }; look = { x: lerp(look.x, q.cx, e), y: lerp(look.y, D.lookY, e), z: lerp(look.z, q.cz + D.lookZ, e) }; fov = lerp(fov, D.fov, e); }
   const fe = t;
   return { pos, look, fov, roll: c.bank, t, veil, fogNear: lerp(CAM.fog.skyNear, CAM.fog.chaseNear, fe), fogFar: lerp(CAM.fog.skyFar, CAM.fog.chaseFar, fe), bend: lerp(CAM.bend.sky, CAM.bend.chase, fe) };
 }

@@ -1,6 +1,6 @@
 // The Bati-trike's rails controller (SATURN-DESIGN b1/b2/b8, Drive.ts): parked on the sand -> drive onto a record (radius test with 0.5 u hysteresis) -> auto-run round its groove lanes (3 lanes, eased lane change) -> leave over the rim.
 // Pure and deterministic: update(dt) only. Position is world x/z, heading is a yaw with forward = (sin h, cos h). No three.js.
-import { ALL_PLATES, MY_PLATE, PLAY, SEAT_ROUTE, bridgeAt, bridgeZoneOf, doorRoute, halfWAt, BRIDGES, inZoneOf, type Plate } from './config';
+import { ALL_PLATES, MY_PLATE, PLAY, SEAT_ROUTE, START_POS, bridgeAt, bridgeZoneOf, doorRoute, halfWAt, BRIDGES, inZoneOf, type Plate } from './config';
 import { RING_R } from './paths';
 import { clampLane, headingOf, laneRadius, polar, wrap2Pi, wrapPi, type Lane } from './lanes';
 
@@ -55,9 +55,11 @@ export function driveToDoor(s: DriveState, p: Plate = MY_PLATE) {
 export const driveToHouse = (s: DriveState) => driveToDoor(s, MY_PLATE);
 /** dash to a voice that drifts round a favourite record: to the sand beside its bridge (at = 'orb' on arrival) */
 export function driveBeside(s: DriveState, p: Plate) {
-  if (s.mode === 'plate') return; const sd = s.x >= p.cx ? 1 : -1, to = { x: p.cx + sd * 5.4, z: p.cz + p.R + 4.6 }; const on = bridgeAt(s.x, s.z, 0.3);
+  if (s.mode === 'plate') return; const sd = s.x >= p.cx ? 1 : -1, to = { x: p.cx + sd * 3.8, z: p.cz + p.R + 6 }; const on = bridgeAt(s.x, s.z, 0.3);
   s.at = null; s.goalPlate = null; s.goal = null; s.leaveReq = false; s.routeTag = 'orb'; s.mode = 'roam'; const pre = on ? [{ x: on.b.plate.cx, z: on.b.plate.cz + on.b.zFoot + 2.2 }] : []; s.route = [...pre, ...routeAround(pre[0] ?? { x: s.x, z: s.z }, to)];
 }
+/** おうち: back to the start of the road, facing My Record */
+export function driveHome(s: DriveState) { const on = bridgeAt(s.x, s.z, 0.3); s.at = null; s.goalPlate = null; s.goal = null; s.leaveReq = false; s.routeTag = 'home'; s.mode = 'roam'; const pre = on ? [{ x: on.b.plate.cx, z: on.b.plate.cz + on.b.zFoot + 2.2 }] : []; s.route = [...pre, ...routeAround(pre[0] ?? { x: s.x, z: s.z }, { x: START_POS.x, z: START_POS.z + 3 }), { ...START_POS }]; }
 /** ride to the listening seat on the sand at the right of the bridge foot and park there (at = 'seat') */
 export function driveToSeat(s: DriveState) {
   s.at = null; s.goalPlate = null; s.goal = null; s.routeTag = 'seat'; s.leaveReq = false;
