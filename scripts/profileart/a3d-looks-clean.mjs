@@ -1,0 +1,13 @@
+// Look overlay clean-up (A layers, 1024 x 2048: colour top / alpha (R) bottom): the old looks carry skin-toned cover patches around the cheek swirls / marks; after the planar transfer onto the new head they do not match the new albedo and read as muddy "erased" patches with crack edges. Keep only the INK (saturated pink / violet swirl, brow, mark): texels whose OKLab chroma < CMIN or whose hue is in the beige/orange range get alpha 0; alpha is then lightly eroded.
+//   node a3d-looks-clean.mjs <dir> <name e.g. dogA>   (rewrites <dir>/<name>.look-*.A.png in place; keeps <name>.look-*.A.orig.png)     env CMIN (0.045) HMAX (0.7 rad)
+import { createRequire } from 'node:module'; import { join } from 'node:path'; import { readdirSync, copyFileSync, existsSync } from 'node:fs';
+const sharp = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'))('sharp'); const [dir, nm] = process.argv.slice(2); const CMIN = +(process.env.CMIN ?? 0.045), HMAX = +(process.env.HMAX ?? 0.7);
+const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const lab = (r, g, b) => { const R = lin(r), G = lin(g), B = lin(b); const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B), m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B), s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B); return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+for (const f of readdirSync(dir).filter((x) => x.startsWith(`${nm}.look-`) && x.endsWith('.A.png'))) {
+  const p = join(dir, f); const orig = p.replace('.A.png', '.A.orig.png'); if (!existsSync(orig)) copyFileSync(p, orig);
+  const { data, info } = await sharp(orig).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const W = info.width, H = info.height, h = H / 2; let kept = 0, drop = 0; const al = new Uint8Array(W * h);
+  for (let o = 0; o < W * h; o++) { const a = data[(o + W * h) * 3]; if (a < 8) continue; const [LL, A, B] = lab(data[o * 3], data[o * 3 + 1], data[o * 3 + 2]); const c = Math.hypot(A, B), ang = Math.atan2(B, A); const ink = c >= CMIN && Math.abs(ang) < HMAX || c >= 0.09 || LL < +(process.env.LDARK ?? 0.5); if (ink) { al[o] = a; kept++; } else drop++; }
+  for (let o = 0; o < W * h; o++) { data[(o + W * h) * 3] = data[(o + W * h) * 3 + 1] = data[(o + W * h) * 3 + 2] = al[o]; }
+  await sharp(data, { raw: { width: W, height: H, channels: 3 } }).png().toFile(p); console.log(f, 'kept', kept, 'dropped', drop);
+}
