@@ -1,0 +1,3 @@
+- 2027-01-02T10:35 saturn: 1 job(s) to make: saturnR9hills1; estimate ¥14.0; run cap ¥32; ledger ¥2135.87 (incl. in-flight); total cap ¥2250
+- 2027-01-02T10:35 saturn: saturnR9hills1: image ok ¥4.39 (cost field 0.028294) 1536x512, 121496 bytes (ledger ¥4.39)
+- 2027-01-02T10:35 saturn: run done: ¥4.4; ledger ¥4.39 of ¥2250
