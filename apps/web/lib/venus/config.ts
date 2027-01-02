@@ -80,7 +80,7 @@ export const HOUSE_PIECES = ['bud', 'cap', 'door', 'windows', 'wideCap', 'annexL
 export type HousePiece = (typeof HOUSE_PIECES)[number];
 export const HOUSE_AT: readonly (readonly HousePiece[])[] = HOUSE_PIECES.map((_, i) => HOUSE_PIECES.slice(0, i + 1));
 /** the door is usable from stage 2 on (a bud and a small cap have no door yet) */
-export const houseHasDoor = (stage: number): boolean => stage >= 2;
+export const houseHasDoor = (_stage: number): boolean => true; // the door works from stage 0 (owner rule for every planet)
 /** the inside (the archive of past programmes): a spiral shelf under the cap, newest at the bottom by the door */
 export const ARCHIVE = { perTurn: 8, rise: 2.2, radius: 4.4, cap: 88, window: [3, 10] as const, roomR: 6.2 } as const;
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);
