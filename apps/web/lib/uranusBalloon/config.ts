@@ -39,6 +39,8 @@ const sm = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x 
 /** 0 = floating at its sky place, 1 = down at its landing place, by the visitor's distance from the landing place */
 export const landed = (s: Site, x: number, z: number): number => sm((OSHI.far - Math.hypot(x - s.cx, z - s.cz)) / (OSHI.far - OSHI.near));
 
+/** nobody rides farther out than this; the map's edge */
+export const EDGE = 56;
 export const START = { x: 0, z: 21.5, heading: Math.PI } as const;
 export const MOVE = { cruise: 7, turnRate: 1.7, accel: 8, brake: 11, walk: 3.4, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rim: 1 } as const;
 
