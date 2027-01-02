@@ -4,7 +4,7 @@ import type { NeptuneGame } from './types';
 /**
  * The plaza of My Neptune: friends' and oshi's games posted within the last 88 hours (they FLY) drift round My Bubble as pearl capsules holding a tiny cartridge. Two rings, slowly orbiting, the newest on the inner ring. Capped by the tier. Pure.
  */
-export const AROUND = { rings: [{ r: 11, n: 4, h: 4.6, speed: 0.05 }, { r: 15.5, n: 6, h: 6.2, speed: -0.035 }] as const, bob: 0.4 } as const;
+export const AROUND = { rings: [{ r: 10.5, n: 6, h: 4.2, speed: 0.04 }, { r: 15.5, n: 4, h: 6, speed: -0.03 }] as const, bob: 0.4 } as const;
 export const aroundCapacity = (): number => AROUND.rings.reduce((a, r) => a + r.n, 0);
 /** which of the 8 painted game objects a game shows as its cover: by its id, so neighbours in a fan differ */
 export const coverCell = (g: { id: string }): number => { let h = 7; for (let i = 0; i < g.id.length; i++) h = (h * 31 + g.id.charCodeAt(i)) >>> 0; return h % 8; };
@@ -14,7 +14,7 @@ export function placeAround(games: readonly NeptuneGame[], t: number, cap: numbe
   return placeRing(games, t, cap, reduced, MY_SITE.cx, MY_SITE.cz, 0, AROUND.rings);
 }
 /** the games of an OSHI building (within 88 h) float round that building in a small ring, never in front of its door (the door faces My Bubble) */
-export const OSHI_AROUND = { rings: [{ r: 8.5, n: 4, h: 3.6, speed: 0.06 }, { r: 12, n: 4, h: 5, speed: -0.04 }] as const };
+export const OSHI_AROUND = { rings: [{ r: 9.5, n: 3, h: 3.6, speed: 0.05 }] as const };
 export function placeAroundSite(games: readonly NeptuneGame[], t: number, cap: number, reduced: boolean, site: { cx: number; cz: number }): Floating[] {
   return placeRing(games, t, cap, reduced, site.cx, site.cz, Math.atan2(-site.cx, -site.cz), OSHI_AROUND.rings);
 }

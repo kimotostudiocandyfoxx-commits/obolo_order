@@ -75,3 +75,9 @@ export function lieSpotOf(h: Hall, from: { x: number; z: number }, frac: number)
 
 /** the rider's extra height on the house stair: 0 at 2.6 units from the door spot up to `HOUSE.stairRise` at the door (a smooth ramp, the treads are not modelled one by one) */
 export function houseLift(x: number, z: number): number { const d = Math.hypot(x - HOUSE.doorStand.x, z - HOUSE.doorStand.z); const k = 1 - Math.min(1, d / 2.6); return HOUSE.stairRise * k * k * (3 - 2 * k); }
+
+/** the walk over a favourite's donut wall: the rider climbs the cream steps, crosses the crest and steps down into the cloud bed (the wall is about 6 high, its crest at radius 6.5); 0 away from the wall. Used only while walking in, so the rider stays visible. */
+export function oshiWallLift(x: number, z: number): number {
+  for (const h of ALL_HALLS) { if (h.kind !== 'oshi') continue; const d = Math.hypot(x - h.cx, z - h.cz); if (d < 11) { const t = (d - 6.5) / 2.0; return 5.4 * Math.exp(-t * t); } }
+  return 0;
+}

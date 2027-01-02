@@ -1,0 +1,11 @@
+{
+ "_doc": "Whisker centre lines read off the ORIGINAL art (profile-default/<a>.webp, 1024x1536 px, left side; the right side is the mirror about the face centre): points outer tip -> root, px; w0 = width at the outer end, w1 = at the root (px).",
+ "cat": { "colour": [118, 98, 98], "lines": [
+   { "p": [[260, 467], [300, 464], [340, 470], [367, 478]], "w0": 2.4, "w1": 0.7 },
+   { "p": [[274, 500], [300, 497], [330, 488], [365, 481]], "w0": 2.4, "w1": 0.7 },
+   { "p": [[297, 531], [320, 517], [340, 507], [368, 497]], "w0": 2.8, "w1": 0.8 } ] },
+ "hamster": { "colour": [98, 58, 32], "lines": [
+   { "p": [[234, 468], [260, 463], [290, 458], [326, 455]], "w0": 3.2, "w1": 0.8 },
+   { "p": [[225, 516], [250, 503], [280, 486], [318, 476]], "w0": 3.2, "w1": 0.8 },
+   { "p": [[258, 552], [270, 537], [285, 523], [293, 516]], "w0": 2.6, "w1": 0.7 } ] }
+}
