@@ -16,11 +16,14 @@ const B = '/uranus-balloon/';
 /** cards.webp: x, y, w, h (fractions, top-left), aspect (scripts/profileart/uranus-cards.py prints them) */
 const RECT: Record<CardKind, readonly [number, number, number, number, number]> = { cloudWide: [0.0039, 0.0039, 0.4922, 0.2041, 2.416], cloudTall: [0.5039, 0.0039, 0.3779, 0.2422, 1.559], cloudPuff: [0.0039, 0.2539, 0.3027, 0.2422, 1.252], cloudFlat: [0.5039, 0.2539, 0.4922, 0.124, 3.983], islet: [0.0039, 0.5039, 0.3369, 0.2422, 1.393], plinth: [0.5039, 0.5039, 0.3545, 0.2422, 1.463], pots: [0.0039, 0.7539, 0.3574, 0.2422, 1.474], bush: [0.5039, 0.7539, 0.46, 0.2422, 1.898] };
 
-/** all painted cut-outs in one draw: a unit card (foot in the middle), instance rect; alpha test + alpha-to-coverage = soft edges without sorting */
+/** all painted cut-outs in one draw (a card that stands right between the camera and the visitor folds down): a unit card (foot in the middle), instance rect; alpha test + alpha-to-coverage = soft edges without sorting */
 function cardMesh(tex: THREE.Texture, n: number, name: string, bent: boolean, sway: { value: number }): THREE.InstancedMesh {
   const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); g.deleteAttribute('normal'); g.setAttribute('iRect', new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4)); g.setAttribute('iSway', new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
   const m = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, ...(bent ? { alphaTest: 0.45 } : { transparent: true, depthWrite: false }) }); m.alphaToCoverage = bent;
-  m.onBeforeCompile = (sh) => { sh.uniforms.uSway = sway; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iRect;\nattribute float iSway;\nuniform float uSway;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMapUv = vec2(iRect.x + uv.x * iRect.z, iRect.y + (1.0 - uv.y) * iRect.w);\ntransformed.x += sin(uSway + instanceMatrix[3].x * 0.7 + instanceMatrix[3].z) * iSway * uv.y * uv.y;'); };
+  m.onBeforeCompile = (sh) => { sh.uniforms.uSway = sway; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iRect;\nattribute float iSway;\nuniform float uSway;').replace('#include <begin_vertex>', `#include <begin_vertex>
+vMapUv = vec2(iRect.x + uv.x * iRect.z, iRect.y + (1.0 - uv.y) * iRect.w);
+${bent ? 'vec2 fd = instanceMatrix[3].xz - uFocus; float side = abs(fd.x) - 0.5 * instanceMatrix[0].x; transformed.y *= 1.0 - smoothstep(0.8, 2.2, fd.y) * (1.0 - smoothstep(13.0, 15.0, fd.y)) * (1.0 - smoothstep(0.7, 1.4, side));' : ''}
+transformed.x += sin(uSway + instanceMatrix[3].x * 0.7 + instanceMatrix[3].z) * iSway * uv.y * uv.y;`); };
   if (bent) curve(m, 'ub-card'); else m.customProgramCacheKey = () => 'ub-sky-card'; const im = new THREE.InstancedMesh(g, m, n); im.name = name; im.frustumCulled = false; return im;
 }
 const setRect = (im: THREE.InstancedMesh, i: number, k: CardKind, flip: boolean) => { const [x, y, w, h] = RECT[k]; (im.geometry.attributes.iRect as THREE.InstancedBufferAttribute).setXYZW(i, flip ? x + w : x, y, flip ? -w : w, h); (im.geometry.attributes.iSway as THREE.InstancedBufferAttribute).setX(i, k === 'bush' ? 0.018 : 0); };
@@ -51,7 +54,9 @@ function groundMesh(): THREE.Mesh {
 }
 function shadowMesh(n: number): THREE.InstancedMesh {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 4, 32, 32, 31); r.addColorStop(0, 'rgba(96,104,158,0.5)'); r.addColorStop(0.55, 'rgba(96,104,158,0.28)'); r.addColorStop(1, 'rgba(96,104,158,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(q, curve(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'ub-shadow'), n); im.name = 'shadows'; im.frustumCulled = false; im.renderOrder = 1; return im;
+  const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvec2 fd = instanceMatrix[3].xz - uFocus; float wd = instanceMatrix[0].x; transformed.xz *= 1.0 - step(wd, 3.2) * smoothstep(0.8, 2.2, fd.y) * (1.0 - smoothstep(13.0, 15.0, fd.y)) * (1.0 - smoothstep(0.7, 1.4, abs(fd.x) - 0.9 * wd));'); }; // the shadow goes with its card when the card folds down
+  const im = new THREE.InstancedMesh(q, curve(m, 'ub-shadow'), n); im.name = 'shadows'; im.frustumCulled = false; im.renderOrder = 1; return im;
 }
 /** rope fences with brass caps: one merged mesh */
 function fences(): THREE.BufferGeometry {
