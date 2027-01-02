@@ -44,7 +44,7 @@ function Showing({ pool, curtain, calm, ink, onMaker, onUp, onKept }: { pool: Sh
 const face = (f: MarsFilm) => { const u = getPlazaProvider().get(f.author.userId, 'mars'); return avatarSpecOf({ animal: PROFILE_ANIMAL_IDS[(u?.who ?? 0) % PROFILE_ANIMAL_IDS.length], colour: u?.memberColor ?? 'sakura' }); };
 const PAPER = '#fffaf6', EDGE = '#f3c6cf';
 
-export type MarsPlazaProps = Pick<MarsPlayProps, 'avatar' | 'manual' | 'noRider'> & { source: MarsSource; /** my own growth stage */ stage: number; calm?: boolean; start?: 'ride' | 'watch' | 'door'; inside?: string | null; /** Bati and Bluena who follow: beside the figure outside, low in a room */ followers?: (f: { room: boolean; hidden: boolean; anchor: Anchor }) => React.ReactNode };
+export type MarsPlazaProps = Pick<MarsPlayProps, 'avatar' | 'manual' | 'noRider' | 'stayOut'> & { source: MarsSource; /** my own growth stage */ stage: number; calm?: boolean; start?: 'ride' | 'watch' | 'door'; inside?: string | null; /** Bati and Bluena who follow: beside the figure outside, low in a room */ followers?: (f: { room: boolean; hidden: boolean; anchor: Anchor }) => React.ReactNode };
 type Anchor = MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 export function MarsPlaza({ source, stage, calm, start: first = 'ride', inside: at = null, followers, ...play }: MarsPlazaProps) {
   const visit = usePlazaVisit('mars'), view = useRef<MarsView | null>(null) as MutableRefObject<MarsView | null>; const [gone, setGone] = useState<ReadonlySet<string>>(new Set());
