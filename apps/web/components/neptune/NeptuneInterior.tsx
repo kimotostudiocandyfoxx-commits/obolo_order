@@ -72,7 +72,7 @@ function mergeGeos(gs: THREE.BufferGeometry[]): THREE.BufferGeometry { let pos: 
  * The PAINTED inside (default): the painting neptI1 (public/neptune/inside.webp) as a scrollable room (drag sideways), with tap hotspots: the arcade cabinet opens the seashell console on the newest game, the bookshelf opens the list of past games
  * (painted capsules by genre, newest first, at most the 88 cap), the door goes out. The 3D stand-in above (`?inside3d=1`) stays for tuning. A real 3D room needs the shelf-wall texture neptI3 and the cabinet model (neptI4 -> Tripo).
  */
-export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') === '1') return <Interior3d {...p} />;
   return <PaintedInside {...p} />;
 }
@@ -80,7 +80,7 @@ export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boo
 const PSHELF = { x: 39.8, y: 24, w: 46.2, h: 37.6, cols: 8, rows: 4 } as const;
 /** the cells the painted arcade cabinet stands in front of (last column, the two lowest rows) stay empty */
 const PSHELF_SLOTS: readonly { col: number; row: number }[] = Array.from({ length: PSHELF.cols * PSHELF.rows }, (_, i) => ({ col: i % PSHELF.cols, row: PSHELF.rows - 1 - Math.floor(i / PSHELF.cols) })).filter((c) => !(c.col === PSHELF.cols - 1 && c.row >= 2));
-function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
+function PaintedInside({ source, manual, onExit, avatar }: { source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
   const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
   useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
   useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.66; }, [games]);
@@ -109,7 +109,7 @@ function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manu
           </div>
         </div>
       )}
-      {play && <ShellConsole game={play} manual={manual} onClose={() => setPlay(null)} />}
+      {play && <ShellConsole avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
     </div>
   );
 }
