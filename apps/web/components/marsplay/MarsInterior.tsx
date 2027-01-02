@@ -1,53 +1,78 @@
 'use client';
-// The inside of My Theatre: the painted room marsC9 (public/mars/inside.webp) as a wide picture to drag sideways. My own past films hang in the painted frames (the 6 newest), the shelves open the list of all of them (newest first, the 88 cap), the big screen plays them one after another.
-// The picture has no animal in it. Hotspots and frames are measured on the painting (1536 x 1024) and written in percent.
+// Inside a theatre, Mars's own way (PLANET-RECIPE-V2, "What is the same as Jupiter, and what should differ"): My Theatre (my own films older than 88 h) or one of the 8 oshi theatres (the 88 of lib/oshi/gallery.ts). One wide painting to drag sideways; films hang as framed posters, the first ones near the door, the rest on the
+// curtain wall further left. Tap a poster: the lights go down, the curtain opens, the film plays on the big screen. Tap the film again = keep it in Bluena; tap beside it = the lights go up again. でる is always at the top left; an oshi theatre has the one 推す heart. The pictures have no animal in them; places: lib/marsplay/rooms.ts.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { NAMES, WALL } from '@/lib/marsplay/config';
-import type { MarsFilm, MarsSource } from '@/lib/marsplay/types';
+import { siteById } from '@/lib/marsplay/config';
+import { ACT_CALM_MS, ACT_MS, MY_ROOM, WING, oshiRoom, wingAt, wingWidth, type Box, type Quad } from '@/lib/marsplay/rooms';
+import { readFilm, type MarsFilm, type MarsSource } from '@/lib/marsplay/types';
+import { Heart } from '@/components/planet/plaza/Heart';
+import { MoonUndo, OwnerTools } from '@/components/planet/plaza/OwnerTools';
+import { useMyPlace, usePushed } from '@/lib/planet/plaza/hooks';
+import { oshi88 } from '@/lib/planet/plaza/rules';
+import { CUES, type Cue } from '@/lib/marsplay/cues';
+import { INSIDE_OUT, INSIDE_WORDS } from '@/lib/planet/insideUi';
+import { playSample, playSfx } from '@/lib/planetTemplate/sfx';
 import { Film } from './Film';
 import { FONT, INK, PILL } from './MarsPlay';
 
-const W = 1536, H = 1024; const pc = (x: number, of: number) => `${(x / of) * 100}%`;
-type Quad = readonly (readonly [number, number])[];
-/** the picture areas of the six painted frames and of the big screen (corner points, clockwise from the top left) */
-export const FRAMES: readonly Quad[] = [[[361, 332], [450, 341], [448, 418], [361, 412]], [[1039, 340], [1121, 332], [1120, 413], [1040, 416]], [[366, 454], [446, 455], [445, 517], [367, 515]], [[1043, 460], [1118, 457], [1118, 516], [1043, 518]], [[129, 267], [229, 291], [228, 390], [130, 377]], [[1210, 318], [1289, 297], [1290, 391], [1210, 407]]];
-export const SCREEN = { x: 558, y: 313, w: 373, h: 216 } as const;
+const LOOK = { ...PILL, zIndex: 5 } as const, TOOL: React.CSSProperties = { background: '#fffaf6', border: '2px solid #f3c6cf' };
 const box = (q: Quad) => { const xs = q.map((p) => p[0]), ys = q.map((p) => p[1]); const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y; return { x, y, w, h, clip: `polygon(${q.map((p) => `${((p[0] - x) / w) * 100}% ${((p[1] - y) / h) * 100}%`).join(',')})` }; };
-const T = { out: 'でる', empty: 'まだ映像がないよ', list: 'いままでの映像', stop: 'とじる', play: 'さいせい', pause: 'とめる' };
+const T = { out: INSIDE_WORDS.out, empty: 'まだ映像がないよ', stop: 'とじる', play: 'さいせい', kept: 'ブルーナに入れた', again: 'もういちど タップで ブルーナへ' };
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const sound = (c: Cue) => { const q = CUES[c]; if ('sfx' in q) playSfx(q.sfx, true); else playSample(q.sample, q.level); };
+/** room = looking round, act = the lights go down and the curtain opens, play = the film runs */
+type Phase = 'room' | 'act' | 'play';
 
-export function MarsInterior({ source, onExit }: { source: MarsSource; onExit: () => void }) {
-  const [films, setFilms] = useState<MarsFilm[] | null>(null); const [n, setN] = useState<number | null>(null); const [list, setList] = useState(false); const [playing, setPlaying] = useState(true); const [time, setTime] = useState<[number, number]>([0, 0]); const [box2, setBox2] = useState({ w: 390, h: 844 }); const sc = useRef<HTMLDivElement>(null);
-  useEffect(() => { let on = true; void source.ownPast().then((f) => { if (on) setFilms(f.slice(0, WALL.cap)); }).catch(() => { if (on) setFilms([]); }); return () => { on = false; }; }, [source]);
-  useEffect(() => { const el = sc.current!; const f = () => setBox2({ w: el.clientWidth, h: el.clientHeight }); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
-  const pw = Math.max(box2.w, (box2.h * W) / H), ph = (pw * H) / W; const film = n === null ? null : films?.[n] ?? null;
-  const centre = (x: number, smooth: boolean) => { const el = sc.current; el?.scrollTo({ left: (x / W) * pw - box2.w / 2, behavior: smooth ? 'smooth' : 'auto' }); };
-  useEffect(() => { centre(SCREEN.x + SCREEN.w / 2, false); }, [pw, box2.w]); // eslint-disable-line react-hooks/exhaustive-deps
-  const play = (i: number) => { if (!films?.[i]) return false; setN(i); setPlaying(true); setTime([0, films[i].seconds]); setList(false); return true; };
-  const step = (d: 1 | -1) => { if (n === null || !films?.length) return; play((n + d + films.length) % films.length); };
-  useEffect(() => { const w = window as unknown as { __marsIn?: unknown }; w.__marsIn = { state: () => ({ ready: films !== null, films: films?.length ?? 0, play: film?.id ?? null, playing, list, time: +time[0].toFixed(2), video: (() => { const v = document.querySelector('[data-testid="mars-inside"] video') as HTMLVideoElement | null; return v ? { t: v.currentTime, paused: v.paused, size: v.videoWidth } : null; })() }), play, step, list: (b: boolean) => setList(b), close: () => setN(null), scroll: (x: number) => centre(x, false) }; return () => { delete w.__marsIn; }; });
-  // watching: the room comes closer until the painted screen fills the width of the phone
-  const zoom = useMemo(() => Math.max(1, Math.min(2.6, (box2.w * 0.94) / ((SCREEN.w / W) * pw))), [box2.w, pw]); const cx = ((SCREEN.x + SCREEN.w / 2) / W) * pw, cy = ((SCREEN.y + SCREEN.h / 2) / H) * ph; const on = !!film;
-  const at = (x: number, y: number, w: number, h: number): React.CSSProperties => ({ position: 'absolute', left: pc(x, W), top: pc(y, H), width: pc(w, W), height: pc(h, H) }); const hot: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, borderRadius: 20 };
+export function MarsInterior({ site, source, onExit, reducedMotion }: { site: string; source: MarsSource; onExit: () => void; reducedMotion?: boolean }) {
+  const genre = siteById(site)?.genre ?? null, R = useMemo(() => (genre ? oshiRoom(genre) : MY_ROOM), [genre]); const W = R.w, H = R.h, S = R.screen;
+  const calm = useMemo(() => !!reducedMotion || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), [reducedMotion]);
+  const [shelf, setShelf] = useState<MarsFilm[] | null>(null); const [id, setId] = useState<string | null>(null); const pushed = usePushed('mars'), [undo, setUndo] = useState(0), [fresh, setFresh] = useState<readonly string[]>([]);
+  // mine: the shared MyPlace (88 h, at most 88, my order, pins, back to the Moon); an oshi theatre: the shared 88
+  const place = useMyPlace<MarsFilm>({ planet: 'mars', read: readFilm, owner: !genre }, () => (genre ? Promise.resolve([]) : source.ownPast())); const films = genre ? shelf : place?.works() ?? null; const n = id === null ? null : films?.findIndex((f) => f.id === id) ?? null;
+  useEffect(() => { if (!place || genre) return; setFresh(place.arrivals().show.map((f) => f.id)); const t = window.setTimeout(() => setFresh([]), 3000); return () => window.clearTimeout(t); }, [place, genre]);
+  const [phase, setPhase] = useState<Phase>('room'); const [kept, setKept] = useState<readonly string[]>([]); const [time, setTime] = useState<[number, number]>([0, 0]); const [view, setView] = useState({ w: 390, h: 844 }); const sc = useRef<HTMLDivElement>(null);
+  useEffect(() => { let on = true; if (genre) void source.gallery(genre).then((f) => { if (on) setShelf(oshi88(f, readFilm, Date.now())); }).catch(() => { if (on) setShelf([]); }); return () => { on = false; }; }, [source, genre]);
+  useEffect(() => { const el = sc.current!; const f = () => setView({ w: el.clientWidth, h: el.clientHeight }); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  const u = Math.max(view.w / W, view.h / H), pw = W * u, ph = H * u, up = Math.min(0, (view.h - ph) / 2), wing = wingWidth(films?.length ?? 0, R.frames.length) * u; const film = n === null || n < 0 ? null : films?.[n] ?? null; const show = phase === 'act' || phase === 'play';
+  const look = (x: number, smooth: boolean) => sc.current?.scrollTo({ left: wing + x * u - view.w / 2, behavior: smooth && !calm ? 'smooth' : 'auto' });
+  useEffect(() => { look(R.enter, false); }, [pw, view.w, wing]); // eslint-disable-line react-hooks/exhaustive-deps
+  /** a poster was tapped: the film goes to the big screen */
+  const start = (i: number) => { if (!films?.[i]) return false; sound('start'); setId(films[i].id); setTime([0, films[i].seconds]); look(S.x + S.w / 2, true); setPhase('act'); return true; };
+  const keep = () => { if (film && genre && !kept.includes(film.id)) { setKept((k) => [...k, film.id]); void source.keep(film.id); sound('keep'); } };
+  const back = () => { sound('close'); setPhase('room'); setId(null); };
+  useEffect(() => { if (phase !== 'act') return; const t = window.setTimeout(() => setPhase('play'), calm ? ACT_CALM_MS : ACT_MS); return () => window.clearTimeout(t); }, [phase, calm]);
+  useEffect(() => { const w = window as unknown as { __marsIn?: unknown }; w.__marsIn = { state: () => ({ ready: films !== null, site, films: films?.length ?? 0, phase, film: film?.id ?? null, kept: kept.length, time: +time[0].toFixed(2), video: (() => { const v = document.querySelector('[data-testid="mars-inside"] video') as HTMLVideoElement | null; return v ? { t: v.currentTime, paused: v.paused, size: v.videoWidth } : null; })() }), start, back, keep, look: (x: number) => look(x, false) }; return () => { delete w.__marsIn; }; });
+  // watching: the camera moves in until the painted screen and a little of its curtains fill the width
+  const zoom = Math.max(0.9, Math.min(2.4, (view.w * 0.86) / (S.w * u), (view.h * 0.62) / (S.h * u))); const cx = (S.x + S.w / 2) * u, cy = (S.y + S.h / 2) * u; const lift = Math.min(view.h * 0.42 - cy - up, zoom < 1 ? -up - cy * (1 - zoom) : Infinity); /* a painting made smaller stays at the top edge: below it the painted floor goes on, mirrored */ const ease = calm ? 'none' : 'transform .6s ease .4s';
+  const at = (b: Box): React.CSSProperties => ({ position: 'absolute', left: b.x * u, top: b.y * u, width: b.w * u, height: b.h * u }); const hot: React.CSSProperties = { border: 'none', background: 'transparent', padding: 0, borderRadius: 20 };
+  /** a film that passed 88 h since my last visit comes in and is hung on the wall */
+  const hang = (f: string) => { const k = fresh.indexOf(f); return k < 0 || calm ? undefined : `mars-hang .7s ease ${0.5 + k * 0.35}s both`; };
+  const half = (left: boolean): React.CSSProperties => ({ position: 'absolute', top: 0, bottom: 0, width: '51%', [left ? 'left' : 'right']: 0, background: `url(${R.curtain}) 0 0 / 100% 100%`, transformOrigin: left ? '0 0' : '100% 0', boxShadow: '0 2px 10px rgba(90,40,70,0.35)', animation: calm ? undefined : `mars-curtain ${ACT_MS}ms ease both` });
   return (
-    <div data-testid="mars-inside" style={{ position: 'fixed', inset: 0, background: '#f3c3cf', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden' }}>
-      <div ref={sc} data-scroll style={{ position: 'absolute', inset: 0, overflowX: on ? 'hidden' : 'auto', overflowY: 'hidden', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x' }}>
-        <div style={{ position: 'relative', width: pw, height: ph, marginTop: Math.min(0, (box2.h - ph) / 2), background: 'url(/mars/inside.webp) 0 0 / 100% 100%', transformOrigin: `${cx}px ${cy}px`, transform: on ? `translateY(${Math.round(box2.h * 0.4 - cy - Math.min(0, (box2.h - ph) / 2))}px) scale(${zoom})` : 'none', transition: 'transform .6s ease' }}>
-          {FRAMES.map((q, i) => { const b = box(q), f = films?.[i]; return f ? <button key={f.id} data-testid={`frame-${i}`} aria-label={f.title} onClick={() => play(i)} style={{ ...at(b.x, b.y, b.w, b.h), border: 'none', padding: 0, clipPath: b.clip, background: `center/cover url(${f.poster})`, filter: 'saturate(.92) brightness(.97)' }} /> : null; })}
-          <button data-testid="shelf-left" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(60, 400, 290, 130), ...hot }} /><button data-testid="shelf-right" aria-label={T.list} onClick={() => setList(true)} style={{ ...at(1130, 420, 200, 120), ...hot }} />
-          <button data-testid="projector" aria-label={T.play} onClick={() => play(0)} style={{ ...at(185, 470, 150, 200), ...hot }} /><button data-testid="inside-door" aria-label={T.out} onClick={onExit} style={{ ...at(1415, 320, 110, 390), ...hot }} />
-          {film ? <div style={{ ...at(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h) }}><Film film={film} playing={playing} muted={false} onTime={(t, d) => setTime([t, d])} onEnd={() => step(1)} style={{ position: 'absolute', inset: 0 }} /><button aria-label={playing ? T.pause : T.play} onClick={() => setPlaying((v) => !v)} style={{ position: 'absolute', inset: 0, ...hot }} /></div> : <button data-testid="screen" aria-label={T.play} onClick={() => play(0)} style={{ ...at(SCREEN.x, SCREEN.y, SCREEN.w, SCREEN.h), ...hot }} />}
+    <div data-testid="mars-inside" style={{ position: 'fixed', inset: 0, background: genre ? '#efcda6' : '#f3c3cf', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none', overflow: 'hidden', animation: 'mars-in .35s ease both' }}>
+      <style>{'@keyframes mars-hang{0%{opacity:0;transform:translate(60px,-90px) scale(1.7) rotate(5deg)}60%{opacity:1}100%{opacity:1;transform:none}}@keyframes mars-in{from{opacity:0}to{opacity:1}}@keyframes mars-up{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}@keyframes mars-curtain{0%{opacity:0;transform:none}25%{opacity:1;transform:none}45%{transform:none}100%{opacity:1;transform:scaleX(.1)}}'}</style>
+      <div ref={sc} data-scroll style={{ position: 'absolute', inset: 0, zIndex: 0, overflowX: show ? 'hidden' : 'auto', overflowY: 'hidden', scrollbarWidth: 'none', WebkitOverflowScrolling: 'touch', touchAction: 'pan-x' }}>
+        <div style={{ position: 'relative', width: wing + pw, height: ph, marginTop: up }}>
+          {wing > 0 && <div data-testid="wing" style={{ position: 'absolute', left: 0, top: 0, width: wing + 2, height: ph, overflow: 'hidden', background: `url(${R.wall}) right 0 top 0 / auto ${ph}px repeat-x` }}>
+            {films!.slice(R.frames.length).map((f, i) => { const p = wingAt(i), j = i + R.frames.length; return <button key={f.id} data-testid={`frame-${j}`} aria-label={f.title} onClick={() => start(j)} style={{ position: 'absolute', right: p.right * u, top: p.y * u, width: WING.w * u, height: WING.h * u, padding: 0, border: `${9 * u}px solid #d9a860`, borderImage: 'url(/mars/frame.webp) 30 / 1 / 0 stretch', background: '#fdeee6', animation: hang(f.id) }}><img src={f.poster} alt="" loading="lazy" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /></button>; })}</div>}
+          <div style={{ position: 'absolute', left: wing, top: 0, width: pw, height: ph, background: `url(${R.img}) 0 0 / 100% 100%`, transformOrigin: `${cx}px ${cy}px`, transform: show ? `translateY(${lift}px) scale(${zoom})` : 'none', transition: ease, zIndex: show ? 2 : 0 }}>
+            {zoom < 1 && <div aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '99.8%', height: '11.5%', background: `url(${R.img}) 0 100% / 100% ${ph}px`, transform: 'scaleY(-1)' }} />}
+            {R.frames.map((q, i) => { const b = box(q), f = films?.[i]; return f ? <button key={f.id} data-testid={`frame-${i}`} aria-label={f.title} onClick={() => start(i)} style={{ ...at(b), border: 'none', padding: 0, animation: hang(f.id), clipPath: b.clip, background: `center/cover url(${f.poster})`, filter: 'saturate(.92) brightness(.97)' }} /> : null; })}
+            {R.door && <button data-testid="inside-door" aria-label={T.out} onClick={onExit} style={{ ...at(R.door), ...hot }} />}
+            <div style={{ ...at(S), boxShadow: `0 0 0 4000px rgba(74,40,72,${show ? 0.5 : 0})`, transition: 'box-shadow .35s', pointerEvents: show ? 'auto' : 'none' }}>
+              {film && show && <div style={{ position: 'absolute', inset: 0, overflow: 'hidden' }}><Film film={film} playing={phase === 'play'} muted={false} onTime={(t, d) => setTime([t, d])} onEnd={back} style={{ position: 'absolute', inset: 0 }} />{phase === 'act' && !calm && <><div style={half(true)} /><div style={half(false)} /></>}</div>}
+            </div>
+          </div>
         </div>
       </div>
-      {!on && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10 }}><button data-testid="open-list" style={PILL} onClick={() => setList((v) => !v)}>{T.list}</button><button data-testid="inside-exit" style={PILL} onClick={onExit}>{T.out}</button></div>}
-      {!on && films?.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '62%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ ...PILL }}>{T.empty}</div></div>}
-      {film && <div style={{ position: 'absolute', left: 14, right: 14, bottom: 'max(20px, env(safe-area-inset-bottom))', background: 'rgba(255,250,246,0.96)', borderRadius: 24, padding: '14px 16px 16px', color: INK, boxShadow: '0 8px 24px rgba(150,80,100,0.28)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontWeight: 800, fontSize: 17 }}><span>{film.title}</span><span style={{ fontSize: 12, fontWeight: 700, opacity: 0.8 }}>{mmss(time[0])} / {mmss(time[1])}</span></div>
-        <div style={{ height: 6, borderRadius: 3, background: '#f6dcdf', margin: '10px 0 14px', overflow: 'hidden' }}><div style={{ width: `${Math.min(100, (time[0] / Math.max(0.1, time[1])) * 100)}%`, height: '100%', background: '#e88ea4', borderRadius: 3 }} /></div>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 10 }}><button data-testid="prev" aria-label="まえ" style={{ ...PILL, padding: '10px 18px' }} onClick={() => step(-1)}>‹</button><button data-testid="toggle" style={{ ...PILL, padding: '10px 22px' }} onClick={() => setPlaying((v) => !v)}>{playing ? T.pause : T.play}</button><button data-testid="next" aria-label="つぎ" style={{ ...PILL, padding: '10px 18px' }} onClick={() => step(1)}>›</button><button data-testid="stop" style={{ ...PILL, padding: '10px 18px' }} onClick={() => setN(null)}>{T.stop}</button></div></div>}
-      {list && !on && <div data-testid="past-list" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, maxHeight: '58%', display: 'flex', flexDirection: 'column', background: 'rgba(255,250,246,0.98)', borderRadius: '24px 24px 0 0', boxShadow: '0 -8px 24px rgba(150,80,100,0.25)', color: INK }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px 8px', fontWeight: 800 }}><span>{NAMES.mine}  {films?.length ?? 0}</span><button data-testid="list-close" style={{ ...PILL, padding: '6px 16px', fontSize: 14 }} onClick={() => setList(false)}>{T.stop}</button></div>
-        <div data-scroll style={{ overflowY: 'auto', padding: '4px 14px max(18px, env(safe-area-inset-bottom))', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(104px, 1fr))', gap: 10 }}>{films?.length ? films.map((f, i) => <button key={f.id} data-testid={`past-${i}`} onClick={() => play(i)} style={{ border: 'none', background: 'transparent', padding: 0, color: INK, fontFamily: 'inherit', fontSize: 11, fontWeight: 700 }}><div style={{ width: '100%', aspectRatio: '1.5', borderRadius: 12, marginBottom: 4, background: `center/cover url(${f.poster})` }} />{f.title}</button>) : <div style={{ gridColumn: '1 / -1', textAlign: 'center', padding: 20 }}>{T.empty}</div>}</div></div>}
+      {phase === 'act' && <button data-testid="skip" aria-label={T.play} onClick={() => setPhase('play')} style={{ position: 'absolute', inset: 0, ...hot }} />}
+      {phase === 'play' && film && <><button data-testid="stop" aria-label={T.stop} onClick={back} style={{ position: 'absolute', inset: 0, ...hot }} /><button data-testid="film" aria-label={film.title} onClick={keep} style={{ position: 'absolute', left: view.w / 2 - (S.w * u * zoom) / 2, top: up + lift + cy - (S.h * u * zoom) / 2, width: S.w * u * zoom, height: S.h * u * zoom, ...hot, borderRadius: 0 }} />
+        <div style={{ position: 'absolute', left: 0, right: 0, top: up + lift + cy + (S.h * u * zoom) / 2 + 34, display: 'flex', justifyContent: 'center', pointerEvents: 'none', animation: 'mars-in .3s ease both' }}><div style={{ minWidth: 190, maxWidth: 'min(84vw, 420px)', background: 'rgba(255,250,246,0.95)', borderRadius: 20, padding: '10px 20px 12px', color: INK, textAlign: 'center', boxShadow: '0 8px 24px rgba(120,60,90,0.28)' }}>
+          <div style={{ fontWeight: 800, fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{film.title}</div><div style={{ fontSize: 13, opacity: 0.85, marginTop: 1 }}>{film.author.displayName}</div><div style={{ height: 5, borderRadius: 3, background: '#f6dcdf', margin: '8px 0 6px', overflow: 'hidden' }}><div style={{ width: `${Math.min(100, (time[0] / Math.max(0.1, time[1])) * 100)}%`, height: '100%', background: '#e88ea4' }} /></div>{genre ? <div data-testid="keep-line" style={{ fontSize: 12, opacity: 0.85 }}>{kept.includes(film.id) ? T.kept : T.again}</div> : place && <div style={{ marginTop: 10, pointerEvents: 'auto' }}><OwnerTools place={place} id={film.id} look={TOOL} onMoon={() => { back(); setUndo((k) => k + 1); }} /></div>}</div></div></>}
+      {undo > 0 && place && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 5 }}><MoonUndo key={undo} place={place} look={TOOL} onGone={() => setUndo(0)} /></div>}
+      {films?.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '62%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ ...PILL, pointerEvents: 'none' }}>{T.empty}</div></div>}
+      <button data-testid="inside-exit" style={{ ...LOOK, ...INSIDE_OUT }} onClick={() => { sound('out'); onExit(); }}>{T.out}</button>
+      {genre && <div style={{ position: 'absolute', inset: 0, zIndex: 5, pointerEvents: 'none' }}><Heart on={pushed.has(genre)} onPush={() => pushed.toggle(genre)} paper="#fffaf6" ink={INK} shade="#f3c6cf" /></div>}
     </div>
   );
 }
