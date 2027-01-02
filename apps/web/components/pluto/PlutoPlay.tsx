@@ -31,6 +31,10 @@ export type PlutoApi = {
   step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
   tapBook(i: number): string; flush(): Promise<void>;
 };
+/** the follow camera: LOW and close so the limb of the sphere shows (the horizon dips to atan(2 sqrt(h k)) below level, section 22); the WIDE fov makes the limb read as an arc (it sags about sqrt(h k) tan^2(half fov) at the sides) */
+const CAM0 = { up: 14, back: 14, aimY: 0, aimZ: 2, fov: 70 };
+/** QA: ?cam=up,back,aimY,aimZ,fov overrides the camera (empty field keeps the default) */
+const CAM = (() => { const c = { ...CAM0 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] !== undefined && v[i] !== '' && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const T = { house: 'いえ', ride: 'のる', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだ本がないよ' };
 
 export function PlutoPlay(p: PlutoPlayProps) {
@@ -46,7 +50,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const el = host.current!; let disposed = false; let raf = 0; const tierS = plutoTierSettings();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-    const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
+    const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(CAM.fov, 0.46, 0.3, 1800);
     const sled = loadPenguinBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(sled.root);
     const fig = p.noRider ? null : createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = 0; holder.add(fig.root); fig.root.visible = false; }
@@ -62,14 +66,14 @@ export function PlutoPlay(p: PlutoPlayProps) {
       G.time += dt; stepRide(ride, dt, { stage: G.stage, reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z); const sl = groundSlope(ride.x, ride.z);
             sled.setRidden(ride.mode === 'ride' || ride.mode === 'mount', ride.sledK); sled.update(dt);
       if (ride.mode === 'ride' || ride.mode === 'mount') { sled.root.position.set(ride.x, gy, ride.z); sled.root.rotation.set(0, ride.heading, 0); void sl; sled.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.1); }
-      else { const bx = ride.x - Math.sin(ride.heading) * 2.6 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.6 - Math.sin(ride.heading) * 1.6; sled.root.position.set(bx, groundHeight(bx, bz), bz); sled.root.rotation.set(0, ride.heading, 0); }
+      else { sled.lean(0); const bx = ride.x - Math.sin(ride.heading) * 2.6 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.6 - Math.sin(ride.heading) * 1.6; sled.root.position.set(bx, groundHeight(bx, bz), bz); sled.root.rotation.set(0, ride.heading, 0); }
       if (fig) { fig.root.visible = fig.loaded() && ride.mode !== 'ride' && ride.mode !== 'mount'; fig.drive(dt, ride.mode === 'walk' || ride.mode === 'dismount' ? Math.max(ride.speed, ride.mode === 'walk' ? MOVE.walk : 0) : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy, ride.z); holder.rotation.y = ride.heading; }
       world.setFloating(placeAround(around, G.time, tierS.books, G.reduced));
       if (ride.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); }
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
       const nook = ride.mode === 'nook' ? siteById(ride.site) : null; const pull = ride.mode === 'ride' ? 1 : 0.86; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 1.5 : ride.z;
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
-      camera.position.set(G.cx, G.cy + 17 * pull, G.cz + 27 * pull); camera.lookAt(G.cx, G.cy + 2, G.cz - 9); world.fog.near = 90; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      camera.position.set(G.cx, G.cy + CAM.up * pull, G.cz + CAM.back * pull); camera.lookAt(G.cx, G.cy + CAM.aimY, G.cz - CAM.aimZ); world.fog.near = 90; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       // the book fan belongs to the place we sit at
       const want = ride.mode === 'nook' ? ride.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const site = siteById(want); const genre = site?.genre; if (genre) void p.source.shelf(genre, 8).then((books) => { if (!disposed && G.fanFor === want) setFan({ site: want, books }); }).catch(() => { if (!disposed) setFan({ site: want, books: [] }); }); } }

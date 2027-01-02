@@ -1,0 +1,57 @@
+name: Profile art RECOVER (commit pictures that only exist as workflow artifacts)
+
+# DISPATCH ONLY. For runs of profileart-par.yml whose save step committed nothing (bug fixed 2027-01-02): downloads the artifacts profileart-par-<task>-* of the given runs,
+# copies ONLY <task>-*.webp, log-par-*.md, spent-<task>-job-*.json, spent-<task>-model-*.json into design/concepts/moon/profile-art, commits and pushes (pull --rebase, never forced). Spends nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'saturn | venus | pluto | neptune | a3d'
+        required: true
+        default: 'neptune'
+      run_ids:
+        description: 'comma list of workflow run ids of profileart-par.yml'
+        required: true
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            design/concepts/moon/profile-art
+          sparse-checkout-cone-mode: false
+      - name: Download, copy, commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TASK: ${{ github.event.inputs.task }}
+          RUNS: ${{ github.event.inputs.run_ids }}
+        run: |
+          D=design/concepts/moon/profile-art
+          git config user.name "profileart-lab"; git config user.email "profileart-lab@users.noreply.github.com"
+          for r in $(echo "$RUNS" | tr ',' ' '); do
+            for a in $(gh api "repos/${{ github.repository }}/actions/runs/$r/artifacts" --paginate --jq ".artifacts[] | select(.name|startswith(\"profileart-par-$TASK-\")) | select(.expired|not) | .id"); do
+              rm -rf /tmp/art && mkdir -p /tmp/art
+              gh api "repos/${{ github.repository }}/actions/artifacts/$a/zip" > /tmp/a.zip && unzip -qo /tmp/a.zip -d /tmp/art && rm -f /tmp/a.zip
+              find /tmp/art -type f \( -name "$TASK-*.webp" -o -name 'log-par-*.md' -o -name "spent-$TASK-job-*.json" -o -name "spent-$TASK-model-*.json" \) | while read f; do
+                b=$(basename "$f"); if [ ! -e "$D/$b" ]; then cp "$f" "$D/$b"; echo "restored $b"; else echo "exists $b"; fi
+              done
+            done
+          done
+          rm -f "$D"/spent-"$TASK"-resv-*.json
+          for pat in "$D/$TASK-"*.webp "$D"/log-par-*.md "$D/spent-$TASK-job-"*.json "$D/spent-$TASK-model-"*.json; do [ -e "$pat" ] && git add -f -- "$pat"; done
+          git add -u -- "$D" 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+          git commit -m "Profile art lab: $TASK recovered pictures and ledger from runs $RUNS [skip ci]"
+          for i in $(seq 1 12); do
+            git pull --rebase --no-edit origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
+            sleep $(( (RANDOM % 5) + i * 3 ))
+          done
+          exit 1

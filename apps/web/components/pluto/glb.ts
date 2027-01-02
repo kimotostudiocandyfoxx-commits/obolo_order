@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { SimplifyModifier } from 'three/examples/jsm/modifiers/SimplifyModifier.js';
 import type { OshiBase } from '@/lib/pluto/config';
 
 /**
@@ -67,4 +69,13 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
     },
     dispose() { mat.dispose(); },
   };
+}
+
+/** a LOD copy of a model (same texture) reduced to about `tris` triangles with the SimplifyModifier (position + uv kept): the far oshi bases use it (1k beyond LOD_NEAR units) */
+export const LOD_NEAR = 40, LOD_TRIS = 1000;
+export function simplifiedGlb(glb: PlutoGlb, tris = LOD_TRIS): PlutoGlb {
+  const src = glb.geometry; const have = src.index ? src.index.count / 3 : src.attributes.position.count / 3; if (have <= tris) return glb;
+  const welded = mergeVertices(src.clone().deleteAttribute('normal'), 1e-4); const verts = welded.attributes.position.count; const keep = Math.max(24, Math.round(verts * (tris / have)));
+  const g = new SimplifyModifier().modify(welded, Math.max(0, verts - keep)); g.computeVertexNormals(); g.computeBoundingBox();
+  const n = g.index ? g.index.count / 3 : g.attributes.position.count / 3; return { geometry: g, map: glb.map, size: glb.size, tris: n };
 }

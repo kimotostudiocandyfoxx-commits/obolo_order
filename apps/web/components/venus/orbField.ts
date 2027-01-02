@@ -16,7 +16,7 @@ export type OrbField = {
 };
 export function createOrbField(max: number = ORBS.max): OrbField {
   const group = new THREE.Group(); group.name = 'orbs';
-  const shellGeo = new THREE.SphereGeometry(1, 18, 12); const shellMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: new THREE.Color('#5a4a48') }); /* a soft fill so the shaded side stays pearly (not a glow: the colour is dark) */ const shells = new THREE.InstancedMesh(shellGeo, shellMat, max); shells.name = 'orbShells'; shells.frustumCulled = false; shells.count = 0; group.add(shells);
+  const shellGeo = new THREE.SphereGeometry(1, 18, 12); const shellMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: new THREE.Color('#7a5662') }); /* a soft fill so the shaded side stays pearly (not a glow: the colour is dark) */ const shells = new THREE.InstancedMesh(shellGeo, shellMat, max); shells.name = 'orbShells'; shells.frustumCulled = false; shells.count = 0; group.add(shells);
   const c = document.createElement('canvas'); c.width = c.height = CELL * GRID; const g = c.getContext('2d')!; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
   const faceGeo = new THREE.PlaneGeometry(1.2, 1.2); const cells = new Float32Array(max * 4); const cellAttr = new THREE.InstancedBufferAttribute(cells, 4); faceGeo.setAttribute('aCell', cellAttr);
   const faceMat = new THREE.ShaderMaterial({ vertexShader: FACE_VS, fragmentShader: FACE_FS, uniforms: { map: { value: tex } } }); const faces = new THREE.InstancedMesh(faceGeo, faceMat, max); faces.name = 'orbFaces'; faces.frustumCulled = false; faces.count = 0; group.add(faces);
@@ -43,7 +43,7 @@ export function createOrbField(max: number = ORBS.max): OrbField {
         else if (po.state === 'leaving') { const u = Math.min(1, po.t / 2.2); ly += u * 7; k = 1 - u; }
         const sz = ORBS.size * (po.state === 'playing' || po.state === 'ended' ? 0.62 : 1) * k * o.fade;
         P.set(o.eye.x + right.x * lx + fwd.x * lz, o.eye.y + ly, o.eye.z + right.z * lx + fwd.z * lz); worlds[i].copy(P); scales[i] = sz; S.setScalar(Math.max(1e-4, sz)); m.compose(P, q, S); shells.setMatrixAt(i, m); faces.setMatrixAt(i, m);
-        const gen = genreOf(po.orb.genre); tint.set(gen?.hex ?? '#f4dcc4').lerp(new THREE.Color('#fff8ef'), 0.8); shells.setColorAt(i, tint);
+        const gen = genreOf(po.orb.genre); tint.set(gen?.hex ?? '#f4dcc4').lerp(new THREE.Color('#fff8ef'), 0.6); shells.setColorAt(i, tint);
         const key = `${po.orb.workId}:${po.orb.author.colour}`; if (drawn.get(po.slot) !== key) { drawn.set(po.slot, key); face(po.slot, po.orb.author.colour, po.slot); }
         const cx = (po.slot % GRID) / GRID, cy = 1 - (Math.floor(po.slot / GRID) + 1) / GRID; cells[i * 4] = cx; cells[i * 4 + 1] = cy; cells[i * 4 + 2] = 1 / GRID; cells[i * 4 + 3] = 1 / GRID; ids.push({ id: po.orb.workId, slot: po.slot, i });
       }

@@ -34,10 +34,15 @@ export function recordTexture(plate: Plate, size = 1536, o: { grooveHex?: string
   return tex(c);
 }
 /** paint the generated record (saturn-saturnVQrec1, the disc fills the square) onto My Record's canvas texture and lay the lane band + lane lines over it, so the lanes still read; called once the picture has loaded */
-export function paintRecordFromImage(t: THREE.CanvasTexture, plate: Plate, img: CanvasImageSource) {
+export function paintRecordFromImage(t: THREE.CanvasTexture, plate: Plate, img: CanvasImageSource, ribbon?: HTMLImageElement) {
   const c = t.image as HTMLCanvasElement, size = c.width, g = c.getContext('2d')!, cx = size / 2, k = size / 2 / plate.R;
   g.save(); g.beginPath(); g.arc(cx, cx, size / 2 - 1, 0, Math.PI * 2); g.clip(); g.drawImage(img, 0, 0, size, size);
   const rIn = (plate.rMid - plate.laneW * 1.5) * k, rOut = (plate.rMid + plate.laneW * 1.5) * k;
+  if (ribbon && ribbon.naturalWidth > 2) { /* the painted road ribbon (saturnVQribbon1: cream kerbs with brass rivets, vinyl road, two dashed lane lines) wrapped round the ring: 3 mirrored repeats (seamless), 240 thin radial slices */
+    const W = ribbon.naturalWidth, Hh = ribbon.naturalHeight, pad = plate.laneW * 0.4 * k, r0 = rIn - pad, r1 = rOut + pad, rm = (r0 + r1) / 2, N = 240, REP = 3;
+    for (let i = 0; i < N; i++) { const th = (i / N) * Math.PI * 2, ph = (i / N) * REP, kk = Math.floor(ph), f = ph - kk, sw = W / (N / REP); const u = kk % 2 ? 1 - f : f; const sx = Math.min(W - sw, Math.max(0, u * W - (kk % 2 ? 0 : 0))); g.save(); g.translate(cx, cx); g.rotate(th + Math.PI / 2); const dw = (2 * Math.PI * rm) / N + 1.2; g.scale(kk % 2 ? -1 : 1, 1); g.drawImage(ribbon, sx, 0, sw, Hh, kk % 2 ? -dw : 0, -r1, dw, r1 - r0); g.restore(); }
+    g.setLineDash([]); g.restore(); t.needsUpdate = true; return;
+  }
   g.strokeStyle = 'rgba(190,170,215,0.20)'; g.lineWidth = rOut - rIn; g.beginPath(); g.arc(cx, cx, (rIn + rOut) / 2, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = 'rgba(255,243,214,0.62)'; g.lineWidth = Math.max(1.5, 0.07 * k);
   for (const e of [-1.5, -0.5, 0.5, 1.5]) { g.setLineDash(e === -1.5 || e === 1.5 ? [] : [0.9 * k, 0.8 * k]); g.beginPath(); g.arc(cx, cx, (plate.rMid + e * plate.laneW) * k, 0, Math.PI * 2); g.stroke(); }

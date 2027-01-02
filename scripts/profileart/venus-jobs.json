@@ -1261,6 +1261,150 @@
     "scripts/profileart/venus-refs/views/donutbooth-back.jpg"
    ],
    "note": "chocolate donut DJ booth (My Hall). Views = split of venusS2K: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusS2K.webp scripts/profileart/venus-refs/views/donutbooth grid2 front,side,back,top (commit first). One Tripo per run."
+  },
+  {
+   "id": "venusP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape PROP SHEET (3 by 3 grid, each prop alone on plain cream, same soft scale, front three-quarter view) of cute pastel sweets-world props for the My Hall bowl of Venus: a candy-striped post with a brass ball top, a tall macaron speaker on a brass stand (cloth grille), a cupcake with a cherry, a big pastel macaron, a strawberry cream cake slice, a soft pastel mushroom with a spotted cap, a round pastel cushion with tufts, a lollipop post, a little brass lantern with a pennant string. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg",
+    "@venusD4"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "polish: candy props sheet (posts, speakers, cupcake, macaron, cake, mushroom, cushion) for Tripo kit or sprites"
+  },
+  {
+   "id": "venusP2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape close-up painting of the RIM of My Hall on Venus: a thick soft fluffy cloud wall (cotton-candy cream and pink puffs, like a big cushion) around a gentle bowl, brass posts with pennant garlands sagging between them, wide pale cloud stairs leading down into the bowl, small pastel mushrooms and cushions along the inside, the cone-tower house and the chocolate donut DJ booth softly visible in the middle, soft lavender and peach sky. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg",
+    "@venusX8"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "polish: cloud rim wall + stairs + garland close-up (rim geometry and puff look)"
+  },
+  {
+   "id": "venusP3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte evening light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). Palette: apricot, soft peach, rose pink, cream, pale lilac, powder mint and sage, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape sheet of EIGHT floating RADIO ORBS (ラジオ玉) for Venus (4 by 2 grid, each alone on cream): a pearly soap-bubble sphere with a soft pastel sheen, a small round animal-face-free badge inside (a tiny dial or note mark), a short brass antenna on top with a tiny pennant, in eight soft genre colours (indigo, pink, mint, honey, coral, violet, sky blue, lavender). Glossy pearl, soft, matte edges, no glow. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/chosen-sweets.jpg",
+    "@venusW3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "polish: pearl bubble orbs sheet (replace the grey shell look)"
+  },
+  {
+   "id": "venusR1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT phone-screen painting of the whole Venus world seen from a third-person ride camera in the NEW PALETTE: a whipped-cream ground with soft-serve swirl peaks and jellybean candies, cream paths, in the middle distance a broad PANCAKE-LIKE PLATFORM of two or three stacked soft rounded discs (golden pancake edges with cream and syrup drips, not a hole or bowl) with wide cloud-cream steps on the entrance side, carrying the chocolate-glazed donut DJ booth and the waffle ice-cream cone tower house (as in the reference pictures), a soft cushioned lying pad of plump pastel cloud cushions on the platform top with pearl bubble radio orbs floating above, candy-striped posts with pennant garlands, macaron speakers (the platform small and far), tiny pancake platforms with sweets buildings far away, a round planet horizon curving away under a pale blue to lilac-pink dawn sky; the rider Bati (a fluffy cloud with a sculpted kawaii face, no animal) in the foreground on the cream path. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/ground-whip-sheet.jpg",
+    "scripts/profileart/venus-refs/stage-pancake.jpg",
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "new palette world overview, phone portrait"
+  },
+  {
+   "id": "venusR2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape wide establishing painting of MY HALL as a broad PANCAKE-LIKE PLATFORM of two or three stacked soft rounded discs (golden pancake edges with cream and syrup drips, not a hole or bowl) with wide cloud-cream steps on the entrance side, carrying the chocolate-glazed donut DJ booth and the waffle ice-cream cone tower house (as in the reference pictures), a soft cushioned lying pad of plump pastel cloud cushions on the platform top with pearl bubble radio orbs floating above, candy-striped posts with pennant garlands, macaron speakers, seen from a high three-quarter angle, a whipped-cream ground with swirl peaks around, pastel dawn sky. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/stage-pancake.jpg",
+    "scripts/profileart/venus-refs/chosen-sweets.jpg",
+    "scripts/profileart/venus-refs/ground-whip-sheet.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My Hall pancake stage, wide"
+  },
+  {
+   "id": "venusR3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE PORTRAIT phone-screen painting of the MY HALL pancake platform seen from the ride camera just as you arrive: the wide cream steps in the foreground leading up onto the platform, the cushioned lying pad, the booth and the tower behind, floating pearl orbs, pastel dawn sky. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/stage-pancake.jpg",
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "My Hall pancake stage, phone portrait (steps up, lying pad)"
+  },
+  {
+   "id": "venusR4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape DESIGN SHEET of FOUR looks (2 by 2) of the WHIPPED-CREAM GROUND of Venus in the new palette: (1) soft-serve swirl peaks with pastel jellybean candies, (2) smooth cream terraces with soft pink shadows and a winding cream path, (3) a close-up of glossy-matte cream swirls with sprinkles, (4) cream ground meeting a low cotton-candy cloud sea; each with a tiny sweets building far away for scale. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/ground-whip-sheet.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "whipped cream ground, 4 looks (owner picked the top-right of the old sheet)"
+  },
+  {
+   "id": "venusR5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape painting of a favourite hall (推しホール) of Venus in the new palette: a small PANCAKE platform of one or two stacked discs with a little cream stair, a round glazed donut ring hall on top with a soft cushion in the hole to lie on, and a small sweets building (macaron stack) beside it, whipped-cream ground around, pearl orbs above, pastel dawn sky. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/stage-pancake.jpg",
+    "scripts/profileart/venus-refs/chosen-sweets.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "oshi hall on a mini pancake platform"
+  },
+  {
+   "id": "venusR6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape SHEET of FOUR SKY PALETTE options (2 by 2), each a wide pastel sky with soft layered clouds over a whipped-cream horizon, no orange sunset: (1) pale sky-blue to pink, (2) soft lilac to peach-pink dawn, (3) mint-blue to lavender, (4) butter-cream to baby pink with lilac clouds; each labelled only by its look (no text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/stage-pancake.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "sky gradient options for the owner to pick"
   }
  ]
 }
