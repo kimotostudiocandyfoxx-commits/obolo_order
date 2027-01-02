@@ -127,7 +127,7 @@ function pathsMesh(): THREE.Mesh {
   const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
 }
 /** the REEF RING: the painted reef band of the sea sheet (public/neptune/reef.webp, plump blue / lilac / pink corals, soft top) as a tall open cylinder round the focus, standing just beyond the oshi ring so the horizon is a reef, not a bare blue wall. Not bent; its foot follows the globe's drop at its radius. */
-const REEF = { r: 100, h: 46, foot: 4 } as const;
+const REEF = { r: 135, h: 62, foot: 6 } as const;
 function reefRing(): THREE.Mesh {
   const t = tileTex('/neptune/reef.webp', true); t.repeat.set((2 * Math.PI * REEF.r) / (REEF.h * 4.05), 1);
   const m = new THREE.Mesh(new THREE.CylinderGeometry(REEF.r, REEF.r, REEF.h, 72, 1, true), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.renderOrder = -8; m.name = 'reef'; m.frustumCulled = false; return m;
@@ -169,15 +169,15 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
   const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
   const big = Math.round(count * 0.08), pathN = Math.round(count * 0.18), towerN = Math.round(count * 0.08), oshiN = Math.round(count * 0.28), layerN = Math.round(count * 0.22);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
-  for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (6.6 + r() * 6), z = 27 + r() * 18; put(x, z, 2.6 + r() * 1.8, Math.floor(r() * 10)); }
+  for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (6.6 + r() * 6), z = 38 + r() * 24; put(x, z, 2.6 + r() * 1.8, Math.floor(r() * 10)); }
   // both sides of the start lane in LAYERS up to the lower corners of the view: small and far near the tower, big and soft at the camera (pink / lilac coral, kelp, anemones, shells)
-  for (let i = 0; i < layerN; i++) { const sd = i % 2 ? 1 : -1, z = 12 + r() * 46, near = (z - 12) / 46, x = sd * (4.8 + r() * (7 + near * 20)), h = 1.3 + near * near * 5 + r() * 1.4; if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 8)) continue; put(x, z, h, Math.floor(r() * 10)); }
+  for (let i = 0; i < layerN; i++) { const sd = i % 2 ? 1 : -1, z = 12 + r() * 58, near = (z - 12) / 58, x = sd * (4.8 + r() * (7 + near * 20)), h = 1.3 + near * near * 5 + r() * 1.4; if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 8)) continue; put(x, z, h, Math.floor(r() * 10)); }
   // a wider planting ring round each oshi site (10 to 22 u out, everywhere), so the dock views have reef in the middle distance too
   for (let i = 0, g = 0; i < Math.round(count * 0.16) && g < 800; g++) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = 10 + r() * 12, x = st.cx + Math.sin(a) * d, z = st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3 || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5.5))) continue; put(x, z, 1.4 + r() * 2.4, Math.floor(r() * 10)); i++; }
   // low shells, stones and flowers along the pebble edging and in the middle distance (lower third)
-  for (let i = 0; i < Math.round(count * 0.2); i++) { const sd = i % 2 ? 1 : -1, z = 16 + r() * 40, x = sd * (4.7 + r() * 3.5); if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 7)) continue; put(x, z, 1.2 + r() * 1.3, [6, 6, 7, 8, 8, 9][Math.floor(r() * 6)]); }
+  for (let i = 0; i < Math.round(count * 0.2); i++) { const sd = i % 2 ? 1 : -1, z = 16 + r() * 46, x = sd * (4.7 + r() * 3.5); if (ALL_SITES.some((s2) => s2.kind === 'oshi' && Math.hypot(x - s2.cx, z - s2.cz) < 7)) continue; put(x, z, 1.2 + r() * 1.3, [6, 6, 7, 8, 8, 9][Math.floor(r() * 6)]); }
   // the big soft foreground corals in the lower corners
-  for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; put(sd * (5 + r() * 5), 46 + r() * 9, 4.6 + r() * 2.6, [2, 3, 4, 5, 6, 0][Math.floor(r() * 6)]); }
+  for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1; put(sd * (5 + r() * 5), 58 + r() * 9, 4.6 + r() * 2.6, [2, 3, 4, 5, 6, 0][Math.floor(r() * 6)]); }
   // along the sand paths, both sides (and the start lane)
   for (let i = 0, g = 0; i < pathN && g < pathN * 20; g++) { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 10 + r() * (len - 17), off = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 3.5), x = dx * d - dz * off, z = dz * d + dx * off; if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }
   for (let i = 0, g = 0; i < pathN * 0.3 && g < 600; g++) { const z = 10 + r() * 34, x = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 4); if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }

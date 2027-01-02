@@ -62,7 +62,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
     const toastNow = (s: string) => { setToast(s); window.setTimeout(() => setToast((t) => (t === s ? null : t)), 2200); };
     const zoomQ = Math.max(0.15, Math.min(2, Number(new URLSearchParams(window.location.search).get('zoom')) || 1)); // QA: ?zoom=0.3 = camera 3x closer (glasses / model checks)
-    const frontQ = new URLSearchParams(window.location.search).get('view') === 'front'; // QA: the camera in front of the Bati (its face, the glasses)
+    const topQ = new URLSearchParams(window.location.search).get('view') === 'top'; /* QA: the whole ring seen from above */ const frontQ = new URLSearchParams(window.location.search).get('view') === 'front'; // QA: the camera in front of the Bati (its face, the glasses)
     const tick = (dt: number) => {
       G.time += dt; stepSwim(swim, dt, { stage: G.stage, reduced: G.reduced });
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1.25 : 1.5) * zoomQ;
@@ -73,7 +73,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       G.cy += (by - G.cy) * kk;
       world.setFloating(placeAround(around, G.time, tierS.capsules, G.reduced));
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); setInside(true); }
-      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); camera.position.set(G.cx + so * 22 * pull, G.cy + 13 * pull, G.cz + co * 22 * pull); camera.lookAt(G.cx - so * 12, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - co * 12); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      if (topQ) { camera.position.set(0, 120, 28); camera.lookAt(0, 0, 0); BEND.uFocus.value.set(0, 0); } else if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); camera.position.set(G.cx + so * 22 * pull, G.cy + 13 * pull, G.cz + co * 22 * pull); camera.lookAt(G.cx - so * 12, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - co * 12); } world.fog.near = topQ ? 900 : 40; if (topQ) world.fog.far = 2400; world.update(G.time, camera, G.reduced, topQ ? { x: 0, z: 0 } : { x: G.cx, z: G.cz });
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
