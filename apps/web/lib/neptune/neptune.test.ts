@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { ALL_SITES, BUBBLE, MOVE, MY_SITE, NEPTUNE_GENRES, OSHI_RING_R, OSHI_SITES, PIECES_AT, SHELF, hasDoor, stageOfWorks, siteById } from './config';
+import { PLANETS } from '@/lib/planet/planets';
+import { groundHeight, siteAt, dipOf, bendDrop } from './terrain';
+import { aroundCapacity, placeAround } from './around';
+import { particleAt } from './sea';
+import { createSwim, goalOf as goal, leave, setTarget, stepSwim } from './ride';
+import { neptuneSettings, tierOf } from './tier';
+import { fakeSource } from './fakeFeed';
+import { REGISTRY } from '@/lib/planet/registry';
+import { BEND } from '@/components/meadow/look';
+
+describe('neptune config', () => {
+  it('8 genres in a fixed order equal PLANETS.neptune.oshiWords', () => { expect(NEPTUNE_GENRES.map((g) => g.word)).toEqual([...(PLANETS.neptune.oshiWords ?? [])]); expect(new Set(NEPTUNE_GENRES.map((g) => g.hex)).size).toBe(8); });
+  it('9 sites: My Bubble in the middle and a ring of 8 at radius 58, first straight north', () => {
+    expect(ALL_SITES).toHaveLength(9); expect(OSHI_SITES).toHaveLength(8);
+    for (const s of OSHI_SITES) expect(Math.hypot(s.cx, s.cz)).toBeCloseTo(OSHI_RING_R, 5);
+    expect(OSHI_SITES[0].cx).toBeCloseTo(0, 5); expect(OSHI_SITES[0].cz).toBeCloseTo(-OSHI_RING_R, 5);
+    expect(siteById('my')).toBe(MY_SITE);
+  });
+  it('growth: thresholds 1-3-6-11-20-33-55-88, additive, door from stage 2', () => {
+    expect([0, 1, 2, 3, 5, 6, 11, 20, 33, 55, 88, 200].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 8]);
+    for (let i = 1; i < PIECES_AT.length; i++) expect(PIECES_AT[i].slice(0, PIECES_AT[i - 1].length)).toEqual(PIECES_AT[i - 1]);
+    expect(PIECES_AT[8]).toHaveLength(9); expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true); expect(SHELF.cols * SHELF.rows).toBe(SHELF.cap);
+  });
+  it('registry: closed, own scene, area off, no ride form yet', () => { expect(REGISTRY.neptune).toMatchObject({ available: false, scene: 'neptune', server: 'closed', ride: null }); });
+});
+describe('neptune terrain and globe', () => {
+  it('floors are flat, the rim is zero, hollows only dip', () => {
+    expect(groundHeight(0, 0)).toBeCloseTo(-MY_SITE.depth, 5); expect(dipOf(MY_SITE, MY_SITE.R)).toBe(0);
+    for (let x = -120; x <= 120; x += 7) for (let z = -120; z <= 120; z += 7) expect(Math.abs(groundHeight(x, z))).toBeLessThan(MY_SITE.depth + 0.5);
+    expect(siteAt(1, 1)?.id).toBe('my'); expect(siteAt(200, 200)).toBeNull();
+  });
+  it('the shared globe bend drops with the square of the distance from the focus and matches the shader helper', () => {
+    expect(bendDrop(0.0035, 10, 0, 0, 0)).toBeCloseTo(-0.35, 6);
+    BEND.uFocus.value.set(3, 4); expect(bendDrop(BEND.uBend.value, 13, 4, 3, 4)).toBeCloseTo(-BEND.uBend.value * 100, 9);
+  });
+});
+describe('neptune around, sea, swim', () => {
+  it('capsules fill the inner ring first, cap respected, calm mode is static', () => {
+    const g = fakeSource();
+    return g.around(30).then((games) => {
+      expect(aroundCapacity()).toBe(14); const a = placeAround(games, 3, 14); expect(a).toHaveLength(14); expect(Math.hypot(a[0].x, a[0].z)).toBeCloseTo(12, 5);
+      expect(placeAround(games, 3, 6)).toHaveLength(6); expect(games.some((x) => x.mine)).toBe(true); expect(games.some((x) => !x.mine)).toBe(true); expect(new Set(games.map((x) => x.genre)).size).toBeGreaterThan(5); const c1 = placeAround(games, 1, 14, true), c2 = placeAround(games, 99, 14, true); expect(c1.map((f) => [f.x, f.y])).toEqual(c2.map((f) => [f.x, f.y]));
+    });
+  });
+  it('bubbles rise, sea-snow sinks, both stay in the box and are deterministic', () => {
+    const a = particleAt(5, 0, 0, 0, 'bubble'), b = particleAt(5, 2, 0, 0, 'bubble'); expect(b[1] - a[1]).toBeGreaterThan(0.5);
+    const s0 = particleAt(7, 0, 0, 0, 'snow'), s1 = particleAt(7, 2, 0, 0, 'snow'); expect(s1[1]).toBeLessThan(s0[1]);
+    expect(particleAt(5, 0, 0, 0, 'bubble')).toEqual(a);
+  });
+  it('swim: a tap steers, the rim catches the Bati and docks it, leave gives a cooldown', () => {
+    const r = createSwim(0, 40, Math.PI); const s = OSHI_SITES[0];
+    r.x = s.cx; r.z = s.cz + s.R + 6; r.heading = Math.PI; setTarget(r, s.cx, s.cz);
+    for (let i = 0; i < 60 * 25 && r.mode !== 'dock'; i++) stepSwim(r, 1 / 60, { stage: 8 });
+    expect(r.mode).toBe('dock'); expect(r.site).toBe(s.id); const g = goal(s, 8)!; expect(Math.hypot(r.x - g.x, r.z - g.z)).toBeLessThan(0.4);
+    leave(r); expect(r.mode).toBe('swim'); expect(r.cool).toBeGreaterThan(0); stepSwim(r, 1 / 60, { stage: 8 }); expect(r.mode).toBe('swim');
+  });
+  it('My Bubble has no dock goal before stage 2, the door stand after', () => { expect(goal(MY_SITE, 1)).toBeNull(); expect(goal(MY_SITE, 2)).toEqual({ x: 0, z: BUBBLE.doorStand.z }); });
+  it('turn rate is capped', () => { const r = createSwim(0, 0, 0); setTarget(r, -50, -1); stepSwim(r, 0.5, { stage: 8 }); expect(Math.abs(r.yawRate)).toBeLessThanOrEqual(MOVE.turnRate + 1e-6); });
+  it('tiers: light mode low, small device mid, forced by ?tier', () => {
+    expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ cores: 4 })).toBe('mid'); expect(tierOf({ cores: 8, deviceMemory: 8 })).toBe('high'); expect(neptuneSettings('low').capsules).toBeLessThan(neptuneSettings('high').capsules);
+  });
+  it('the fake feed keeps a game once', async () => { const f = fakeSource(); await f.keep('a'); await f.keep('a'); expect(f.kept).toEqual(['a']); expect((await f.shelf('race', 20)).length).toBe(8); expect(await fakeSource({ empty: true }).around(5)).toEqual([]); });
+});

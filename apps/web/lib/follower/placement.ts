@@ -10,10 +10,10 @@
 export type Pt = { x: number; y: number };
 export type View = { w: number; h: number };
 /** the scenes that carry the pair. 'moon' is listed for completeness (it draws its own 3D pair); 'saturn' = the user rides the Bati trike (Bati is the ride). */
-export type FollowerScene = 'moon' | 'jupiter' | 'mercury' | 'saturn' | 'venus' | 'pluto' | 'temple' | 'room';
+export type FollowerScene = 'moon' | 'jupiter' | 'mercury' | 'saturn' | 'venus' | 'pluto' | 'neptune' | 'temple' | 'room';
 /** follow = Bati is its own little companion beside the user; mount = the user rides Bati (Jupiter / Mercury meadow, Saturn trike): the Bati chip rides at the mount's flank, a little smaller */
 export type BatiMode = 'follow' | 'mount';
-export const SCENE_BATI: Record<FollowerScene, BatiMode> = { moon: 'follow', jupiter: 'mount', mercury: 'mount', saturn: 'mount', venus: 'mount', pluto: 'mount', temple: 'follow', room: 'follow' };
+export const SCENE_BATI: Record<FollowerScene, BatiMode> = { moon: 'follow', jupiter: 'mount', mercury: 'mount', saturn: 'mount', venus: 'mount', pluto: 'mount', neptune: 'mount', temple: 'follow', room: 'follow' };
 /** the picture of the Bati chip: the planet's own 2D Bati where there is one, else the standing Bati of the talk screen */
 export const batiArtOf = (s: FollowerScene): string => (s === 'jupiter' || s === 'mercury' ? `/lab/bati/${s}.webp` : '/talk/bati/stand.webp');
 
