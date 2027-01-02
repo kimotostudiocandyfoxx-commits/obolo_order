@@ -99,3 +99,7 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 ## Round r14
 - saturnP1 road strip (public/saturn/road-strip.webp) and saturnN3 sheet (cards3.webp: striped dunes, fences, note lanterns on stumps, blossom bush/tree, flower patch, lavender, mushrooms) wired into startMeadow.ts; green meadow blotches under the cards; planked viaduct has stronger contrast; the start cards are hidden from the showtime camera.
 - Open: no arches under the viaduct; cottage doors only roughly toward the camera; right side a little sparser than left; tipcheck not available in this checkout.
+
+## Round r15
+- Road taper so it ends centred and wide at the bottom (both verges visible on the phone); meadow blotches removed (cream sand + striped dunes with flowers at their feet); place words draw over the cards (depthTest off); ramp fades fully and is hidden in the race (no pale block); card colour grade; scenery cottages scaled 1.3, doors to +z.
+- Open: viaduct wall in the race view is still a plain plank slab (no arches); rigid-bend helper not needed (cards bend by their foot point).
