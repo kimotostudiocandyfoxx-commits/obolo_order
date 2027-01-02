@@ -7,7 +7,7 @@ const wob = (t: number, s: number) => Math.sin(t * 7 + s) * 0.9 + Math.sin(t * 1
 const line = (a: P2, b: P2, n: number, s: number): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, k = Math.sin(t * Math.PI) * wob(t, s), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [a[0] + dx * t - (dz / l) * k, a[1] + dz * t + (dx / l) * k] as P2; });
 export const RING_PATH_R = 21;
 export const PATHS: readonly Path[] = [
-  { pts: [[0, 46], [0.4, 36], [-0.2, 28], [0, START.z], [0.1, 15], [0, 8]], w: 3.7 },
+  { pts: [[0, 54], [0.3, 45], [0.4, 36], [-0.2, 28], [0, START.z], [0.1, 15], [0, 8]], w: 3.7 },
   { pts: Array.from({ length: 65 }, (_, i) => { const a = (i / 64) * Math.PI * 2, r = RING_PATH_R + Math.sin(a * 3) * 0.8; return [Math.sin(a) * r, Math.cos(a) * r] as P2; }), w: 3.4 },
   ...OSHI_SITES.map((s, i) => ({ pts: line([(s.cx / OSHI.ringR) * RING_PATH_R, (s.cz / OSHI.ringR) * RING_PATH_R], [s.cx + OSHI.stand.x * 0.5, s.cz + OSHI.stand.z * 0.5], 8, i * 1.7), w: 3.2 })),
 ];
@@ -33,14 +33,14 @@ export function cards(o: { bushes: number; clouds: number }): Card[] {
   for (const [i, s] of OSHI_SITES.entries()) { [[-6.3, -0.4, 3], [-5.6, -4.4, 3.4], [-2.6, -5.9, 3], [0.7, -6.4, 3.4], [3.6, -5.6, 2.9], [6.4, -3.4, 3.3], [7, 0.2, 2.8], [-6.6, 3.4, 1.8], [7.1, 3.5, 1.7], [-5.4, 5.3, 1.2], [6.1, 5.2, 1.2]].forEach(([x, z, w], k) => { const px = s.cx + x, pz = s.cz + z; if (Math.hypot(px, pz) > MY.body + 3 && stoneDist(px, pz) > 0.1) c.push({ kind: (k + i) % 5 === 4 ? 'pots' : 'bush', x: px, z: pz, w: (k + i) % 5 === 4 ? w * 0.72 : w, sink: 0.06, flip: (k + i) % 2 > 0 }); }); }
   const r = rng(11); const edge = (x: number, z: number) => Math.abs(x) > 6.5 && Math.abs(x) < 18 && z > -4 && z < 11; // beside My Balloon the round edge of the planet must show: only low flowers, no clouds
   const free = (x: number, z: number, m: number) => stoneDist(x, z) > m && Math.hypot(x, z) > MY.body + 3 && !OSHI_SITES.some((s) => Math.abs(x - s.cx) < 5.5 && z > s.cz + 3.6 && z < s.cz + 18) && !c.some((q) => Math.hypot(q.x - x, q.z - z) < 2.3);
-  let n = 0; for (let g = 0; n < o.bushes && g < o.bushes * 40; g++) { const a = r() * Math.PI * 2, d = 12 + r() * 30, x = Math.sin(a) * d, z = Math.cos(a) * d, w = edge(x, z) ? 1.2 + r() * 0.9 : 2.8 + r() * 2.8; if (!free(x, z, w * 0.42 + 0.1)) continue; c.push({ kind: r() < 0.84 ? 'bush' : r() < 0.5 ? 'pots' : 'plinth', x, z, w: w * (r() < 0.2 ? 1.25 : 1), sink: 0.06, flip: r() < 0.5 }); n++; }
-  n = 0; for (let g = 0; n < o.clouds && g < o.clouds * 40; g++) { const a = r() * Math.PI * 2, d = 24 + Math.sqrt(r()) * 46, x = Math.sin(a) * d, z = Math.cos(a) * d, w = 6 + r() * 7; if (!free(x, z, w * 0.42)) continue; if (edge(x, z) || (Math.abs(x) < 8 && z > 24)) continue; c.push({ kind: (['cloudWide', 'cloudPuff', 'cloudTall'] as const)[Math.floor(r() * 3)], x, z, w, sink: 0.22, flip: r() < 0.5 }); n++; }
+  let n = 0; for (let g = 0; n < o.bushes && g < o.bushes * 40; g++) { const a = r() * Math.PI * 2, d = 12 + r() * 40, x = Math.sin(a) * d, z = Math.cos(a) * d, w = edge(x, z) ? 1.2 + r() * 0.9 : 2.8 + r() * 2.8; if (!free(x, z, w * 0.42 + 0.1)) continue; c.push({ kind: r() < 0.84 ? 'bush' : r() < 0.5 ? 'pots' : 'plinth', x, z, w: w * (r() < 0.2 ? 1.25 : 1), sink: 0.06, flip: r() < 0.5 }); n++; }
+  n = 0; for (let g = 0; n < o.clouds && g < o.clouds * 40; g++) { const a = r() * Math.PI * 2, d = 32 + Math.sqrt(r()) * 44, x = Math.sin(a) * d, z = Math.cos(a) * d, w = 6 + r() * 7; if (!free(x, z, w * 0.42)) continue; if (edge(x, z) || (Math.abs(x) < 8 && z > 24)) continue; c.push({ kind: (['cloudWide', 'cloudPuff', 'cloudTall'] as const)[Math.floor(r() * 3)], x, z, w, sink: 0.22, flip: r() < 0.5 }); n++; }
   return c;
 }
 /** rope fences along the start path and behind the northern landing places (in the south they would stand between the camera and the balloon): runs of posts (a rope hangs between neighbours of one run) */
 export const FENCES: readonly (readonly P2[])[] = [
   ...[1, -1].map((s) => [[s * 3.5, 14], [s * 2.9, 17], [s * 2.65, 20.2], [s * 2.6, 23.6]] as P2[]),
-  ...OSHI_SITES.filter((s) => s.cz < 0).map((s) => { const a0 = Math.atan2(s.cx, s.cz) - 0.19; return [0, 1, 2].map((k) => { const a = a0 + k * 0.19; return [Math.sin(a) * 36, Math.cos(a) * 36] as P2; }); }),
+  ...OSHI_SITES.filter((s) => s.cz < 0).map((s) => { const a0 = Math.atan2(s.cx, s.cz) - 0.15; return [0, 1, 2].map((k) => { const a = a0 + k * 0.15; return [Math.sin(a) * (OSHI.ringR + 6.5), Math.cos(a) * (OSHI.ringR + 6.5)] as P2; }); }),
 ];
 /** mooring ropes of My Balloon: azimuth (0 = the door side), height on the body as a fraction of the full height, the stake's radius */
 export const MOORINGS: readonly { az: number; y: number; r: number }[] = [{ az: 0.86, y: 0.16, r: 9.9 }, { az: 1.22, y: 0.4, r: 11.2 }, { az: 2.3, y: 0.38, r: 12 }, { az: -0.86, y: 0.16, r: 9.9 }, { az: -1.22, y: 0.4, r: 11.2 }, { az: -2.3, y: 0.38, r: 12 }];
