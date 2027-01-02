@@ -6,7 +6,7 @@ import { CAM, type Plate } from './config';
 import { wrapPi } from './lanes';
 
 export type V3 = { x: number; y: number; z: number };
-export type CamIn = { dt: number; onPlate: boolean; plate: Plate | null; reduced: boolean; trike: { x: number; z: number; heading: number; yawRate: number; r: number; lateral: number /** r - rMid on the plate */ } };
+export type CamIn = { dt: number; onPlate: boolean; /** arrived at a favourite record's cottage door: the cottage view */ atDoor?: boolean; plate: Plate | null; reduced: boolean; trike: { x: number; z: number; heading: number; yawRate: number; r: number; lateral: number /** r - rMid on the plate */ } };
 export type CamOut = { pos: V3; look: V3; fov: number; /** radians */ roll: number; t: number; /** 0..1 dip used by the reduced-motion cross-fade */ veil: number; fogNear: number; fogFar: number; /** Jupiter's ground bend (y -= bend * d^2 round the look-at) */ bend: number };
 export type CamState = { t: number; tv: number; yaw: number; bank: number; focus: { x: number; z: number }; init: boolean; redT: number; redShown: 0 | 1; /** 0..1: how far the camera has left the riding position for the PLACE view of a favourite record */ pw?: number };
 
@@ -42,7 +42,7 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   const lat = i.onPlate || t > 0.01 ? k.lateral : 0; // radial shift: the camera sits at rMid + 0.6 * lateral, so the trike moves 40 % across the screen
   const rad = plate ? { x: (k.x - plate.cx), z: (k.z - plate.cz) } : { x: 0, z: 0 }; const rl = Math.hypot(rad.x, rad.z) || 1; const ro = { x: rad.x / rl, z: rad.z / rl };
   const shift = -(1 - ch.laneFollow) * lat;
-  const oshi = !!plate && plate.kind === 'oshi' && i.onPlate; /* at a favourite record the camera leaves the riding position and shows the PLACE: its candy cottage whole, door to the camera, seen from the south side and a little above; the rider circles in front */ c.pw = (c.pw ?? 0) + ((oshi ? 1 : 0) - (c.pw ?? 0)) * (1 - Math.exp(-dt / 0.6)); const pw = c.pw;
+  const oshi = !!plate && plate.kind === 'oshi' && !!i.atDoor; /* at a favourite record the camera leaves the riding position and shows the PLACE: its candy cottage whole, door to the camera, seen from the south side and a little above; the rider circles in front */ c.pw = (c.pw ?? 0) + ((oshi ? 1 : 0) - (c.pw ?? 0)) * (1 - Math.exp(-dt / 0.6)); const pw = c.pw;
   const behind = ch.behind * sc, ahead = ch.ahead * sc, height = lerp(ch.height * sc, 4.3, c.pw ?? 0);
   const out_ = i.onPlate ? CAM.outward * sc : 0; // the camera sits outside the lane (away from the record's centre): the curve reads gently
   const camXZ0 = { x: k.x - fwd.x * behind + ro.x * (shift + out_), z: k.z - fwd.z * behind + ro.z * (shift + out_) };

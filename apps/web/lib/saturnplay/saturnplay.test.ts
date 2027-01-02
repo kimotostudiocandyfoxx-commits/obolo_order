@@ -110,8 +110,8 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
     expect(inBridgeZone(Math.PI / 2)).toBe(true); expect(inBridgeZone(0)).toBe(false); expect(inBridgeZone(Math.PI * 1.5)).toBe(false);
     for (let k = -1; k <= 1; k++) { const r = MY_PLATE.rMid - k * MY_PLATE.laneW; for (let a = 0; a < Math.PI * 2; a += 0.02) { const x = Math.cos(a) * r, z = Math.sin(a) * r; if (onBridge(x, z, 0)) expect(inBridgeZone(a, 0.2)).toBe(true); } }
   });
-  it('My Record has a real bridge (owner 2027-01-02: the eight favourite records have NO bridge, drum or step-up: their cottage stands on the record): ramp starts just outside the rim, gentle slopes, the deck is above the lanes, the plinth is low and below the deck', () => {
-    for (const p of ALL_PLATES.filter((q) => q.kind === 'my')) {
+  it('every record has the same kind of bridge (one parametrised piece; owner round 5 restored on 2027-01-02): ramp starts just outside the rim, gentle slopes, the deck is above the lanes, the plinth is low and below the deck', () => {
+    for (const p of ALL_PLATES) {
       const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(10.01); expect(b.zFoot - b.zRampTop).toBeGreaterThanOrEqual(8.4); /* the ramp starts just outside the rim and is long and gentle (foot on the sand, owner 2026-12-30) */
       const rampSlope = Math.atan2(b.top - 0.04, b.zFoot - b.zRampTop), descSlope = Math.atan2(b.top - b.plinthTop, b.zDescent - b.zLand); expect(rampSlope).toBeLessThan((30 * Math.PI) / 180); expect(descSlope).toBeLessThan((36 * Math.PI) / 180);
       expect(b.plinthTop).toBeLessThan(b.top); expect(b.plinthH).toBeLessThanOrEqual(2.2); expect(b.top - b.thick).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.2); expect(deckYAt(b, b.zDoor)).toBeCloseTo(b.plinthTop, 5);
@@ -308,4 +308,3 @@ describe('favourite records: the race starts from the door too (owner 2026-12-30
 
 describe('owner rule: the 8 oshi places stand evenly round My Record', () => { it('OSHI_PLATES are an even ring (45 degrees, one radius, a gap to the south)', () => { expect(isEvenOshiRing(OSHI_PLATES)).toBe(true); }); });
 
-describe('the eight favourite records carry no bridge, drum or step-up (owner 2027-01-02)', () => { it('their plinth is a flat label (<= 0.05) and the route to the door is level', () => { for (const p of OSHI_PLATES) { const b = BRIDGES[p.id]; expect(b.plinthH).toBeLessThanOrEqual(0.05); expect(b.top - b.plinthTop).toBeLessThan(0.1); } }); });
