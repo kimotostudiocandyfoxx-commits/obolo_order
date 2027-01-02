@@ -9,8 +9,10 @@ import type { SaturnSource } from '@/lib/saturnplay/types';
 
 export type RoomApi = { state(): Record<string, unknown>; tap(i: number): boolean; tapGramophone(): boolean; showList(): void; exit(): void; stop(): void };
 /** hotspot boxes in percent of the painting (tuned on saturnRM1; defaults follow the job prompt: door left, gramophone on its table, shelf wall centre, round window right) */
-export const ROOM = { door: { l: 3.5, t: 20, w: 12, h: 40 }, gramo: { l: 81, t: 36, w: 16, h: 36 }, window: { l: 72, t: 6, w: 28, h: 44 }, shelf: { x: 22.5, y: 17, w: 45, h: 37, cols: 8, rows: 3 } } as const;
-const SLOTS: readonly { col: number; row: number }[] = Array.from({ length: ROOM.shelf.cols * ROOM.shelf.rows }, (_, i) => ({ col: i % ROOM.shelf.cols, row: ROOM.shelf.rows - 1 - Math.floor(i / ROOM.shelf.cols) }));
+export const ROOM = { door: { l: 3.5, t: 20, w: 12, h: 40 }, gramo: { l: 81, t: 36, w: 16, h: 36 }, window: { l: 72, t: 6, w: 28, h: 44 }, shelf: { x: 22.5, y: 14, w: 46, h: 42, cols: 8, rows: 3 } } as const;
+/** free bays on the three shelf planks of the painting (percent of the picture; the plank baselines y, x along the curve; plants and the two lamps are skipped): the sleeve STANDS on the plank, leaning a little, smaller towards the ends (the shelf curves away) */
+const BASE_Y = [54.2, 44.1, 33.2] as const; const SKIP: readonly (readonly [number, number])[][] = [[[65, 70]], [[62.5, 68]], [[38, 45]]];
+const SLOTS: readonly { x: number; y: number; rot: number; sz: number }[] = BASE_Y.flatMap((y, row) => Array.from({ length: 11 }, (_, k) => { const x = 24.5 + k * 4.05; return { x, y, rot: ((k * 7 + row * 3) % 9 - 4) * 0.9, sz: 1 - Math.abs(x - 45) * 0.006 }; }).filter((sl) => !SKIP[row].some(([a, b]) => sl.x > a && sl.x < b)));
 const T = { out: 'でる', empty: 'まだ こえが ないよ', list: 'こえの いちらん' };
 const audioUrl = (v: OwnVoice) => (v.mediaUrl.startsWith('fake:') ? fakeOwnAudioUrl(v) : v.mediaUrl);
 
@@ -28,17 +30,22 @@ export function HousePainted(p: { source: SaturnSource; manual?: boolean; onExit
   const s = ROOM.shelf;
   return (
     <div data-testid="house-room" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#f1dcc0', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
+      <style>{'@keyframes satRoomSpin { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { [data-testid=room-record] > div { animation: none !important; } }'}</style>
       <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/saturn/interior-room.webp)', backgroundSize: '100% 100%' }}>
+          {playing && <div data-testid="room-record" style={{ position: 'absolute', left: '90.3%', top: '62.6%', width: '8.6%', aspectRatio: '1.9', transform: 'translate(-50%,-50%)', pointerEvents: 'none' }}><div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'repeating-radial-gradient(circle, #3b2f4f 0 2px, #4a3a62 2px 4px)', boxShadow: '0 2px 4px rgba(0,0,0,0.3)', animation: 'satRoomSpin 1.6s linear infinite' }}><span style={{ position: 'absolute', left: '34%', top: '16%', width: '32%', height: '68%', borderRadius: '50%', background: genreOf(playing.genre)?.hex ?? '#f4b3c8' }} /></div><span style={{ position: 'absolute', right: '-4%', top: '-18%', width: '3px', height: '70%', background: '#d9ad4b', transform: 'rotate(38deg)', transformOrigin: '50% 0' }} /></div>}
           {hot(ROOM.door, 'room-door', p.onExit)}
           {hot(ROOM.window, 'room-window', p.onExit)}
           {hot(ROOM.gramo, 'room-gramophone', () => { const v = voices?.[0]; if (v) play(v); })}
           {hot({ l: s.x, t: s.y, w: s.w, h: s.h }, 'room-shelf', () => setList(true))}
-          {(voices ?? []).slice(0, SLOTS.length).map((v, i) => { const { col, row } = SLOTS[i], cw = s.w / s.cols, ch = s.h / s.rows, hex = genreOf(v.genre)?.hex ?? '#c9b6ea';
-            return <button key={v.id} data-ui data-testid={`room-sleeve-${i}`} aria-label={dateLabel(v.postedAt)} onClick={() => play(v)} style={{ position: 'absolute', left: `${s.x + col * cw + cw / 2}%`, top: `${s.y + row * ch + ch / 2}%`, transform: 'translate(-50%,-50%)', height: `${ch * 0.4}%`, aspectRatio: '1', padding: 0, borderRadius: '50%', opacity: 0.92, border: '2px solid rgba(255,255,255,0.92)', background: `radial-gradient(circle at 50% 50%, #fff7ea 0 16%, ${hex} 17% 42%, #4a3a62 43% 100%)`, boxShadow: '0 3px 6px rgba(90,60,40,0.35)', outline: playing?.id === v.id ? '3px solid #f4a6c0' : 'none' }} />; })}
+          {(voices ?? []).slice(0, SLOTS.length).map((v, i) => { const sl = SLOTS[i], hex = genreOf(v.genre)?.hex ?? '#c9b6ea', w = 3.3 * sl.sz;
+            return <button key={v.id} data-ui data-testid={`room-sleeve-${i}`} aria-label={dateLabel(v.postedAt)} onClick={() => play(v)} style={{ position: 'absolute', left: `${sl.x}%`, top: `${sl.y}%`, width: `${w}%`, aspectRatio: '0.78', transform: `translate(-50%,-100%) rotate(${sl.rot}deg)`, transformOrigin: '50% 100%', padding: 0, border: 'none', background: 'transparent', filter: 'drop-shadow(0 2px 2px rgba(80,50,30,0.35))' }}>
+              <span style={{ position: 'absolute', left: '26%', top: '-8%', width: '86%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle, #f5e7f0 0 20%, #3b2f4f 21% 100%)' }} />
+              <span style={{ position: 'absolute', inset: 0, borderRadius: 3, border: '1.5px solid rgba(255,250,240,0.9)', background: `linear-gradient(155deg, #fff8ee 0%, ${hex}dd 55%, ${hex}99 100%)`, outline: playing?.id === v.id ? '3px solid #f4a6c0' : 'none', boxShadow: 'inset 0 -3px 0 rgba(90,60,40,0.10)' }}><span style={{ position: 'absolute', left: '22%', top: '26%', width: '56%', aspectRatio: '1', borderRadius: '50%', background: 'radial-gradient(circle, #fff 0 22%, rgba(255,255,255,0.55) 24% 100%)' }} /></span>
+            </button>; })}
         </div>
       </div>
-      {!list && <button data-ui data-testid="room-exit" style={{ ...pill, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={p.onExit}>{T.out}</button>}
+      {!list && <button data-ui data-testid="room-exit" style={{ ...pill, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', minHeight: 44 }} onClick={p.onExit}>{T.out}</button>}
       {voices && voices.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '45%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={pill}>{T.empty}</div></div>}
       {playing && <div data-testid="room-now" style={{ position: 'absolute', left: 12, right: 12, bottom: 'max(18px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center' }}><div style={{ ...pill, fontSize: 14, maxWidth: 420, textAlign: 'center' }}>{dateLabel(playing.postedAt)}{playing.text ? ` ・ ${playing.text}` : ''}<button data-ui data-testid="room-stop" onClick={stop} style={{ marginLeft: 10, border: 'none', background: 'transparent', fontWeight: 800, color: '#6a5384' }}>■</button></div></div>}
       {list && (
