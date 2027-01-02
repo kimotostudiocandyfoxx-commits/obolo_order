@@ -88,7 +88,11 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 
 **Inside (Mars's own way):** one painted room to drag sideways (My Theatre = marsC9, the oshi theatres = marsC12 with the cloth in the genre's colour and the genre's prop of marsC13). Films hang as framed posters: the first ones in the painted frames near the door, the rest, up to 88, on the curtain wall further left. Tap a poster: the lights go down, the curtain opens, the film plays on the big screen (at most 1 s, a tap skips it, calm mode = a fade). Tap beside the film = the lights go up. でる top left. The rules come from the shared layer (`lib/planet/plaza/`): an oshi theatre holds the shared 88 (`oshi88`), a second tap on the film keeps it, and it has the one 推す heart; in My Theatre the owner gets the shared tools under the film (earlier, pin, back to the Moon with one undo, later), and films that passed 88 h since the last visit come in and are hung on the wall. My Theatre opens at every growth stage.
 
-**Cost:** iPhone start view 31 draws, about 77k triangles (tier mid).
+**Feel (`lib/planet/feel.ts`):** camera up 13, back 15.2, fov 54; `MARS_K` rel 0.66; cruise 5.2. The dash (x 1.35) is only for a tapped film, a cushion and home, so that a tapped theatre keeps the 4.5-6 s. The ground is rounder now, so the monorail sinks only 55 % of its fall (`FALL` in `rail.ts`) and the city is taller: both stay in the start picture.
+
+**Tests:** `lib/marsplay/marsplay.test.ts`, `e2e/mars-plaza.spec.ts` (film, cushion, room, rocket in the real scene).
+
+**Cost:** iPhone start view 31 draws, about 77k triangles (tier mid); with the rebuilt animals (`?animalv3=1`) 33 draws, about 83k.
 
 **Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), other members and their avatars (the shared lab members); keeping, 推す, order and pins are stored on the device only, the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are the owner's (approved 2027-01-02).
 
@@ -104,5 +108,5 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 
 **Waiting for the shared parts** (`JUPITER-REFERENCE.md` 3.0): Moon furniture, explore.
 
-**Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31 draws instead of about 25.
+**Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31-33 draws instead of about 25.
 
