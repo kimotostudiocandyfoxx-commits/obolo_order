@@ -25,5 +25,5 @@ describe('Runner', () => {
     const r = new Runner(new BubbleJump(), memoryBest(), 1);
     const q = r.toLogical(0, 0, LW * 2, LH * 2); expect(q).toEqual({ x: 0, y: 0 }); const m = r.toLogical(LW, LH, LW * 2, LH * 2); expect(m).toEqual({ x: LW / 2, y: LH / 2 });
   });
-  it('the registry gives a real game for the built genres and is honest about the rest', () => { expect(realGameOf('action')?.genre).toBe('action'); expect(realGameOf('rhythm')?.genre).toBe('rhythm'); expect(realGameCount()).toBe(4); expect(realGameOf('quiz')).toBeNull(); });
+  it('the registry gives a real game for the built genres and is complete: one real game for each of the eight genres', () => { expect(realGameOf('action')?.genre).toBe('action'); expect(realGameOf('rhythm')?.genre).toBe('rhythm'); expect(realGameCount()).toBe(8); for (const g of ['action', 'puzzle', 'race', 'rhythm', 'shooting', 'quiz', 'story', 'sim'] as const) expect(realGameOf(g)?.genre).toBe(g); });
 });
