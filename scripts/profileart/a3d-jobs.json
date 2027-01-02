@@ -918,6 +918,21 @@
    "approved": true,
    "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the FOX of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. FOX: white fluffy fur, round head, two tall pointed white ears with blue insides. Keep the tall ears with their blue insides exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO blue petal mark on the forehead, NO blue spiral marks on the cheeks, NO blush. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nNO TAIL at all in this picture (the fox tail fan is a separate part). Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
    "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side. FOX: no tail in any body picture; the 3-tail fan is a separate model on the tail bone."
+  },
+  {
+   "id": "wolfNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "FOUR pictures in Tripo's multiview order front, LEFT, back, RIGHT: the right picture is the left (side) picture mirrored (the wolf faces screen-left in the side picture = we see its left side; mirrored it faces right = its right side), so the side Tripo never saw (brown smear on the right sleeve / hood band / fingers in wolfNtripo2) is now given. Tail hidden in the front."
   }
  ]
 }
