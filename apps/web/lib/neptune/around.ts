@@ -4,7 +4,7 @@ import type { NeptuneGame } from './types';
 /**
  * The plaza of My Neptune: friends' and oshi's games posted within the last 88 hours (they FLY) drift round My Bubble as pearl capsules holding a tiny cartridge. Two rings, slowly orbiting, the newest on the inner ring. Capped by the tier. Pure.
  */
-export const AROUND = { rings: [{ r: 12, n: 6, h: 3.6, speed: 0.05 }, { r: 17, n: 8, h: 4.8, speed: -0.035 }] as const, bob: 0.4 } as const;
+export const AROUND = { rings: [{ r: 9.5, n: 5, h: 4.2, speed: 0.05 }, { r: 13, n: 7, h: 5.4, speed: -0.035 }] as const, bob: 0.4 } as const;
 export const aroundCapacity = (): number => AROUND.rings.reduce((a, r) => a + r.n, 0);
 export type Floating = { game: NeptuneGame; x: number; y: number; z: number; yaw: number };
 /** positions at time t for up to `cap` games (newest first = inner ring first); `reduced` = no orbit, no bob */
