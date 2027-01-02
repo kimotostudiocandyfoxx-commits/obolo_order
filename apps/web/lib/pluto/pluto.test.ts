@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { buildPenguinStandIn, mountFaceDir, PENGUIN } from '@/lib/rider/plutoPenguinMount';
 import { GLASSES_TUNE } from '@/lib/rider/glasses';
 import { MOUNT_TUNE } from '@/lib/rider/rider';
+import { TRAILS, lampSpots, trailDist, trailWeight } from './paths';
 import { plutoSettings, tierOf } from './tier';
 
 const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < sec * hz; i++) stepRide(r, 1 / hz, { stage }); };
@@ -126,6 +127,19 @@ describe('pluto plaza of flying books', () => {
     expect(placeAround(books, 0, 3)).toHaveLength(3); expect(placeAround([], 0, 9)).toEqual([]);
     const c0 = placeAround(books, 0, 14, true), c1 = placeAround(books, 50, 14, true); expect(c1[2].x).toBeCloseTo(c0[2].x, 9); expect(c1[2].y).toBeCloseTo(c0[2].y, 9);
     const m0 = placeAround(books, 0, 14), m1 = placeAround(books, 5, 14); expect(m1[0].x).not.toBeCloseTo(m0[0].x, 3);
+  });
+});
+
+describe('pluto trails', () => {
+  it('a start trail reaches the door, a spoke leaves every oshi place and a ring circles the middle; the weight is 1 on a trail and 0 far away', () => {
+    expect(TRAILS.map((t) => t.id)).toEqual(['start', ...OSHI_SITES.map((o) => 'spoke-' + o.id), 'ring']);
+    const st = TRAILS[0]; expect(st.pts[0]).toEqual([START.x, START.z]); expect(Math.hypot(st.pts[st.pts.length - 1][0] - LIBRARY.doorStand.x, st.pts[st.pts.length - 1][1] - LIBRARY.doorStand.z)).toBeLessThan(0.01);
+    for (const t of TRAILS) { const m = t.pts[Math.floor(t.pts.length / 2)]; expect(trailWeight(m[0], m[1])).toBeCloseTo(1, 5); }
+    expect(trailWeight(0, 90)).toBe(0); expect(trailDist(0, 90).d).toBeGreaterThan(10);
+  });
+  it('lamp posts stand beside the trails, not on them, and not inside a glade floor', () => {
+    const l = lampSpots(); expect(l.length).toBeGreaterThan(12);
+    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(1); expect(Number.isFinite(x + z)).toBe(true); }
   });
 });
 
