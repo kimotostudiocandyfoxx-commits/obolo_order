@@ -9,7 +9,7 @@ import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
 export type MarsGenreId = 'anime' | 'film' | 'travel' | 'dance' | 'mv' | 'daily' | 'food' | 'comedy';
 /** the 4 painted theatre models (marsZ2-Z5), each used twice with its own cloth colour */
 export type OshiBase = 'pavilion' | 'wagon' | 'awning' | 'tipi';
-/** the 8 working words (placeholders until the owner names them): cloth colour and theatre type after marsR4. Their ORDER is their place on the ring, clockwise from just east of north: the four types take turns */
+/** the 8 words (approved by the owner 2027-01-02; this is the only place they stand): cloth colour and theatre type after marsR4. Their ORDER is their place on the ring, clockwise from just east of north: the four types take turns */
 export const MARS_GENRES: readonly { id: MarsGenreId; word: string; hex: string; base: OshiBase }[] = [
   { id: 'anime', word: 'アニメ', hex: '#c3aee0', base: 'pavilion' },
   { id: 'film', word: '短編', hex: '#d9a3c2', base: 'awning' },

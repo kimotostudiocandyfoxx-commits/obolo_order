@@ -86,10 +86,10 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 
 **Works (lab `/lab/mars`, offline pictures, iPhone and iPad sizes):** ride, walk, 8 theatres with films, first tap = a taste of about 3 s, second tap = keep, the door, the inside with list and player, 9 growth stages (0-8), calm mode, empty state, sound cues. Start view on an iPhone: 31 draws, about 77k triangles (tier mid).
 
-**Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), keeping (only in memory), the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are placeholders until the owner names them.
+**Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), keeping (only in memory), the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are the owner's (approved 2027-01-02).
 
 **Needed before members:**
-* The owner's OK on the 8 words, and a try on a real iPhone and iPad (speed, touch, sound). Not done yet.
+* A try on a real iPhone and iPad (speed, touch, sound). Not done yet.
 * Server: posted films with a theatre word, the 88 h window, blocked / deleted members, keep into ブルーナ, limits. Nothing of this exists for the new Mars; `MarsSource` in `types.ts` is the interface to fill.
 * Uploading: length and size limits, a still picture per film, one format that plays everywhere. Reporting a film.
 * The home and warp wiring, then the registry entry (`mars`: `available: false`, server closed) and the area switch `marsTheatre` (off). The old Mars stays until then.

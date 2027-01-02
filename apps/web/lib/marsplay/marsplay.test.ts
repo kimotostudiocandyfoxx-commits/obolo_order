@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_SITES, MARS_GENRES, MY_SITE, OSHI_SITES, START, THEATRE, WALL, NAMES, hasPiece, stageOfWorks } from './config';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
-import { aroundCapacity, placeAround } from './around';
+import { aroundCapacity, placeAround, placeOver } from './around';
 import { fakePast, fakeSource, flying } from './fakeFeed';
 import { groundHeight, pathDist } from './ground';
 import { RAIL_LENGTH, pillars, railAt } from './rail';
 import { isEvenOshiRing } from '@/lib/planet/oshiRing';
+import { ACT_MS, MY_ROOM, WING, oshiRoom, wingAt, wingWidth } from './rooms';
 import { PLANETS } from '@/lib/planet/planets';
 import { REGISTRY } from '@/lib/planet/registry';
 
@@ -29,6 +30,16 @@ describe('My Mars logic (independent of the look)', () => {
   it('88 h: only flying films of others, at most the cap', async () => {
     const now = 1e12; const f = fakePast(1, now)[0]; expect(flying({ ...f, postedAt: now - 88 * 3_600_000 + 1 }, now)).toBe(true); expect(flying({ ...f, postedAt: now - 88 * 3_600_000 }, now)).toBe(false);
     const a = await fakeSource({ now }).around(99); expect(a.length).toBeGreaterThan(0); expect(a.every((x) => flying(x, now))).toBe(true); expect(placeAround(a, 1, 99).length).toBeLessThanOrEqual(aroundCapacity()); expect(fakePast(500)).toHaveLength(WALL.cap);
+  });
+  it('inside = older than 88 h, outside = newer, nothing of the 88 h is lost between them', async () => {
+    const now = 1e12, s = fakeSource({ now }); for (const g of MARS_GENRES) { const out = await s.flying(g.id, 4), ins = await s.shelf(g.id, WALL.cap); expect(out.length).toBeGreaterThan(0); expect(out.every((f) => f.genre === g.id && flying(f, now))).toBe(true); expect(ins.length).toBeGreaterThan(0); expect(ins.every((f) => f.genre === g.id && !flying(f, now))).toBe(true); } expect((await s.ownPast()).every((f) => !flying(f, now))).toBe(true);
+  });
+  it('films over an oshi theatre hang above it, never in front of its door', async () => {
+    const f = await fakeSource().flying('anime', 9); for (const s of OSHI_SITES) for (const p of placeOver(f, s, 3)) { expect(p.y).toBeGreaterThan(6.9); expect(p.z).toBeLessThan(s.cz); }
+  });
+  it('the insides: every film has its place, the newest in the frames, the rest on the curtain wall without overlap', () => {
+    for (const g of [null, ...MARS_GENRES.map((x) => x.id)]) { const r = g ? oshiRoom(g) : MY_ROOM; expect(r.frames.length).toBeGreaterThanOrEqual(4); for (const q of r.frames) for (const [x, y] of q) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(r.w); expect(y).toBeLessThan(r.h); } expect(wingWidth(r.frames.length, r.frames.length)).toBe(0); const n = WALL.cap - r.frames.length; expect(wingAt(n - 1).right + WING.w).toBeLessThanOrEqual(wingWidth(WALL.cap, r.frames.length)); }
+    expect(WING.dx).toBeGreaterThan(WING.w); expect(WING.dy).toBeGreaterThan(WING.h); expect(ACT_MS).toBeLessThanOrEqual(1000);
   });
   it('growth is additive; the ground is flat under buildings', () => {
     expect(stageOfWorks(0)).toBe(0); expect(stageOfWorks(88)).toBe(8); expect(hasPiece(2, 'theatre')).toBe(true); expect(hasPiece(1, 'theatre')).toBe(false); for (const s of ALL_SITES) expect(Math.abs(groundHeight(s.cx, s.cz))).toBeLessThan(1e-9);

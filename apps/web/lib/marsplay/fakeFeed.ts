@@ -8,7 +8,7 @@ const TITLES: Record<MarsGenreId, string[]> = {
 const NAMES = ['もも', 'ゆず', 'そら', 'りん', 'はる', 'みお'];
 const HOUR = 3_600_000;
 export const POSTERS = 8, CLIPS = 8, WINDOW_H = 88;
-const film = (i: number, genre: MarsGenreId, own: boolean, now: number): MarsFilm => { const g = MARS_GENRES.findIndex((x) => x.id === genre); const k = (i * 3 + g * 2) % POSTERS; return { id: `${own ? 'own' : 'oshi'}-${genre}-${i}`, title: TITLES[genre][i % 3], genre, author: { userId: own ? 'me' : `u${i % 6}`, displayName: own ? 'わたし' : NAMES[i % NAMES.length] }, poster: `/mars/poster-${k}.webp`, src: `/mars/clip-${k % CLIPS}.mp4`, seconds: 8, postedAt: now - (own ? (i + 1) * 48 * HOUR : i * 6 * HOUR) }; };
+const film = (i: number, genre: MarsGenreId, own: boolean, now: number): MarsFilm => { const g = MARS_GENRES.findIndex((x) => x.id === genre); const k = (i * 3 + g * 2) % POSTERS; return { id: `${own ? 'own' : 'oshi'}-${genre}-${i}`, title: TITLES[genre][i % 3], genre, author: { userId: own ? 'me' : `u${i % 6}`, displayName: own ? 'わたし' : NAMES[i % NAMES.length] }, poster: `/mars/poster-${k}.webp`, src: `/mars/clip-${k % CLIPS}.mp4`, seconds: 8, postedAt: now - (own ? WINDOW_H * HOUR + (i + 1) * 48 * HOUR : i * 6 * HOUR) }; };
 export const fakePast = (n: number, now = Date.UTC(2027, 0, 2)): MarsFilm[] => Array.from({ length: Math.max(0, Math.min(n, WALL.cap)) }, (_, i) => film(i, MARS_GENRES[i % 8].id, true, now));
 /** friends / oshi only while the film flies: posted less than 88 hours ago */
 export const flying = (f: MarsFilm, now: number): boolean => now - f.postedAt < WINDOW_H * HOUR && now >= f.postedAt;
@@ -16,8 +16,9 @@ export function fakeSource(o: { past?: number; empty?: boolean; now?: number } =
   const kept: string[] = []; const now = o.now ?? Date.UTC(2027, 0, 2); const many = (n: number, g: (i: number) => MarsGenreId) => Array.from({ length: n }, (_, i) => film(i, g(i), false, now)).filter((f) => flying(f, now));
   return {
     kept, ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 24, now)),
-    shelf: async (g, limit) => (o.empty ? [] : many(8, () => g).slice(0, limit)),
+    shelf: async (g, limit) => (o.empty ? [] : Array.from({ length: 14 }, (_, i) => { const f = film(i, g, false, now); return { ...f, id: `past-${f.id}`, postedAt: now - (WINDOW_H + 9 + i * 31) * HOUR }; }).slice(0, limit)),
     around: async (limit) => (o.empty ? [] : many(14, (i) => MARS_GENRES[i % 8].id).slice(0, limit)),
+    flying: async (g, limit) => (o.empty ? [] : many(5, () => g).slice(0, limit)),
     keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
   };
 }
