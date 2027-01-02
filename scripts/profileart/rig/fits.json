@@ -1509,7 +1509,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.09,
-  "nearB": 0.13
+  "nearB": 0.13,
+  "capHi": 0.2
  },
  "catA": {
   "x0": 0.0003,
@@ -1662,7 +1663,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.09,
-  "nearB": 0.13
+  "nearB": 0.13,
+  "capHi": 0.2
  },
  "rabbitA": {
   "x0": 0.0008,
@@ -1812,7 +1814,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.12,
-  "nearB": 0.16
+  "nearB": 0.16,
+  "capHi": 0.2
  },
  "hamsterA": {
   "x0": -0.0004,
@@ -1961,7 +1964,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.12,
-  "nearB": 0.16
+  "nearB": 0.16,
+  "capHi": 0.2
  },
  "koalaA": {
   "x0": -0.0008,
@@ -2108,7 +2112,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.09,
-  "nearB": 0.13
+  "nearB": 0.13,
+  "capHi": 0.2
  },
  "deerA": {
   "x0": 0.0004,
@@ -2257,7 +2262,8 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.09,
-  "nearB": 0.13
+  "nearB": 0.13,
+  "capHi": 0.2
  },
  "foxA": {
   "x0": 0,
@@ -2408,6 +2414,7 @@
   "bindArmSkin": true,
   "armCoreR": 0.14,
   "nearA": 0.12,
-  "nearB": 0.16
+  "nearB": 0.16,
+  "capHi": 0.2
  }
 }

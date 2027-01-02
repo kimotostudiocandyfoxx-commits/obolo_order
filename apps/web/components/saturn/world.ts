@@ -221,7 +221,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   // records: ONE shared disc geometry per size class; each plate has its own painted texture (the big one 1536 px, the small ones 384 px with the genre pastel)
   const plates = new Map<string, THREE.Mesh>();
   { // My Record: 2 draws (side + painted top)
-    const p = MY_PLATE; const myTop = recordTexture(p, tx ? 1024 : 1536); if (tx) void tx.loaded.then(() => { if (tx.recordMy.image && (tx.recordMy.image as { width?: number }).width! > 2) paintRecordFromImage(myTop, p, tx.recordMy.image as CanvasImageSource); }); const geo = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 128, 1); geo.groups = geo.groups.slice(0, 2);
+    const p = MY_PLATE; const myTop = recordTexture(p, tx ? 1024 : 1536); if (tx) void tx.loaded.then(() => { if (tx.recordMy.image && (tx.recordMy.image as { width?: number }).width! > 2) { paintRecordFromImage(myTop, p, tx.recordMy.image as CanvasImageSource); const rib = new Image(); rib.onload = () => paintRecordFromImage(myTop, p, tx.recordMy.image as CanvasImageSource, rib); rib.src = `${SATURN_BASE}/ribbon-strip.webp`; } }); const geo = new THREE.CylinderGeometry(p.R, p.R, PLATE_TOP, 128, 1); geo.groups = geo.groups.slice(0, 2);
     const mesh = new THREE.Mesh(geo, [new THREE.MeshLambertMaterial({ color: 0x4a3a62 }), new THREE.MeshLambertMaterial({ map: myTop })]); mesh.position.set(p.cx, PLATE_TOP / 2, p.cz); mesh.name = 'plate-my'; scene.add(mesh); plates.set(p.id, mesh);
   }
   { // the 8 favourite records: ONE merged mesh, pastel by vertex colour over a shared groove tile (1 draw)

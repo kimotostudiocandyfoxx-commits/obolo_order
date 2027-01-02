@@ -1183,6 +1183,21 @@
    "phase": 5
   },
   {
+   "id": "saturnVQorb2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with visible paper grain, delicate thin warm brown pencil outlines (NO black outlines). Draw ONE sheet of SIX TRANSLUCENT GLASS BUBBLES (soap-bubble / glass-orb shells) in a 3 by 2 grid on a PURE FLAT WHITE background (#ffffff, no paper texture, no shadow, no scenery): each bubble is a perfectly round see-through sphere, almost clear in the middle (the middle must be plain white so it can be removed), with only a thin pastel rim, a soft curved highlight at the upper left, a small second highlight at the lower right, and a faint pastel iridescent tint at the edge: (1) pearl white with a hint of lilac, (2) blush pink, (3) powder blue, (4) butter yellow, (5) mint green, (6) soft lilac. All six the same size, round, centred in equal cells with wide white margins. NO glow, NO bloom, NO lens flare, NO neon, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "refs": [],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 11.0,
+   "note": "glass-shell art for the voice orbs (replaces the opaque pearls of saturnVQorb1): clear centre on pure white so the white can be keyed to alpha; integration: keyed shell sprite over the icon in orbField.ts",
+   "tier": "B",
+   "phase": 9
+  },
+  {
    "id": "saturnVQwing3v",
    "kind": "image",
    "model": "openai:gpt-image@2.5-sunburst",

@@ -8,14 +8,18 @@ describe('sphere ground', () => {
     for (const [x, z] of [[3, -2], [10, 5], [-40, 22]]) expect(bendDropAt(x - 3, z + 2, 0.004)).toBeCloseTo(bendY(x, z), 9);
     expect(bendDrop(0, 0.01)).toBe(-0); expect(bendDrop(100, 0.01)).toBeCloseTo(-1, 9);
   });
-  it('k scales with the hero height so the look is the same; Pluto is gentler than Jupiter and keeps the oshi ring on the ground', () => {
+  it('k scales with the hero height so the look is the same; Pluto has the Jupiter hero-relative curve and the oshi ring (34) stays within one library height of drop', () => {
     expect(kFor(2.9)).toBeCloseTo(JUPITER_K, 9); expect(kFor(2.2)).toBeGreaterThan(JUPITER_K); expect(kFor(2.2, 0.5)).toBeCloseTo((JUPITER_K * 2.9) / 2.2 / 2, 9);
-    expect(PLUTO_K).toBeLessThan(JUPITER_K); expect(-bendDropAt(58, 0, PLUTO_K)).toBeLessThan(12); expect(sphereRadius(PLUTO_K)).toBeCloseTo(166.7, 0);
+    expect(PLUTO_K).toBeCloseTo(kFor(2.2), 12); expect(-bendDropAt(34, 0, PLUTO_K)).toBeLessThan(9.5); expect(sphereRadius(PLUTO_K)).toBeCloseTo(63.2, 0);
   });
   it('the horizon: nearest-grazing distance sqrt(h/k), dip atan(2 sqrt(hk)); a higher eye sees further and the dip grows', () => {
-    const a = horizonOf(17, PLUTO_K), b = horizonOf(30, PLUTO_K); expect(a.d).toBeCloseTo(Math.sqrt(17 / 0.003), 9); expect(a.dip).toBeCloseTo(Math.atan(2 * Math.sqrt(17 * 0.003)), 9);
-    expect(b.d).toBeGreaterThan(a.d); expect(b.dip).toBeGreaterThan(a.dip); expect((a.dip * 180) / Math.PI).toBeGreaterThan(15); expect((a.dip * 180) / Math.PI).toBeLessThan(40);
+    const a = horizonOf(17, PLUTO_K), b = horizonOf(30, PLUTO_K); expect(a.d).toBeCloseTo(Math.sqrt(17 / PLUTO_K), 9); expect(a.dip).toBeCloseTo(Math.atan(2 * Math.sqrt(17 * PLUTO_K)), 9);
+    expect(b.d).toBeGreaterThan(a.d); expect(b.dip).toBeGreaterThan(a.dip); expect((a.dip * 180) / Math.PI).toBeGreaterThan(15); expect((a.dip * 180) / Math.PI).toBeLessThan(45);
     const h = 17, k = PLUTO_K, d = a.d; expect(Math.atan((h + k * d * d) / d)).toBeCloseTo(a.dip, 9); expect(Math.atan((h + k * (d + 20) ** 2) / (d + 20))).toBeGreaterThan(a.dip);
+  });
+  it('the limb reads as curved: the silhouette is lower at the sides of a wide view than in the middle by about sqrt(h k) tan^2(half fov)', () => {
+    const h = 10, k = PLUTO_K; const lim = (lat: number) => { let best = 9; for (let d = 5; d < 120; d += 0.05) { const r2 = d * d + lat * lat; best = Math.min(best, Math.atan((h + k * r2) / d)); } return best; };
+    const mid = lim(0), side = lim(Math.tan((18 * Math.PI) / 180) * Math.sqrt(h / k)); expect(side).toBeGreaterThan(mid); expect(((side - mid) * 180) / Math.PI).toBeGreaterThan(0.6);
   });
   it('a ray from the camera meets the curved ground FARTHER than the flat plane (the ground falls away); up-rays never do', () => {
     const o = { x: 0, y: 17, z: 27 }, v = { x: 0, y: -0.45, z: -0.893 }; const n = Math.hypot(v.y, v.z); v.y /= n; v.z /= n;

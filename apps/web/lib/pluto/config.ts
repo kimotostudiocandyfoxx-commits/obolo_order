@@ -21,20 +21,21 @@ export const genreOf = (id: string) => PLUTO_GENRES.find((g) => g.id === id) ?? 
 
 export type GladeSpec = { /** rim radius (the hollow ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** flat floor radius under the building */ floorR: number };
 /** My place: a shallow round glade, the library on its flat floor (a snow-globe feel, not a bowl to lie in) */
-export const MY_GLADE: GladeSpec = { R: 22, depth: 1.5, floorR: 9 };
+export const MY_GLADE: GladeSpec = { R: 18, depth: 1.2, floorR: 8 };
 /** an oshi clearing: a small flat snow floor, a very soft dip */
-export const OSHI_GLADE: GladeSpec = { R: 9, depth: 0.5, floorR: 4 };
-export const OSHI_RING_R = 58;
+export const OSHI_GLADE: GladeSpec = { R: 7, depth: 0.4, floorR: 3.5 };
+/** the ring must stay on the visible ground of a Jupiter-strength sphere: at 34 units the ground has dropped about 9 (PLUTO_K), a library is 9 tall */
+export const OSHI_RING_R = 34;
 export type Site = GladeSpec & { id: string; kind: 'my' | 'oshi'; genre: PlutoGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_GLADE };
-/** 8 places on a ring, 45 degrees apart, the first straight ahead (north, -z) of My Library */
-export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const a = (i * Math.PI) / 4; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_GLADE }; });
+/** 8 places on a ring, 45 degrees apart, turned by 22.5 degrees so none stands due south on the start lane (the first is just right of north, -z) */
+export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const a = (i * Math.PI) / 4 + Math.PI / 8; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_GLADE }; });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 
 /** the sled / walk numbers (tune in the lab, then freeze after the owner's iPad pass) */
 export const MOVE = { cruise: 6, turnRate: 1.5, accel: 7, brake: 10, walk: 3, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rimHyst: 1.2 } as const;
-export const START = { x: 0, z: 40, heading: Math.PI } as const;
+export const START = { x: 0, z: 27, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 

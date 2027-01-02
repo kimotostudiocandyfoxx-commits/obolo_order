@@ -1,0 +1,3 @@
+- 2027-01-02T02:26 a3d: 1 job(s) to make: foxAsheet2; estimate ¥9.5; run cap ¥24; ledger ¥1285.0900000000001 (incl. in-flight); total cap ¥1450
+- 2027-01-02T02:26 a3d: foxAsheet2: image ok ¥7.79 (cost field 0.050232) 1536x1024, 182844 bytes (ledger ¥7.79)
+- 2027-01-02T02:26 a3d: run done: ¥7.8; ledger ¥7.79 of ¥1450

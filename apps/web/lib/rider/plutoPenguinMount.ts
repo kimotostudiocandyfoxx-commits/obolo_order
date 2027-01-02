@@ -14,6 +14,8 @@ export const PENGUIN = {
   length: 1.15,
   /** how far the seat sinks below the body's top, as a fraction of the body length */
   sink: 0.2,
+  /** the seat sits a little BEHIND the body's middle so the curled tuft stays in front of the rider (the tuft is at the front-top of the head) */
+  seatZ: -0.14,
 } as const;
 const yawOverride = (): number | null => { if (typeof window === 'undefined') return null; for (const p of (new URLSearchParams(window.location.search).get('glbyaw') ?? '').split(',')) { const [k, v] = p.split(':'); if (k === 'penguin' && Number.isFinite(Number(v))) return Number(v); } return null; };
 
@@ -51,8 +53,8 @@ export async function createPenguinMount(): Promise<Mount & { kind: 'glb' | 'sta
   b = new THREE.Box3().setFromObject(model); const c = b.getCenter(new THREE.Vector3()); model.position.set(-c.x, -b.min.y, -c.z); root.updateMatrixWorld(true);
   const meshes: THREE.Mesh[] = []; model.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) meshes.push(m); });
   const box = new THREE.Box3().setFromObject(model); const size = box.getSize(new THREE.Vector3());
-  const ray = new THREE.Raycaster(new THREE.Vector3(0, box.max.y + 1, -0.05), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(meshes, false)[0];
-  const seatNode = new THREE.Object3D(); seatNode.name = 'riderSeat'; seatNode.position.set(0, (hit ? hit.point.y : box.max.y * 0.8) - PENGUIN.sink * PENGUIN.length, -0.05); carrier.add(seatNode);
+  const ray = new THREE.Raycaster(new THREE.Vector3(0, box.max.y + 1, PENGUIN.seatZ), new THREE.Vector3(0, -1, 0)); const hit = ray.intersectObjects(meshes, false)[0];
+  const seatNode = new THREE.Object3D(); seatNode.name = 'riderSeat'; seatNode.position.set(0, (hit ? hit.point.y : box.max.y * 0.8) - PENGUIN.sink * PENGUIN.length, PENGUIN.seatZ); carrier.add(seatNode);
   let t = 0; const bati = { root, real: kind === 'glb', error: null, tick: (dt: number) => { t += dt; carrier.position.y = Math.sin(t * 1.6) * 0.012; carrier.scale.set(1 + Math.sin(t * 1.3) * 0.008, 1 - Math.sin(t * 1.6) * 0.01, 1 + Math.sin(t * 1.3) * 0.008); }, dispose: () => { for (const m of meshes) { m.geometry.dispose(); const mt = m.material; if (Array.isArray(mt)) mt.forEach((x) => x.dispose()); else mt.dispose(); } } };
   return { bati, form: 'penguin', root, seatNode, box, width: size.x, length: size.z, bodyMeshes: meshes, unit: 1, kind };
 }

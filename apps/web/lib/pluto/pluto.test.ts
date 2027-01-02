@@ -26,7 +26,7 @@ describe('pluto config', () => {
   });
   it('9 sites: My Library at the origin and 8 oshi places on a ring, 45 degrees apart, none overlapping', () => {
     expect(ALL_SITES).toHaveLength(9); expect(MY_SITE.cx).toBe(0);
-    expect(OSHI_SITES[0].cz).toBeLessThan(0); expect(OSHI_SITES[0].cx).toBeCloseTo(0, 6);
+    expect(OSHI_SITES[0].cz).toBeLessThan(0); expect(OSHI_SITES[0].cx).toBeGreaterThan(0); for (const o of OSHI_SITES) expect(Math.hypot(o.cx - START.x, o.cz - START.z)).toBeGreaterThan(o.R + 6);
     for (const a of ALL_SITES) for (const b of ALL_SITES) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R);
   });
   it('growth: 8 stages by the template thresholds 1-3-6-11-20-33-55-88, additive, one piece per stage', () => {
@@ -57,9 +57,9 @@ describe('pluto terrain', () => {
 
 describe('pluto ride', () => {
   it('rides to a target at most cruise speed and a capped turn rate, then brakes to a stop', () => {
-    const r = createRide(START.x, START.z, START.heading); setTarget(r, 30, 40);
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, -10, 50);
     let maxV = 0, maxW = 0; for (let i = 0; i < 30 * 12; i++) { stepRide(r, 1 / 30, { stage: 8 }); maxV = Math.max(maxV, r.speed); maxW = Math.max(maxW, Math.abs(r.yawRate)); }
-    expect(maxV).toBeLessThanOrEqual(MOVE.cruise + 1e-6); expect(maxW).toBeLessThanOrEqual(MOVE.turnRate + 1e-3); expect(r.mode).toBe('ride'); expect(r.speed).toBeLessThan(0.05); expect(Math.hypot(r.x - 30, r.z - 40)).toBeLessThan(3);
+    expect(maxV).toBeLessThanOrEqual(MOVE.cruise + 1e-6); expect(maxW).toBeLessThanOrEqual(MOVE.turnRate + 1e-3); expect(r.mode).toBe('ride'); expect(r.speed).toBeLessThan(0.05); expect(Math.hypot(r.x + 10, r.z - 50)).toBeLessThan(3);
   });
   it('an oshi place: rim -> dismount -> walk -> nook (sits at the bench), leave -> mount -> ride', () => {
     const s = OSHI_SITES[0]; const r = createRide(s.cx, s.cz + s.R + 8, Math.PI); setTarget(r, s.cx, s.cz); const seen = new Set<string>();
