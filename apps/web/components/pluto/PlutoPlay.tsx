@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
-import { ALL_SITES, LIBRARY, MOVE, MY_SITE, RIDER_H, START, genreOf, hasDoor, siteById } from '@/lib/pluto/config';
+import { ALL_SITES, LIBRARY, MOVE, MY_SITE, OSHI_SITES, RIDER_H, START, genreOf, hasDoor, siteById } from '@/lib/pluto/config';
 import { groundHeight, groundSlope } from '@/lib/pluto/terrain';
 import { createRide, goalOf, leave, setTarget, stepRide } from '@/lib/pluto/ride';
 import { placeAround, placeBeside, type Floating } from '@/lib/pluto/around';
@@ -54,7 +54,8 @@ export function PlutoPlay(p: PlutoPlayProps) {
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = 0; holder.add(fig.root); fig.root.visible = false; }
     let around: PlutoBook[] = []; void p.source.around(tierS.books).then((b) => { around = b; }).catch(() => undefined);
     const ride = createRide(START.x, START.z, START.heading);
-    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, uiAt: 0, lastKey: '', houseFired: false, nearFor: null as string | null, near: [] as PlutoBook[], floats: [] as Floating[], stage: p.stage ?? 8 };
+    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, uiAt: 0, lastKey: '', houseFired: false, cardFor: null as string | null, nearAll: {} as Record<string, PlutoBook[]>, floats: [] as Floating[], stage: p.stage ?? 8 };
+    for (const os of OSHI_SITES) if (os.genre) void p.source.shelf(os.genre, 3).then((b) => { G.nearAll[os.id] = b; }).catch(() => undefined);
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { ride.x = 0; ride.z = 20; ride.heading = Math.PI; setTarget(ride, 0, 0); for (let i = 0; i < 60 * 14 && ride.mode !== 'door'; i++) stepRide(ride, 1 / 60, { stage: G.stage }); ride.doorDone = false; G.houseFired = true; }
     if (p.start === 'nook') { const s = ALL_SITES[1]; ride.x = s.cx; ride.z = s.cz + s.R + 6; ride.heading = Math.PI; setTarget(ride, s.cx, s.cz); for (let i = 0; i < 60 * 20 && ride.mode !== 'nook'; i++) stepRide(ride, 1 / 60, { stage: G.stage }); }
@@ -66,15 +67,13 @@ export function PlutoPlay(p: PlutoPlayProps) {
       if (ride.mode === 'ride' || ride.mode === 'mount') { sled.root.position.set(ride.x, gy, ride.z); sled.root.rotation.set(0, ride.heading, 0); void sl; sled.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.1); }
       else { sled.lean(0); const bx = ride.x - Math.sin(ride.heading) * 2.6 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.6 - Math.sin(ride.heading) * 1.6; sled.root.position.set(bx, groundHeight(bx, bz), bz); sled.root.rotation.set(0, ride.heading, 0); }
       if (fig) { fig.root.visible = fig.loaded() && ride.mode !== 'ride' && ride.mode !== 'mount'; fig.drive(dt, ride.mode === 'walk' || ride.mode === 'dismount' ? Math.max(ride.speed, ride.mode === 'walk' ? MOVE.walk : 0) : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy, ride.z); holder.rotation.y = ride.heading; }
-      { const ns = ride.mode === 'nook' ? siteById(ride.site) : null; G.floats = ns && ns.genre ? placeBeside(ns, G.near, G.time, 4, G.reduced) : placeAround(around, G.time, tierS.books, G.reduced); world.setFloating(G.floats, camera.position); }
+      { G.floats = placeAround(around, G.time, tierS.books, G.reduced); for (const os of OSHI_SITES) if (Math.hypot(os.cx - G.cx, os.cz - G.cz) < 80) G.floats.push(...placeBeside(os, G.nearAll[os.id] ?? [], G.time, 3, G.reduced)); world.setFloating(G.floats, camera.position); }
       if (ride.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); }
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
       const nook = ride.mode === 'nook' ? siteById(ride.site) : null; const pull = ride.mode === 'ride' ? 1 : 0.5; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 4.6 : ride.z;
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
       camera.position.set(G.cx, G.cy + CAM.up * pull, G.cz + CAM.back * pull); camera.lookAt(G.cx, G.cy + CAM.aimY - (nook ? 1.6 : 0), G.cz - CAM.aimZ * (nook ? 0.1 : 1)); world.fog.near = 90; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
-      // the few books posted within 88 h float beside the place we sit at (never a row of cards on the screen)
-      const want = ride.mode === 'nook' ? ride.site : null;
-      if (want !== G.nearFor) { G.nearFor = want; G.near = []; setCard(null); const genre = want ? siteById(want)?.genre : null; if (want && genre) void p.source.shelf(genre, 4).then((books) => { if (!disposed && G.nearFor === want) G.near = books; }).catch(() => undefined); }
+      const want = ride.mode === 'nook' ? ride.site : null; if (want !== G.cardFor) { G.cardFor = want; setCard(null); }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
       if (!glOk) { glOk = true; reportGlOk('pluto'); }
       G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: ride.mode, site: ride.site, door: hasDoor(G.stage), ready: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
@@ -85,9 +84,10 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const rect = () => el.getBoundingClientRect();
     const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); return rayOnSphere(rc.ray.origin, rc.ray.direction, { x: G.cx, z: G.cz }, PLUTO_K); };
     let down: { x: number; y: number } | null = null;
-    const steer = (x: number, y: number) => { if (ride.mode !== 'ride') return; const gp = groundAt(x, y); if (gp) setTarget(ride, gp.x, gp.z); };
+    const steer = (x: number, y: number) => { if (ride.mode === 'nook' || ride.mode === 'door') leave(ride); if (ride.mode !== 'ride') return; const gp = groundAt(x, y); if (gp) setTarget(ride, gp.x, gp.z); };
     const pickFloat = (cx: number, cy: number): number => { const r = rect(); let best = -1, bd = 44; G.floats.forEach((f, i) => { const q = new THREE.Vector3(f.x, f.y - PLUTO_K * ((f.x - G.cx) ** 2 + (f.z - G.cz) ** 2), f.z).project(camera); const d = Math.hypot(r.left + (q.x * 0.5 + 0.5) * r.width - cx, r.top + (-q.y * 0.5 + 0.5) * r.height - cy); if (d < bd) { bd = d; best = i; } }); return best; };
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; const hit = pickFloat(e.clientX, e.clientY); if (hit >= 0) { tapBook(hit); return; } down = { x: e.clientX, y: e.clientY }; steer(e.clientX, e.clientY); };
+    const pickHouse = (cx: number, cy: number): { x: number; z: number } | null => { const r = rect(); const at = (x: number, z: number, h: number, rad: number): boolean => { const q = new THREE.Vector3(x, groundHeight(x, z) + h - PLUTO_K * ((x - G.cx) ** 2 + (z - G.cz) ** 2), z).project(camera); return q.z < 1 && Math.hypot(r.left + (q.x * 0.5 + 0.5) * r.width - cx, r.top + (-q.y * 0.5 + 0.5) * r.height - cy) < rad; }; if (ride.mode === 'ride' && at(MY_SITE.cx, MY_SITE.cz, 7, 120)) return { x: MY_SITE.cx, z: MY_SITE.cz }; for (const os of OSHI_SITES) if (ride.mode === 'ride' && at(os.cx, os.cz, 3, 70)) return { x: os.cx, z: os.cz }; return null; };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; const hit = pickFloat(e.clientX, e.clientY); if (hit >= 0) { tapBook(hit); return; } const ho = pickHouse(e.clientX, e.clientY); if (ho) { setTarget(ride, ho.x, ho.z); return; } down = { x: e.clientX, y: e.clientY }; steer(e.clientX, e.clientY); };
     const onMove = (e: PointerEvent) => { if (down) steer(e.clientX, e.clientY); };
     const onUp = () => { down = null; };
     const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
@@ -103,7 +103,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
     if (p.manual) w.__plutoScene = world.scene;
     const api2: PlutoApi = {
       step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); },
-      state: () => ({ mode: ride.mode, site: ride.site, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, sledK: ride.sledK, near: G.near.length, card: cardRef.current?.book.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced }),
+      state: () => ({ mode: ride.mode, site: ride.site, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, sledK: ride.sledK, near: Object.values(G.nearAll).reduce((a, b) => a + b.length, 0), card: cardRef.current?.book.id ?? null, kept: cardRef.current?.kept ?? false, stage: world.stage, riderReady: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced }),
       stats: () => ({ floating: Math.min(tierS.books, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), sled: sled.tris(), bati: sled.kind(), glasses: sled.hasGlasses(), riderOn: !!sled.rider, rider: fig ? Math.round(fig.tris()) : 0, tier: world.tier, glb: world.glb(), textures: renderer.info.memory.textures }),
       go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { ride.x = x; ride.z = z; if (h !== undefined) ride.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; ride.mode = 'ride'; ride.sledK = 1; ride.x = s.cx; ride.z = s.cz + s.R + 6; ride.heading = Math.PI; ride.target = null; setTarget(ride, s.cx, s.cz); },
@@ -121,15 +121,8 @@ export function PlutoPlay(p: PlutoPlayProps) {
   return (
     <div ref={host} data-testid="pluto-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#e7d3ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif', userSelect: 'none', WebkitUserSelect: 'none' }}>
       {p.onExit && <button data-ui style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px' }} onClick={p.onExit} aria-label="もどる">‹</button>}
-      <div style={{ position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))' }}><button data-ui data-testid="calm" style={{ ...btn, padding: '6px 14px', fontSize: 14, opacity: ui.reduced ? 1 : 0.7 }} onClick={() => P('reduced', !ui.reduced)} aria-pressed={ui.reduced}>{T.calm}</button></div>
-      {word && ui.mode !== 'ride' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(252,248,255,0.9)', color: '#6c5a86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {card && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(92px, calc(env(safe-area-inset-bottom) + 80px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(252,248,255,0.96)', color: '#5f4f7a', borderRadius: 16, padding: '6px 14px', maxWidth: 300, fontSize: 14, boxShadow: '0 6px 18px rgba(90,70,130,0.2)' }}><div style={{ fontWeight: 800 }}>{card.book.title}</div><div style={{ fontSize: 13, opacity: 0.8 }}>{card.book.author.displayName}</div>{lines.map((l, i) => <div key={i} style={{ fontSize: 14, marginTop: 4 }}>{l}</div>)}{!card.kept && <div style={{ fontSize: 12, marginTop: 6, opacity: 0.7 }}>{T.keepHint}</div>}</div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(252,248,255,0.96)', color: '#6c5a86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
-      {ui.mode === 'nook' && <button data-ui data-testid="ride" style={{ ...btn, position: 'absolute', left: 12, bottom: 'max(24px, env(safe-area-inset-bottom))', padding: '0 18px', height: 52 }} onClick={() => P('leave')}>{T.ride}</button>}
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>
-        {ui.mode === 'ride' && ui.door && <button data-ui data-testid="house" style={btn} onClick={() => P('door')}>{T.house}</button>}
-        {ui.mode === 'door' && <button data-ui data-testid="ride" style={btn} onClick={() => P('leave')}>{T.ride}</button>}
-      </div>
     </div>
   );
 }

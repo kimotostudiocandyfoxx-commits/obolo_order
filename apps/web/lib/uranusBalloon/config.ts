@@ -24,8 +24,8 @@ export const genreOf = (id: string | null) => GENRES.find((g) => g.id === id) ??
 
 /** the animal is drawn this tall */
 export const RIDER_H = 2.2;
-/** My Balloon at full growth: height (flag pole top), the door stand in front of the steps, the circle nobody walks or rides through */
-export const MY = { height: 18, /** top of the deck rail, measured on the model (only the telescope and the thin flag pole are higher) */ deck: 14.4, stand: { x: 0, z: 10.7 }, body: 9.2, R: 14.2 } as const;
+/** My Balloon at full growth: height (flag pole top), the circle nobody walks or rides through */
+export const MY = { height: 18, /** top of the deck rail, measured on the model (only the telescope and the thin flag pole are higher) */ deck: 14.4, body: 9.2, R: 14.2 } as const;
 export const OSHI = { /** 25 / 9 of My Balloon up to its deck rail, Jupiter's spacing */ ringR: 40, R: 6.5, /** height of a balloon + house without the stair, by base */ height: { 'oshi-a': 9.4, 'oshi-b': 7.6, 'oshi-c': 10 } as Record<OshiBase, number>, /** the house floor over the ground when it is down */ floor: 2.5, stand: { x: 2.6, z: 3.4 }, /** the balloon starts to come down / is down at this distance of the visitor */ far: 20, near: 9 } as const;
 export type Site = { id: string; kind: 'my' | 'oshi'; genre: CraftGenreId | null; cx: number; cz: number; R: number; /** where the balloon floats while nobody is near: x, height, z */ sky: readonly [number, number, number] };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, R: MY.R, sky: [0, 0, 0] };
@@ -43,11 +43,13 @@ export const START = { x: 0, z: 21.5, heading: Math.PI } as const;
 export const MOVE = { cruise: 7, turnRate: 1.7, accel: 8, brake: 11, walk: 3.4, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rim: 1 } as const;
 
 /** growth by the works inside (the template thresholds 1-3-6-11-20-33-55-88): the balloon swells and gets its parts one by one */
-export const GROWTH_PARTS = ['cloth', 'small', 'door', 'pots', 'path', 'plinths', 'ropes', 'deck', 'flag'] as const;
+export const GROWTH_PARTS = ['cloth', 'small', 'taller', 'pots', 'path', 'plinths', 'ropes', 'deck', 'flag'] as const;
 export type GrowthPart = (typeof GROWTH_PARTS)[number];
 export const GROWTH_SCALE = [0.3, 0.42, 0.58, 0.66, 0.76, 0.83, 0.9, 0.95, 1] as const;
 export const hasPart = (stage: number, p: GrowthPart): boolean => GROWTH_PARTS.indexOf(p) <= stage;
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);
-export const hasDoor = (stage: number): boolean => stage >= 2;
+/** My Balloon is small at first: its body radius and the spot before its door by growth stage (the door works at every stage, like My Tree's) */
+export const bodyAt = (stage: number): number => MY.body * GROWTH_SCALE[Math.max(0, Math.min(8, stage))];
+export const standAt = (stage: number): { x: number; z: number } => ({ x: 0, z: 8.4 * GROWTH_SCALE[Math.max(0, Math.min(8, stage))] + 2.3 });
 /** the inside keeps at most this many past works */
-export const PAST_CAP = 88, FAN = 8, FLY_MS = 88 * 3_600_000;
+export const PAST_CAP = 88, FLY_MS = 88 * 3_600_000;
