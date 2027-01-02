@@ -20,9 +20,11 @@ export const MARS_K = kFor(RIDER_H, (() => { const v = typeof window === 'undefi
 const SIZE: Record<OshiBase, number> = { pavilion: 6.8, wagon: 6.8, awning: 7.3, tipi: 6.9 };
 const SKIP: Record<OshiBase, readonly [number, number]> = { pavilion: [0.15, 0.5], wagon: [0.28, 0.58], awning: [0.43, 0.43], tipi: [0.16, 0.44] };
 const HALF = 76;
-function sky(t: MarsTheme): THREE.Mesh {
-  const g = new THREE.SphereGeometry(700, 64, 60), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const el = (Math.asin(Math.max(-1, Math.min(1, p.getY(i) / 700))) * 180) / Math.PI; uv.setXY(i, uv.getX(i) * t.sky.turns, Math.max(0.004, Math.min(0.996, el < t.sky.mid ? (0.86 * (el - t.sky.lo)) / (t.sky.mid - t.sky.lo) : 0.86 + (0.14 * (el - t.sky.mid)) / (t.sky.hi - t.sky.mid)))); }
-  const map = tex(t.sky.url); map.wrapS = THREE.MirroredRepeatWrapping; const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, depthWrite: false })); m.name = 'sky'; m.renderOrder = -10; m.frustumCulled = false; m.rotation.y = t.sky.yaw; return m;
+/** the painted panorama. The high riding camera sees the sky only between about -27 and -10 degrees, the close cameras see up to +25: `uHi` (the elevation of the picture's upper edge) follows the camera, so the whole painting always shows */
+function sky(t: MarsTheme, hi: { value: number }): THREE.Mesh {
+  const g = new THREE.SphereGeometry(700, 64, 60), p = g.attributes.position, el = new Float32Array(p.count); for (let i = 0; i < p.count; i++) el[i] = (Math.asin(Math.max(-1, Math.min(1, p.getY(i) / 700))) * 180) / Math.PI; g.setAttribute('aEl', new THREE.BufferAttribute(el, 1)); const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setX(i, uv.getX(i) * t.sky.turns);
+  const map = tex(t.sky.url); map.wrapS = THREE.MirroredRepeatWrapping; const mat = new THREE.MeshBasicMaterial({ map, side: THREE.BackSide, depthWrite: false }); mat.onBeforeCompile = (sh) => { sh.uniforms.uHi = hi; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aEl;\nuniform float uHi;').replace('#include <uv_vertex>', `#include <uv_vertex>\nvMapUv = vec2(vMapUv.x, clamp((aEl - ${t.sky.lo.toFixed(1)}) / (uHi - ${t.sky.lo.toFixed(1)}), 0.004, 0.996));`); };
+  const m = new THREE.Mesh(g, mat); m.name = 'sky'; m.renderOrder = -10; m.frustumCulled = false; m.rotation.y = t.sky.yaw; return m;
 }
 /** R = signed distance to the paths (0.5 = the edge, +-4 units), G = the soft shade under the theatres */
 function mask(): THREE.DataTexture {
@@ -53,8 +55,8 @@ export type MarsWorld = { scene: THREE.Scene; tier: QualityTier; stage: number; 
 export function createWorld(o: { stage: number; tier?: QualityTier; theme?: MarsTheme }): MarsWorld {
   const tier = o.tier ?? marsTier(), K = marsKnobs(tier), T = o.theme ?? TENT; PLANET.k.value = MARS_K; const scene = new THREE.Scene(); scene.background = new THREE.Color(T.back);
   scene.add(new THREE.HemisphereLight('#ffffff', '#f6dcd8', 1.8), new THREE.AmbientLight('#fff2ee', 0.6)); const sun = new THREE.DirectionalLight('#fff0e0', 1.5); sun.position.set(-3, 6, 6); scene.add(sun); // only the Bati and the animal are lit
-  const dome = sky(T); scene.add(dome, ground(T)); const sway = { value: 0 }, wave = { value: 0 }; const set = cardSet(620, 'cards', sway); scene.add(set.mesh); const sh = shadows(420); scene.add(sh); const ropeMat = curve(new THREE.MeshBasicMaterial({ color: T.rope }), 'mars-rope'); const rope = new THREE.Mesh(new THREE.BufferGeometry(), ropeMat); rope.name = 'ropes'; rope.frustumCulled = false; scene.add(rope);
-  const my = new THREE.Group(); my.name = 'myTheatre'; const first = new THREE.Group(); first.name = 'firstTent'; scene.add(my, first); const made: string[] = [];
+  const skyHi = { value: -6 }; const dome = sky(T, skyHi); scene.add(dome, ground(T)); const sway = { value: 0 }, wave = { value: 0 }; const set = cardSet(620, 'cards', sway); scene.add(set.mesh); const sh = shadows(420); scene.add(sh); const ropeMat = curve(new THREE.MeshBasicMaterial({ color: T.rope }), 'mars-rope'); const rope = new THREE.Mesh(new THREE.BufferGeometry(), ropeMat); rope.name = 'ropes'; rope.frustumCulled = false; scene.add(rope);
+  const my = new THREE.Group(); my.name = 'myTheatre'; const first = new THREE.Group(); first.name = 'firstTent'; scene.add(my, first); const made: string[] = [], look = new THREE.Vector3();
   const fm = new THREE.MeshBasicMaterial({ map: tex('/mars/cloth.webp', { wrap: THREE.RepeatWrapping }), side: THREE.DoubleSide }); fm.onBeforeCompile = (s) => { s.uniforms.uWave = wave; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWave;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat u = position.x / 2.5; transformed.z += sin(u * 5.5 - uWave) * 0.26 * u; transformed.y += sin(u * 4.0 - uWave * 0.8) * 0.12 * u;'); };
   const flag = new THREE.Mesh(flagGeo(), bendRigid(fm, 'mars-flag', 0, 3)); flag.name = 'flag'; flag.frustumCulled = false; scene.add(flag);
   // petals
@@ -77,7 +79,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier; theme?: Mars
     siteAtRay(ray, f) { let best: Site | null = null, bd = Infinity; const c = new THREE.Vector3(), hit = new THREE.Vector3(); for (const s of ALL_SITES) { const r = s.kind === 'my' ? 4.2 : 2.5; c.set(s.cx, planetDrop(s.cx - f.x, s.cz - f.z) + r * 0.95, s.cz); if (ray.intersectSphere(new THREE.Sphere(c, r), hit)) { const d = hit.distanceTo(ray.origin); if (d < bd) { bd = d; best = s; } } } return best; },
     films: () => [...pics.values()].filter((p) => p.visible),
     update(t, camera, reduced, f) {
-      PLANET.focus.value.set(f.x, f.z); dome.position.copy(camera.position); sway.value = reduced ? 0 : t * 1.5; wave.value = reduced ? 0 : t * 4; const v = reduced ? 0.25 : 1, H = 11; const wrap = (a: number, c: number, s: number) => c + ((((a - c + s / 2) % s) + s) % s) - s / 2;
+      PLANET.focus.value.set(f.x, f.z); dome.position.copy(camera.position); { const c = camera as THREE.PerspectiveCamera, top = (Math.asin(Math.max(-1, Math.min(1, camera.getWorldDirection(look).y))) * 180) / Math.PI + c.fov / 2; skyHi.value = Math.max(-12, top + 4); } sway.value = reduced ? 0 : t * 1.5; wave.value = reduced ? 0 : t * 4; const v = reduced ? 0.25 : 1, H = 11; const wrap = (a: number, c: number, s: number) => c + ((((a - c + s / 2) % s) + s) % s) - s / 2;
       for (let i = 0; i < K.petals; i++) { const s = seed[i]; pp[i * 3] = wrap(s[0] * 44 + t * 0.5 * v + Math.sin(t * 0.7 * v + i) * 0.8, f.x, 44); pp[i * 3 + 1] = H - ((s[1] * H + t * (0.35 + s[3] * 0.4) * v) % H); pp[i * 3 + 2] = wrap(s[2] * 52 + Math.cos(t * 0.5 * v + i) * 0.6, f.z - 10, 52); } pg.attributes.position.needsUpdate = true;
     },
     info: () => ({ models: made.join(','), cards: set.mesh.count, stage: w.stage, tier, theme: T.id }),
