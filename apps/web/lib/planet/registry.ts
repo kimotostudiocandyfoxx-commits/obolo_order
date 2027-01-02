@@ -9,7 +9,7 @@ import { newWorldArea, type AreaId } from '@/lib/core/newWorldAreas';
  * Pure data, type-only imports of anything heavy: it must stay import-cycle free (planets.ts imports it).
  * A planet's id as a string literal belongs here, in its config entry and in its own folders; everywhere else read this table.
  */
-export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'pluto' | 'none';
+export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'pluto' | 'neptune' | 'none';
 export type SkyPlanetId = 'jupiter' | 'mercury';
 export type RegistryEntry = {
   /** the planet can be chosen (warp carousel, lab, furniture awake): the web switch that was PlanetConfig.available */
@@ -87,7 +87,14 @@ export const REGISTRY = {
   },
   mars: { available: false, scene: 'none', ...closed },
   uranus: { available: false, scene: 'none', ...closed },
-  neptune: { available: false, scene: 'none', ...closed },
+  neptune: {
+    // NEPTUNE-DESIGN-V2: My Bubble (the player's own enterable soap-bubble house on the sea floor), 8 oshi bubbles, a sea-going Bati (form not picked yet: ride null), games as the content. Own lab scene first (components/neptune, /lab/neptune), closed everywhere:
+    // not available, server closed (no NEPTUNE_ENABLED yet), area off, no sky entry, no rocket.
+    available: false, scene: 'neptune', server: 'closed', coreProvider: false,
+    entry: { route: '/neptune', area: 'neptuneBubble' }, sky: null,
+    rocket: { destination: 'never', landing: false, departure: false },
+    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: null, glReport: true,
+  },
 } as const satisfies Record<string, RegistryEntry>;
 
 export type RegistryId = keyof typeof REGISTRY;

@@ -54,6 +54,7 @@ describe('planet registry', () => {
     expect(rocketListed('saturn', () => true)).toBe(false); // no sky entry, never a destination yet
     expect(rocketListed('venus', () => true)).toBe(false);
     expect(rocketListed('pluto', () => true)).toBe(false); // closed: no sky entry, never a destination yet
+    expect(rocketListed('neptune', () => true)).toBe(false); // closed: no sky entry, never a destination yet
   });
   it('rocket flags: departure list from the registry (Jupiter + Mercury); landing is Jupiter only today (the guard in MeadowCanvas)', () => {
     expect([...ROCKET_DEPART_PLANETS]).toEqual(departurePlanetIds());

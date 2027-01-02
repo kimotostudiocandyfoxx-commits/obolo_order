@@ -243,6 +243,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   neptune: {
     id: 'neptune', planetColor: 'ruri', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', consumedAt: 'later', kindJa: 'ゲーム', magic: 'ゲーム魔法',
     home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune', friendKit: 'winged' },
+    // NEPTUNE-DESIGN-V2 proposal: the 6 game genres of planetWorks + story and slow simulation (lib/neptune/config.ts NEPTUNE_GENRES is the same list, a test keeps them equal); the home names become マイシャボン / 推しシャボン when the area opens
+    oshiWords: ['アクション', 'パズル', 'レース', 'リズム', 'シューティング', 'クイズ', 'ものがたり', 'のんびり'],
     world: borrowed('#aebff0', '#9db8ff'), caps: CAPS, growth: GROWTH,
     available: REGISTRY.neptune.available, paint: { bands: ['#99b9f9', '#7ba4f8', '#86acf9', '#83a8f7', '#6892f0'], spot: '#8fa6dc', wipe: ['#7ea6f7', '#f2f7fc', '#436edd', '#5f8cf0', '#c5d7fa', '#5683eb'] },
   },
