@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DONUT, OSHI_HALLS, OSHI_SWEETS, SWEETS_OUT, VENUS_GENRES, type Hall } from '@/lib/venus/config';
 import { groundHeight } from '@/lib/venus/bowl';
+import { venusBendY } from './world';
 import { loadVenusGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
 
 /**
@@ -31,13 +32,16 @@ export async function buildSweets(near: number): Promise<Sweets> {
   const GLAZE = ['#ffffff', '#ffb9d0', '#b4ecd2', '#d2c0f8', '#fff0ad', '#ffcfa8', '#b9e0fb', '#f8b3c0']; /* white = the painted chocolate */ const glazeOf = (h: Hall) => GLAZE[OSHI_HALLS.indexOf(h) % 8];
   const groundY = (h: Hall) => groundHeight(h.cx, h.cz);
   const nearCount = () => ({ d: donut.mesh.count, b: Object.values(bld).reduce((n, x) => n + x.mesh.count, 0), p: proxyD.count });
+  // an instanced draw is never cut by the camera, so the halls that are out of the picture are left out here (at the start most of the eight are); the spheres are generous: a hall sinks with the bent ground
+  const F = new THREE.Frustum(), PV = new THREE.Matrix4(), SP = new THREE.Sphere(); const seen = (x: number, z: number, r: number): boolean => { SP.center.set(x, 2 + venusBendY(x, z), z); SP.radius = r; return F.intersectsSphere(SP); };
   const update = (camera: THREE.Camera, focus?: Hall | null): void => {
+    camera.updateMatrixWorld(); F.setFromProjectionMatrix(PV.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     const dist = (a: Hall) => (a === focus ? -1 : Math.hypot(a.cx - camera.position.x, a.cz - camera.position.z)); const sorted = [...OSHI_HALLS].sort((a, b) => dist(a) - dist(b));
     const k = focus ? near : 0, nearH = sorted.slice(0, k), farH = sorted.slice(k); // the full models only for the hall the visitor is at
     donut.fill(nearH.map((h) => ({ x: h.cx, y: groundY(h) - 3.6, z: h.cz, yaw: hallPose(h).yaw, tint: glazeOf(h) })));
     for (const b of BASES) bld[b].fill(nearH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 3.6 }; }));
-    donutLo.fill(farH.map((h) => ({ x: h.cx, y: groundY(h) - 3.6, z: h.cz, yaw: hallPose(h).yaw, tint: glazeOf(h) })));
-    for (const b of BASES) bldLo[b].fill(farH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 3.6 }; }));
+    donutLo.fill(farH.filter((h) => seen(h.cx, h.cz, 15)).map((h) => ({ x: h.cx, y: groundY(h) - 3.6, z: h.cz, yaw: hallPose(h).yaw, tint: glazeOf(h) })));
+    for (const b of BASES) bldLo[b].fill(farH.filter((h) => OSHI_SWEETS[h.genre!].base === b && seen(hallPose(h).bx, hallPose(h).bz, 22)).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h), scale: 3.6 }; }));
     void C; void E; void M; void Q; void P; void S; void hexOf;
   };
   return { group, update, tris() { const c = nearCount(); return Math.round(donutLo.mesh.count * stageLo.tris + Object.entries(bldLo).reduce((n, [k, v]) => n + v.mesh.count * glbLo[BASES.indexOf(k as never)].tris, 0) + c.d * stageHi.tris + Object.entries(bld).reduce((n, [k, v]) => n + v.mesh.count * glb[BASES.indexOf(k as never)].tris, 0) + c.p * 260); }, dispose() { donutLo.dispose(); Object.values(bldLo).forEach((x) => x.dispose()); donut.dispose(); Object.values(bld).forEach((x) => x.dispose()); torus.dispose(); bGeo.dispose(); (proxyD.material as THREE.Material).dispose(); (proxyB.material as THREE.Material).dispose(); } };
