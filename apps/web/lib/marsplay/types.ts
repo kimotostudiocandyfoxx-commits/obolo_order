@@ -6,8 +6,8 @@ export type MarsFilm = { id: string; title: string; genre: MarsGenreId; author: 
 export interface MarsSource {
   /** inside My Theatre: my own films older than 88 h, newest first, at most the 88 cap */
   ownPast(): Promise<MarsFilm[]>;
-  /** inside one oshi theatre: films of that genre by friends / oshi (never strangers), older than 88 h (the newer ones float outside), newest first */
-  shelf(genre: MarsGenreId, limit: number): Promise<MarsFilm[]>;
+  /** inside one oshi theatre: its 88 films older than 88 h, picked and ordered by the rule of every planet (lib/oshi/gallery.ts bestAndRotating: 44 most kept + 44 that passed 88 h last), by friends / oshi, never strangers */
+  gallery(genre: MarsGenreId): Promise<MarsFilm[]>;
   /** friends' and oshi's films posted within 88 h, newest first: they float round My Theatre */
   around(limit: number): Promise<MarsFilm[]>;
   /** that genre's films by friends / oshi within 88 h, newest first: they float over its theatre */

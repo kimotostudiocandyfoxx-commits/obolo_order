@@ -58,7 +58,7 @@ GENRES = {'anime': '#c3aee0', 'film': '#d9a3c2', 'travel': '#f0d6b2', 'dance': '
 def recolour(img, hexc, skip=None):
     """only the PINK cloth takes the genre's colour; brush strokes and folds stay (wood, gold, cream, leaves and the window are not touched)"""
     a = np.asarray(img.convert('RGB')).astype(float) / 255; mx, mn = a.max(2), a.min(2); sat = (mx - mn) / np.maximum(mx, 0.01); r, g, b = a[..., 0], a[..., 1], a[..., 2]; d = np.maximum(mx - mn, 1e-4); blueish = (b - g) / d   # hue from orange (-1) over red (0) to magenta (+1)
-    k = np.clip((sat - 0.1) / 0.1, 0, 1) * np.clip((blueish + 0.08) / 0.16, 0, 1) * (r >= mx - 1e-6)
+    k = np.clip((sat - 0.12) / 0.1, 0, 1) * np.clip((blueish + 0.34) / 0.2, 0, 1) * (r >= mx - 1e-6)
     if skip is not None: k = k * (1 - skip)
     k = nd.gaussian_filter(k, 0.8)[..., None]; l = (a @ np.array([0.35, 0.5, 0.15]))[..., None] / 0.7; t = np.array([int(hexc[i:i + 2], 16) for i in (1, 3, 5)]) / 255; t = t * 0.97 + (t - t.mean()) * 0.08; return Image.fromarray((np.clip(a * (1 - k) + np.clip(t * l, 0, 1) * k, 0, 1) * 255).astype('uint8'))
 if has('C12') and has('C13'):
@@ -67,10 +67,14 @@ if has('C12') and has('C13'):
         """the corners of the empty cream picture area round (x, y)"""
         q = ar[y, x]; lab = nd.label(nd.binary_opening(np.abs(ar - q).max(2) < 16, iterations=2))[0]; ys, xs = np.where(lab == lab[y, x]); P = np.stack([xs, ys], 1); return [P[np.argmin(xs + ys)].tolist(), P[np.argmax(xs - ys)].tolist(), P[np.argmax(xs + ys)].tolist(), P[np.argmin(xs - ys)].tolist()]
     print('oshi room: screen', hole(770, 430), 'frames', [hole(*p) for p in ((1226, 335), (1226, 480), (310, 335), (310, 480))])
-    rm.crop((518, 295, 1018, 571)).save(O + 'frame.webp', quality=90); im('C9').crop((560, 315, 929, 527)).resize((738, 424), Image.LANCZOS).save(O + 'idle.webp', quality=86)
+    rm.crop((518, 295, 1018, 571)).save(O + 'frame.webp', quality=90); idle = im('C9').crop((560, 315, 929, 527))
     names = list(GENRES); pr = cells('C13', names + ['tiedL', 'tiedR', 'cans', 'reel'], 4, 3)
-    for n in names + ['cans']: pr[n].thumbnail((420, 420), Image.LANCZOS); pr[n].save(O + f'prop-{n}.webp', quality=88, alpha_quality=92, exact=True)
-    # the closed curtain: the untied top of the painted curtain, its folds drawn down, with its own gold fringe straightened; `half` = one curtain half (2 px per room px), `wall` = the curtain wall behind the older posters, with the room's floor
+    def furnish(c, g):
+        """the big screen shows a calm picture, the genre's props stand on the right table, film cans on the left one (the four frames stay empty: films hang there)"""
+        c.paste(idle.resize((473, 272), Image.LANCZOS).crop((0, 15, 473, 257)), (532, 309))
+        for n, x, foot, h in ((g, 1346, 712, 138), ('cans', 190, 712, 104)): q = pr[n]; q = q.resize((round(h * q.width / q.height), h), Image.LANCZOS); c.paste(q, (x - q.width // 2, foot - h), q)
+        return c
+    # the closed curtain: the untied top of the painted curtain, its folds drawn down, with its own gold fringe straightened; one half of it, 2 px per room px
     sh = im('C13'); top = np.asarray(sh.crop((96, 658, 258, 690))).astype(float).mean(0); top = np.concatenate([top, top[::-1]]); fr = np.asarray(sh).astype(float); cols = []
     for x in range(92, 184):
         c = fr[900:1012, x]; gold = (c[:, 0] - c[:, 2] > 55) & (c[:, 1] - c[:, 2] > 25); y0 = int(np.argmax(nd.uniform_filter1d(gold.astype(float), 5) > 0.7)); cols.append(fr[900 + y0 - 1:900 + y0 + 37, x])
@@ -80,7 +84,7 @@ if has('C12') and has('C13'):
         z = Image.fromarray(np.clip(fringe, 0, 255).astype('uint8')); z = z.resize((round(z.width * hem / z.height), hem), Image.LANCZOS); z = np.tile(np.asarray(z), (1, w // z.width + 2, 1))[:, :w]; a[h - hem:] = z; return Image.fromarray(np.clip(a, 0, 255).astype('uint8'))
     half = cloth(480, 490, 320, 46); wall = Image.new('RGB', (720, 1024)); wall.paste(cloth(720, 772, 360, 44), (0, 0)); fl = im('C12').crop((588, 900, 948, 1024)).resize((360, 252), Image.LANCZOS); wall.paste(fl, (0, 772)); wall.paste(fl.transpose(Image.FLIP_LEFT_RIGHT), (360, 772)); wa = np.asarray(wall).astype(float); wa[772:800] *= np.linspace(0.8, 1, 28)[:, None, None]; wa[:26] *= np.linspace(0.82, 1, 26)[:, None, None]; wall = Image.fromarray(wa.astype('uint8'))
     half.save(O + 'curtain-my.webp', quality=86); wall.save(O + 'wall-my.webp', quality=84)
-    for g, c in GENRES.items(): recolour(rm, c, win).save(O + f'room-{g}.webp', quality=86); recolour(half, c).save(O + f'curtain-{g}.webp', quality=86); recolour(wall, c).save(O + f'wall-{g}.webp', quality=84)
+    for g, c in GENRES.items(): furnish(recolour(rm, c, win), g).save(O + f'room-{g}.webp', quality=86); recolour(half, c).save(O + f'curtain-{g}.webp', quality=86); recolour(wall, c).save(O + f'wall-{g}.webp', quality=84)
 if os.environ.get("NOCLIPS"): raise SystemExit
 # 8 demo films for the lab: simple bright pictures made from the same painted parts (stills) and a slow camera move over each of them (the film that belongs to the still)
 R2, R3, sky0 = im('R2').convert('RGB'), im('R3').convert('RGB'), im('C6').convert('RGB'); A = Image.open(O + 'props.webp').convert('RGBA'); W, H = 1200, 800

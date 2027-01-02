@@ -47,7 +47,8 @@ export type GrowthPiece = (typeof GROWTH_PIECES)[number];
 export const hasPiece = (stage: number, p: GrowthPiece): boolean => GROWTH_PIECES.indexOf(p) <= stage && !(p === 'pavilion' && stage !== 1) && !(p === 'rug' && stage > 1);
 export const THEATRE_SCALE: readonly number[] = [0, 0, 0.62, 0.68, 0.74, 0.8, 0.87, 0.93, 1];
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);
-export const hasDoor = (stage: number): boolean => stage >= 2;
+/** where the visitor stands before going into My Theatre: at the arched door, or (stages 0 and 1, before the theatre itself stands) right in front of the rug and the small pavilion. You can go in at every stage, as on Jupiter */
+export const myStand = (stage: number): { x: number; z: number } => (stage >= 2 ? MY_SITE.stand : { x: 0, z: 7 });
 
 /** the inside: past films as framed stills on the curved wall, 22 columns x 4 rows = the 88 cap, newest beside the screen, going outward on both sides */
 export const WALL = { cols: 22, rows: 4, cap: 88 } as const;

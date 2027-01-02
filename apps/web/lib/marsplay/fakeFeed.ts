@@ -1,4 +1,5 @@
 import { MARS_GENRES, WALL, type MarsGenreId } from './config';
+import { GALLERY_MAX, bestAndRotating } from '@/lib/oshi/gallery';
 import type { MarsFilm, MarsSource } from './types';
 
 const TITLES: Record<MarsGenreId, string[]> = {
@@ -12,11 +13,11 @@ const film = (i: number, genre: MarsGenreId, own: boolean, now: number): MarsFil
 export const fakePast = (n: number, now = Date.UTC(2027, 0, 2)): MarsFilm[] => Array.from({ length: Math.max(0, Math.min(n, WALL.cap)) }, (_, i) => film(i, MARS_GENRES[i % 8].id, true, now));
 /** friends / oshi only while the film flies: posted less than 88 hours ago */
 export const flying = (f: MarsFilm, now: number): boolean => now - f.postedAt < WINDOW_H * HOUR && now >= f.postedAt;
-export function fakeSource(o: { past?: number; empty?: boolean; now?: number } = {}): MarsSource & { kept: string[] } {
+export function fakeSource(o: { past?: number; empty?: boolean; now?: number; /** films in every genre's pool (QA) */ gallery?: number } = {}): MarsSource & { kept: string[] } {
   const kept: string[] = []; const now = o.now ?? Date.UTC(2027, 0, 2); const many = (n: number, g: (i: number) => MarsGenreId) => Array.from({ length: n }, (_, i) => film(i, g(i), false, now)).filter((f) => flying(f, now));
   return {
     kept, ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 24, now)),
-    shelf: async (g, limit) => (o.empty ? [] : Array.from({ length: 14 }, (_, i) => { const f = film(i, g, false, now); return { ...f, id: `past-${f.id}`, postedAt: now - (WINDOW_H + 9 + i * 31) * HOUR }; }).slice(0, limit)),
+    gallery: async (g) => { if (o.empty) return []; const pool = Array.from({ length: o.gallery ?? 130 }, (_, i) => { const f = film(i, g, false, now); return { ...f, id: `past-${f.id}`, postedAt: now - (WINDOW_H + 9 + i * 31) * HOUR }; }), by = new Map(pool.map((f) => [f.id, f])); return bestAndRotating(pool.map((f, i) => ({ id: f.id, title: f.title, image: f.poster, authorName: f.author.displayName, createdAt: f.postedAt, keeps: (i * 37) % 101 })), GALLERY_MAX, now).map((p) => by.get(p.id)!); },
     around: async (limit) => (o.empty ? [] : many(14, (i) => MARS_GENRES[i % 8].id).slice(0, limit)),
     flying: async (g, limit) => (o.empty ? [] : many(5, () => g).slice(0, limit)),
     keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
