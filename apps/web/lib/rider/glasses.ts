@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /** eye layout per form as fractions of the body box: ex = half the eye distance / width, ey = eye height from the body bottom / height, er = lens radius / width, off = stand-off from the skin / width */
-export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number; /** the real asset is a flat frame: push it forward (lens radii) so the curved face does not cut into the lenses */ push?: number; /** asset width multiplier (1 = the lens centres +- ex x width plus the lens radius) */ scale?: number };
+export type GlassesTune = { ex: number; ey: number; er: number; off: number; tilt: number; /** the real asset is a flat frame: push it forward (lens radii) so the curved face does not cut into the lenses */ push?: number; /** sideways shift of the pair / width (a face that is not modelled dead centre) */ dx?: number; /** asset width multiplier (1 = the lens centres +- ex x width plus the lens radius) */ scale?: number };
 export const GLASSES_TUNE: Record<string, GlassesTune> = {
   jupiter: { ex: 0.15, ey: 0.236, er: 0.088, off: 0.02, tilt: 0, push: 0.35 },
   mercury: { ex: 0.12, ey: 0.37, er: 0.09, off: 0.02, tilt: 0.4, push: 0.25, scale: 1.25 },
@@ -16,6 +16,8 @@ export const GLASSES_TUNE: Record<string, GlassesTune> = {
   penguin: { ex: 0.17, ey: 0.49, er: 0.11, off: 0.01, tilt: 0, push: 0.3, scale: 1.1 },
   /** Neptune whale Bati (neptuneWhaleMount.ts): eyes at the front of the round head, lenses cover the eye discs with a margin; measured on the GLB turntable (eyes +-0.165 u of a 0.94 u front width, at the middle of the 0.66 u height; lens 2.4x the eye disc): tune on the stills with ?view=front&zoom=0.4 */
   whale: { ex: 0.176, ey: 0.5, er: 0.09, off: 0.01, tilt: 0, push: 0.3, scale: 1 },
+  /** Mars popcorn cart Bati (marsCartMount.ts): measured on the texture (eyes at -0.141 / +0.081 of the cart length, 0.349 high): the face looks a little to its right, so `dx` shifts the pair */
+  popcart: { ex: 0.17, ey: 0.51, er: 0.108, dx: -0.045, off: 0.005, tilt: 0.75, push: 0.16, scale: 1.08 },
   trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.45, push: 0.22 },
 };
 /** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
@@ -47,7 +49,7 @@ export function attachGlasses(root: THREE.Object3D, form: string, over: Partial<
   const rimMat = new THREE.MeshLambertMaterial({ color: GOLD, emissive: new THREE.Color('#5a3d08') }), lensMat = new THREE.MeshBasicMaterial({ color: LENS }), glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const centres: THREE.Vector3[] = []; const nrm = new THREE.Vector3(0, 0, 1);
   for (const sd of [1, -1]) {
-    const x = sd * t.ex * width; const o = new THREE.Vector3(x, y, box.max.z + 1).applyMatrix4(root.matrixWorld); ray.set(o, new THREE.Vector3(0, 0, -1).transformDirection(root.matrixWorld));
+    const x = (sd * t.ex + (t.dx ?? 0)) * width; const o = new THREE.Vector3(x, y, box.max.z + 1).applyMatrix4(root.matrixWorld); ray.set(o, new THREE.Vector3(0, 0, -1).transformDirection(root.matrixWorld));
     const h = ray.intersectObjects(meshes, false)[0]; const p = h ? root.worldToLocal(h.point.clone()) : new THREE.Vector3(x, y, box.max.z);
     const n = h?.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv) : nrm.clone(); n.z = Math.max(0.35, n.z); n.normalize(); if (t.tilt) n.lerp(new THREE.Vector3(0, 0, 1), t.tilt).normalize(); /* tilt: how much the lens plane is stood up towards vertical, 0 = parallel to the face */ if (sd === 1) nrm.copy(n);
     centres.push(p.clone().addScaledVector(n, t.off * width + er * 0.05));

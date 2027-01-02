@@ -39,7 +39,7 @@ export type RegistryEntry = {
   /** how Bluena + Bati follow (lib/follower): the shared DOM layer, a 3D object inside an own scene, or not yet */
   followers: { mode: 'dom' | 'scene3d' | 'none'; scene: FollowerScene | null };
   /** the vehicle form of lib/rider (RideForm), null = none yet */
-  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | 'penguin' | 'whale' | null;
+  ride: 'jupiter' | 'mercury' | 'trike' | 'venuscloud' | 'penguin' | 'whale' | 'popcart' | null;
   /** the 3D scene reports gl_ok / failures (lib/gl/report.ts reportGlOk) */
   glReport: boolean;
 };
