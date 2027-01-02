@@ -50,7 +50,12 @@
     1.8,
     5.6
    ],
-   "file": "rabbit-blushL.png"
+   "file": "rabbit-blushL.png",
+   "bgRgb": [
+    254,
+    244,
+    234
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     2.9,
     5.8
    ],
-   "file": "rabbit-blushR.png"
+   "file": "rabbit-blushR.png",
+   "bgRgb": [
+    253,
+    240,
+    232
+   ]
   },
   {
    "strokes": [
@@ -263,7 +273,12 @@
     0.6,
     5.6
    ],
-   "file": "rabbit-lashL.png"
+   "file": "rabbit-lashL.png",
+   "bgRgb": [
+    254,
+    247,
+    237
+   ]
   },
   {
    "strokes": [
@@ -428,7 +443,12 @@
     0.6,
     5.7
    ],
-   "file": "rabbit-lashR.png"
+   "file": "rabbit-lashR.png",
+   "bgRgb": [
+    253,
+    246,
+    236
+   ]
   },
   {
    "name": "mouth",
@@ -453,7 +473,12 @@
     -0.5,
     6
    ],
-   "file": "rabbit-mouth.png"
+   "file": "rabbit-mouth.png",
+   "bgRgb": [
+    253,
+    249,
+    238
+   ]
   }
  ],
  "lens": [

@@ -1,14 +1,12 @@
-// ?animalv3=1 (pilot animals only): attach the code-built glasses + face decals to a loaded avatar and keep the decal look / tint in step with setStyle. Off by default; the current animals stay as they are.
+// ?animalv3=1: the v3 bare-face bodies (public/animal3d-v3/<a>.*) with the code-built glasses and the face picture hung on the head bone; setStyle keeps them in step. Off by default until the owner approves; the current animals are untouched.
 import type { AvatarModel } from '@/lib/avatar/load';
-import { MEMBER_COLORS } from '@/lib/planet/memberColor';
-import { FACE_TABLE, V3_PILOT, animalV3On } from './animalFace';
-import { attachFaceV3, type V3Face, type V3Look } from './faceV3';
+import type { V3AnimalId } from './animalFace';
+import { attachFaceV3, type V3Face } from './faceV3';
 
 export type V3Avatar = AvatarModel & { v3?: V3Face };
+/** hangs the parts on an avatar of a v3 body; resolves when the glasses are on and the first face picture is drawn */
 export async function installV3(model: AvatarModel): Promise<void> {
-  const a = model.animal; if (!animalV3On() || !V3_PILOT.has(a) || typeof document === 'undefined') return;
-  const spec = FACE_TABLE[a]; const face = attachFaceV3(model, a, { bench: !!spec.bench, look: 'soft' }); (model as V3Avatar).v3 = face;
-  const apply = () => { const look: V3Look = model.style.look === 'normal' || model.style.look === 'bold' ? model.style.look : 'soft'; face.setLook(look, MEMBER_COLORS[model.style.colour]?.hex); };
-  const orig = model.setStyle.bind(model); model.setStyle = async (c, l, r) => { await orig(c, l, r); apply(); }; apply();
-  const od = model.dispose.bind(model); model.dispose = () => { face.dispose(); od(); };
+  if (typeof document === 'undefined') return; const face = await attachFaceV3(model, model.animal as V3AnimalId); (model as V3Avatar).v3 = face;
+  const orig = model.setStyle; model.setStyle = async (c, l, r) => { await Promise.all([orig.call(model, c, l, r), face.setLook(l ?? null, c)]); };
+  const od = model.dispose; model.dispose = () => { face.dispose(); od.call(model); }; await face.setLook(model.style.look, model.style.colour);
 }

@@ -50,7 +50,12 @@
     1.9,
     6
    ],
-   "file": "koala-blushL.png"
+   "file": "koala-blushL.png",
+   "bgRgb": [
+    244,
+    234,
+    224
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     1.9,
     6
    ],
-   "file": "koala-blushR.png"
+   "file": "koala-blushR.png",
+   "bgRgb": [
+    245,
+    235,
+    225
+   ]
   },
   {
    "strokes": [
@@ -217,7 +227,12 @@
     3.1,
     5.5
    ],
-   "file": "koala-lashL.png"
+   "file": "koala-lashL.png",
+   "bgRgb": [
+    233,
+    220,
+    212
+   ]
   },
   {
    "strokes": [
@@ -336,7 +351,12 @@
     3.1,
     5.6
    ],
-   "file": "koala-lashR.png"
+   "file": "koala-lashR.png",
+   "bgRgb": [
+    228,
+    215,
+    207
+   ]
   },
   {
    "name": "mouth",
@@ -361,7 +381,12 @@
     -0.5,
     5.7
    ],
-   "file": "koala-mouth.png"
+   "file": "koala-mouth.png",
+   "bgRgb": [
+    252,
+    248,
+    237
+   ]
   }
  ],
  "lens": [

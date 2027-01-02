@@ -50,7 +50,12 @@
     3.9,
     5.2
    ],
-   "file": "cat-blushL.png"
+   "file": "cat-blushL.png",
+   "bgRgb": [
+    250,
+    235,
+    228
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     4,
     5.4
    ],
-   "file": "cat-blushR.png"
+   "file": "cat-blushR.png",
+   "bgRgb": [
+    250,
+    235,
+    227
+   ]
   },
   {
    "strokes": [
@@ -171,7 +181,12 @@
     3.7,
     4.2
    ],
-   "file": "cat-lashL.png"
+   "file": "cat-lashL.png",
+   "bgRgb": [
+    254,
+    240,
+    235
+   ]
   },
   {
    "strokes": [
@@ -244,7 +259,12 @@
     3.2,
     5.2
    ],
-   "file": "cat-lashR.png"
+   "file": "cat-lashR.png",
+   "bgRgb": [
+    254,
+    241,
+    233
+   ]
   },
   {
    "name": "mouth",
@@ -269,7 +289,12 @@
     1.7,
     5.5
    ],
-   "file": "cat-mouth.png"
+   "file": "cat-mouth.png",
+   "bgRgb": [
+    255,
+    245,
+    236
+   ]
   },
   {
    "name": "whiskersL",
@@ -371,6 +396,11 @@
      ],
      "len": 0.2
     }
+   ],
+   "bgRgb": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -473,6 +503,11 @@
      ],
      "len": 0.2
     }
+   ],
+   "bgRgb": [
+    0,
+    0,
+    0
    ]
   }
  ],

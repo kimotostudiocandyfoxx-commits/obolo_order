@@ -50,7 +50,12 @@
     2.9,
     15.6
    ],
-   "file": "dog-blushL.png"
+   "file": "dog-blushL.png",
+   "bgRgb": [
+    249,
+    228,
+    202
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     4.8,
     15.8
    ],
-   "file": "dog-blushR.png"
+   "file": "dog-blushR.png",
+   "bgRgb": [
+    249,
+    224,
+    198
+   ]
   },
   {
    "name": "mouth",
@@ -123,7 +133,12 @@
     1.8,
     9.3
    ],
-   "file": "dog-mouth.png"
+   "file": "dog-mouth.png",
+   "bgRgb": [
+    253,
+    240,
+    224
+   ]
   }
  ],
  "lens": [

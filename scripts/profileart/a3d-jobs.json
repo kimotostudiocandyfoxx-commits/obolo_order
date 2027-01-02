@@ -1,5 +1,5 @@
 {
- "totalCapYen": 2300,
+ "totalCapYen": 2600,
  "jobs": [
   {
    "id": "dogsheet",
@@ -1144,7 +1144,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1193,7 +1193,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1291,7 +1291,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1393,6 +1393,81 @@
    ],
    "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a KOALA with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; no visible tail. FROM BEHIND the backs of the two big ears are soft GREY fur like the head, with the pale cream fringe ONLY along the rim of each ear (no pink inner skin and no large cream area visible from behind). The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
    "note": "koalaNback ear backs were cream; make them grey with only the rim fringe pale."
+  },
+  {
+   "id": "dogNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-side.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-back.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: dogNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "catNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: catNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "hamsterNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-side.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-back.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: hamsterNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "deerNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/deer-front.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-side.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-back.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: deerNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "rabbitNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-back.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: rabbitNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
   }
  ]
 }
