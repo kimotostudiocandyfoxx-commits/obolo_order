@@ -17,3 +17,10 @@ export function placeAround(books: readonly PlutoBook[], t: number, cap: number,
   }
   return out;
 }
+
+/** the few small books posted within 88 h at an OSHI place: they float beside and behind the building (an arc from the left round the back to the right, never in the south front wedge where the door is), slowly bobbing */
+export function placeBeside(site: { cx: number; cz: number }, books: readonly PlutoBook[], t: number, cap = 4, reduced = false): Floating[] {
+  const n = Math.min(cap, books.length), out: Floating[] = [];
+  for (let k = 0; k < n; k++) { const th = ((n > 1 ? k / (n - 1) : 0.5) - 0.5) * Math.PI * 1.1, r = 4.6; out.push({ book: books[k], x: site.cx + Math.sin(th) * r, z: site.cz - Math.cos(th) * r * 0.6, y: 5.4 + Math.abs(Math.sin(th)) * 1.2 + (reduced ? 0 : Math.sin(t * 0.9 + k) * 0.3), yaw: th }); }
+  return out;
+}

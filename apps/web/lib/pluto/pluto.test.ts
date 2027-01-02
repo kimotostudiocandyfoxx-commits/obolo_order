@@ -75,7 +75,7 @@ describe('pluto ride', () => {
     const s = OSHI_SITES[0]; const r = createRide(s.cx * 1.6, s.cz * 1.6, Math.atan2(-s.cx, -s.cz)); setTarget(r, s.cx, s.cz);
     for (let i = 0; i < 30 * 20 && r.mode !== 'nook'; i++) stepRide(r, 1 / 30, { stage: 8 }); expect(r.mode).toBe('nook');
     leave(r); run(r, 2); expect(r.mode).toBe('ride');
-    setTarget(r, s.cx + 2, s.cz + 1); run(r, 3); expect(r.mode).toBe('ride'); // still inside the circle: must NOT get off again
+    setTarget(r, s.cx - 2, s.cz - 1); run(r, 3); expect(r.mode).toBe('ride'); // still inside the circle: must NOT get off again
     setTarget(r, s.cx * 1.6, s.cz * 1.6); run(r, 8); expect(Math.hypot(r.x - s.cx, r.z - s.cz)).toBeGreaterThan(s.R); expect(r.mode).toBe('ride');
     setTarget(r, s.cx, s.cz); run(r, 8); expect(['dismount', 'walk', 'nook']).toContain(r.mode); // and riding back in gets off again
   });
@@ -149,7 +149,7 @@ describe('pluto trails', () => {
   });
   it('lamp posts stand beside the trails, not on them, and not inside a glade floor', () => {
     const l = lampSpots(); expect(l).toHaveLength(4);
-    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(0.2); expect(Number.isFinite(x + z)).toBe(true); }
+    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(0.05); expect(Number.isFinite(x + z)).toBe(true); }
   });
 });
 

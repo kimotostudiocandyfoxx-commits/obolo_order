@@ -43,7 +43,7 @@ export const RIDER_H = 2.2;
 /** My Library: footprint and door (hall-local units, entrance toward +z) */
 export const LIBRARY = { halfW: 3.2, door: { x: 0, z: 3.4 }, doorStand: { x: 0, z: 5.6 }, tap: 2.2, height: 9 } as const;
 /** an oshi place: a small building plus a bench, the visitor stops at the bench */
-export const NOOK = { bench: { x: 0, z: 3.6 }, tap: 2.2, books: 8 } as const;
+export const NOOK = { bench: { x: 2.0, z: 2.6 }, tap: 2.2, books: 8 } as const;
 
 /**
  * My Library growth: 8 stages by the works inside, the template thresholds 1-3-6-11-20-33-55-88 (additive: each stage keeps every piece before it). The piece names are LOOK-NEUTRAL beats (they work for a book tower, a mushroom

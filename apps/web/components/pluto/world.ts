@@ -241,9 +241,9 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
     scene, fog, stage: o.stage, tier,
     setFloating(items, cam) {
       const n = Math.min(items.length, S.books);
-      if (fbCards) { fl.count = 0; fbCards.set(items.slice(0, n).map((f, i) => { const k = cam ? Math.max(0.3, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; const gi = Math.max(0, PLUTO_GENRES.findIndex((g) => g.id === f.book.genre)); return { x: f.x, y: f.y, z: f.z, h: 3.4 * k, cell: gi % 8, flip: i % 2 === 0 }; })); return; }
+      if (fbCards) { fl.count = 0; fbCards.set(items.slice(0, n).map((f, i) => { const k = cam ? Math.max(0.62, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; const gi = Math.max(0, PLUTO_GENRES.findIndex((g) => g.id === f.book.genre)); return { x: f.x, y: f.y, z: f.z, h: 3.4 * k, cell: gi % 8, flip: i % 2 === 0 }; })); return; }
       fl.count = n;
-      for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); const k = cam ? Math.max(0.3, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
+      for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); const k = cam ? Math.max(0.62, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
       fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); syncLib(); },
