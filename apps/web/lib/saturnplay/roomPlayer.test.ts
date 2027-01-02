@@ -1,0 +1,9 @@
+import { describe, expect, it } from 'vitest';
+import { ROOM_T, TURNTABLE, createRoomPlayer, discAt, pickRecord, putBack, stepRoom, travelOf } from './roomPlayer';
+const go = (p: ReturnType<typeof createRoomPlayer>, sec: number) => { for (let t = 0; t < sec; t += 1 / 60) stepRoom(p, 1 / 60, () => 2); };
+describe('the record player of the painted rooms', () => {
+  it('a tapped sleeve: out -> play -> back into the sleeve by itself when the voice ends', () => { const p = createRoomPlayer(); pickRecord(p, 3, 2); expect(p.phase).toBe('out'); go(p, ROOM_T.out + 0.1); expect(p.phase).toBe('play'); expect(p.sound).toBe('start'); expect(travelOf(p)).toBe(1); go(p, 2.4); expect(p.phase).toBe('back'); expect(p.sound).toBe('stop'); go(p, ROOM_T.back + 0.1); expect(p.phase).toBe('shelf'); expect(p.i).toBe(-1); });
+  it('another sleeve: the first record goes back, then the other one comes; the same sleeve again puts it back', () => { const p = createRoomPlayer(); pickRecord(p, 1, 9); go(p, 1.5); pickRecord(p, 5, 9); expect(p.phase).toBe('back'); expect(p.i).toBe(1); go(p, 0.8); expect(p.i).toBe(5); expect(p.phase).toBe('out'); go(p, 1); pickRecord(p, 5, 9); expect(p.phase).toBe('back'); go(p, 1); expect(p.phase).toBe('shelf'); });
+  it('putting back half way out continues from where it is (no jump)', () => { const p = createRoomPlayer(); pickRecord(p, 0, 2); go(p, 0.4); const k = travelOf(p); putBack(p); expect(Math.abs(travelOf(p) - k)).toBeLessThan(0.05); });
+  it('on the gramophone the disc IS the turntable of the painting (place, size, perspective, tilt)', () => { const a = { x: 30, y: 40, w: 5, flat: 1, tilt: 0 }; for (const t of Object.values(TURNTABLE)) { const d = discAt(a, t, 1); for (const k of ['x', 'y', 'w', 'flat', 'tilt'] as const) expect(d[k]).toBeCloseTo(t[k], 6); } expect(discAt(a, TURNTABLE.room, 0)).toMatchObject(a); });
+});

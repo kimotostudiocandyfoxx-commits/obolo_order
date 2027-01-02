@@ -8,6 +8,7 @@ import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 import { Heart } from '@/components/planet/plaza/Heart';
 import { MoonUndo, OwnerTools } from '@/components/planet/plaza/OwnerTools';
 import { useMyPlace, usePushed } from '@/lib/planet/plaza/hooks';
+import { keepInPouch } from '@/lib/planet/plaza/pouch';
 import { oshi88 } from '@/lib/planet/plaza/rules';
 import { GENRES, NAMES, genreOf, siteById } from '@/lib/uranusBalloon/config';
 import { readCraft, type CraftSource, type CraftWork } from '@/lib/uranusBalloon/works';
@@ -36,7 +37,7 @@ export function UranusInterior(p: { site: string; /** someone else's plaza: I ma
     const tick = (dt: number) => { room.update(dt, reduced); const f = room.front(); if (f !== at) { if (at >= 0) snd.cue('table'); at = f; setFront(f); } }; const draw = () => r.render(room.scene, room.camera); let prev = performance.now(); const loop = (n: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (n - prev) / 1000)); prev = n; tick(dt); draw(); }; if (p.manual) { tick(1 / 60); draw(); } else raf = requestAnimationFrame(loop);
     const taste = (i: number) => { const w = all[i]; if (!w) return; room.to(i); snd.cue('look'); put({ work: w, kept: false }); void room.show.show(w); };
     const back = () => { snd.cue('close'); put(null); void room.show.show(null); };
-    const again = () => { const s = shownRef.current; if (!s || s.kept || s.work.author.userId === 'me') return; put({ ...s, kept: true }); void p.source.keep(s.work.id); snd.cue('keep'); };
+    const again = () => { const s = shownRef.current; if (!s || s.kept || s.work.author.userId === 'me') return; put({ ...s, kept: true }); keepInPouch(s.work.id); void p.source.keep(s.work.id); snd.cue('keep'); };
     const out = () => { if (leaving) return; leaving = true; snd.cue('out'); setCover(true); window.setTimeout(() => { if (!dead) p.onExit(); }, reduced ? 220 : CLOTH_MS); };
     api.current = { out, back, works: fill };
     let d: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;

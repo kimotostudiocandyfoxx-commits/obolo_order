@@ -11,7 +11,8 @@ import { avatarSpecOf } from '@/lib/avatar/spec';
 import { avatarThumb } from '@/lib/avatar/thumb';
 import { TRIKE_LEN, genreOf } from '@/lib/saturnplay/config';
 import { IN, TURN, angleAt, bikePose, createRide, dateLabel, dragRide, jumpTo, jumpVeil, markers, nearestOrb, ordered, pickScan, railMarkers, releaseRide, stepCamAngle, stepRide, wantsExit, type OwnVoice } from '@/lib/saturnplay/interiorLayout';
-import { fakeOwnAudioUrl } from '@/lib/saturnplay/fakeFeed';
+import { PLACE_MAX, isFresh } from '@/lib/planet/plaza/rules';
+import { FAKE_NOW, fakeOwnAudioUrl } from '@/lib/saturnplay/fakeFeed';
 import type { SaturnSource } from '@/lib/saturnplay/types';
 import { createInteriorWorld, type InteriorWorld } from './interiorWorld';
 import { drawSilhouette } from './paint';
@@ -74,7 +75,8 @@ export function HouseInterior(p: HouseInteriorProps) {
     el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp); el.addEventListener('wheel', onWheel, { passive: false }); el.addEventListener('touchmove', noScroll, { passive: false });
     const exit = () => { if (S.quit) return; S.quit = true; stop(); p.onExit(); }; act.current = { jump: (i) => void jump(i), exit };
     // data
-    void p.source.ownVoices().then((v) => { if (disposed) return; voices = ordered(v); mks = markers(voices); setRail(voices.length > IN.perTurn ? railMarkers(mks, 7) : []); world = createInteriorWorld(voices); world.resize(S.W, S.Hh); world.setIcon(icon); world.scene.add(tr.root); setStatus(voices.length ? 'ready' : 'empty'); tick(0); draw(); if (!p.manual) raf = requestAnimationFrame(loop); }).catch(() => { if (!disposed) setStatus('error'); });
+    const nowMs = p.source.mode === 'fake' ? FAKE_NOW : Date.now();
+    void p.source.ownVoices().then((v) => { if (disposed) return; voices = ordered(v.filter((x) => !isFresh(x.postedAt, nowMs))).slice(0, PLACE_MAX); /* younger than 88 h they still float outside */ mks = markers(voices); setRail(voices.length > IN.perTurn ? railMarkers(mks, 7) : []); world = createInteriorWorld(voices); world.resize(S.W, S.Hh); world.setIcon(icon); world.scene.add(tr.root); setStatus(voices.length ? 'ready' : 'empty'); tick(0); draw(); if (!p.manual) raf = requestAnimationFrame(loop); }).catch(() => { if (!disposed) setStatus('error'); });
     const w = window as unknown as { __saturnIn?: InApi };
     w.__saturnIn = {
       step(sec, hz = 60) { const k = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < k; i++) tick(1 / hz); draw(); },
@@ -105,8 +107,8 @@ export function HouseInterior(p: HouseInteriorProps) {
             </div>
           </div>)}
       </div>
-      <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(22px, env(safe-area-inset-bottom))' }}>
-        <button data-in-ui data-testid="in-exit" className="pointer-events-auto select-none rounded-full px-8 py-3 text-[17px] font-bold tracking-wide shadow-[0_6px_18px_rgba(90,60,120,0.25)] active:scale-95 transition-transform" style={pill} onClick={() => act.current?.exit()}>{T.out}</button>
+      <div className="pointer-events-none absolute" style={{ left: 12, top: 'max(12px, env(safe-area-inset-top))' }}>{/* the way out: top left, as in every room of every planet */}
+        <button data-in-ui data-testid="in-exit" className="pointer-events-auto select-none rounded-full px-6 py-2 text-[16px] font-bold tracking-wide active:scale-95 transition-transform" style={{ ...pill, minHeight: 44 }} onClick={() => act.current?.exit()}>{T.out}</button>
       </div>
     </div>
   );

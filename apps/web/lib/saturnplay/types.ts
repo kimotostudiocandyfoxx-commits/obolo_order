@@ -6,7 +6,7 @@ export type OrbSource = 'friend' | 'oshi' | 'recent' | 'genre' | 'host';
 export type Orb = {
   workId: string; source: OrbSource;
   author: { userId: string; displayName: string; avatarSpec: AvatarSpec | null };
-  genre: GenreId; /** the voice's own text (caption / transcript line): shown WITH the voice, always (owner 2026-12-29); null = the calm placeholder of its genre */ text?: string | null; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string;
+  genre: GenreId; /** the voice's own text (caption / transcript line): shown WITH the voice, always (owner 2026-12-29); null = the calm placeholder of its genre */ text?: string | null; durationSec: number; postedAt: number; flyUntil: number; sizeClass: 1 | 2 | 3; mediaUrl: string; /** how many people kept it: only chooses the 88, never shown */ keeps?: number;
 };
 export type OrbRow = { rowId: string; orbs: Orb[] };
 export type OrbPage = { rows: OrbRow[]; cursor: string | null };
@@ -30,6 +30,8 @@ export interface SaturnSource {
   collect(workId: string): Promise<HeardResult>;
   /** the member's OWN posted voices (the house interior), any order */
   ownVoices(): Promise<import('./interiorLayout').OwnVoice[]>;
+  /** what a 推しの〜 holds INSIDE: the works of this genre that are past 88 h (the page picks the 88 with the shared rule, lib/planet/plaza/rules.ts oshi88). Absent = the server has no such query yet: the room uses what the genre feed gives */
+  oshiWorks?(genre: GenreId): Promise<Orb[]>;
   getOshi(): Promise<GenreId[]>;
   putOshi(ids: GenreId[]): Promise<GenreId[]>;
 }
