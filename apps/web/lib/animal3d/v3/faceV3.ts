@@ -62,11 +62,11 @@ export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = 
     const planeMat = (t: THREE.Texture) => { const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); disposables.push(m, t); return m; };
     const planeZ: number[] = [], pitch: number[] = [];
     for (const s of [-1, 1]) { const cu = s * L.du; const P: { x: number; y: number; z: number }[] = []; for (let a = -1; a <= 1.001; a += 0.25) for (let b = -1; b <= 1.001; b += 0.25) { if (a * a + b * b > 1.1) continue; const h = front(cu + a * L.rim, L.dy + b * L.rim); if (h) P.push({ x: a * L.rim * hw, y: -b * L.rim * hw, z: h.z }); }
-      let sz = 0, sy = 0, syy = 0, szy = 0; for (const p of P) { sz += p.z; sy += p.y; syy += p.y * p.y; szy += p.z * p.y; } const n = P.length || 1; const mz = sz / n, my = sy / n; const c = (szy - n * mz * my) / ((syy - n * my * my) || 1); const res = P.map((p) => p.z - (mz + c * (p.y - my))).sort((u, v) => u - v); const lift = res.length ? res[res.length - 1] : 0; // above EVERY sample: the lens never sinks into the fur / muzzle
+      let sz = 0, sy = 0, syy = 0, szy = 0; for (const p of P) { sz += p.z; sy += p.y; syy += p.y * p.y; szy += p.z * p.y; } const n = P.length || 1; const mz = sz / n, my = sy / n; const c = (szy - n * mz * my) / ((syy - n * my * my) || 1); const res = P.map((p) => p.z - (mz + c * (p.y - my))).sort((u, v) => u - v); const lift = res.length ? res[Math.floor((res.length - 1) * 0.92)] : 0; // above (almost) every sample: the lens hardly sinks into the fur / muzzle but does not float far in front either
       planeZ.push(mz + c * (0 - my) + Math.max(0, lift) + L.gap * hw); pitch.push(Math.atan(Math.max(-0.6, Math.min(0.6, c)))); }
     const zP = Math.max(planeZ[0], planeZ[1]); const rw = G.rimWidth, e = G.edgeW; const tube = TP.thick * hw / 2;
     [-1, 1].forEach((s, k) => {
-      const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.order = 'YXZ'; g.rotation.y = s * L.wrap; g.rotation.x = pitch[k] * 0.5; group.add(g);
+      const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.order = 'YXZ'; g.rotation.y = s * L.wrap; g.rotation.x = pitch[k] * 0.8; group.add(g);
       const lp = lensPlane(L.rx, L.ry, 3 + k); const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * lp.halfW * hw, 2 * lp.halfH * hw), planeMat(lp.texture)); m.renderOrder = 3; g.add(m);
       // temple stub: starts INSIDE the rim band at its outer side (touches), short and thick, with a step and a round cap; then the arm runs back and into the fur
       const y0 = Y(L.dy + TP.dy); const rimOutX = L.rx + rw + e; const ax = Xv(s * (L.du + rimOutX * Math.sqrt(Math.max(0.2, 1 - (TP.dy / (L.ry + rw + e)) ** 2)) - rw * 0.6)); const len = TP.len * hw + rw * 0.6 * hw, th = TP.thick * hw;
@@ -74,10 +74,10 @@ export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = 
       const step = new THREE.Mesh(new THREE.CylinderGeometry(TP.stepThick * hw / 2, TP.stepThick * hw / 2, th * 0.55, 14), goldFlat); step.rotation.z = Math.PI / 2; step.position.set(ax + s * len * TP.stepAt, y0, zP - 0.0004); group.add(step);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(th / 2 + TP.capExtra * hw, 14, 10), capMat); cap.position.set(ax + s * len, y0, zP - 0.0004); cap.scale.set(0.7, 1, 1); group.add(cap);
       const endX = ax + s * len; const pts = [new THREE.Vector3(endX, y0, zP - 0.0004)]; const nArm = 8; for (let i = 1; i <= nArm; i++) { const z = zP - 0.004 * hw - (i / nArm) * TP.arm * hw; let x = surf.side(s, y0, z); if (x === null) x = endX; const sink = i >= nArm - 2 ? 0.03 * hw : -0.006 * hw; const xo = x - s * sink; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, endX - 0.0) : Math.min(xo, endX + 0.0), y0, z)); }
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * TP.armThick / 0.5 * 0.5 + 0.0002, 8), goldFlat)); void edgeMat;
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * 0.9, 8), goldFlat)); void edgeMat;
     });
     // bridge: one painted plane, arch above the lens middle, flared ends that sit on the rims
-    const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (bp.h / 2 - yEndPlane) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
+    const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (yEndPlane - bp.h / 2) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
     info.glassesZ = zP;
   }
 
