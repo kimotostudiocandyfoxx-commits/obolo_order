@@ -6,10 +6,12 @@ import { loadAvatarModel } from '@/lib/avatar/load';
 import { attachFaceV3, type V3Face } from '@/lib/animal3d/v3/faceV3';
 import { FACE_TABLE } from '@/lib/animal3d/v3/animalFace';
 import { statsOf } from '@/lib/profile/recolourAnimal';
-const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 1024), H = +(q.get('h') ?? 1536), DSF = +(q.get('dsf') ?? 1); const animal = (q.get('animal') ?? 'wolf') as never; const view = q.get('view'); const look = (q.get('look') || null) as never; const colour = q.get('color') ?? 'source';
-document.body.style.margin = '0'; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(DSF); r.setSize(W, H); document.body.appendChild(r.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#ffffff'); const g = window as unknown as Record<string, unknown>; g.__ready = false;
-(async () => {
+type R = { setPixelRatio(v: number): void; setSize(w: number, h: number): void; domElement: HTMLCanvasElement; render(s: THREE.Scene, c: THREE.Camera): void; info: { render: { calls: number; triangles: number } } };
+const g = window as unknown as Record<string, unknown> & { __renderer?: () => R };
+async function run(search: string): Promise<HTMLCanvasElement> {
+const q = new URLSearchParams(search); const W = +(q.get('w') ?? 1024), H = +(q.get('h') ?? 1536), DSF = +(q.get('dsf') ?? 1); const animal = (q.get('animal') ?? 'wolf') as never; const view = q.get('view'); const look = (q.get('look') || null) as never; const colour = q.get('color') ?? 'source';
+const r: R = g.__renderer ? g.__renderer() : new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(DSF); r.setSize(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#ffffff');
   let face: V3Face | null = null; let root: THREE.Object3D; let gz = 0.2;
   if (q.get('body') === 'raw') {
     const gl = await new GLTFLoader().loadAsync(q.get('glb')!); const o = gl.scene; o.rotation.y = (+(q.get('rot') ?? 0) * Math.PI) / 180; const holder = new THREE.Group(); holder.add(o); scene.add(holder); let mesh: THREE.Mesh | null = null; o.traverse((m) => { const k = m as THREE.Mesh; if (k.isMesh) { mesh ??= k; const t = (k.material as THREE.MeshStandardMaterial).map!; t.colorSpace = THREE.SRGBColorSpace; k.material = new THREE.MeshBasicMaterial({ map: t }); } });
@@ -22,7 +24,9 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') 
     if (q.get('arm')) { const k = +q.get('arm')!; for (const s of ['L', 'R']) { const b = root.getObjectByName('upperArm' + s); if (b) b.rotation[(q.get('axis') ?? 'z') as 'z'] += (q.get('axis') === 'x' ? -1 : s === 'L' ? 1 : -1) * k; } }
   }
   const info = face?.info ?? {}; gz = info.glassesZ ?? gz; scene.updateMatrixWorld(true); const S = FACE_TABLE[animal as keyof typeof FACE_TABLE].art, ppu = S.pxPerUnit; let cam: THREE.Camera;
-  if (view) { const k = +(q.get('k') ?? 1); const cy = (S.feetY - (+(q.get('py') ?? H / 2))) / ppu, fx = (info.cx ?? 0) + (+(q.get('px') ?? W / 2) - S.cx) / ppu; const yaw = view === 'side' ? Math.PI / 2 : view === 'back' ? Math.PI : 0; const o = new THREE.OrthographicCamera(-W / 2 / ppu / k, W / 2 / ppu / k, H / 2 / ppu / k, -H / 2 / ppu / k, 0.01, 50); const c = new THREE.Vector3(view === 'front' ? fx : 0, cy, view === 'side' ? +(q.get('cz') ?? 0) : 0); o.position.set(c.x + Math.sin(yaw) * 10, c.y, c.z + Math.cos(yaw) * 10); o.lookAt(c); cam = o; }
+  if (view) { const k = +(q.get('k') ?? 1); const cy = (S.feetY - (+(q.get('py') ?? H / 2))) / ppu, fx = (info.cx ?? 0) + (+(q.get('px') ?? W / 2) - S.cx) / ppu; const yaw = view === 'side' ? Math.PI / 2 : view === 'back' ? Math.PI : view === 'turn' ? (+(q.get('yaw') ?? 0) * Math.PI) / 180 : 0; const o = new THREE.OrthographicCamera(-W / 2 / ppu / k, W / 2 / ppu / k, H / 2 / ppu / k, -H / 2 / ppu / k, 0.01, 50); const c = new THREE.Vector3(view === 'front' ? fx : 0, cy, view === 'side' ? +(q.get('cz') ?? 0) : 0); o.position.set(c.x + Math.sin(yaw) * 10, c.y, c.z + Math.cos(yaw) * 10); o.lookAt(c); cam = o; }
   else { const yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180, pit = (+(q.get('pitch') ?? 4) * Math.PI) / 180; const z = q.get('zoom') ?? 'body'; const ey = info.eyeY ?? 0.77; const t = z === 'lens' ? new THREE.Vector3(0, ey - 0.02, 0.1) : z === 'head' ? new THREE.Vector3(0, ey, 0) : new THREE.Vector3(0, 0.5, 0); const d = +(q.get('dist') ?? (z === 'lens' ? 1.5 : z === 'head' ? 2.2 : 3.4)); const pc = new THREE.PerspectiveCamera(z === 'body' ? 22 : 17, W / H, 0.05, 50); pc.position.set(t.x + Math.sin(yaw) * Math.cos(pit) * d, t.y + Math.sin(pit) * d, t.z + Math.cos(yaw) * Math.cos(pit) * d); pc.lookAt(t); cam = pc; }
-  r.render(scene, cam); g.__info = { ...info, calls: r.info.render.calls, tris: r.info.render.triangles }; g.__ready = true;
-})().catch((e) => { console.error('ERR', (e as Error)?.stack ?? e); g.__ready = 'err'; });
+  r.render(scene, cam); g.__info = { ...info, calls: r.info.render.calls, tris: r.info.render.triangles }; return r.domElement;
+}
+// the CPU renderer (qa/cpu-bench.mjs) calls __run itself; in the browser the page's query is the job
+g.__run = run; if (!g.__renderer) { g.__ready = false; document.body.style.margin = '0'; void run(location.search).then((c) => { document.body.appendChild(c); g.__ready = true; }).catch((e) => { console.error('ERR', (e as Error)?.stack ?? e); g.__ready = 'err'; }); }

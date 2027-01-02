@@ -1,5 +1,5 @@
 {
- "totalCapYen": 2600,
+ "totalCapYen": 2850,
  "jobs": [
   {
    "id": "dogsheet",
@@ -1468,6 +1468,51 @@
    "estYen": 47,
    "approved": true,
    "note": "Second try: rabbitNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "dogNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Body WITHOUT the tail (the tail hid the robe back and left a smear there on the first two bodies); the tail of Ntripo2 becomes its own mesh on the tail bone."
+  },
+  {
+   "id": "catNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Body WITHOUT the tail (the tail hid the robe back and left a smear there on the first two bodies); the tail of Ntripo2 becomes its own mesh on the tail bone."
+  },
+  {
+   "id": "rabbitNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-back.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "The upright ear got two pink insides because the right picture showed the full inside again; that ear side is plain fur now (v3/no-tail.py)."
   }
  ]
 }
