@@ -318,4 +318,13 @@ The 8 oshi places stand in ONE even ring (`oshiRingAt`, 45 degrees, half-step of
 
 **Tools:** `scripts/plutoplay/build.sh <dir>`, serve it, `lab.html?manual=1&tier=mid` with `window.__pluto` (step, door, seat, tapBook, tp, stage, stats, parts); `film.mjs` steps every clock by hand; `scripts/planetfeel` for the feel.
 
-**Weak or open:** see the list at the end of this section.
+**Measured** (`scripts/planetfeel`, iPhone portrait): animal 12.2 % riding, 12.7 % at a place; 5.3 s from one oshi library to the next; turn 1.6 rad/s, full speed in 0.85 s; radius 25 animals, ring wrap 0.99, pitch 17, fov 64, sky 56 %: all in the bands of `lib/planet/feel.ts`. 39k triangles and about 20 draws with the present animals, 48k with `?animalv3=1` (ceiling 80k).
+
+**With the v3 animals:** dog, rabbit, wolf, cat, hamster, koala, deer, sheep looked at on the penguin from behind, from the side and from the front, and on the bench: nothing pokes through. The cat's tail sinks with its lower half into the penguin's back. (`fox` is not a choosable animal in the lab: it falls back to the dog.)
+
+**Weak or open:**
+* The bench: nobody has a real sitting clip on foot, so the riding pose is borrowed (`BENCH_TUNE` in `penguin.ts`). In the long robe it reads only half as sitting.
+* The lower third of the arrival picture is plain snow with tracks.
+* The oshi models' own flag poles (brown stump and cloth, two on base4) are still Tripo's; My Library's was replaced in code.
+* Picture books and manga show a small painted winter scene until members' own pictures exist.
+* Server side (`0027_pluto_books.sql`, real feed) is a proposal; explore (step 5) is not built; not yet seen on a real iPhone.
