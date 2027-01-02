@@ -1,0 +1,146 @@
+{
+ "wolf": {
+  "source": "apps/web/public/profile-default/wolf.webp",
+  "art": {
+   "feetY": 1471,
+   "pxPerUnit": 1394,
+   "eyeY": 404,
+   "hw": 467,
+   "cx": 497,
+   "headCx": 499
+  },
+  "lens": {
+   "du": 0.1842,
+   "dy": 0,
+   "r": 0.1081
+  }
+ },
+ "dog": {
+  "source": "apps/web/public/profile-default/dog.webp",
+  "art": {
+   "feetY": 1459,
+   "pxPerUnit": 1340,
+   "eyeY": 349.5,
+   "hw": 462,
+   "cx": 508.3,
+   "headCx": 505.5
+  },
+  "lens": {
+   "du": 0.2051,
+   "dy": 0,
+   "r": 0.1155
+  }
+ },
+ "cat": {
+  "source": "apps/web/public/profile-default/cat.webp",
+  "art": {
+   "feetY": 1473,
+   "pxPerUnit": 1353,
+   "eyeY": 405.3,
+   "hw": 491,
+   "cx": 509.8,
+   "headCx": 507
+  },
+  "lens": {
+   "du": 0.1991,
+   "dy": 0,
+   "r": 0.1115
+  }
+ },
+ "rabbit": {
+  "source": "apps/web/public/profile-default/rabbit.webp",
+  "art": {
+   "feetY": 1454,
+   "pxPerUnit": 1361,
+   "eyeY": 444,
+   "hw": 474,
+   "cx": 494.8,
+   "headCx": 492.5
+  },
+  "lens": {
+   "du": 0.1904,
+   "dy": 0,
+   "r": 0.1126
+  }
+ },
+ "hamster": {
+  "source": "apps/web/public/profile-default/hamster.webp",
+  "art": {
+   "feetY": 1455,
+   "pxPerUnit": 1340,
+   "eyeY": 419.5,
+   "hw": 510,
+   "cx": 504,
+   "headCx": 502.5
+  },
+  "lens": {
+   "du": 0.1775,
+   "dy": 0,
+   "r": 0.1039
+  }
+ },
+ "koala": {
+  "source": "apps/web/public/profile-default/koala.webp",
+  "art": {
+   "feetY": 1453,
+   "pxPerUnit": 1323,
+   "eyeY": 439.3,
+   "hw": 502,
+   "cx": 509.8,
+   "headCx": 511.5
+  },
+  "lens": {
+   "du": 0.1927,
+   "dy": 0,
+   "r": 0.1061
+  }
+ },
+ "deer": {
+  "source": "apps/web/public/profile-default/deer.webp",
+  "art": {
+   "feetY": 1464,
+   "pxPerUnit": 1370,
+   "eyeY": 392.3,
+   "hw": 473,
+   "cx": 510.8,
+   "headCx": 510
+  },
+  "lens": {
+   "du": 0.2067,
+   "dy": 0,
+   "r": 0.111
+  }
+ },
+ "sheep": {
+  "source": "apps/web/public/profile-default/sheep.webp",
+  "art": {
+   "feetY": 1453,
+   "pxPerUnit": 1376,
+   "eyeY": 335.5,
+   "hw": 440,
+   "cx": 502,
+   "headCx": 504.5
+  },
+  "lens": {
+   "du": 0.192,
+   "dy": 0,
+   "r": 0.1097
+  }
+ },
+ "fox": {
+  "source": "scripts/profileart/a3d-refs/fox-front.jpg",
+  "art": {
+   "feetY": 1469,
+   "pxPerUnit": 1397,
+   "eyeY": 430,
+   "hw": 529,
+   "cx": 509.8,
+   "headCx": 510
+  },
+  "lens": {
+   "du": 0.1857,
+   "dy": 0,
+   "r": 0.1094
+  }
+ }
+}
