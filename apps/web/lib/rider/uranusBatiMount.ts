@@ -29,7 +29,7 @@ const query = (key: string, kind: string): number | null => { if (typeof window 
 
 const RIM_U = 0.215;
 /** a flat ring with a rounded rim; u = angle, v = 1 at the inner top edge -> 0 at the outer edge, the rim and the underside reuse plain cream / lilac texels (pure geometry) */
-export function ringGeometry(rIn: number, rOut: number, h: number, rim: readonly [number, number] = [0.84, 0.64], seg = 64): THREE.BufferGeometry {
+export function ringGeometry(rIn: number, rOut: number, h: number, rim: readonly [number, number] = [0.84, 0.64], seg = 44): THREE.BufferGeometry {
   // profile points: [radius, y, v, plain]; plain points sample ONE texel column of the strip (a clean cream / lilac rim instead of the stars and studs smeared over it)
   const e = h * 0.35, [cream, lilac] = rim; const P: [number, number, number, boolean?][] = [[rIn, h * 0.3, 0], [rIn + (rOut - rIn) * 0.5, h * 0.5, 0.5], [rOut - e, h * 0.5, 0.97], [rOut - e, h * 0.5, cream, true], [rOut, h * 0.16, cream, true], [rOut, h * 0.16, lilac, true], [rOut, -h * 0.16, lilac, true], [rOut, -h * 0.16, cream, true], [rOut - e, -h * 0.5, cream, true], [rIn, -h * 0.3, cream, true]];
   const pos: number[] = [], uv: number[] = [], idx: number[] = []; const n = P.length;
@@ -78,12 +78,12 @@ export async function createUranusMount(which: UranusBati): Promise<Mount & { ki
   const ring = new THREE.Mesh(ringGeometry(rBody * 0.96, rOut, s.ringH, which === 'top' ? [0.84, 0.64] : [0.77, 0.875]), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.06, roughness: 0.8 })); ring.frustumCulled = false; tilt.add(ring);
   const pr = which === 'top' ? 0.095 : 0.09; const pearl = new THREE.Group(); pearl.position.set(0, which === 'top' ? 0 : -0.02, rOut - 0.01); tilt.add(pearl);
   const gold = std('#d9ac5c', 0.45); const rim = new THREE.Mesh(new THREE.TorusGeometry(pr, pr * 0.2, 8, 24), gold); const ball = new THREE.Mesh(new THREE.SphereGeometry(pr * 0.94, 18, 12), std('#eadcf3', 0.25)); ball.scale.z = 0.6; pearl.add(rim, ball);
-  if (which === 'saucer') { const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 8, 6), gold, 16); const m = new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * Math.PI * 2; im.setMatrixAt(i, m.makeTranslation(Math.cos(a) * rOut, 0, Math.sin(a) * rOut)); } im.frustumCulled = false; ring.add(im); }
+  if (which === 'saucer') { const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.026, 6, 4), gold, 16); const m = new THREE.Matrix4(); for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * Math.PI * 2; im.setMatrixAt(i, m.makeTranslation(Math.cos(a) * rOut, 0, Math.sin(a) * rOut)); } im.frustumCulled = false; ring.add(im); }
   // ---- the seat: behind the tuft, on the flat of the back
   // (the models have a deep hollow there: it is filled with a soft jelly cushion level with its rim, so the animal sits ON the back and not in a hole)
   const sz = (query('seatz', which) ?? s.seatZ) * s.width; const down = (x: number, z: number): number | null => { ray.set(new THREE.Vector3(x, box.max.y + 1, z), new THREE.Vector3(0, -1, 0)); return ray.intersectObjects(meshes, false)[0]?.point.y ?? null; };
   const hw = s.cushion * s.width; const rimY = Math.max(...[[hw, sz], [-hw, sz], [0, sz - hw]].map(([x, z]) => down(x, z) ?? 0)) || size.y * 0.8;
-  const cushion = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10), std('#f6bcc9', 0.45)); cushion.name = 'batiCushion'; cushion.scale.set(hw * 1.08, 0.1, hw * 1.08); cushion.position.set(0, rimY - 0.085, sz); carrier.add(cushion);
+  const cushion = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 7), std('#f6bcc9', 0.45)); cushion.name = 'batiCushion'; cushion.scale.set(hw * 1.08, 0.1, hw * 1.08); cushion.position.set(0, rimY - 0.085, sz); carrier.add(cushion);
   const seatNode = new THREE.Object3D(); seatNode.name = 'riderSeat'; seatNode.position.set(0, rimY - (query('sink', which) ?? s.sink), sz); carrier.add(seatNode);
   let t = 0; const bati = {
     root, real: kind === 'glb', error: null,

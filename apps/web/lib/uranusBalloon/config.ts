@@ -24,12 +24,12 @@ export const genreOf = (id: string | null) => GENRES.find((g) => g.id === id) ??
 /** the animal is drawn this tall */
 export const RIDER_H = 2.2;
 /** My Balloon at full growth: height (flag pole top), the door stand in front of the steps, the circle nobody walks or rides through */
-export const MY = { height: 16, stand: { x: 0, z: 9.6 }, body: 8.2, R: 13 } as const;
+export const MY = { height: 18, stand: { x: 0, z: 10.7 }, body: 9.2, R: 14.2 } as const;
 export const OSHI = { ringR: 30, R: 6.5, /** height of a balloon + house without the stair, by base */ height: { 'oshi-a': 9.4, 'oshi-b': 7.6, 'oshi-c': 10 } as Record<OshiBase, number>, /** the house floor over the ground when it is down */ floor: 2.5, stand: { x: 2.6, z: 3.4 }, /** the balloon starts to come down / is down at this distance of the visitor */ far: 20, near: 9 } as const;
 export type Site = { id: string; kind: 'my' | 'oshi'; genre: CraftGenreId | null; cx: number; cz: number; R: number; /** where the balloon floats while nobody is near: x, height above the curved ground, z */ sky: readonly [number, number, number] };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, R: MY.R, sky: [0, 0, 0] };
 /** the sky places: the four northern balloons frame My Balloon in the phone's start view (goal painting uranusG2), the others hang over their landing place */
-const SKY: readonly (readonly [number, number, number])[] = [[10.8, 18.5, -12], [13.6, 8, -1], [27, 13, -9], [27, 9, 7], [-27, 10, 8], [-27, 12, -8], [-13.4, 9, 0], [-10.6, 19, -13]];
+const SKY: readonly (readonly [number, number, number])[] = [[9.6, 19.5, -13], [13.4, 8.5, -7], [27, 13, -9], [27, 9, 7], [-27, 10, 8], [-27, 12, -8], [-13.2, 9.5, -7], [-8.9, 20.5, -15]];
 /** azimuth of the 8 places from north (-z), degrees: even, with a wider gap in the south for the start path */
 const AZ = [22.5, 62, 101, 140, 220, 259, 298, 337.5] as const;
 export const OSHI_SITES: readonly Site[] = GENRES.map((g, i) => { const a = (AZ[i] * Math.PI) / 180; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI.ringR, cz: -Math.cos(a) * OSHI.ringR, R: OSHI.R, sky: SKY[i] }; });
@@ -40,7 +40,7 @@ const sm = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x 
 /** 0 = floating at its sky place, 1 = down at its landing place, by the visitor's distance from the landing place */
 export const landed = (s: Site, x: number, z: number): number => sm((OSHI.far - Math.hypot(x - s.cx, z - s.cz)) / (OSHI.far - OSHI.near));
 
-export const START = { x: 0, z: 20.5, heading: Math.PI } as const;
+export const START = { x: 0, z: 21.5, heading: Math.PI } as const;
 export const MOVE = { cruise: 7, turnRate: 1.7, accel: 8, brake: 11, walk: 3.4, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rim: 1 } as const;
 
 /** growth by the works inside (the template thresholds 1-3-6-11-20-33-55-88): the balloon swells and gets its parts one by one */
