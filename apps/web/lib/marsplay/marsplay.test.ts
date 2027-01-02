@@ -5,6 +5,8 @@ import { aroundCapacity, placeAround, placeOver } from './around';
 import { fakePast, fakeSource, flying } from './fakeFeed';
 import { groundHeight, pathDist } from './ground';
 import { RAIL_LENGTH, pillars, railAt } from './rail';
+import { oshi88 } from '@/lib/planet/plaza/rules';
+import { readFilm } from './types';
 import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { ACT_MS, MY_ROOM, WING, oshiRoom, wingAt, wingWidth } from './rooms';
 import { PLANETS } from '@/lib/planet/planets';
@@ -32,7 +34,7 @@ for (const stage of [0, 1, 2, 5]) { const q = createRide(START.x, START.z, START
     const a = await fakeSource({ now }).around(99); expect(a.length).toBeGreaterThan(0); expect(a.every((x) => flying(x, now))).toBe(true); expect(placeAround(a, 1, 99).length).toBeLessThanOrEqual(aroundCapacity()); expect(fakePast(500)).toHaveLength(WALL.cap);
   });
   it('inside = older than 88 h, outside = newer, nothing of the 88 h is lost between them', async () => {
-    const now = 1e12, s = fakeSource({ now }); for (const g of MARS_GENRES) { const out = await s.flying(g.id, 4), ins = await s.gallery(g.id); expect(out.length).toBeGreaterThan(0); expect(out.every((f) => f.genre === g.id && flying(f, now))).toBe(true); expect(ins).toHaveLength(88); expect(new Set(ins.map((f) => f.id)).size).toBe(88); expect(ins.every((f) => f.genre === g.id && !flying(f, now))).toBe(true); } expect((await s.ownPast()).every((f) => !flying(f, now))).toBe(true);
+    const now = 1e12, s = fakeSource({ now }); for (const g of MARS_GENRES) { const out = await s.flying(g.id, 4), ins = oshi88(await s.gallery(g.id), readFilm, now); expect(out.length).toBeGreaterThan(0); expect(out.every((f) => f.genre === g.id && flying(f, now))).toBe(true); expect(ins).toHaveLength(88); expect(new Set(ins.map((f) => f.id)).size).toBe(88); expect(ins.every((f) => f.genre === g.id && !flying(f, now))).toBe(true); } expect((await s.ownPast()).every((f) => !flying(f, now))).toBe(true);
   });
   it('films over an oshi theatre hang above it, never in front of its door', async () => {
     const f = await fakeSource().flying('anime', 9); for (const s of OSHI_SITES) for (const p of placeOver(f, s, 3)) { expect(p.y).toBeGreaterThan(6.7); expect(p.z).toBeLessThan(s.cz); }

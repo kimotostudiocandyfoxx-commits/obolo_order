@@ -1,12 +1,15 @@
+import type { WorkReader } from '@/lib/planet/plaza/rules';
 import type { MarsGenreId } from './config';
 
 /** a film as the scene sees it (the core's work of kind `video`, later; the lab uses the fake feed) */
-export type MarsFilm = { id: string; title: string; genre: MarsGenreId; author: { userId: string; displayName: string }; /** still picture */ poster: string; /** the video file */ src: string; seconds: number; postedAt: number };
+export type MarsFilm = { id: string; title: string; genre: MarsGenreId; author: { userId: string; displayName: string }; /** still picture */ poster: string; /** the video file */ src: string; seconds: number; postedAt: number; /** how many people kept it: only for choosing the 88 of an oshi theatre, never shown */ keeps?: number };
+/** how the shared rules of every planet read a film (lib/planet/plaza) */
+export const readFilm: WorkReader<MarsFilm> = (f) => ({ id: f.id, title: f.title, cover: f.poster, postedAt: f.postedAt, authorId: f.author.userId, authorName: f.author.displayName, keeps: f.keeps });
 /** where the films come from: the lab's `fakeSource` now, the core behind the closed flag later */
 export interface MarsSource {
-  /** inside My Theatre: my own films older than 88 h, newest first, at most the 88 cap */
+  /** all my own posted films, also the young ones: the shared MyPlace keeps the 88 h rule, the 88 cap and my own order */
   ownPast(): Promise<MarsFilm[]>;
-  /** inside one oshi theatre: its 88 films older than 88 h, picked and ordered by the rule of every planet (lib/oshi/gallery.ts bestAndRotating: 44 most kept + 44 that passed 88 h last), by friends / oshi, never strangers */
+  /** the films of that genre by friends / oshi, never strangers: the shared rule (`oshi88`) picks the 88 that hang inside */
   gallery(genre: MarsGenreId): Promise<MarsFilm[]>;
   /** friends' and oshi's films posted within 88 h, newest first: they float round My Theatre */
   around(limit: number): Promise<MarsFilm[]>;
