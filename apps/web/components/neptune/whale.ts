@@ -15,6 +15,8 @@ export type WhaleBati = {
   root: THREE.Group; rider: Rider | null; ready: Promise<boolean>; kind(): 'glb' | 'standin' | 'loading'; hasGlasses(): boolean;
   lean(rad: number): void; update(dt: number): void; tris(): number; dispose(): void;
 };
+/** the Tripo body reads grey-lilac under the cool sea light: lift it toward the painted rose-pink with a soft pink self-colour through its own texture (no glow, no bloom) */
+function pinken(meshes: THREE.Mesh[]): void { for (const m of meshes) { const mt = m.material as THREE.MeshStandardMaterial; if (!mt.isMeshStandardMaterial || !mt.map) continue; mt.emissive = new THREE.Color('#ff9fbd'); mt.emissiveMap = mt.map; mt.emissiveIntensity = 0.55; mt.roughness = Math.min(mt.roughness, 0.6); mt.needsUpdate = true; } }
 const glassesOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glasses') !== '0';
 export function loadWhaleBati(animal: ProfileAnimalId, colour: MemberColorId, look: LookId | null, noRider = false): WhaleBati {
   const root = new THREE.Group(); root.name = 'whaleBati'; const lean = new THREE.Group(); root.add(lean); lean.scale.setScalar(RIDER_H);
@@ -27,7 +29,7 @@ export function loadWhaleBati(animal: ProfileAnimalId, colour: MemberColorId, lo
     dispose() { o.rider?.dispose(); mount?.bati.dispose(); },
   };
   o.ready = (async () => {
-    try { const m = await createWhaleMount(); mount = m; lean.add(m.root); kind = m.kind; if (glassesOn()) glasses = attachGlasses(m.root, 'whale', {}, m.bodyMeshes); }
+    try { const m = await createWhaleMount(); mount = m; lean.add(m.root); if (m.kind === 'glb') pinken(m.bodyMeshes); kind = m.kind; if (glassesOn()) glasses = attachGlasses(m.root, 'whale', {}, m.bodyMeshes); }
     catch (e) { console.warn('neptune: the whale Bati could not be built', e); return false; }
     if (noRider) return false;
     try { o.rider = await createRider(animal, colour, look, mount, {}); return true; } catch (e) { console.warn('neptune: the rider could not be loaded', e); return false; }
