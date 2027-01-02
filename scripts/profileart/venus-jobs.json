@@ -1450,6 +1450,146 @@
    ],
    "estYen": 8.6,
    "note": "interior wall texture (waffle), tileable"
+  },
+  {
+   "id": "venusQ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details.  Draw ONE TURNAROUND SHEET for a 3D modeller: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm white background, faint contact shadow only. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. The object: the PANCAKE PLATFORM of the reference picture ALONE: a compact round stack of three thick golden pancake tiers (each tier a fat rounded pancake with a soft golden edge), glossy chocolate syrup and white cream flowing down the sides of the tiers in thick round drips, a ring of big puffy cream-white cotton-cloud balls hugging the base, one narrow rounded cream-white staircase on the front running up all three tiers between two clusters of cloud puffs, a few small pastel stars on the tier edges. NO buildings, NO booth, NO props, NO posts, NO rug on it: a clean empty top. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "platform model 4-view for Tripo venusT13 (split prefix platform: grid2 front,side,back,top)"
+  },
+  {
+   "id": "venusQ2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details.  Draw ONE TURNAROUND SHEET for a 3D modeller: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm white background, faint contact shadow only. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. The object: ONE big soft-serve WHIPPED-CREAM SWIRL peak of the reference picture (the big cream swirls in the corners): a fat round cone of white cream twisting up to a curled tip, soft pink and lilac shadows, three or four pastel pearl beads resting on its base. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "whipped cream swirl 4-view for Tripo venusT14 (prefix swirl)"
+  },
+  {
+   "id": "venusQ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details.  Draw ONE TURNAROUND SHEET for a 3D modeller: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm white background, faint contact shadow only. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. The object: ONE MACARON SPEAKER on a brass stand of the reference picture (the round pastel macaron speakers on the left and right of the platform): a fat macaron (pink pastel shell with a cream filling band) whose front face is a round brass-rimmed cloth speaker grille, held by a curved brass yoke on a round brass foot. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "macaron speaker 4-view for Tripo venusT15 (prefix speaker); tint pink / mint per instance"
+  },
+  {
+   "id": "venusQ4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details.  Draw ONE TURNAROUND SHEET for a 3D modeller: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm white background, faint contact shadow only. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. The object: the PICNIC SET of the reference picture ALONE: a pink gingham picnic rug (rounded corners, thin) carrying a few plump tufted pastel cushions (a heart cushion, a star cushion, a round macaron cushion in mint and lilac), all round and soft. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "rug + cushion set 4-view for Tripo venusT16 (prefix rug) - optional"
+  },
+  {
+   "id": "venusQ5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details.  Draw ONE TURNAROUND SHEET for a 3D modeller: four views in a 2 by 2 grid: FRONT, SIDE (facing left), BACK and TOP-DOWN, all at the SAME scale, orthographic-style, nothing overlapping, ample empty space between views, plain flat warm white background, faint contact shadow only. Everything ROUND, smooth, plump and hand-painted; no sharp spikes, no faceted shapes. The object: the SWEETS STAND of the reference picture ALONE: a small round brass cake stand with a strawberry-topped cupcake and a tiny tiered cake on top, plus a second stand with a big frosted cupcake with a cherry. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "cupcake stand 4-view for Tripo venusT17 (prefix cakestand) - optional"
+  },
+  {
+   "id": "venusT13",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3500,
+   "images": [
+    "scripts/profileart/venus-refs/views/platform-front.jpg",
+    "scripts/profileart/venus-refs/views/platform-side.jpg",
+    "scripts/profileart/venus-refs/views/platform-back.jpg"
+   ],
+   "note": "THE pancake platform (hall base for My Hall; the height function is matched to this model). Views = split of venusQ1: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/venus-venusQ1.webp scripts/profileart/venus-refs/views/platform grid2 front,side,back,top (commit first). One Tripo per run. HOLD until the views are split."
+  },
+  {
+   "id": "venusT14",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/swirl-front.jpg",
+    "scripts/profileart/venus-refs/views/swirl-side.jpg",
+    "scripts/profileart/venus-refs/views/swirl-back.jpg"
+   ],
+   "note": "whipped cream swirl (instanced 20-40 times). Views = split of venusQ2 (prefix swirl). HOLD."
+  },
+  {
+   "id": "venusT15",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/speaker-front.jpg",
+    "scripts/profileart/venus-refs/views/speaker-side.jpg",
+    "scripts/profileart/venus-refs/views/speaker-back.jpg"
+   ],
+   "note": "macaron speaker on brass stand (instanced, retinted pink / mint). Views = split of venusQ3 (prefix speaker). HOLD."
+  },
+  {
+   "id": "venusT16",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/rug-front.jpg",
+    "scripts/profileart/venus-refs/views/rug-side.jpg",
+    "scripts/profileart/venus-refs/views/rug-back.jpg"
+   ],
+   "note": "OPTIONAL rug + cushions (a painted ground decal plus P1 cushion sprites can replace it). Views = split of venusQ4 (prefix rug). HOLD."
+  },
+  {
+   "id": "venusT17",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/venus-refs/views/cakestand-front.jpg",
+    "scripts/profileart/venus-refs/views/cakestand-side.jpg",
+    "scripts/profileart/venus-refs/views/cakestand-back.jpg"
+   ],
+   "note": "OPTIONAL cupcake stands (the P1 cupcake sprite can replace it). Views = split of venusQ5 (prefix cakestand). HOLD."
   }
  ]
 }
