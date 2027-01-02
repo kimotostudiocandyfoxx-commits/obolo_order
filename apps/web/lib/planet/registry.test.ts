@@ -56,10 +56,10 @@ describe('planet registry', () => {
     expect(rocketListed('pluto', () => true)).toBe(false); // closed: no sky entry, never a destination yet
     expect(rocketListed('neptune', () => true)).toBe(false); // closed: no sky entry, never a destination yet
   });
-  it('rocket flags: departure list from the registry (Jupiter + Mercury); landing: Jupiter (MeadowCanvas), Venus and Mars (their own scenes)', () => {
+  it('rocket flags: departure list from the registry (Jupiter + Mercury); landing: Jupiter (MeadowCanvas), and the planets whose own scene plays it (shared rocket.ts)', () => {
     expect([...ROCKET_DEPART_PLANETS]).toEqual(departurePlanetIds());
     expect(departurePlanetIds()).toEqual(['jupiter', 'mercury']);
-    expect(landingPlanetIds()).toEqual(['jupiter', 'venus', 'mars']); // Venus and Mars play the landing in their own scenes (shared rocket.ts)
+    expect(landingPlanetIds()).toEqual(['jupiter', 'venus', 'mars', 'uranus']);
   });
   it('furniture slot and follower scene agree with their own modules', () => {
     for (const id of PLANET_IDS) {

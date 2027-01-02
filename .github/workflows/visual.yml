@@ -94,7 +94,9 @@ jobs:
           git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
           git commit -q -m "$MSG"
           for i in 1 2 3 4; do
-            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            # the report / pictures are made whole by this run: where an earlier report on the branch conflicts (binary pictures), this run's copy wins (-X theirs = the commit being replayed)
+            git pull -q --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git rebase --abort 2>/dev/null || true
             sleep $((i * 5))
           done
           exit 1

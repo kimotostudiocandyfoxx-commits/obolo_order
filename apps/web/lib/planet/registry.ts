@@ -95,10 +95,10 @@ export const REGISTRY = {
   },
   uranus: {
     // URANUS-DESIGN-V2 section 5: My Balloon (the enterable patchwork balloon with the past 3D works inside), 8 oshi balloons with planet rings, 3D makings as the content. Own lab scene first (components/uranusBalloon, /lab/uranus-balloon), closed everywhere:
-    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
+    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry; the rocket lands and leaves in the scene, but is no destination yet. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
     available: false, scene: 'uranus', server: 'closed', coreProvider: false,
     entry: { route: '/uranus', area: 'uranusBalloon' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'none', followers: { mode: 'dom', scene: 'uranus' }, ride: 'uranustop', glReport: true,
   },
   neptune: {
