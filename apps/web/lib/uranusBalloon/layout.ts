@@ -1,0 +1,42 @@
+import { MY, OSHI, OSHI_SITES, START } from './config';
+
+/** Where things stand on My Uranus: stone paths, rope fences, painted cards (bushes, pots, plinths, clouds). Pure and deterministic (tested), no three.js. The camera never turns, so the painted cut-outs are always seen from the front, like in the goal paintings. */
+export type P2 = readonly [number, number];
+export type Path = { pts: readonly P2[]; w: number };
+const wob = (t: number, s: number) => Math.sin(t * 7 + s) * 0.9 + Math.sin(t * 13 + s * 2) * 0.4;
+const line = (a: P2, b: P2, n: number, s: number): P2[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, k = Math.sin(t * Math.PI) * wob(t, s), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; return [a[0] + dx * t - (dz / l) * k, a[1] + dz * t + (dx / l) * k] as P2; });
+export const RING_PATH_R = 21;
+export const PATHS: readonly Path[] = [
+  { pts: [[0, 46], [0.4, 36], [-0.2, 28], [0, START.z], [0.1, 15], [0, 8]], w: 5.2 },
+  { pts: Array.from({ length: 65 }, (_, i) => { const a = (i / 64) * Math.PI * 2, r = RING_PATH_R + Math.sin(a * 3) * 0.8; return [Math.sin(a) * r, Math.cos(a) * r] as P2; }), w: 3.4 },
+  ...OSHI_SITES.map((s, i) => ({ pts: line([(s.cx / OSHI.ringR) * RING_PATH_R, (s.cz / OSHI.ringR) * RING_PATH_R], [s.cx + OSHI.stand.x * 0.5, s.cz + OSHI.stand.z * 0.5], 8, i * 1.7), w: 3.2 })),
+];
+/** round stone squares: in front of My Balloon and at the 8 landing places */
+export const PADS: readonly { x: number; z: number; r: number }[] = [{ x: 0, z: 7.5, r: 6 }, ...OSHI_SITES.map((s) => ({ x: s.cx + 0.6, z: s.cz + 0.8, r: 4.6 }))];
+const segD = (x: number, z: number, a: P2, b: P2) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = dx * dx + dz * dz, t = l ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / l)) : 0; return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
+/** distance to the edge of the nearest stone (negative = on the stones) */
+export function stoneDist(x: number, z: number): number { let d = Infinity; for (const p of PATHS) for (let i = 0; i + 1 < p.pts.length; i++) d = Math.min(d, segD(x, z, p.pts[i], p.pts[i + 1]) - p.w / 2); for (const p of PADS) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); return d; }
+
+export type CardKind = 'cloudWide' | 'cloudTall' | 'cloudPuff' | 'cloudFlat' | 'islet' | 'plinth' | 'pots' | 'bush';
+export type Card = { kind: CardKind; x: number; z: number; w: number; /** sink into the ground (fraction of the height) */ sink?: number; flip?: boolean };
+const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** the hand-placed frame of the start view (goal painting G2) + a seeded scatter that keeps the stones and the landing places free */
+export function cards(o: { bushes: number; clouds: number }): Card[] {
+  const c: Card[] = []; const two = (kind: CardKind, x: number, z: number, w: number, sink = 0.06) => { c.push({ kind, x, z, w, sink }); c.push({ kind, x: -x - 0.5, z: z + 0.7, w: w * 0.94, sink, flip: true }); };
+  two('bush', 8.8, 6.6, 4); two('bush', 10.6, -1.5, 4.6); two('bush', 6.3, 9.6, 3.6); two('bush', 5.6, 13.4, 3.4); two('bush', 5.2, 17.2, 2.8); two('bush', 4.9, 20.4, 2.5); two('bush', 4.9, 24.2, 2.4);
+  two('cloudPuff', 8.4, 8.2, 4.6, 0.2); two('cloudWide', 8.6, 12.6, 7, 0.2); two('cloudWide', 7.9, 18.6, 6.6, 0.24); two('cloudPuff', 13, 7, 6, 0.3); two('cloudPuff', 5.4, 26.2, 3.6, 0.3); two('cloudPuff', 5.1, 21.6, 3.4, 0.24); two('cloudPuff', 6.2, 16.4, 3.6, 0.2);
+  c.push({ kind: 'bush', x: -3.1, z: 23.4, w: 1.5 }, { kind: 'bush', x: 3.1, z: 22.2, w: 1.4, flip: true }, { kind: 'bush', x: 3.2, z: 26.2, w: 1.7 }, { kind: 'bush', x: -3.3, z: 18.3, w: 1.5, flip: true }, { kind: 'bush', x: 3.4, z: 16.6, w: 1.6 }, { kind: 'bush', x: -3.6, z: 13.6, w: 1.8 });
+  c.push({ kind: 'plinth', x: -5.1, z: 15.4, w: 2.9 }, { kind: 'plinth', x: 5, z: 18.9, w: 2.5, flip: true }, { kind: 'pots', x: -4.7, z: 21.8, w: 1.7 }, { kind: 'pots', x: 5, z: 14.8, w: 2, flip: true });
+  for (const [i, s] of OSHI_SITES.entries()) c.push({ kind: 'plinth', x: s.cx - 4.4, z: s.cz + 3.2, w: 2.9, flip: i % 2 > 0 }, { kind: 'pots', x: s.cx + 5.2, z: s.cz + 1.6, w: 2.1 }, { kind: 'bush', x: s.cx - 4.8, z: s.cz - 2.6, w: 4, sink: 0.06 }, { kind: 'bush', x: s.cx + 4.6, z: s.cz - 2.8, w: 3.6, sink: 0.06, flip: true }, { kind: 'cloudWide', x: s.cx * 1.24, z: (s.cz < 0 ? s.cz * 1.24 : s.cz - 7) - 1, w: 9, sink: 0.2 });
+  const r = rng(11); const free = (x: number, z: number, m: number) => stoneDist(x, z) > m && Math.hypot(x, z) > MY.body + 3 && !OSHI_SITES.some((s) => Math.abs(x - s.cx) < 5.5 && z > s.cz + 3.6 && z < s.cz + 18) && !c.some((q) => Math.hypot(q.x - x, q.z - z) < 2.3);
+  let n = 0; for (let g = 0; n < o.bushes && g < o.bushes * 40; g++) { const a = r() * Math.PI * 2, d = 12 + r() * 26, x = Math.sin(a) * d, z = Math.cos(a) * d, w = 2.8 + r() * 2.8; if (!free(x, z, w * 0.42 + 0.1)) continue; c.push({ kind: r() < 0.84 ? 'bush' : r() < 0.5 ? 'pots' : 'plinth', x, z, w: w * (r() < 0.2 ? 1.25 : 1), sink: 0.06, flip: r() < 0.5 }); n++; }
+  n = 0; for (let g = 0; n < o.clouds && g < o.clouds * 40; g++) { const a = r() * Math.PI * 2, d = 24 + Math.sqrt(r()) * 46, x = Math.sin(a) * d, z = Math.cos(a) * d, w = 6 + r() * 7; if (!free(x, z, w * 0.42)) continue; if (Math.abs(x) < 8 && z > 24) continue; c.push({ kind: (['cloudWide', 'cloudPuff', 'cloudTall'] as const)[Math.floor(r() * 3)], x, z, w, sink: 0.22, flip: r() < 0.5 }); n++; }
+  return c;
+}
+/** rope fences along the start path and behind the northern landing places (in the south they would stand between the camera and the balloon): runs of posts (a rope hangs between neighbours of one run) */
+export const FENCES: readonly (readonly P2[])[] = [
+  ...[1, -1].map((s) => [[s * 3.9, 12.8], [s * 3.5, 16], [s * 3.4, 19.4], [s * 3.5, 22.8], [s * 3.6, 26.4], [s * 3.9, 30.2]] as P2[]),
+  ...OSHI_SITES.filter((s) => s.cz < 0).map((s) => { const a0 = Math.atan2(s.cx, s.cz) - 0.19; return [0, 1, 2].map((k) => { const a = a0 + k * 0.19; return [Math.sin(a) * 36, Math.cos(a) * 36] as P2; }); }),
+];
+/** mooring ropes of My Balloon: azimuth (0 = the door side), height on the body as a fraction of the full height, the stake's radius */
+export const MOORINGS: readonly { az: number; y: number; r: number }[] = [{ az: 0.98, y: 0.3, r: 10.4 }, { az: 1.5, y: 0.42, r: 11.6 }, { az: 2.3, y: 0.38, r: 11 }, { az: -0.98, y: 0.3, r: 10.4 }, { az: -1.5, y: 0.42, r: 11.6 }, { az: -2.3, y: 0.38, r: 11 }];
