@@ -49,11 +49,11 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
   const mat = new THREE.MeshBasicMaterial({ map: glb.map });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
-    // the CAP is the tinted part: saturated lilac / green / peach / blue pixels keep their hue shifted toward the tint; near-white snow and cream stay
+    // the Tripo texture is muted and one atlas (no cap mask): a SOFT pastel cast of the genre colour over everything except snow (bright) and brown wood (warm, very red); the more saturated a pixel, the more tint (roofs, leaves)
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
       { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
-        float sat = (mx - mn) / max(mx, 0.001); float cap = smoothstep(0.14, 0.3, sat) * (1.0 - smoothstep(0.85, 0.95, lu));
-        vec3 tinted = vTint * (lu * 1.05 + 0.18); diffuseColor.rgb = mix(diffuseColor.rgb, tinted, cap * 0.85); }`);
+        float sat = (mx - mn) / max(mx, 0.001); float warm = smoothstep(0.7, 0.8, (diffuseColor.r - diffuseColor.b) / max(diffuseColor.r, 0.001)); float cap = (0.25 + 0.55 * smoothstep(0.18, 0.42, sat)) * (1.0 - warm) * (1.0 - smoothstep(0.72, 0.92, lu));
+        vec3 tn = vTint / max(dot(vTint, vec3(0.299, 0.587, 0.114)), 0.05); vec3 tinted = min(tn * lu * 1.05, vec3(1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, tinted, cap * 0.85); }`);
   };
   const im = new THREE.InstancedMesh(glb.geometry, mat, capacity); im.name = name; im.frustumCulled = false; im.count = 0;
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), p = new THREE.Vector3(), sc = new THREE.Vector3(); const white = new THREE.Color('#ffffff');
@@ -62,7 +62,7 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
     mesh: im,
     fill(items) {
       const n = Math.min(capacity, items.length);
-      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint) : white); }
+      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.55) : white); }
       im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     },
     dispose() { mat.dispose(); },
