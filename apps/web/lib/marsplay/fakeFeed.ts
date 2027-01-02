@@ -16,7 +16,7 @@ export function fakeSource(o: { past?: number; empty?: boolean; now?: number; /*
   const kept: string[] = []; const now = o.now ?? Date.UTC(2027, 0, 2); const many = (n: number, g: (i: number) => MarsGenreId) => Array.from({ length: n }, (_, i) => film(i, g(i), false, now)).filter((f) => flying(f, now));
   return {
     kept, ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 88, now)),
-    gallery: async (g) => (o.empty ? [] : Array.from({ length: o.gallery ?? 130 }, (_, i) => { const f = film(i, g, false, now); return { ...f, id: `past-${f.id}`, postedAt: now - (WINDOW_H + 9 + i * 31) * HOUR, keeps: (i * 37) % 101 }; }).concat(many(5, () => g))),
+    gallery: async (g) => (o.empty ? [] : Array.from({ length: o.gallery ?? 130 }, (_, i): MarsFilm => { const f = film(i, g, false, now); return { ...f, id: `past-${f.id}`, postedAt: now - (WINDOW_H + 9 + i * 31) * HOUR, keeps: (i * 37) % 101 }; }).concat(many(5, () => g))),
     around: async (limit) => (o.empty ? [] : many(14, (i) => MARS_GENRES[i % 8].id).slice(0, limit)),
     flying: async (g, limit) => (o.empty ? [] : many(5, () => g).slice(0, limit)),
     keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
