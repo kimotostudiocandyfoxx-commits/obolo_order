@@ -41,16 +41,16 @@ export const PLAY = {
 
 export const CAM = {
   /** owner 2026-12-29: the normal camera is Jupiter's (components/meadow/MeadowCanvas.tsx: FOV 38, pitch 33 deg, dist 30 for a ~1.2 u figure, focus 8.6 u ahead of the hero, bend 0.011) scaled to our 1.7 u rider: dist 42, ahead 12, bend 0.0056 (same curvature in figure heights) */
-  sky: { fov: 38, dist: 42, pitchDeg: 33, ahead: 13.5, lag: 0.25 },
+  sky: { fov: 46, dist: 40, pitchDeg: 19, ahead: 9, lag: 0.25 },
   /** the b8 starting offsets (2.2 / 5.5) were for a ~1 u trike: this trike is drawn 1.7 u long, so height 3.0 / behind 6.4 keeps the middle lane's orbs clear of the rider's head (tune on a real phone) */
   chase: { fov: 62, height: 3.0, behind: 6.4, ahead: 9.5, lookY: 1.4, laneFollow: 0.6 },
   /** critically damped omega for t: 4.6 / seconds (down 1.4 s, up 1.2 s) */ omegaDown: 4.6 / 1.4, omegaUp: 4.6 / 1.2,
   maxBankDeg: 3, bankLag: 0.5,
   /** the camera heading follows the trike's with a long lag (it leads into the curve less than the trike turns: the trike is seen a little turned in, the world rotates slowly), and sits outside the lane */ yawLag: 0.55, outward: 1.6,
   reducedSecs: 0.6, reducedFov: 54,
-  fog: { skyNear: 110, skyFar: 280, chaseNear: 45, chaseFar: 230 },
+  fog: { skyNear: 170, skyFar: 520, chaseNear: 60, chaseFar: 330 },
   /** the spherical ground (Jupiter's bend: y -= k * dist^2 from the look-at): k in the sky view and in race mode */
-  bend: { sky: 0.0056, chase: 0.004 },
+  bend: { sky: 0.0030, chase: 0.004 },
 } as const;
 
 export const TRIKE_LEN = 1.7; // the trike is 1.0 long in its own frame; drawn this many world units long
@@ -91,7 +91,7 @@ const THICK = 0.4, TOP = 2.9;
 export function bridgeSpec(p: Plate): BridgeSpec {
   const my = p.kind === 'my';
   const plinthH = my ? 1.6 : 2.2, zRampTop = p.R + 0.2, inner = p.rMid - p.laneW * 1.5;
-  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + 10, zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 6.2 : 3.6, rail: 0.55, zoneHalf: 0.62 };
+  return { plate: p, top: TOP, thick: THICK, plinthH, plinthTop: PLATE_TOP + plinthH, zPlinth: p.rLabel, zDescent: inner + (my ? 0.5 : 0.3), zLand: my ? 6.2 : 2.3, zRampTop, zFoot: zRampTop + 8.5, zDoor: my ? 5.6 : 1.9, wHouse: my ? 3.4 : 2.2, wRamp: my ? 4.8 : 3.4, rail: 0.55, zoneHalf: 0.62 };
 }
 /** the specs of every record, by plate id */
 export const BRIDGES: Record<string, BridgeSpec> = Object.fromEntries(ALL_PLATES.map((p) => [p.id, bridgeSpec(p)]));

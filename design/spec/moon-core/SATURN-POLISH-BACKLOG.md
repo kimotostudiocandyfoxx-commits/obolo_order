@@ -68,3 +68,10 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 **Round 11 (2027-01-02):** the painted cloud puffs (saturnVQcloud1, background flood-keyed to alpha, `cloud-puffs.webp` 34 KB) replace the procedural dots: 14 drifting billboards, 1 draw. saturnVQmesa3vE split into `views/mesaE-*.jpg` (tall candy hill, no door); `saturnT12` is ready to dispatch (MAX_YEN 50).
 
 **Round 12 (2027-01-02):** saturnT12 tall candy hill integrated (`candy-hill-tall.glb`, 972 tris, every 10th hill = 5 tall ones; explore's cliff code now hides `mesas*`), sign frames + genre medallions merged into ONE alpha-cut atlas draw (`sign-atlas.webp`, posts stay a second draw), Saturn cue sounds (`lib/saturnplay/cue.ts`: WebAudio bells / whoosh / soft landing thump, silent under `?manual`, hooked to take-off and landing in the explore addon), more sprinkle clumps near the start. Budget: race stage 8 = 79.4k tris, 39 draws (e2e budget test green); the showtime view at stage 6 measures 86.9k (not asserted by any test: the seated view adds the ring and hides the rider; to be trimmed if a low-end device complains). Weakest spots left in the final stills: (1) the pale wall-like bridge underside overhead in the race view, (2) the bare sand between the bridge foot and the hills in the sky view, (3) the far hills are low-contrast in the haze.
+
+## Round r8 (owner: blank sky / empty sand)
+- Sky camera now fov 46 / pitch 19 / dist 40 so the horizon and painted clouds show; fog 170-520; sky bend 0.0030; strip v map 0.52+1.2*el with haze only below el 0.16.
+- Bridge ramp narrower (4.8 / 3.4) and shorter (+8.5); wood planks also on back faces; stylus tube 14x40 + emissive lift.
+- Foreground: no hills or near-tree GLB within ~40 u of the start (the faceted rock in the start corner).
+- Showtime budget: tall hills, near trees and garden kit hidden while seated: 89k -> 74k tris.
+- Open: blank beige viaduct underside in the race view; candy hills/cottages still mostly hidden behind the plate in the start view; takeoff veil unverified.

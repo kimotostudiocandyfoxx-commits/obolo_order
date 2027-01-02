@@ -19,7 +19,7 @@ const toCard = async (p: Page) => { await call(p, 'run'); for (let i = 0; i < 40
 
 test('sky idle: parked on the sand, sky camera, the はしる button, no card', async ({ page }) => {
   await open(page); await step(page, 0.5); const s = await st(page);
-  expect(s.mode).toBe('parked'); expect(s.camT).toBeCloseTo(0, 2); expect(s.fov).toBeCloseTo(38, 0); expect(s.phase).toBe('closed');
+  expect(s.mode).toBe('parked'); expect(s.camT).toBeCloseTo(0, 2); expect(s.fov).toBeCloseTo(46, 0); expect(s.phase).toBe('closed');
   await expect(page.getByTestId('run')).toBeVisible(); await expect(page.getByTestId('voice-card')).toHaveCount(0);
 });
 
@@ -29,7 +29,7 @@ test('riding onto the record switches to the race camera; おりる returns to t
   expect(sawPlate).toBe(true); expect(camAtEntry).toBeLessThan(0.3); const s = await st(page); expect(s.camT).toBeGreaterThan(0.97); expect(s.fov).toBeGreaterThan(58); expect(Math.abs(s.roll)).toBeLessThanOrEqual((3 * Math.PI) / 180 + 1e-6);
   if ((await st(page)).phase !== 'closed') { await call(page, 'skip'); await step(page, 0.1); } // the leave button is for the moments without a card
   await expect(page.getByTestId('leave')).toBeVisible(); await page.getByTestId('leave').click();
-  for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(39);
+  for (let i = 0; i < 40; i++) await step(page, 0.25); const e = await st(page); expect(e.mode).not.toBe('plate'); expect(e.camT).toBeLessThan(0.03); expect(e.fov).toBeLessThan(47);
 });
 
 test('a row of 3 arrives; the lane the trike is in is picked; the voice plays AT ONCE; no tap = nothing is stored', async ({ page }) => {

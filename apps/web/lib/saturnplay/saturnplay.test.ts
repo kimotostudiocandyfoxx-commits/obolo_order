@@ -100,8 +100,8 @@ describe('jump (owner-approved: swipe up, a fixed auto-landing arc)', () => {
 });
 
 describe('the bridge (owner 2026-12-29, round 4)', () => {
-  it('a fan: 3.4 wide at the house end, 6.2 at the ramp foot; the deck is flat over the record and ramps down to the sand', () => {
-    expect(deckHalfW(BRIDGE.zPlinth) * 2).toBeCloseTo(3.4, 1); expect(deckHalfW(BRIDGE.zFoot) * 2).toBeCloseTo(6.2, 1); for (let z = 8; z < 30; z += 2) expect(deckHalfW(z + 1)).toBeGreaterThanOrEqual(deckHalfW(z));
+  it('a fan: 3.4 wide at the house end, 4.8 at the ramp foot (owner 2027-01-02: the ramp was half the screen); the deck is flat over the record and ramps down to the sand', () => {
+    expect(deckHalfW(BRIDGE.zPlinth) * 2).toBeCloseTo(3.4, 1); expect(deckHalfW(BRIDGE.zFoot) * 2).toBeCloseTo(4.8, 1); for (let z = 8; z < 30; z += 2) expect(deckHalfW(z + 1)).toBeGreaterThanOrEqual(deckHalfW(z));
     expect(deckY(10)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zRampTop)).toBe(BRIDGE.top); expect(deckY(BRIDGE.zFoot)).toBeCloseTo(0.04, 2); for (let z = 18; z < 30; z += 1) expect(deckY(z + 1)).toBeLessThanOrEqual(deckY(z)); expect(deckY(MY_PLATE.R)).toBe(BRIDGE.top); // over the rim the deck is still at full height
   });
   it('clearance: the lanes run UNDER the deck: underside above the rider (1.9) on the plate; the chase camera ducks under a ceiling', () => {
@@ -111,7 +111,7 @@ describe('the bridge (owner 2026-12-29, round 4)', () => {
   });
   it('every record has the same kind of bridge (one parametrised piece): ramp starts just outside the rim, gentle slopes, the deck is above the lanes, the plinth is low and below the deck', () => {
     for (const p of ALL_PLATES) {
-      const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(10.01); expect(b.zFoot - b.zRampTop).toBeGreaterThanOrEqual(9.9); /* the ramp starts just outside the rim and is long and gentle (foot on the sand, owner 2026-12-30) */
+      const b = BRIDGES[p.id]; expect(b.zRampTop).toBeGreaterThanOrEqual(p.R); expect(b.zRampTop).toBeLessThan(p.R + 1); expect(b.zFoot - b.zRampTop).toBeLessThanOrEqual(10.01); expect(b.zFoot - b.zRampTop).toBeGreaterThanOrEqual(8.4); /* the ramp starts just outside the rim and is long and gentle (foot on the sand, owner 2026-12-30) */
       const rampSlope = Math.atan2(b.top - 0.04, b.zFoot - b.zRampTop), descSlope = Math.atan2(b.top - b.plinthTop, b.zDescent - b.zLand); expect(rampSlope).toBeLessThan((30 * Math.PI) / 180); expect(descSlope).toBeLessThan((36 * Math.PI) / 180);
       expect(b.plinthTop).toBeLessThan(b.top); expect(b.plinthH).toBeLessThanOrEqual(2.2); expect(b.top - b.thick).toBeGreaterThanOrEqual(1.9 + PLATE_TOP + 0.2); expect(deckYAt(b, b.zDoor)).toBeCloseTo(b.plinthTop, 5);
       expect(halfWAt(b, b.zPlinth) * 2).toBeCloseTo(b.wHouse, 5); expect(halfWAt(b, b.zFoot) * 2).toBeCloseTo(b.wRamp, 5);
@@ -162,7 +162,7 @@ describe('input mapping', () => {
 const camIn = (over: Partial<CamIn> & { onPlate: boolean }): CamIn => ({ dt: 1 / 60, plate: MY_PLATE, reduced: false, trike: { x: MY_PLATE.rMid, z: 0, heading: 0, yawRate: 0.3, r: MY_PLATE.rMid, lateral: 0 }, ...over });
 describe('camera director', () => {
   it('sky: far, high, fov 46; chase: near, low, fov 60; t settles at 0 / 1', () => {
-    const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false })); for (let i = 0; i < 120; i++) o = stepCamera(c, camIn({ onPlate: false })); expect(o.t).toBeCloseTo(0, 2); expect(o.fov).toBeCloseTo(CAM.sky.fov, 1); expect(o.pos.y).toBeGreaterThan(15); expect(o.pos.y).toBeLessThan(40);
+    const c = createCamera(); let o = stepCamera(c, camIn({ onPlate: false })); for (let i = 0; i < 120; i++) o = stepCamera(c, camIn({ onPlate: false })); expect(o.t).toBeCloseTo(0, 2); expect(o.fov).toBeCloseTo(CAM.sky.fov, 1); expect(o.pos.y).toBeGreaterThan(10); expect(o.pos.y).toBeLessThan(40);
     for (let i = 0; i < 300; i++) o = stepCamera(c, camIn({ onPlate: true })); expect(o.t).toBeCloseTo(1, 2); expect(o.fov).toBeCloseTo(CAM.chase.fov, 0); expect(o.pos.y).toBeLessThan(CAM.chase.height + 0.6);
   });
   it('down takes about 1.4 s (settled within ~1.8 s), no overshoot of t, and no jump per frame', () => {
