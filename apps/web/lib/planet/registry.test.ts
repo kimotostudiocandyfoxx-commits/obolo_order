@@ -59,7 +59,7 @@ describe('planet registry', () => {
   it('rocket flags: departure list from the registry (Jupiter + Mercury); landing: Jupiter (MeadowCanvas), Venus, Uranus and Neptune (their own scenes)', () => {
     expect([...ROCKET_DEPART_PLANETS]).toEqual(departurePlanetIds());
     expect(departurePlanetIds()).toEqual(['jupiter', 'mercury']);
-    expect(landingPlanetIds()).toEqual(['jupiter', 'venus', 'uranus', 'neptune']); // Venus plays the landing in its own scene (components/venus, shared rocket.ts)
+    expect(landingPlanetIds()).toEqual(['jupiter', 'venus', 'pluto', 'uranus', 'neptune']); // Venus plays the landing in its own scene (components/venus, shared rocket.ts)
   });
   it('furniture slot and follower scene agree with their own modules', () => {
     for (const id of PLANET_IDS) {

@@ -52,7 +52,7 @@ q = np.where(arm & outw & ~hand & (s > cuffs[0][1] - .05))[0]; _, ii = tree.quer
 # tail: fur beyond the robe's back surface
 # short tails that belong to the body: what stands out of the robe's straight back line (z at height y, measured in the side view), inside the tail's own width / height
 TL = {'rabbit': (.38, -.105, .235, .056, .262, .40), 'deer': (.30, -.125, -.222, .050, .298, .47), 'sheep': (.325, -.122, -.27, .056, .315, .47), 'hamster': (.276, -.158, -.25, .039, .198, .29)}; tail = np.zeros(len(p), bool)
-if A in TL: y0, z0, sl, rw, ya, yb = TL[A]; dep = z0 - abs(sl) * (y0 - y) + 1.2 * x * x - z; tail = (ax < rw) & (y > ya) & (y < yb) & ((dep > .012) | ((dep > -.003) & ((rb > (60 if A == 'hamster' else 22)) | ((lum < 165) & (rb > 12) & (A != 'hamster'))))) & (z < 0)
+if A in TL and GR is None: y0, z0, sl, rw, ya, yb = TL[A]; dep = z0 - abs(sl) * (y0 - y) + 1.2 * x * x - z; tail = (ax < rw) & (y > ya) & (y < yb) & ((dep > .012) | ((dep > -.003) & ((rb > (60 if A == 'hamster' else 22)) | ((lum < 165) & (rb > 12) & (A != 'hamster'))))) & (z < 0)
 # the opening between the two front trims (shirt, trousers, wool), row by row
 op = np.full(len(p), .02); e = .02
 for yy in np.arange(.50, .17, -.006):
