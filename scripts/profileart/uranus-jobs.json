@@ -1,0 +1,67 @@
+{
+ "approved": true,
+ "totalCapYen": 120,
+ "perRunCapYen": 40,
+ "note": "URANUS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-uranus.json. Design: design/spec/moon-core/URANUS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
+ "runs": [
+  [
+   "uranusW1",
+   "uranusV1",
+   "uranusB1"
+  ]
+ ],
+ "jobs": [
+  {
+   "id": "uranusW1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte clear icy-sky light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: pale sky blue, powder blue, cream, soft lilac, blush pink accents, pale mint, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The world is a calm pale-blue tilted planet of soft frosted ground, a few thin flat pastel RINGS arcing across the sky, and floating soft blocks and clay lumps, like a sunny craft studio on a cloud plain; the sky is pale blue, white and lilac (never navy, never black). Draw one clean sheet on cream paper showing FOUR separate small paintings in a neat grid, each framed by a soft rounded border, no labels, no numbers (2 columns by 2 rows), each a LANDSCAPE: four different COMPOSITIONS of MY URANUS, a dreamy craft-studio world of 3D MAKINGS (figures, dioramas, vehicles, buildings). Each shows MY ATELIER, the enterable workshop at the centre (a round tower studio with a big turntable window and a skylight) and eight smaller oshi ATELIERS (each a little workshop with a turntable plinth in one genre colour) evenly around it (the ring of eight reads clearly in every composition; the centre building is the biggest thing). Small floating clay figures, cubes and tiny turntables drift in each. The four compositions: (1) a round frosted plain seen from high above, the eight ateliers in a perfect ring, My Atelier in the middle, thin rings in the sky; (2) eight floating plinth islands in a circle linked by little bridges round a central island with My Atelier; (3) a tiered terraced hill like a round wedding cake, ateliers on the ring terrace, My Atelier on top; (4) a small-planet view: the curved horizon of a pale-blue planet tilted on its side with a ring arc overhead, the eight ateliers spaced round the globe-top around My Atelier. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "composition sheet: 4 layouts (2x2, landscape) of My place centre + 8 oshi places ring. Owner picks one."
+  },
+  {
+   "id": "uranusV1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte clear icy-sky light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: pale sky blue, powder blue, cream, soft lilac, blush pink accents, pale mint, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The world is a calm pale-blue tilted planet of soft frosted ground, a few thin flat pastel RINGS arcing across the sky, and floating soft blocks and clay lumps, like a sunny craft studio on a cloud plain; the sky is pale blue, white and lilac (never navy, never black). Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft base, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a BATI vehicle for MY URANUS, a dreamy craft-studio world of 3D MAKINGS (figures, dioramas, vehicles, buildings) seen in RIDING VIEW, alternating three-quarter front and side views. The four shapes: (1) a GYRO-TOP Bati (a round spinning-top body with a soft ring collar, hovering), (2) a WIND-UP Bati (a chubby toy-robot feel with a big wind-up key on the back and little soft wheels), (3) a SAUCER-RING Bati (a flat soft ring around the jelly body like the planet's ring, hovering), (4) a BUILDING-BLOCK Bati (a jelly body on a stack of soft rounded toy blocks with round wheels). THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The theme shape shows ONLY as a soft body cue in the same pink jelly; NO second face and no faces on any cue. Each stays glossy rose-pink jelly with the tuft and the Bati face with sunglasses; only small theme-coloured details. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Bati vehicle sheet: 4 options with a fox rider. Owner picks one."
+  },
+  {
+   "id": "uranusB1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte clear icy-sky light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: pale sky blue, powder blue, cream, soft lilac, blush pink accents, pale mint, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The world is a calm pale-blue tilted planet of soft frosted ground, a few thin flat pastel RINGS arcing across the sky, and floating soft blocks and clay lumps, like a sunny craft studio on a cloud plain; the sky is pale blue, white and lilac (never navy, never black). Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft base, no labels, no numbers, same scale and same viewing angle for all (3 columns by 2 rows): six variants of MY PLACE, the enterable centre building of MY URANUS, a dreamy craft-studio world of 3D MAKINGS (figures, dioramas, vehicles, buildings): (1) a ROUND TOWER STUDIO: a cylinder tower with a big turntable window and a spiral stair; (2) a GLASS-CUBE workshop: a soft rounded cube house with a skylight and a ramp; (3) a CLAY-DOME house: a smooth clay dome with thumbprint texture and a round door; (4) a RING-HAT house: a small house with a thin ring orbiting the roof and a ladder; (5) a BLOCK-STACK atelier: stacked rounded blocks in pastel colours with a little crane; (6) a CLOUD-FOUNDRY: a round kiln-shaped house with a soft chimney puff and a turntable porch. Every one is enterable by a visible door or stair, has a few small round or arched windows spaced unevenly (never a mirrored pair, never like a face), and shows through its skin hints of the inside: shelves of tiny clay figures and cubes, a big turntable, a workbench with little tools. Little lamp posts, a ribbon flag and a few flowers at the base. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "My-building sheet: 6 designs of the enterable centre place. Owner picks one."
+  }
+ ]
+}

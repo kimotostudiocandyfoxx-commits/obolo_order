@@ -74,7 +74,7 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const g = genreOf(p.game.genre);
-  const hold = (id: string, down: boolean) => { const k = id.startsWith('glass') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
+  const hold = (id: string, down: boolean) => { const k = id.startsWith('pad') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
   return (
     <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(120,170,205,0.88)', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
       {layout && phase !== 'closing' && layout.screen.w > 0 && (
