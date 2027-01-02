@@ -15,7 +15,7 @@ for (const s of JSON.parse(script)) {
   if (s.eval) console.log('eval', JSON.stringify(await page.evaluate(s.eval)));
   if (s.click) await page.click(s.click, { timeout: 8000 }).catch((e) => console.log('click failed ' + s.click + ' ' + String(e.message).slice(0, 80)));
   if (s.tap) await page.touchscreen.tap(s.tap[0], s.tap[1]);
-  if (s.key) { await page.keyboard.down(s.key); await page.waitForTimeout(s.hold ?? 350); await page.keyboard.up(s.key); }
+  if (s.key) { await page.keyboard.down(s.key); if (s.stepWhile) await page.evaluate(([n, a]) => window[n].step(a, 30), [A, s.stepWhile]); else await page.waitForTimeout(s.hold ?? 350); await page.keyboard.up(s.key); if (s.stepWhile) await page.evaluate(([n]) => window[n].step(0.1, 30), [A]); }
   if (s.step) await page.evaluate(([n, a, b]) => window[n].step(a, b), [A, s.step, s.hz ?? 60]);
   if (s.call) await page.evaluate(([n, c, a]) => window[n][c](...(a ?? [])), [A, s.call, s.args]);
   if (s.shot) await page.screenshot({ path: `${out}/${s.shot}`, ...(s.shot.endsWith('.jpg') ? { type: 'jpeg', quality: 88 } : {}) });
