@@ -43,6 +43,8 @@ a = np.asarray(sp['screen']).astype(int); flat = (np.abs(a[..., :3] - np.array([
 p4 = im('P4'); kf = key(p4.crop((0, 0, p4.width // 2, p4.height // 2))); al = np.asarray(kf)[..., 3] > 128; ys, xs = np.where(al); x0, y0, w, h = xs.min(), ys.min(), xs.max() - xs.min(), ys.max() - ys.min(); sp['lantern'] = kf.crop((int(x0), int(y0 + 0.262 * h), int(x0 + 0.375 * w), int(y0 + 0.6 * h)))
 q = im('P1'); sp['cart'] = key(q.crop((0, 0, q.width // 2, round(q.height * 0.49)))); cb = sp['cart'].getchannel('A').getbbox(); sp['cart'] = sp['cart'].crop(cb).resize((340, round(340 * (cb[3] - cb[1]) / (cb[2] - cb[0]))), Image.LANCZOS)
 lb = sp['lantern'].getchannel('A').getbbox(); sp['lantern'] = sp['lantern'].crop(lb)
+q = Image.open('design/concepts/moon/profile-art/mars-plaza-animals.webp').convert('RGBA')   # the small round visitors on the plaza, cut out of marsR4
+for i, n in enumerate(['pair', 'bunny', 'bear', 'cub']): c = q.crop((i * 420, 0, i * 420 + 420, 240)); sp[n] = c.crop(c.getchannel('A').getbbox())
 rects = pack(sp, (2048, 2048), 'props.webp'); rects['_screen'] = inner + [0]
 if has('C11'): rects.update({k + '@2': v for k, v in pack(cells('C11', ['bankL', 'bankR'], 2, 1), (2048, 1024), 'banks.webp').items()})
 json.dump(rects, open('apps/web/lib/marsplay/atlas.json', 'w'), indent=1)

@@ -12,11 +12,11 @@ export type OshiBase = 'pavilion' | 'wagon' | 'awning' | 'tipi';
 export const MARS_GENRES: readonly { id: MarsGenreId; word: string; hex: string; base: OshiBase; x: number; z: number; /** size (1 = the full 7 units) */ k?: number }[] = [
   { id: 'anime', word: 'アニメ', hex: '#c3aee0', base: 'pavilion', x: 0, z: -21.6 },
   { id: 'film', word: '短編', hex: '#d9a3c2', base: 'awning', x: 8.4, z: -18.4 },
-  { id: 'travel', word: '旅', hex: '#f0d6b2', base: 'tipi', x: 10, z: -5.9 },
+  { id: 'travel', word: '旅', hex: '#f0d6b2', base: 'tipi', x: 9.3, z: -6.4, k: 0.88 },
   { id: 'dance', word: 'ダンス', hex: '#a3d6d0', base: 'pavilion', x: 12.6, z: 7 },
-  { id: 'mv', word: 'MV', hex: '#cf8fb0', base: 'awning', x: 4.95, z: 16.4, k: 0.7 },
-  { id: 'daily', word: '日常', hex: '#a9bfe6', base: 'wagon', x: -4.95, z: 16.4, k: 0.7 },
-  { id: 'food', word: 'ごはん', hex: '#f4b8a8', base: 'tipi', x: -10, z: -5.9 },
+  { id: 'mv', word: 'MV', hex: '#cf8fb0', base: 'awning', x: 4.6, z: 16, k: 0.66 },
+  { id: 'daily', word: '日常', hex: '#a9bfe6', base: 'wagon', x: -4.6, z: 16, k: 0.66 },
+  { id: 'food', word: 'ごはん', hex: '#f4b8a8', base: 'tipi', x: -9.3, z: -6.4, k: 0.88 },
   { id: 'comedy', word: 'お笑い', hex: '#b2d4b8', base: 'wagon', x: -8.4, z: -18.4 },
 ];
 export const genreOf = (id: string) => MARS_GENRES.find((g) => g.id === id) ?? null;
