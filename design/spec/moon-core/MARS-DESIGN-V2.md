@@ -59,3 +59,12 @@ R1 feels a little lonely. Direction: town and countryside mixed together. Round 
 * Split: `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/mars-marsZ1.webp scripts/profileart/mars-refs/views/theatre grid2 front,side,back,top` (prefix per sheet in each job's note).
 * Budget: spent 59.8; images 180.6; Tripo 604.5; retakes about 105: proposed total cap 950.
 * Triangle plan: My Theatre 6k, oshi 8 x about 1.8k, trees / carts / posts / mesas decimated and instanced (about 16k in view), rider 12k, ground about 8k.
+
+## PAUSED 2027-01-02: the owner wants new looks (tent desert not picked)
+
+New patterns (`marsA1-A6`) are being drawn. Nothing below is wired: no page, no registry change (`mars` stays `available: false`, scene `none`).
+* Independent of the look, reusable: `apps/web/lib/marsplay/` `ride.ts` (ride, walk, watch, door, goes round solid buildings), `around.ts` (88 h films), `wall.ts` (88 past films), `types.ts`, `fakeFeed.ts`, `tier.ts`; `config.ts` holds the sites as data (change positions, sizes, the 4 model names and colours there; the eight words are placeholders). Tests: `marsplay.test.ts`.
+* Tools: `scripts/marsplay/models.mjs` (Tripo result to app GLB: turn, simplify, webp, cut wheels, paint out a blemish), `scripts/marsplay/assets.py` (textures, sprite atlas, lab pictures and clips).
+* Chosen for now: the popcorn-cart Bati, `public/mars/bati-cart.glb` (wheels are separate nodes `wheelFL/FR/RL/RR`) + `bati-awning.glb`. Not mounted on a rider yet.
+* Tent look only: `public/mars/theatre.glb`, `props.webp`, `cloth.webp`, `sand.webp`, `sky.webp`, `poster-*`, `clip-*`, `ground.ts` paths and `growth` pieces in `config.ts`.
+* Not written yet: the 3D scene, the lab page, the film player, the interior, the rider mount, the glasses fit.

@@ -93,9 +93,9 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
   const g = genreOf(p.game.genre);
   const hold = (id: string, down: boolean) => { const k = id.startsWith('pad') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
   return (
-    <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(120,170,205,0.88)', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
+    <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(132,178,208,0.985)', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
       {layout && phase !== 'closing' && layout.screen.w > 0 && (
-        <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: 14, opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', outline: dbg ? '2px solid #ff3ea5' : 'none' }}
+        <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: '13% / 26%', opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', outline: dbg ? '2px solid #ff3ea5' : 'none' }}
           onPointerDown={() => press(inputRef.current, 'a', true)} onPointerUp={() => press(inputRef.current, 'a', false)} />
       )}
       {layout && phase === 'open' && layout.keys.map((k) => (

@@ -1,0 +1,3 @@
+- 2027-01-02T10:35 saturn: 1 job(s) to make: saturnR9skyfix1; estimate ¥14.0; run cap ¥32; ledger ¥2135.87 (incl. in-flight); total cap ¥2250
+- 2027-01-02T10:35 saturn: saturnR9skyfix1: image ok ¥4.38 (cost field 0.028254) 1536x512, 137588 bytes (ledger ¥4.38)
+- 2027-01-02T10:35 saturn: run done: ¥4.4; ledger ¥4.38 of ¥2250
