@@ -4,6 +4,7 @@ import { createRider, createMount } from '@/lib/rider/rider';
 import { createVenusCloudMount } from '@/lib/rider/venusCloudMount';
 import { createPenguinMount } from '@/lib/rider/plutoPenguinMount';
 import { createWhaleMount } from '@/lib/rider/neptuneWhaleMount';
+import { createUranusMount } from '@/lib/rider/uranusBatiMount';
 import { attachGlasses } from '@/lib/rider/glasses';
 const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 390), H = +(q.get('h') ?? 844), DSF = +(q.get('dsf') ?? 2);
 const form = q.get('form') ?? 'trike', animal = (q.get('animal') ?? 'dog') as never, look = (q.get('look') ?? 'normal') as never, colour = (q.get('color') ?? 'sakura') as never;
@@ -14,7 +15,7 @@ const cam = new THREE.PerspectiveCamera(32, W / H, 0.05, 100);
 (async () => {
   let root: THREE.Object3D; let tick: (dt: number) => void = () => undefined;
   if (form === 'trike') { const t = loadTrikeRider(animal, colour, look); await t.ready; root = t.root; tick = (dt) => t.update(dt, 0.5); }
-  else { const mount = form === 'venuscloud' ? await createVenusCloudMount() : form === 'penguin' ? await createPenguinMount() : form === 'whale' ? await createWhaleMount() : await createMount(form as never, undefined, { glasses: true });
+  else { const mount = form === 'uranustop' ? await createUranusMount('top') : form === 'venuscloud' ? await createVenusCloudMount() : form === 'penguin' ? await createPenguinMount() : form === 'whale' ? await createWhaleMount() : await createMount(form as never, undefined, { glasses: true });
     if (form === 'venuscloud') attachGlasses(mount.root, 'venuscloud');
     const rd = await createRider(animal, colour, look, mount, {}); root = mount.root; const g = new THREE.Group(); g.add(mount.root); tick = (dt) => rd.update(dt); root = g; }
   scene.add(root); for (let i = 0; i < 40; i++) tick(1 / 30);

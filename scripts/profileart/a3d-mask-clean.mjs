@@ -13,7 +13,9 @@ let nh = 0, ns = 0, nc = 0, nb = 0; const clear = (i) => { raw[i * ch] = raw[i *
 const TL = +(process.env.CLS_DL ?? 0.27), TC = +(process.env.CLS_DC ?? 0.11);
 for (let i = 0; i < MW * MW; i++) { if (!cls[i] || !has[i]) continue; const [x, y, z] = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
   if (X.sole(y)) { clear(i); ns++; continue; }
-  if ((cls[i] === 1 || cls[i] === 2) && (X.hand(x, y, z) || X.tail(x, y, z))) { clear(i); nh++; continue; }
+  if ((cls[i] === 1 || cls[i] === 2) && (X.hand(x, y, z) || X.tail(x, y, z) || X.chest(x, y, z) || X.smallTail(x, y, z))) { clear(i); nh++; continue; }
   if (cls[i] === 3 && y > 0.16) { clear(i); nb++; continue; }
   if (cls[i] === 1 || cls[i] === 2) { const r = ref[cls[i]]; const dL = Math.abs(col[i * 3] - r[0]), dc = Math.hypot(col[i * 3 + 1] - r[1], col[i * 3 + 2] - r[2]); if ((cls[i] === 1 && (dL > TL || dc > TC)) || (cls[i] === 2 && dL > 0.4)) { clear(i); nc++; } } }
+// hole fill: unclassed texels inside the robe (>= 5 of 8 neighbours robe; yellow / white specks on the hamster robe front) join the robe; two passes, never in the excluded windows
+{ let nf = 0; for (let pass = 0; pass < 2; pass++) { const cur = Uint8Array.from({ length: MW * MW }, (_, i) => (raw[i * ch] >= 140 && raw[i * ch + 1] < 100 && raw[i * ch + 2] < 140 ? 1 : 0)); for (let y = 1; y < MW - 1; y++) for (let x = 1; x < MW - 1; x++) { const i = y * MW + x, q = i * ch; if (!has[i] || cur[i] || Math.max(raw[q], raw[q + 1], raw[q + 2]) >= 100) continue; const [px, py, pz] = [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]]; if (py < 0.2 || py > 0.62 || X.hand(px, py, pz) || X.tail(px, py, pz) || X.chest(px, py, pz) || X.smallTail(px, py, pz)) continue; let n = 0; for (const d of [-1, 1, -MW, MW, -MW - 1, -MW + 1, MW - 1, MW + 1]) n += cur[i + d]; if (n >= 5) { raw[q] = 255; raw[q + 1] = 0; raw[q + 2] = 0; nf++; } } } console.log('hole fill', nf); }
 await sharp(raw, { raw: { width: MW, height: MW, channels: ch } }).png().toFile(p); console.log(nm, 'mask A clean: hand', nh, 'sole', ns, 'boot>0.16', nb, 'colour-inconsistent', nc);
