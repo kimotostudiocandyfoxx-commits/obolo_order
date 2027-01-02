@@ -106,7 +106,7 @@ export const REGISTRY = {
     // not available, server closed (no NEPTUNE_ENABLED yet), area off, no sky entry, no rocket.
     available: false, scene: 'neptune', server: 'closed', coreProvider: false,
     entry: { route: '/neptune', area: 'neptuneBubble' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: 'whale', glReport: true,
   },
 } as const satisfies Record<string, RegistryEntry>;
