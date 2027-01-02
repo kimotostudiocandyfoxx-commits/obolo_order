@@ -1,0 +1,645 @@
+{
+ "note": "MEASURED from the original front art (profile-default/<a>.webp 1024x1536, fox = a3d-refs/fox-front.jpg) by scripts/profileart/v3/measure-face.mjs; hw.* are head-width units (HW = head width at the eye row, origin = face centre on the eye line, dy down). status: ok = checked on the overlay sheet, todo = detector wrong / not yet extracted.",
+ "animals": {
+  "wolf": {
+   "source": "apps/web/public/profile-default/wolf.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 404,
+    "cx": 497,
+    "headCx": 499,
+    "HW": 467,
+    "lens": [
+     {
+      "cx": 411,
+      "cy": 403.5,
+      "r": 50.3
+     },
+     {
+      "cx": 583,
+      "cy": 404.5,
+      "r": 50.8
+     }
+    ],
+    "rimOuter": 55.8,
+    "mouth": {
+     "cx": 494,
+     "cy": 480,
+     "w": 67,
+     "h": 19,
+     "area": 437,
+     "stroke": 4.3
+    },
+    "temple": {
+     "left": {
+      "x0": 341,
+      "y": 396.5,
+      "thick": 18
+     },
+     "right": {
+      "x1": 655,
+      "y": 397.5,
+      "thick": 38
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 404,
+    "headCentreOffset": 0.0043,
+    "lensDu": 0.1842,
+    "lensDy": 0,
+    "lensR": 0.1081,
+    "rimOuter": 0.1194,
+    "rimThick": 0.0112,
+    "bridgeRise": 0.0632,
+    "bridgeThick": 0.0086,
+    "bridgeDy": -0.0032,
+    "templeOutU": 0.3362,
+    "mouth": {
+     "du": -0.0064,
+     "dy": 0.1627,
+     "w": 0.1435,
+     "h": 0.0407,
+     "stroke": 0.0092
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "ok",
+    "bridge": "todo",
+    "cheek": "todo"
+   }
+  },
+  "dog": {
+   "source": "apps/web/public/profile-default/dog.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 349.5,
+    "cx": 508.3,
+    "headCx": 505.5,
+    "HW": 462,
+    "lens": [
+     {
+      "cx": 413.5,
+      "cy": 349.5,
+      "r": 53
+     },
+     {
+      "cx": 603,
+      "cy": 349.5,
+      "r": 53.8
+     }
+    ],
+    "rimOuter": 82.9,
+    "mouth": {
+     "cx": 509,
+     "cy": 431.5,
+     "w": 87,
+     "h": 26,
+     "area": 745,
+     "stroke": 5.7
+    },
+    "temple": {
+     "left": {
+      "x0": 291,
+      "y": 339,
+      "thick": 73
+     },
+     "right": {
+      "x1": 728,
+      "y": 341.5,
+      "thick": 68
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 349.5,
+    "headCentreOffset": -0.006,
+    "lensDu": 0.2051,
+    "lensDy": 0,
+    "lensR": 0.1155,
+    "rimOuter": 0.1794,
+    "rimThick": 0.0639,
+    "bridgeRise": 0,
+    "bridgeThick": 0.1732,
+    "bridgeDy": -0.1158,
+    "templeOutU": 0.4729,
+    "mouth": {
+     "du": 0.0016,
+     "dy": 0.1775,
+     "w": 0.1883,
+     "h": 0.0563,
+     "stroke": 0.0123
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "todo (brown fur reads as gold)",
+    "cheek": "todo"
+   }
+  },
+  "cat": {
+   "source": "apps/web/public/profile-default/cat.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 405.3,
+    "cx": 509.8,
+    "headCx": 507,
+    "HW": 491,
+    "lens": [
+     {
+      "cx": 412,
+      "cy": 405,
+      "r": 54.5
+     },
+     {
+      "cx": 607.5,
+      "cy": 405.5,
+      "r": 55
+     }
+    ],
+    "rimOuter": 60.3,
+    "mouth": {
+     "cx": 527,
+     "cy": 493,
+     "w": 25,
+     "h": 9,
+     "area": 80,
+     "stroke": 2.1
+    },
+    "temple": {
+     "left": {
+      "x0": 335,
+      "y": 398,
+      "thick": 15
+     },
+     "right": {
+      "x1": 687,
+      "y": 407,
+      "thick": 39
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 405.3,
+    "headCentreOffset": -0.0056,
+    "lensDu": 0.1991,
+    "lensDy": 0,
+    "lensR": 0.1115,
+    "rimOuter": 0.1227,
+    "rimThick": 0.0112,
+    "bridgeRise": 0.0662,
+    "bridgeThick": 0.0143,
+    "bridgeDy": -0.0015,
+    "templeOutU": 0.3585,
+    "mouth": {
+     "du": 0.0351,
+     "dy": 0.1787,
+     "w": 0.0509,
+     "h": 0.0183,
+     "stroke": 0.0043
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "todo (partial)",
+    "rim": "ok",
+    "cheek": "todo"
+   }
+  },
+  "rabbit": {
+   "source": "apps/web/public/profile-default/rabbit.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 444,
+    "cx": 494.8,
+    "headCx": 492.5,
+    "HW": 474,
+    "lens": [
+     {
+      "cx": 404.5,
+      "cy": 444.5,
+      "r": 53.5
+     },
+     {
+      "cx": 585,
+      "cy": 443.5,
+      "r": 53.3
+     }
+    ],
+    "rimOuter": 59.9,
+    "mouth": {
+     "cx": 494.5,
+     "cy": 518,
+     "w": 70,
+     "h": 19,
+     "area": 433,
+     "stroke": 4.1
+    },
+    "temple": {
+     "left": {
+      "x0": 327,
+      "y": 436,
+      "thick": 11
+     },
+     "right": {
+      "x1": 662,
+      "y": 436,
+      "thick": 31
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 444,
+    "headCentreOffset": -0.0047,
+    "lensDu": 0.1904,
+    "lensDy": 0,
+    "lensR": 0.1126,
+    "rimOuter": 0.1263,
+    "rimThick": 0.0137,
+    "bridgeRise": 0.058,
+    "bridgeThick": 0.0232,
+    "bridgeDy": -0.0116,
+    "templeOutU": 0.3534,
+    "mouth": {
+     "du": -0.0005,
+     "dy": 0.1561,
+     "w": 0.1477,
+     "h": 0.0401,
+     "stroke": 0.0086
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "ok",
+    "cheek": "todo"
+   }
+  },
+  "hamster": {
+   "source": "apps/web/public/profile-default/hamster.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 419.5,
+    "cx": 504,
+    "headCx": 502.5,
+    "HW": 510,
+    "lens": [
+     {
+      "cx": 413.5,
+      "cy": 419.5,
+      "r": 53
+     },
+     {
+      "cx": 594.5,
+      "cy": 419.5,
+      "r": 53
+     }
+    ],
+    "rimOuter": 82.5,
+    "mouth": {
+     "cx": 502.5,
+     "cy": 494.5,
+     "w": 70,
+     "h": 20,
+     "area": 459,
+     "stroke": 4.4
+    },
+    "temple": {
+     "left": {
+      "x0": 254,
+      "y": 406,
+      "thick": 79
+     },
+     "right": {
+      "x1": 753,
+      "y": 406,
+      "thick": 79
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 419.5,
+    "headCentreOffset": -0.0029,
+    "lensDu": 0.1775,
+    "lensDy": 0,
+    "lensR": 0.1039,
+    "rimOuter": 0.1618,
+    "rimThick": 0.0578,
+    "bridgeRise": 0,
+    "bridgeThick": 0.149,
+    "bridgeDy": -0.1029,
+    "templeOutU": 0.4892,
+    "mouth": {
+     "du": -0.0029,
+     "dy": 0.1471,
+     "w": 0.1373,
+     "h": 0.0392,
+     "stroke": 0.0086
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "todo",
+    "cheek": "todo"
+   }
+  },
+  "koala": {
+   "source": "apps/web/public/profile-default/koala.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 439.3,
+    "cx": 509.8,
+    "headCx": 511.5,
+    "HW": 502,
+    "lens": [
+     {
+      "cx": 413,
+      "cy": 439.5,
+      "r": 53.3
+     },
+     {
+      "cx": 606.5,
+      "cy": 439,
+      "r": 53.3
+     }
+    ],
+    "rimOuter": 58.8,
+    "mouth": {
+     "cx": 491.5,
+     "cy": 516.5,
+     "w": 34,
+     "h": 20,
+     "area": 169,
+     "stroke": 3.3
+    },
+    "temple": {
+     "left": {
+      "x0": 336,
+      "y": 445.5,
+      "thick": 24
+     },
+     "right": {
+      "x1": 683,
+      "y": 439,
+      "thick": 45
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 439.3,
+    "headCentreOffset": 0.0035,
+    "lensDu": 0.1927,
+    "lensDy": 0,
+    "lensR": 0.1061,
+    "rimOuter": 0.117,
+    "rimThick": 0.011,
+    "bridgeRise": 0.0608,
+    "bridgeThick": 0.012,
+    "bridgeDy": -0.0015,
+    "templeOutU": 0.3456,
+    "mouth": {
+     "du": -0.0364,
+     "dy": 0.1539,
+     "w": 0.0677,
+     "h": 0.0398,
+     "stroke": 0.0066
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "todo (partial)",
+    "rim": "ok",
+    "cheek": "todo"
+   }
+  },
+  "deer": {
+   "source": "apps/web/public/profile-default/deer.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 392.3,
+    "cx": 510.8,
+    "headCx": 510,
+    "HW": 473,
+    "lens": [
+     {
+      "cx": 413,
+      "cy": 392.5,
+      "r": 52.3
+     },
+     {
+      "cx": 608.5,
+      "cy": 392,
+      "r": 52.8
+     }
+    ],
+    "rimOuter": 81,
+    "mouth": {
+     "cx": 509.5,
+     "cy": 470.5,
+     "w": 70,
+     "h": 22,
+     "area": 432,
+     "stroke": 4.1
+    },
+    "temple": {
+     "left": {
+      "x0": 283,
+      "y": 379,
+      "thick": 79
+     },
+     "right": {
+      "x1": 737,
+      "y": 379,
+      "thick": 79
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 392.3,
+    "headCentreOffset": -0.0016,
+    "lensDu": 0.2067,
+    "lensDy": 0,
+    "lensR": 0.111,
+    "rimOuter": 0.1712,
+    "rimThick": 0.0603,
+    "bridgeRise": 0,
+    "bridgeThick": 0.1226,
+    "bridgeDy": -0.1105,
+    "templeOutU": 0.4799,
+    "mouth": {
+     "du": -0.0026,
+     "dy": 0.1654,
+     "w": 0.148,
+     "h": 0.0465,
+     "stroke": 0.0087
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "todo",
+    "cheek": "todo"
+   }
+  },
+  "sheep": {
+   "source": "apps/web/public/profile-default/sheep.webp",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 335.5,
+    "cx": 502,
+    "headCx": 504.5,
+    "HW": 440,
+    "lens": [
+     {
+      "cx": 417.5,
+      "cy": 335.5,
+      "r": 48
+     },
+     {
+      "cx": 586.5,
+      "cy": 335.5,
+      "r": 48.5
+     }
+    ],
+    "rimOuter": 58,
+    "mouth": {
+     "cx": 501.5,
+     "cy": 428,
+     "w": 118,
+     "h": 89,
+     "area": 7518,
+     "stroke": 42.5
+    },
+    "temple": {
+     "left": {
+      "x0": 207,
+      "y": 334.5,
+      "thick": 50
+     },
+     "right": {
+      "x1": 801,
+      "y": 334.5,
+      "thick": 50
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 335.5,
+    "headCentreOffset": 0.0057,
+    "lensDu": 0.192,
+    "lensDy": 0,
+    "lensR": 0.1097,
+    "rimOuter": 0.1318,
+    "rimThick": 0.0222,
+    "bridgeRise": 0.0011,
+    "bridgeThick": 0.0227,
+    "bridgeDy": -0.0682,
+    "templeOutU": 0.675,
+    "mouth": {
+     "du": -0.0011,
+     "dy": 0.2102,
+     "w": 0.2682,
+     "h": 0.2023,
+     "stroke": 0.0966
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok (fleece)",
+    "mouth": "todo (dark muzzle)",
+    "rim": "todo",
+    "cheek": "todo"
+   }
+  },
+  "fox": {
+   "source": "scripts/profileart/a3d-refs/fox-front.jpg",
+   "px": {
+    "W": 1024,
+    "H": 1536,
+    "eyeY": 430,
+    "cx": 509.8,
+    "headCx": 510,
+    "HW": 529,
+    "lens": [
+     {
+      "cx": 411.5,
+      "cy": 430,
+      "r": 57.8
+     },
+     {
+      "cx": 608,
+      "cy": 430,
+      "r": 58
+     }
+    ],
+    "rimOuter": 64.6,
+    "mouth": {
+     "cx": 509.5,
+     "cy": 512,
+     "w": 92,
+     "h": 27,
+     "area": 809,
+     "stroke": 5.9
+    },
+    "temple": {
+     "left": {
+      "x0": 325,
+      "y": 420,
+      "thick": 19
+     },
+     "right": {
+      "x1": 694,
+      "y": 429,
+      "thick": 59
+     }
+    }
+   },
+   "hw": {
+    "eyeY_px": 430,
+    "headCentreOffset": 0.0005,
+    "lensDu": 0.1857,
+    "lensDy": 0,
+    "lensR": 0.1094,
+    "rimOuter": 0.1222,
+    "rimThick": 0.0128,
+    "bridgeRise": 0.0605,
+    "bridgeThick": 0.0151,
+    "bridgeDy": -0.0113,
+    "templeOutU": 0.3488,
+    "mouth": {
+     "du": -0.0005,
+     "dy": 0.155,
+     "w": 0.1739,
+     "h": 0.051,
+     "stroke": 0.0112
+    }
+   },
+   "status": {
+    "lens": "ok",
+    "head": "ok",
+    "mouth": "ok",
+    "rim": "ok",
+    "cheek": "todo"
+   }
+  }
+ }
+}
