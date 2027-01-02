@@ -10,10 +10,11 @@ REPO="${REPO:-kimotostudiocandyfoxx-commits/obolo_order}"
 BR="${1:-$(git rev-parse --abbrev-ref HEAD)}"
 SHA="$(gh api "repos/$REPO/commits/$BR" --jq .sha)"
 echo "tip of $BR: ${SHA:0:8}"
-find_run() { # newest dispatched run of $1 on this sha that is not cancelled/skipped (push runs are superseded by every newer push, so they are no verdict)
-  gh api "repos/$REPO/actions/workflows/$1/runs?head_sha=$SHA&per_page=20" \
-    --jq '[.workflow_runs[] | select(.event == "workflow_dispatch" and .conclusion != "cancelled" and .conclusion != "skipped")] | sort_by(.created_at) | reverse | .[0].id // empty'
+find_run() { # newest dispatched run of $1 that is not cancelled/skipped, on this sha or created since $START (push runs are superseded by every newer push, so they are no verdict)
+  gh api "repos/$REPO/actions/workflows/$1/runs?event=workflow_dispatch&branch=$BR&per_page=20" \
+    --jq "[.workflow_runs[] | select(.conclusion != \"cancelled\" and .conclusion != \"skipped\") | select(.head_sha == \"$SHA\" or .created_at >= \"$START\")] | sort_by(.created_at) | reverse | .[0].id // empty"
 }
+START="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 for wf in ci.yml visual.yml; do
   [ -n "$(find_run "$wf")" ] || gh workflow run "$wf" --repo "$REPO" --ref "$BR" >/dev/null
 done
