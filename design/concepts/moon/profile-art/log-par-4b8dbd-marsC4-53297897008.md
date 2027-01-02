@@ -1,0 +1,3 @@
+- 2027-01-02T12:34 mars: 1 job(s) to make: marsC4; estimate ¥8.6; run cap ¥110; ledger ¥841.5800000000002 (incl. in-flight); total cap ¥1400
+- 2027-01-02T12:34 mars: marsC4: image ok ¥7.52 (cost field 0.048517) 1536x1024, 149450 bytes (ledger ¥7.52)
+- 2027-01-02T12:34 mars: run done: ¥7.5; ledger ¥7.52 of ¥1400

@@ -21,7 +21,9 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
 /** My Library shows the GLB from this growth stage up (below it the procedural seed / stem kit grows; the GLB already carries the stair, annex and flag) */
 export const GLB_FROM = { library: 4 } as const;
 export const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
-export type PlutoGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
+/** the library model's flag pole is a broken brown arrow with a flat slab: everything above this fraction of its height is cut away and world.ts stands a clean pole, ball and flag there */
+export const LIBRARY_CUT = 0.886;
+export type PlutoGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number; /** y of the cut (library only) */ apex?: number };
 const cache = new Map<GlbKind, Promise<PlutoGlb | null>>();
 /** resolves null when the file is missing or broken (the procedural stand-in stays) */
 export function loadPlutoGlb(kind: GlbKind): Promise<PlutoGlb | null> {
@@ -36,12 +38,44 @@ export function loadPlutoGlb(kind: GlbKind): Promise<PlutoGlb | null> {
       g.applyMatrix4(new THREE.Matrix4().makeRotationY(spec.yaw));
       g.computeBoundingBox(); const b = g.boundingBox!; const s = spec.height / (b.max.y - b.min.y);
       g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s); g.computeBoundingBox();
+      let apex: number | undefined; if (kind === 'library') { apex = g.boundingBox!.max.y * LIBRARY_CUT; const pos = g.attributes.position, idx = g.index ? Array.from(g.index.array) : Array.from({ length: pos.count }, (_, i) => i), keep: number[] = []; for (let i = 0; i + 2 < idx.length; i += 3) if (pos.getY(idx[i]) <= apex && pos.getY(idx[i + 1]) <= apex && pos.getY(idx[i + 2]) <= apex) keep.push(idx[i], idx[i + 1], idx[i + 2]); g.setIndex(keep); keepLargestPiece(g); }
+      if (kind === 'library') { subdivideTop(g, 0.6); smoothTop(g, 0.58, 5, 0.5); }
       const mat = m.material as THREE.MeshStandardMaterial; const map = mat.map ?? new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
       const size = new THREE.Vector3(); g.boundingBox!.getSize(size);
-      resolve({ geometry: g, map, size, tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
+      resolve({ geometry: g, map, size, apex, tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
     }, undefined, () => resolve(null));
   });
   cache.set(kind, p); return p;
+}
+/** drop every triangle that is not part of the biggest connected piece (vertices at one position count as one): what the cut leaves of the old flag floats free as thin shards */
+function keepLargestPiece(g: THREE.BufferGeometry): void {
+  const pos = g.attributes.position, idx = Array.from(g.index!.array), key = (i: number) => Math.round(pos.getX(i) * 1e4) + ',' + Math.round(pos.getY(i) * 1e4) + ',' + Math.round(pos.getZ(i) * 1e4);
+  const id = new Map<string, number>(), par: number[] = [], gv = (i: number): number => { const k = key(i); let v = id.get(k); if (v === undefined) { v = par.length; id.set(k, v); par.push(v); } return v; };
+  const find = (a: number): number => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  const tv: number[] = []; for (let t = 0; t + 2 < idx.length; t += 3) { const a = gv(idx[t]), b = gv(idx[t + 1]), c = gv(idx[t + 2]); tv.push(a); par[find(a)] = find(b); par[find(b)] = find(c); }
+  const size = new Map<number, number>(); tv.forEach((a) => { const r = find(a); size.set(r, (size.get(r) ?? 0) + 1); }); let best = -1, bs = 0; size.forEach((v, k) => { if (v > bs) { bs = v; best = k; } });
+  const keep: number[] = []; for (let t = 0; t < tv.length; t++) if (find(tv[t]) === best) keep.push(idx[t * 3], idx[t * 3 + 1], idx[t * 3 + 2]); g.setIndex(keep);
+}
+/** one midpoint subdivision (each triangle into four; position + uv) of the triangles whose three corners are above `from` of the model's height, so the smoothing below has vertices to round the cap with */
+function subdivideTop(g: THREE.BufferGeometry, from: number): void {
+  const pos = g.attributes.position, uv = g.attributes.uv, n = pos.count, idx = g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i);
+  g.computeBoundingBox(); const ys = g.boundingBox!.min.y + (g.boundingBox!.max.y - g.boundingBox!.min.y) * from;
+  const P: number[] = Array.from(pos.array), U: number[] = uv ? Array.from(uv.array) : [], out: number[] = [], mid = new Map<number, number>(); let count = n;
+  const mp = (a: number, b: number): number => { const k = Math.min(a, b) * 4194304 + Math.max(a, b); let v = mid.get(k); if (v === undefined) { v = count++; mid.set(k, v); P.push((P[a * 3] + P[b * 3]) / 2, (P[a * 3 + 1] + P[b * 3 + 1]) / 2, (P[a * 3 + 2] + P[b * 3 + 2]) / 2); if (uv) U.push((U[a * 2] + U[b * 2]) / 2, (U[a * 2 + 1] + U[b * 2 + 1]) / 2); } return v; };
+  for (let t = 0; t + 2 < idx.length; t += 3) { const a = idx[t], b = idx[t + 1], c = idx[t + 2];
+    if (pos.getY(a) >= ys && pos.getY(b) >= ys && pos.getY(c) >= ys) { const ab = mp(a, b), bc = mp(b, c), ca = mp(c, a); out.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca); } else out.push(a, b, c); }
+  g.deleteAttribute('normal'); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); if (uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2)); g.setIndex(out); g.computeBoundingBox();
+}
+/** Laplacian smoothing of the upper part of a model (above `from` of its height): the Tripo cap has a faceted silhouette against the sky; vertices at the same position (UV seams) move together so nothing cracks */
+function smoothTop(g: THREE.BufferGeometry, from: number, iters = 4, lam = 0.5): void {
+  const pos = g.attributes.position, n = pos.count, idx = g.index ? Array.from(g.index.array) : Array.from({ length: n }, (_, i) => i);
+  g.computeBoundingBox(); const y0 = g.boundingBox!.min.y, y1 = g.boundingBox!.max.y, ys = y0 + (y1 - y0) * from;
+  const key = (i: number) => Math.round(pos.getX(i) * 1e4) + ',' + Math.round(pos.getY(i) * 1e4) + ',' + Math.round(pos.getZ(i) * 1e4);
+  const group = new Map<string, number>(), gid = new Int32Array(n); let ng = 0; for (let i = 0; i < n; i++) { const k = key(i); let v = group.get(k); if (v === undefined) { v = ng++; group.set(k, v); } gid[i] = v; }
+  const nb: Set<number>[] = Array.from({ length: ng }, () => new Set()); for (let t = 0; t + 2 < idx.length; t += 3) for (let e = 0; e < 3; e++) { const a = gid[idx[t + e]], b = gid[idx[t + (e + 1) % 3]]; nb[a].add(b); nb[b].add(a); }
+  const px = new Float32Array(ng), py = new Float32Array(ng), pz = new Float32Array(ng); for (let i = 0; i < n; i++) { px[gid[i]] = pos.getX(i); py[gid[i]] = pos.getY(i); pz[gid[i]] = pos.getZ(i); }
+  for (let it = 0; it < iters; it++) { const nx = px.slice(), ny = py.slice(), nz = pz.slice(); for (let v = 0; v < ng; v++) { if (py[v] < ys || !nb[v].size) continue; let sx = 0, sy = 0, sz = 0; nb[v].forEach((u) => { sx += px[u]; sy += py[u]; sz += pz[u]; }); const c = nb[v].size; nx[v] = px[v] + (sx / c - px[v]) * lam; ny[v] = py[v] + (sy / c - py[v]) * lam; nz[v] = pz[v] + (sz / c - pz[v]) * lam; } px.set(nx); py.set(ny); pz.set(nz); }
+  for (let i = 0; i < n; i++) pos.setXYZ(i, px[gid[i]], py[gid[i]], pz[gid[i]]); pos.needsUpdate = true; g.computeBoundingBox();
 }
 export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map });
 
@@ -64,7 +98,7 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
     mesh: im,
     fill(items) {
       const n = Math.min(capacity, items.length);
-      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.55) : white); }
+      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.72) : white); }
       im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     },
     dispose() { mat.dispose(); },

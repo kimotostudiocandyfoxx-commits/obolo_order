@@ -13,7 +13,7 @@ export const PENGUIN = {
   /** the body's longest horizontal side in mount units (one figure is about 0.95) */
   length: 1.15,
   /** how far the seat sinks below the body's top, as a fraction of the body length */
-  sink: 0.2,
+  sink: -0.1,
   /** the seat sits a little BEHIND the body's middle so the curled tuft stays in front of the rider (the tuft is at the front-top of the head) */
   seatZ: -0.14,
 } as const;

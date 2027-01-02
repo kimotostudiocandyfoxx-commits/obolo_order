@@ -21,21 +21,23 @@ export const genreOf = (id: string) => PLUTO_GENRES.find((g) => g.id === id) ?? 
 
 export type GladeSpec = { /** rim radius (the hollow ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** flat floor radius under the building */ floorR: number };
 /** My place: a shallow round glade, the library on its flat floor (a snow-globe feel, not a bowl to lie in) */
-export const MY_GLADE: GladeSpec = { R: 18, depth: 1.2, floorR: 8 };
+export const MY_GLADE: GladeSpec = { R: 8.5, depth: 1.0, floorR: 7 };
 /** an oshi clearing: a small flat snow floor, a very soft dip */
-export const OSHI_GLADE: GladeSpec = { R: 7, depth: 0.4, floorR: 3.5 };
+export const OSHI_GLADE: GladeSpec = { R: 3.6, depth: 0.35, floorR: 3 };
 /** the ring must stay on the visible ground of a Jupiter-strength sphere: at 34 units the ground has dropped about 9 (PLUTO_K), a library is 9 tall */
-export const OSHI_RING_R = 31;
+export const OSHI_RING_R = 21;
+/** bearing (degrees from -z, clockwise) and radius of the 8 places: the four nearest stand close beside the library (whole in the start view: the sphere drops the far ground below the horizon), the other four round the back of the ring */
+export const OSHI_AT: readonly (readonly [number, number])[] = [[44, 18], [-44, 18], [73, 12.3], [-73, 12.3], [118, 24], [-118, 24], [152, 30], [-152, 30]];
 export type Site = GladeSpec & { id: string; kind: 'my' | 'oshi'; genre: PlutoGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_GLADE };
-/** 8 places on a ring, 45 degrees apart, turned by 22.5 degrees so none stands due south on the start lane (the first is just right of north, -z) */
-export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const a = (i * Math.PI) / 4 + Math.PI / 8; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_GLADE }; });
+/** 8 places on the ring at OSHI_DEG (none due south on the start lane) */
+export const OSHI_SITES: readonly Site[] = PLUTO_GENRES.map((g, i) => { const a = (OSHI_AT[i][0] * Math.PI) / 180, R = OSHI_AT[i][1]; return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * R, cz: -Math.cos(a) * R, ...OSHI_GLADE }; });
 export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 
 /** the sled / walk numbers (tune in the lab, then freeze after the owner's iPad pass) */
 export const MOVE = { cruise: 6, turnRate: 1.5, accel: 7, brake: 10, walk: 3, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rimHyst: 1.2 } as const;
-export const START = { x: 0, z: 25, heading: Math.PI } as const;
+export const START = { x: 0, z: 17, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 

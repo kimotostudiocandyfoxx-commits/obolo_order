@@ -9,7 +9,7 @@ import { newWorldArea, type AreaId } from '@/lib/core/newWorldAreas';
  * Pure data, type-only imports of anything heavy: it must stay import-cycle free (planets.ts imports it).
  * A planet's id as a string literal belongs here, in its config entry and in its own folders; everywhere else read this table.
  */
-export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'pluto' | 'neptune' | 'uranus' | 'none';
+export type SceneType = 'meadow' | 'reef' | 'saturn' | 'venus' | 'pluto' | 'neptune' | 'uranus' | 'mars' | 'none';
 export type SkyPlanetId = 'jupiter' | 'mercury';
 export type RegistryEntry = {
   /** the planet can be chosen (warp carousel, lab, furniture awake): the web switch that was PlanetConfig.available */
@@ -85,10 +85,17 @@ export const REGISTRY = {
     rocket: { destination: 'never', landing: false, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'pluto' }, ride: 'penguin', glReport: true,
   },
-  mars: { available: false, scene: 'none', ...closed },
+  mars: {
+    // MARS-DESIGN-V2 round 3: My Theatre (the enterable striped tent with the past films inside), 8 oshi theatres, the popcorn cart Bati, videos as the content. Own lab scene first (components/marsplay, /lab/mars), closed everywhere:
+    // not available, server closed (no MARS_ENABLED yet), area off, no sky entry, no rocket. The old /mars screens stay as they are.
+    available: false, scene: 'mars', server: 'closed', coreProvider: false,
+    entry: { route: '/mars', area: 'marsTheatre' }, sky: null,
+    rocket: { destination: 'never', landing: false, departure: false },
+    furnitureSlot: 'none', followers: { mode: 'dom', scene: 'mars' }, ride: 'popcart', glReport: true,
+  },
   uranus: {
     // URANUS-DESIGN-V2 section 5: My Balloon (the enterable patchwork balloon with the past 3D works inside), 8 oshi balloons with planet rings, 3D makings as the content. Own lab scene first (components/uranusBalloon, /lab/uranus-balloon), closed everywhere:
-    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` is a placeholder until the owner picks one of the two Bati candidates (?bati=top | saucer).
+    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
     available: false, scene: 'uranus', server: 'closed', coreProvider: false,
     entry: { route: '/uranus', area: 'uranusBalloon' }, sky: null,
     rocket: { destination: 'never', landing: false, departure: false },

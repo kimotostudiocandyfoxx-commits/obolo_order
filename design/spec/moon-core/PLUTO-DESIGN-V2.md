@@ -284,3 +284,19 @@ A pink glossy jelly Bati in a round penguin shape (curled tuft, cream belly patc
 
 ## 28. Honest audit against the goal paintings (2027-01-02) and what it needs
 Side by side (`/tmp/claude-0/pluto-media9/a3-vs-goal.jpg`: phone | goal `plutoW3` | iPad). **Still angular / placeholder:** the **pines** (low-poly cones, far fewer and smaller than the painted forest: the biggest gap), the **lamp posts** (now rounded but single posts; the painting has lantern + fence pairs), the **snow mounds** (plain hemispheres; the painting has fluffy bushes with pink and lilac berries), the **floating books** (rounded slabs, not painted open books), the **drifts** (tile texture is right but more saturated lilac than the near-white painted snow), **no fence / book stack / sign**, the **trail** (warm flat band, no wheel tracks), the **procedural library below stage 4** and **distant scenery** (only the sky strip's mountains). **Fixed free:** painted sky now all round (the sky panel mirrored into a seamless 2048 strip, mountains above the limb, zenith fade, seam streak fixed), lighter snow tone, rounded lamps and books with page blocks. **Needs painted art:** plutoC1 (8 snowy trees), plutoC2 (8 props), plutoC3 (8 floating books), plutoS2 (wide panorama strip), all alpha cut-out sheets (RemBG) drawn as instanced cards by `components/pluto/cards.ts` (the engine already loads `public/pluto/trees.webp` and replaces the pines when it exists). Est 8.9 each (35.3 total); the ledger is 574.4 of 600, so the cap must go to at least 612, recommended 700.
+
+## 29. State of Pluto (2027-01-02, end of the look rounds)
+
+**Done and in the lab (`/lab/pluto`, closed behind the registry flag):**
+* Sphere ground as clear as Jupiter (`lib/planet/sphereGround.ts`), painted snow ground and a snow-white trail with lilac wheel tracks, a round clearing at the library door, painted dusk sky (mountains sit just above the limb).
+* My Library = the Tripo mushroom GLB (flag pole cut and rebuilt in code: pole, ball, pennant; cap smoothed), 4 oshi libraries standing whole on lifted terraces (about a third of the main height, doors to the camera), 4 more round the back; friends' / oshi's 88 h books float higher round the cap; penguin Bati with sunglasses, rider seat.
+* Painted cut-out cards (`components/pluto/cards.ts`, sheets `trees.webp` / `props.webp` / `books.webp`): dense trees (flanks, rows up the back slope, lower corners), layered snowy and berry bushes framing the lane, a short mirrored fence on an arc round the clearing front with lantern posts at its ends, book stack at the door.
+* Rigid bend for everything that stands (`components/pluto/rigid.ts`); terrain lift (`liftOf` in `lib/pluto/terrain.ts`) instead of flattening the sphere.
+* Cost (iPhone start view, offline harness): 19 draws, about 53k triangles mid, 51k low, 61k high.
+
+**Open:**
+* The oshi libraries on a narrow phone are still small and the mid-distance forest is thinner than plutoW3; the fence spans are flat cards, not a modelled span.
+* The cap's Tripo mesh is low-poly: subdivided + smoothed in the loader, still slightly uneven in texture.
+* Interior and reader are still the 3D stand-in / DOM; the painted backdrop job **`plutoR1`** (portrait, about 8.6 yen) is prepared in `scripts/profileart/pluto-jobs.json` and waits for the coordinator's run; then wire it into `PlutoInterior.tsx` as the wall, reader card over the empty lower third.
+* Server side (`0027_pluto_books.sql`, real feed) stays a proposal; the lab uses the fake feed.
+* Not yet on a real iPad by the owner; measure on device after the next push.

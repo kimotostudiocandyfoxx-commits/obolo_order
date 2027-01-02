@@ -32,7 +32,7 @@ export type PlutoApi = {
   tapBook(i: number): string; flush(): Promise<void>;
 };
 /** the follow camera: LOW and close so the limb of the sphere shows (the horizon dips to atan(2 sqrt(h k)) below level, section 22); the WIDE fov makes the limb read as an arc (it sags about sqrt(h k) tan^2(half fov) at the sides) */
-const CAM0 = { up: 16, back: 14, aimY: 0, aimZ: 2, fov: 80 };
+const CAM0 = { up: 13, back: 10, aimY: 6.5, aimZ: 3, fov: 90 };
 /** QA: ?cam=up,back,aimY,aimZ,fov overrides the camera (empty field keeps the default) */
 const CAM = (() => { const c = { ...CAM0 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] !== undefined && v[i] !== '' && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const T = { house: 'いえ', ride: 'のる', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだ本がないよ' };
@@ -60,7 +60,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { ride.x = 0; ride.z = 20; ride.heading = Math.PI; setTarget(ride, 0, 0); for (let i = 0; i < 60 * 14 && ride.mode !== 'door'; i++) stepRide(ride, 1 / 60, { stage: G.stage }); ride.doorDone = false; G.houseFired = true; }
     if (p.start === 'nook') { const s = ALL_SITES[1]; ride.x = s.cx; ride.z = s.cz + s.R + 6; ride.heading = Math.PI; setTarget(ride, s.cx, s.cz); for (let i = 0; i < 60 * 20 && ride.mode !== 'nook'; i++) stepRide(ride, 1 / 60, { stage: G.stage }); }
-    const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+    const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; /* keep the phone's horizontal field of view on wider screens (an iPad would otherwise show the oshi places cropped at its edges) */ camera.fov = Math.min(CAM.fov, (2 * Math.atan(Math.tan((CAM.fov * Math.PI) / 360) * 0.462 / Math.max(0.3, w / h)) * 180) / Math.PI); camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
     const toastNow = (s: string) => { setToast(s); window.setTimeout(() => setToast((t) => (t === s ? null : t)), 2200); };
     const tick = (dt: number) => {
       G.time += dt; stepRide(ride, dt, { stage: G.stage, reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z); const sl = groundSlope(ride.x, ride.z);
