@@ -33,4 +33,4 @@ for (const s of JSON.parse(script)) {
 }
 await frame(); unlock(); await browser.close();
 process.on('exit', unlock);
-execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', `${dir}/f%05d.jpg`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', out]); console.log('wrote', out, n, 'frames');
+execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(fps), '-i', `${dir}/f%05d.jpg`, '-vf', 'scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '24', out]); console.log('wrote', out, n, 'frames');

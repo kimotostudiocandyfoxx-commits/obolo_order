@@ -32,7 +32,8 @@ d.ellipse((300, 622, 1232, 966), fill=255); d.ellipse((414, 656, 1122, 893), fil
 d.ellipse((-60, 730, 307, 971), fill=255); d.ellipse((1239, 772, 1640, 1001), fill=255); d.polygon([(1406, 66), (1536, 60), (1536, 556), (1462, 556), (1484, 440), (1478, 350), (1440, 230)], fill=255); d.polygon([(128, 604), (150, 588), (300, 580), (345, 590), (344, 612), (300, 626), (130, 640)], fill=255)
 region = np.asarray(reg.filter(ImageFilter.GaussianBlur(1.5))).astype(float) / 255; rb = np.asarray(Image.fromarray((R - B).clip(0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5))).astype(float); cream = 1 - ss(92, 112, rb) * (1 - ss(725, 745, yy)) - ss(112, 135, rb) * ss(725, 745, yy); cream *= ss(120, 165, L); gold = ss(112, 150, R - B) * ss(200, 225, L)
 al = (region * cream * (1 - gold) * 255).clip(0, 255).astype('uint8'); al = np.asarray(Image.fromarray(al).filter(ImageFilter.MedianFilter(5)).filter(ImageFilter.GaussianBlur(1.0)))
-det = ((L / 236).clip(0, 1) ** 0.85 * 255).astype('uint8'); t = np.dstack([det, det, det, al]); # the cloth in grey, brightest part = white: the page multiplies the place's colour into it, so the cloth keeps its full brightness
+det = ((L / 236).clip(0, 1) ** 0.85 * 255).astype('uint8'); warm = ((det / 255.0) ** 0.6 * 255).astype('uint8'); t = np.dstack([warm, det, det, al]); # shadows turn a little warm, so yellow cloth does not go green
+# # the cloth in grey, brightest part = white: the page multiplies the place's colour into it, so the cloth keeps its full brightness
 Image.fromarray(t, 'RGBA').resize((1024, 683), 1).save(f'{out}/interior-oshi-tint.webp', quality=80, method=6)
 # --- covers: quads in My Record's room painting
 rm = Image.open(f'{out}/interior-room.webp').convert('RGB'); S = 160; q = lambda *p: [(440 + x / 3, 250 + y / 3) for x, y in p]

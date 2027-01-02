@@ -29,7 +29,7 @@ const T = { out: 'でる', empty: 'まだ こえが ないよ', kept: 'ブルー
 const audioUrl = (v: Work) => (v.mediaUrl.startsWith('fake:') ? fakeOwnAudioUrl(v) : v.mediaUrl);
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 /** the place's colour for the cloth: the genre's pastel, a little richer so eight rooms are eight colours (never dark) */
-export function clothColour(hex: string): string { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return `rgb(${c.map((x) => Math.round(Math.max(120, Math.min(255, g + (x - g) * 1.55 + 2)))).join(',')})`; }
+export function clothColour(hex: string): string { const n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255], g = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11; return `rgb(${c.map((x, i) => Math.round(Math.max(120, Math.min(255, g + (x - g) * 1.3) * (i === 1 ? 0.97 : 1)))).join(',')})`; }
 const PAPER: React.CSSProperties = { background: 'rgba(255,250,236,0.95)', color: '#6a5384', border: '2px solid #e8d3a0' };
 const VINYL = 'repeating-radial-gradient(circle at 50% 50%, #453b52 0 2.2%, #574c63 2.6% 4.4%)';
 const labelOf = (g: GenreId) => genreOf(g)?.hex ?? '#f4b3c8';
