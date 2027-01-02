@@ -1,3 +1,4 @@
+import type { WorkReader } from '@/lib/planet/plaza/rules';
 import type { PlutoGenreId } from './config';
 
 /** a book work as the scene sees it (the core's work of kind `book`, later; the lab uses the fake feed) */
@@ -20,3 +21,5 @@ export interface PlutoSource {
   room?(genre: PlutoGenreId, limit: number): Promise<PlutoBook[]>;
   keep(id: string): Promise<void>;
 }
+/** the book as the shared plaza layer reads it */
+export const readBook: WorkReader<PlutoBook> = (b) => ({ id: b.id, title: b.title, cover: '', postedAt: b.postedAt, authorId: b.author.userId, authorName: b.author.displayName });

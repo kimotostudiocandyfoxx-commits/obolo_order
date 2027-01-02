@@ -79,11 +79,11 @@ export const REGISTRY = {
   },
   pluto: {
     // PLUTO-DESIGN-V2: My Library (the player's own enterable library in a snow-globe glade), 8 oshi book places, the penguin Bati, snowfall, books as the content. Own lab scene first (components/pluto, /lab/pluto), closed everywhere:
-    // not available, server closed (no PLUTO_ENABLED yet), area off, no sky entry, no rocket.
+    // not available, server closed (no PLUTO_ENABLED yet), area off, no sky entry, not a rocket destination yet; its scene plays the landing (shared rocket.ts) when it is one.
     available: false, scene: 'pluto', server: 'closed', coreProvider: false,
     entry: { route: '/pluto', area: 'plutoLibrary' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
-    furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'pluto' }, ride: 'penguin', glReport: true,
+    rocket: { destination: 'never', landing: true, departure: false },
+    furnitureSlot: 'defined', followers: { mode: 'dom', scene: 'pluto' }, ride: 'penguin', glReport: true,
   },
   mars: {
     // MARS-DESIGN-V2 round 3: My Theatre (the enterable striped tent with the past films inside), 8 oshi theatres, the popcorn cart Bati, videos as the content. Own lab scene first (components/marsplay, /lab/mars), closed everywhere:
@@ -95,10 +95,10 @@ export const REGISTRY = {
   },
   uranus: {
     // URANUS-DESIGN-V2 section 5: My Balloon (the enterable patchwork balloon with the past 3D works inside), 8 oshi balloons with planet rings, 3D makings as the content. Own lab scene first (components/uranusBalloon, /lab/uranus-balloon), closed everywhere:
-    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry, no rocket. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
+    // not available, server closed (no URANUS_ENABLED yet), area off, no sky entry; the rocket lands and leaves in the scene, but is no destination yet. `ride` = the spinning top (the owner's pick, 2027-01-02); the saucer stays only behind ?bati=saucer.
     available: false, scene: 'uranus', server: 'closed', coreProvider: false,
     entry: { route: '/uranus', area: 'uranusBalloon' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'none', followers: { mode: 'dom', scene: 'uranus' }, ride: 'uranustop', glReport: true,
   },
   neptune: {
@@ -106,7 +106,7 @@ export const REGISTRY = {
     // not available, server closed (no NEPTUNE_ENABLED yet), area off, no sky entry, no rocket.
     available: false, scene: 'neptune', server: 'closed', coreProvider: false,
     entry: { route: '/neptune', area: 'neptuneBubble' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'neptune' }, ride: 'whale', glReport: true,
   },
 } as const satisfies Record<string, RegistryEntry>;

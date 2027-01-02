@@ -7,5 +7,5 @@ import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 const PlutoLab = dynamic(() => import('@/components/pluto/PlutoLab'), { ssr: false });
 
 export default function Page() {
-  return <PlutoLab followers={(anchor) => <PlanetFollowers scene="pluto" anchor={() => anchor.current?.() ?? null} />} />;
+  return <PlutoLab followers={(anchor, hidden) => <PlanetFollowers scene="pluto" hidden={hidden} anchor={() => anchor.current?.() ?? null} />} />;
 }

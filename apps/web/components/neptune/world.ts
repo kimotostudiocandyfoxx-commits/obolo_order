@@ -6,6 +6,7 @@ import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, LOD_TRIS, OSHI_BUILDING, SKINS
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import { coverCell, type Floating } from '@/lib/neptune/around';
 import { loadClosedShell } from './closedShell';
+import { shellPaletteOf } from '@/lib/neptune/work';
 import { particleAt } from '@/lib/neptune/sea';
 import { neptuneSettings, neptuneTier } from '@/lib/neptune/tier';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -223,6 +224,14 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const fog = new THREE.Fog('#a8d9e8', 55, 300); scene.fog = fog;
   scene.add(new THREE.HemisphereLight('#f2fcff', '#f0dfc8', 1.15)); scene.add(new THREE.AmbientLight('#f3fbf8', 0.55)); const sun = new THREE.DirectionalLight('#fffbe8', 1.3); sun.position.set(-30, 80, 40); scene.add(sun);
   const sky = skyDome(); scene.add(sky); const wall = waterWall(); scene.add(wall); const reef = reefRing(); scene.add(reef); const paths = pathsMesh(); scene.add(paths); const ground = groundMesh(S.groundStep, 170); scene.add(ground);
+  /** a small painted round door with three steps in front of each oshi building, on the side that faces My Bubble: the way in must always be readable, also on a giant clam or an anemone */
+  { const wood = new THREE.Color('#b98257'), cream = new THREE.Color('#f6ead2'), gold = new THREE.Color('#e9c46a'), parts: THREE.BufferGeometry[] = [];
+    for (const st of OSHI_SITES) {
+      const len = Math.hypot(st.cx, st.cz), yaw = Math.atan2(-st.cx, -st.cz), dx = -st.cx / len, dz = -st.cz / len, px = st.cx + dx * 4.3, pz = st.cz + dz * 4.3, y0 = groundHeight(px, pz);
+      const loc = [box(2.3, 0.3, 1.7, 0, 0, 0.55, cream), box(1.9, 0.3, 1.2, 0, 0.3, 0.3, cream), box(1.6, 0.3, 0.7, 0, 0.6, 0.1, cream), box(1.5, 1.55, 0.28, 0, 0.9, -0.15, wood), cyl(0.75, 0.28, 0, 2.45, -0.15, wood, Math.PI / 2, 16), box(0.16, 0.16, 0.12, 0.42, 1.6, 0.0, gold)];
+      const g = merge(loc); g.rotateY(yaw); g.translate(px, y0, pz); parts.push(g);
+    }
+    const dm = new THREE.Mesh(merge(parts), lambert('sea-oshi-door')); dm.name = 'oshiDoors'; scene.add(dm); }
   const oshi = buildOshi(); const oi = new THREE.Mesh(oshi.inner, lambert('sea-oshi')); oi.name = 'oshiBubbles'; scene.add(oi); const os = new THREE.Mesh(oshi.shell, shellMat('sea-oshi-shell')); os.name = 'oshiShells'; os.renderOrder = 2; scene.add(os);
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
   // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
@@ -278,12 +287,12 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   }
   const CAP = S.capsules + 8; const posts = postsMesh(CAP); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
   // the GAME SHELLS: each floating game is one CLOSED lavender clam (the Tripo console with its lid shut, closedShell.ts), ONE instanced draw, tinted by the game's genre (the maker's own games warm pearl), with the painted charm (the cover hint) as a small billboard above it
-  const SHELL_W = 2.1, SHELL_TILT = 0.85; const fpos: { x: number; y: number; z: number; s: number }[] = []; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
+  const SHELL_W = 3.4, SHELL_TILT = 0.85; const fpos: { x: number; y: number; z: number; s: number }[] = []; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(shellPaletteOf(g.id))])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
   if (glbOn() && typeof window !== 'undefined' && S.capsules > 0) void loadClosedShell(2200).then((cs) => { if (!cs) return; shellSize = cs.size; const mat = bend(new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide }), 'sea-shell'); shells = new THREE.InstancedMesh(cs.geometry, mat, Math.max(1, CAP)); shells.count = 0; shells.frustumCulled = false; shells.name = 'gameShells'; shells.setColorAt(0, new THREE.Color('#ffffff')); scene.add(shells); (posts.material as THREE.ShaderMaterial).uniforms.uSize.value = 1.05; });
   const sq = new THREE.Quaternion(), se = new THREE.Euler(0, 0, 0, 'YXZ'), camP = new THREE.Vector3(0, 0, 60), sv = new THREE.Vector3(), ss = new THREE.Vector3();
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
-  const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), sb = mk(Math.max(1, CAP * 4), true, SEA.size * 2.6, 0.9, 'shellBubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
+  const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), sb = mk(Math.max(1, CAP * 4), true, SEA.size * 5.5, 0.95, 'shellBubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
   const w: NeptuneWorld = {
     scene, fog, stage: o.stage, tier,
     setFloating(items, o) {
