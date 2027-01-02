@@ -9,7 +9,7 @@ import { BANKS, MY_POSTS, POST_H, SITE_POSTS, bulbs, cards, rng, strings, type C
 import { ARC, type Floating } from '@/lib/marsplay/around';
 import { LOOK } from '@/lib/marsplay/theme';
 import { marsKnobs, marsTier } from '@/lib/marsplay/tier';
-import { BANK, SCREEN_IN, rectOf, aspect, building, cardSet, freeTextures, keepOpaque, loadModel, tex, tintedSet } from './mats';
+import { BANK, SCREEN_IN, rectOf, aspect, building, cardSet, freeTextures, keepOpaque, FOLD, loadModel, tex, tintedSet } from './mats';
 import { BAND, bv, createRail, turned } from './rail';
 
 /**
@@ -70,7 +70,7 @@ function banks(): THREE.Mesh {
 function ropes(list: readonly P3[][]): THREE.BufferGeometry { const g = mergeGeometries(list.map((s) => { const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s.map((p) => new THREE.Vector3(...p))), s.length - 1, 0.032, 4, false); t.deleteAttribute('normal'); t.deleteAttribute('uv'); return t; }), false)!; return g; }
 function shadows(cap: number): THREE.InstancedMesh {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!, r = g.createRadialGradient(32, 32, 4, 32, 32, 31); r.addColorStop(0, 'rgba(190,96,138,0.5)'); r.addColorStop(0.55, 'rgba(190,96,138,0.26)'); r.addColorStop(1, 'rgba(190,96,138,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(q, curve(new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'mars-shadow'), cap); im.name = 'shadows'; im.frustumCulled = false; im.renderOrder = 1; return im;
+  const q = new THREE.PlaneGeometry(2, 2); q.rotateX(-Math.PI / 2); const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n{ ${FOLD} transformed *= up; }`); }; const im = new THREE.InstancedMesh(q, curve(m, 'mars-shadow'), cap); im.name = 'shadows'; im.frustumCulled = false; im.renderOrder = 1; return im;
 }
 const FLAG_U = 0.02;
 function flagGeo(): THREE.BufferGeometry { const g = new THREE.PlaneGeometry(2.5, 1.15, 10, 2); g.translate(1.25, 0, 0); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 2.5; p.setY(i, p.getY(i) * (1 - u * 0.45)); uv.setXY(i, FLAG_U + u * 0.06, bv(BAND.cloth, 0.1 + (1 - uv.getY(i)) * 0.8)); } return g; }

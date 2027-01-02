@@ -19,6 +19,9 @@ describe('My Mars logic (independent of the look)', () => {
   it('from the start every place can be reached without going through a building, and left again', () => {
     for (const s of ALL_SITES) { const r = createRide(START.x, START.z, START.heading); setTarget(r, s.cx, s.cz); run(r, 40, (q) => q.mode === 'watch' || q.mode === 'door'); expect(r.mode).toBe(s.kind === 'my' ? 'door' : 'watch'); expect(r.site).toBe(s.id); leave(r); run(r, 3, (q) => q.mode === 'ride'); setTarget(r, START.x, START.z); run(r, 60, (q) => q.target === null); expect(r.mode).toBe('ride'); expect(Math.hypot(r.x - START.x, r.z - START.z)).toBeLessThan(2); }
   });
+  it('the cart keeps to the paths on its way to a theatre (never through the blossom)', () => {
+    for (const s of ALL_SITES) { const r = createRide(START.x, START.z, START.heading); setTarget(r, s.cx, s.cz); let off = 0; for (let i = 0; i < 2400 && r.mode === 'ride'; i++) { stepRide(r, 1 / 60, { stage: 8 }); off = Math.max(off, pathDist(r.x, r.z)); } expect(r.mode).toBe('dismount'); expect(off).toBeLessThan(1.2); }
+  });
   it('passing a place does not stop the ride; without a door (stage below 2) the centre does not open', () => {
     const far = OSHI_SITES[0]; const r = createRide(0, 13, Math.PI); setTarget(r, far.cx - 4, far.cz - 9); run(r, 40, (q) => q.target === null); expect(r.mode).toBe('ride');
     const q = createRide(START.x, START.z, START.heading); setTarget(q, MY_SITE.cx, MY_SITE.cz); run(q, 20, (x) => x.mode === 'door', 1); expect(q.mode).toBe('ride');
