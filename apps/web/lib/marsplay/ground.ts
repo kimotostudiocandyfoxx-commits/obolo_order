@@ -12,6 +12,7 @@ export const TRAILS: readonly Trail[] = (() => {
   const loop: [number, number][] = []; for (let i = 0; i <= 48; i++) { const a = (i / 48) * Math.PI * 2, r = 8.4 + Math.sin(a * 3 + 0.5) * 0.35; loop.push([Math.sin(a) * r, 0.9 - Math.cos(a) * r * 1.1]); }
   const t: Trail[] = [{ id: 'loop', pts: loop, w: 2.3 }, { id: 'start', pts: [[-0.6, 50], [0.5, 38], [-0.4, 30], [START.x, START.z], [0.9, 15.5], [1.6, 11], [MY_SITE.stand.x, MY_SITE.stand.z - 0.8]], w: 4 }];
   for (const s of OSHI_SITES) { const gx = s.cx, gz = s.cz + s.stand.z; const south = s.cz > 14; const from: [number, number] = south ? [0.6, 20] : s.cz < -12 ? [Math.sign(s.cx) * 3.4, -7.6] : [Math.sign(s.cx) * 7.6, s.cz > 0 ? 5.6 : 0]; const m: [number, number] = [(from[0] + gx) / 2 + (south ? 0 : Math.sign(s.cx) * 0.8), (from[1] + gz) / 2 + 0.7]; t.push({ id: 'spoke-' + s.id, pts: [from, m, [gx, gz]], w: 2.4 }); }
+  t.push({ id: 'plaza', pts: [[-2.4, 10.4], [1.4, 10.8], [4.2, 9.6]], w: 5.4 }, { id: 'junction', pts: [[0.1, 19], [0.9, 21]], w: 5 });
   return t;
 })();
 /** a smooth curve through the points (Catmull-Rom, 6 steps per piece) */
