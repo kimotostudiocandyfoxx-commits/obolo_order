@@ -56,6 +56,11 @@
   ],
   [
    "neptD1"
+  ],
+  [
+   "neptD2",
+   "neptD3",
+   "neptS2"
   ]
  ],
  "jobs": [
@@ -860,59 +865,52 @@
    "note": "D1. Sea dressing props sheet: kelp clumps, coral clumps, sea flowers, shells, stone lamp posts, pearl bubbles: the look target and the Tripo source for 3-4 instanced props."
   },
   {
-   "id": "neptT5",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "faceLimit": 1500,
-   "images": [
-    "scripts/profileart/neptune-refs/views/dress-kelp-front.jpg"
+   "id": "neptD2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on a plain flat pale cream background showing TEN separate soft underwater dressing objects in a neat grid of 5 columns by 2 rows, one object per cell, same soft storybook painting look, on a perfectly plain flat pale cream background (one flat colour, no gradient, no vignette), each object completely visible with a little empty space round it, NOT touching the cell edge, NO scenery, NO sand, NO ground, NO bubbles, NO shadows, NO text. The ten objects: (1) a tall leafy green KELP clump, (2) a short wavy kelp tuft, (3) a pink BRANCH CORAL, (4) a lilac branch coral fan, (5) a peach TUBE CORAL cluster, (6) a cream and pink sea ANEMONE, (7) a SEA FLOWER clump with pink and white blossoms, (8) a mound of round sea STONES with two small shells, (9) a scallop shell pair with a pearl, (10) a soft seafoam seagrass tuft with tiny flowers. Pastel aqua, seafoam, lilac, coral pink, cream; thin warm plum-brown pencil line; no black outline. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
    ],
-   "note": "Tripo: kelp clump (single crop of neptD1; instanced dressing)."
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "D2. 10 dressing plants as CLEAN CUT-OUTS (one object per cell) for billboard alpha cards: the near-field dressing."
   },
   {
-   "id": "neptT6",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "faceLimit": 1800,
-   "images": [
-    "scripts/profileart/neptune-refs/views/dress-coral-front.jpg"
+   "id": "neptD3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean reference sheet for a 3D modeller on a plain flat pale cream background: TWO separate objects, each shown three times (front view, right side view, back view) at the same scale in two rows: TOP ROW a rich CORAL MOUND: a round cluster of pink brain coral, lilac branch coral and peach tube coral with a few tiny shells, about as wide as tall; BOTTOM ROW a SHELL LAMP POST: a slim brass post with a curled top holding a warm round lantern, a pearly scallop shell at its foot and two small pearls. Objects whole and centred in their cells, flat even lighting, no sand, no ground, no water, no bubbles, no shadows, no text, no scenery. Soft painted pastel look, thin warm plum-brown pencil line, no black outline. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
    ],
-   "note": "Tripo: tube-coral cluster (single crop of neptD1; instanced dressing)."
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "D3. Turnaround of ONE rich coral mound and ONE shell lamp post (front, side, back) on a plain background, for 2 Tripo jobs at most."
   },
   {
-   "id": "neptT7",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "faceLimit": 1800,
-   "images": [
-    "scripts/profileart/neptune-refs/views/dress-anemone-front.jpg"
+   "id": "neptS2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide panorama of the open water of a dreamy pastel sea, whose left and right edges continue into each other seamlessly (the same colours and reef shapes at both edges, so it wraps round): a soft vertical gradient from pale seafoam and bright aqua light at the TOP with a few soft flat translucent light shafts and a faint wavy surface, through turquoise in the middle, to a deeper lilac-periwinkle at the BOTTOM where soft far-away REEF silhouettes stand along the whole bottom edge: pink and lilac branch corals, kelp, round coral mounds, a few distant pastel arches. Make the reef varied from left to right (no mirrored or repeated copies), very few tiny bubbles and small drifting dots, NO large bubbles, low contrast and quiet, nothing in the middle, no fish, no text.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
    ],
-   "note": "Tripo: sea anemone flower (single crop of neptD1; instanced dressing)."
-  },
-  {
-   "id": "neptT8",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "faceLimit": 1800,
-   "images": [
-    "scripts/profileart/neptune-refs/views/dress-flower-front.jpg"
+   "size": [
+    1536,
+    1024
    ],
-   "note": "Tripo: pink and white sea flower cluster (single crop of neptD1; instanced dressing)."
-  },
-  {
-   "id": "neptT9",
-   "kind": "tripo",
-   "model": "tripo:v3.1@0",
-   "estYen": 46.5,
-   "faceLimit": 1800,
-   "images": [
-    "scripts/profileart/neptune-refs/views/dress-lamp-front.jpg"
-   ],
-   "note": "Tripo: brass lamp post with a warm lantern (single crop of neptD1; instanced dressing)."
+   "estYen": 8.6,
+   "note": "S2. Seamless wide water panorama (3:2 canvas, the only wide size the image model takes; used twice round the scene): coral reef silhouettes at the bottom, light from the surface on top (wraps left-right without a seam; no big bubbles)."
   }
  ]
 }

@@ -32,3 +32,18 @@ export const SHELL_MODEL = {
     { id: 'pad0', x: 0.064, z: -0.051, r: 0.045 }, { id: 'pad1', x: 0.064, z: 0.064, r: 0.045 }, { id: 'pad2', x: 0.064, z: 0.161, r: 0.045 }, { id: 'pad3', x: -0.04, z: -0.051, r: 0.045 }, { id: 'pad4', x: -0.04, z: 0.161, r: 0.045 },
   ],
 } as const;
+
+/**
+ * The CLEAN split (replaces the plane guess, which left a sliver of the base rim on the lid: the torn edge seen while closing): the Tripo clam is TWO separate bodies (lid 2,728 triangles, base 2,258, found by welding vertices and labelling connected pieces).
+ * Triangles that share a vertex (quantised to 1/2000) are one piece; the piece with the highest top is the lid, everything else the base. Input NON-indexed like `splitTriangles`.
+ */
+export function splitByPieces(pos: Float32Array, uv: Float32Array): { lid: { pos: Float32Array; uv: Float32Array }; base: { pos: Float32Array; uv: Float32Array } } {
+  const tri = Math.floor(pos.length / 9); const ids = new Map<string, number>(); const par: number[] = []; const find = (x: number): number => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+  const vid = new Int32Array(tri * 3); for (let i = 0; i < tri * 3; i++) { const k = `${Math.round(pos[i * 3] * 2000)},${Math.round(pos[i * 3 + 1] * 2000)},${Math.round(pos[i * 3 + 2] * 2000)}`; let v = ids.get(k); if (v === undefined) { v = par.length; par.push(v); ids.set(k, v); } vid[i] = v; }
+  for (let t = 0; t < tri; t++) { const a = find(vid[t * 3]), b = find(vid[t * 3 + 1]), c = find(vid[t * 3 + 2]); par[b] = a; par[find(c)] = a; }
+  const top = new Map<number, number>(); for (let t = 0; t < tri; t++) { const r = find(vid[t * 3]); let m = top.get(r) ?? -Infinity; for (let k = 0; k < 3; k++) m = Math.max(m, pos[t * 9 + k * 3 + 1]); top.set(r, m); }
+  let lidRoot = -1, best = -Infinity; for (const [r, m] of top) if (m > best) { best = m; lidRoot = r; }
+  const lp: number[] = [], lu: number[] = [], bp: number[] = [], bu: number[] = [];
+  for (let t = 0; t < tri; t++) { const lid = find(vid[t * 3]) === lidRoot; const P = lid ? lp : bp, U = lid ? lu : bu; for (let k = 0; k < 3; k++) { P.push(pos[t * 9 + k * 3], pos[t * 9 + k * 3 + 1], pos[t * 9 + k * 3 + 2]); U.push(uv[t * 6 + k * 2], uv[t * 6 + k * 2 + 1]); } }
+  return { lid: { pos: new Float32Array(lp), uv: new Float32Array(lu) }, base: { pos: new Float32Array(bp), uv: new Float32Array(bu) } };
+}

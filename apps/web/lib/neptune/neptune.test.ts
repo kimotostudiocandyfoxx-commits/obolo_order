@@ -77,7 +77,7 @@ describe('neptune seashell console input and animation', () => {
   });
 });
 
-import { splitTriangles, lidAngle, SHELL_SPLIT } from './shellSplit';
+import { splitTriangles, splitByPieces, lidAngle, SHELL_SPLIT } from './shellSplit';
 describe('neptune shell model split', () => {
   it('every triangle goes to exactly one of lid / base, by its centroid against the hinge plane', () => {
     // a low triangle at the front (base) and a high one at the back (lid)
@@ -85,4 +85,12 @@ describe('neptune shell model split', () => {
     const r = splitTriangles(pos, uv, SHELL_SPLIT); expect(r.base.pos.length).toBe(9); expect(r.lid.pos.length).toBe(9); expect(r.lid.pos[1]).toBeGreaterThan(1); expect(r.lid.uv.length + r.base.uv.length).toBe(12);
   });
   it('the lid angle is 0 closed and the opening angle open, clamped', () => { expect(lidAngle(0)).toBe(0); expect(lidAngle(1)).toBeCloseTo((110 * Math.PI) / 180, 6); expect(lidAngle(5)).toBe(lidAngle(1)); expect(lidAngle(-1)).toBe(0); });
+});
+
+describe('neptune shell split by pieces', () => {
+  it('two separate bodies go to lid (the one with the higher top) and base, every triangle once', () => {
+    const tri = (y: number, x: number) => [x, y, 0, x + 1, y, 0, x, y + 1, 0]; // one triangle
+    const pos = new Float32Array([...tri(0, 0), ...[1, 0, 0, 1, 1, 0, 0, 1, 0], ...tri(5, 10), ...[11, 5, 0, 11, 6, 0, 10, 6, 0]]); const uv = new Float32Array(24).fill(0.1);
+    const r = splitByPieces(pos, uv); expect(r.lid.pos.length + r.base.pos.length).toBe(pos.length); expect(r.lid.pos.length).toBe(18); expect(Math.min(...Array.from(r.lid.pos).filter((_, i) => i % 3 === 1))).toBeGreaterThanOrEqual(5);
+  });
 });
