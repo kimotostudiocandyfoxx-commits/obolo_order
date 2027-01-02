@@ -233,6 +233,11 @@ Findings, most valuable first (each is cheap unless marked):
 10. **Hall**: primitive cylinders; replace by the Tripo candy-rock hall (saturnVQmesa3vD -> T11, growth kit) when approved; keep the stage pieces as the growth overlays.
 Budget note: 1, 2, 5 are inside one merged mesh per course (no extra draws); 2's shadows and 4's props are 2 instanced draws for the whole sky (sky is 24 draws / 47k triangles now, limit 28 / 60k).
 
+**BUILT after the owner's pick of the XC2 sheet (2027-01-01):** an ELEVATED vinyl ribbon on a stone viaduct over the cloud sea. `course/style.ts` (pure, tested: `ROAD_TINT` per genre, `TREE_OF` / `TREE_TINT`, `STONE`, `archPlan`, `treePlan`), `deckWorld.ts` (stone wall down both edges to the sea with round arch openings every 16-19 u; the low tier keeps the wall, drops the openings), `cloudWorld.ts` (cloud clusters, pastel egg hills, trees), `ribbonGeo.ts` (shared strip helpers).
+- **Race scene** (`courseWorld.ts`): pastel road in the genre's tint with cream dashes and edges, cream rim + brass posts + pennant garland, checkered start under the gate post with a gramophone horn, paved plaza with a petal pattern + genre trees (pink blossom / evergreen / autumn / lilac / ...) + the growing hall, the cloud sea (16 u below the road) with clouds, candy rocks and egg hills around. 28 draws / 57k triangles.
+- **Sky miniature** (`skyWorld.ts`): the same look at low sample count (52), posts, paving with a petal ring, trees, hall silhouette; clouds curl round each base; candy rocks and egg hills stand in the clouds (2 instanced draws); **rise / sink** with the Jupiter / Mercury island language (`lib/sky/rise.ts`: rise with overshoot 1.15 s, sink 0.75 s, reduced motion = plain grow). 28 draws / 56k triangles (cap 9 courses live).
+- Tiers: low = fewer clouds / props / trees, wall without openings. Still procedural (no new paid art); the XC2 / XC1 pictures can become texture sources later (saturn-tile.mjs) if the owner wants paintings instead of flat colours.
+
 
 ---
 
@@ -320,3 +325,9 @@ Total about 13-16 working days; with P0 / P2 / P4 in parallel the critical path 
 4. **ぐち.** Keep ぐち out of the sky completely (it exists only on a friend's course for friends)? *Recommended: yes, 7 public genres in the sky.*
 5. **Course shape.** Each genre has 3 fixed shapes (you learn "my favourite course"), voices change; or should shapes change every day? *Recommended: fixed 3 shapes per genre; each friend's course has its own fixed shape.*
 6. **Art money.** Approve up to 3 concept images (about ¥26 of the ≈¥107 left): sky overview, winged take-off, course close-up? The bridges / loops kit (`saturnL`) waits until later. *Recommended: yes to the 3; do not run `saturnL` now.*
+
+### 4.11a Check -> fix -> re-check rounds (XC2 look, iPhone 390x844 dsf3, tier=mid; stills in /tmp/claude-0/satm13/r0..r3)
+
+- **Round 1 (vs XC2 painting):** cloud sea read as a flat pink desert (painting: billowing cream/lilac clouds); race pennants muddy tan/grey; road groove streaks too strong; stone read tan. Fix: painted seamless cloud-billow texture on the sea planes (`seaTexture`, sky repeat 20 = 120 u so the 120-u snap never pops, race repeat 15), pennants cycle pink/mint/butter/lilac, grooves and bright streaks at ~1/3 contrast on pastel roads, lighter sandstone palette.
+- **Round 2:** sea blotches still too faint at sky distance, viaduct piers too deep next to the road. Fix: stronger/deeper lilac+blush blotches; sky pier base -31 -> -23.
+- **Round 3:** cloud puffs showed hexagon silhouettes -> puff cluster segments 7x5 -> 8x5 (+1.3k tris, sky stays <= 60k; race rim 10.5-11.5k, puffs 5.1k). Open for round 4 (needs the kit art): road/stone tile textures, real arch/pier/post/gate/rock/puff-island modules, painted far-sky course cards.
