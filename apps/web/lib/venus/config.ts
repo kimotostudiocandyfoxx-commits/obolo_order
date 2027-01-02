@@ -34,8 +34,8 @@ export const OSHI_RING_R = 52;
 export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 4.4 } as const;
 /** the 8 sweets buildings that stand beside the donut halls (sweets direction section 31): 4 Tripo bases x2, the second of each base retinted (null = its own colours) */
 export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | 'crepe'; tint: string | null }> = {
-  fan: { base: 'shop', tint: null }, sleep: { base: 'shop', tint: '#b9a6dd' }, love: { base: 'puff', tint: null }, late: { base: 'puff', tint: '#7c86c8' },
-  advice: { base: 'macaron', tint: null }, scary: { base: 'macaron', tint: '#c9a36a' }, chat: { base: 'crepe', tint: null }, study: { base: 'crepe', tint: '#6fb5d6' },
+  fan: { base: 'shop', tint: null }, sleep: { base: 'shop', tint: null }, love: { base: 'puff', tint: null }, late: { base: 'puff', tint: null },
+  advice: { base: 'macaron', tint: null }, scary: { base: 'macaron', tint: null }, chat: { base: 'crepe', tint: null }, study: { base: 'crepe', tint: null },
 };
 /** how far outward (away from My Hall) from a donut hall's centre its sweets building stands */
 export const SWEETS_OUT = 22;
