@@ -53,7 +53,7 @@ Buildings should be hot-air-balloon shaped. Round 2 sheets: `uranusW2` (4 compos
 * Source picture: two designs of `uranusB2`, kept as `scripts/profileart/uranus-refs/ownerPick.jpg` (crops `myBalloon.jpg`, `oshiBalloon.jpg`; layout ref `smallPlanet.jpg` = `uranusW2` bottom-right).
 * **マイバルーン** (centre, enterable, past works inside): the plump stitched patchwork balloon that sits on the clouds. **推しのバルーン** (ring of 8): the patchwork balloon with the tilted planet ring, hanging a small round house.
 * Content = members' 3D works (figures, dioramas). Ground = cloud and blue-mint moss sphere. Sky = pale blue and lilac clouds with planet rings.
-* **Bati: two candidates are built in 3D** (`uranusV1` top-left = spinning top, bottom-left = saucer), the owner picks later. Lab switch `?bati=top` / `?bati=saucer`.
+* **Bati: two candidates are built in 3D** (`uranusV1` top-left = spinning top, bottom-left = saucer), **the owner picked the spinning top (2027-01-02)**: it is the default everywhere (registry `uranustop`, lab, stills, video). The saucer stays only behind `?bati=saucer`.
 
 ### Which parts come from where (lesson from Venus: hero objects are painted image-to-3D, never code stand-ins)
 
@@ -101,4 +101,4 @@ Code: `lib/uranusBalloon/*` (pure, tested), `components/uranusBalloon/*`, `lib/r
 * **Sound** (`lib/uranusBalloon/cues.ts`, `components/uranusBalloon/sound.ts`): the planets' existing effects bus, no new files. Code-made effects: tick, puff, poyo, bell, chime, flutter, bubble, chip, page, and a soft wind that follows the speed. One recording: `/sfx/lab/sparkle.mp3` (効果音ラボ, listed in docs/sfx/LICENSES.md) when a work is kept. Silent before the first tap and at volume オフ. The おと button is the app-wide 効果音の音量.
 * **Plants:** hedges round all 8 landing places; a card that stands between the camera and the visitor folds down.
 
-Open: the owner's Bati pick, a real iPhone / iPad pass, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.
+Open: a real iPhone / iPad pass, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.

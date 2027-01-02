@@ -69,6 +69,12 @@
    "marsA4",
    "marsA5",
    "marsA6"
+  ],
+  [
+   "marsR1",
+   "marsR2",
+   "marsR3",
+   "marsR4"
   ]
  ],
  "jobs": [
@@ -774,6 +780,70 @@
    ],
    "estYen": 8.6,
    "note": "R4 anime-like world patterns (owner 2027-01-02): future city and sakura sky"
+  },
+  {
+   "id": "marsR1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual of MY MARS, the planet of videos, a cute Japanese anime world that girls and children love at first sight: bright, dreamy, hand-painted background art, clean shapes, rich pretty pastel colours, many charming small details. Keep the DESIGN DIRECTION of the first reference: in the centre stands MY THEATRE, the big round pink-and-cream striped TENT CINEMA with scalloped edge, curtains, an open side showing a screen and round cushions, and an arched wooden door with steps; EIGHT smaller tent theatres (pavilion tents, covered wagons, awning stalls, tipis) in different pastel colours, each with a screen, stand in a ring around it; rosy ground on a small planet that clearly curves like a globe; cherry blossoms; lantern strings. POLISH it a lot: My Theatre larger, taller and more special, the ground no longer bare. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the second reference. A few small round cute animals enjoy the place. THEME ribbons and blossoms: a two-tier striped tent with a big satin ribbon bow at the top, heart window, gold star finial, lace-like scallops; flower beds, pink grass, small heart-shaped pond with a bridge, tall cherry trees in full bloom, petals everywhere. Fresh late-morning sky in pink, cream and baby blue. Screens show simple picture scenes (star, flower, little tree). Soft clean light, no heavy glow or bloom, no harsh neon, no black outlines, not brown or vintage. No mushrooms. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "@marsG1",
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R5 tent direction polished (owner 2027-01-02): ribbon and sakura tent"
+  },
+  {
+   "id": "marsR2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual of MY MARS, the planet of videos, a cute Japanese anime world that girls and children love at first sight: bright, dreamy, hand-painted background art, clean shapes, rich pretty pastel colours, many charming small details. Keep the DESIGN DIRECTION of the first reference: in the centre stands MY THEATRE, the big round pink-and-cream striped TENT CINEMA with scalloped edge, curtains, an open side showing a screen and round cushions, and an arched wooden door with steps; EIGHT smaller tent theatres (pavilion tents, covered wagons, awning stalls, tipis) in different pastel colours, each with a screen, stand in a ring around it; rosy ground on a small planet that clearly curves like a globe; cherry blossoms; lantern strings. POLISH it a lot: My Theatre larger, taller and more special, the ground no longer bare. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the second reference. A few small round cute animals enjoy the place. THEME starlight show: early evening sky in violet, pink and turquoise with stars; the tent roof has a soft star pattern between the stripes and a large golden star on top, a round star-tiled plaza in front, star-shaped lanterns, little spotlights drawn as soft pale cones, floating picture-screen bubbles. Magical and warm, still light enough to see every colour. Screens show simple picture scenes (star, flower, little tree). Soft clean light, no heavy glow or bloom, no harsh neon, no black outlines, not brown or vintage. No mushrooms. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "@marsG1",
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R5 tent direction polished (owner 2027-01-02): starlight evening tent"
+  },
+  {
+   "id": "marsR3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual of MY MARS, the planet of videos, a cute Japanese anime world that girls and children love at first sight: bright, dreamy, hand-painted background art, clean shapes, rich pretty pastel colours, many charming small details. Keep the DESIGN DIRECTION of the first reference: in the centre stands MY THEATRE, the big round pink-and-cream striped TENT CINEMA with scalloped edge, curtains, an open side showing a screen and round cushions, and an arched wooden door with steps; EIGHT smaller tent theatres (pavilion tents, covered wagons, awning stalls, tipis) in different pastel colours, each with a screen, stand in a ring around it; rosy ground on a small planet that clearly curves like a globe; cherry blossoms; lantern strings. POLISH it a lot: My Theatre larger, taller and more special, the ground no longer bare. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the second reference. A few small round cute animals enjoy the place. THEME dream festival: the tent as a grand carousel-like big top with pennants, gold trim and three small turrets, balloons, a small ferris wheel with heart gondolas behind, popcorn, crepe and candy-apple stalls, toy film cameras and film-strip ribbons, rainbow-pastel paving. Sunny turquoise and pink sky with plump clouds. Screens show simple picture scenes (star, flower, little tree). Soft clean light, no heavy glow or bloom, no harsh neon, no black outlines, not brown or vintage. No mushrooms. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "@marsG1",
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R5 tent direction polished (owner 2027-01-02): dream festival tent"
+  },
+  {
+   "id": "marsR4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual of MY MARS, the planet of videos, a cute Japanese anime world that girls and children love at first sight: bright, dreamy, hand-painted background art, clean shapes, rich pretty pastel colours, many charming small details. Keep the DESIGN DIRECTION of the first reference: in the centre stands MY THEATRE, the big round pink-and-cream striped TENT CINEMA with scalloped edge, curtains, an open side showing a screen and round cushions, and an arched wooden door with steps; EIGHT smaller tent theatres (pavilion tents, covered wagons, awning stalls, tipis) in different pastel colours, each with a screen, stand in a ring around it; rosy ground on a small planet that clearly curves like a globe; cherry blossoms; lantern strings. POLISH it a lot: My Theatre larger, taller and more special, the ground no longer bare. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the second reference. A few small round cute animals enjoy the place. THEME near-future circus town: the same striped tent cinema made slightly futuristic: pearl-white and pink panels, clear bubble windows, a floating ring of round screens above it, a tiny monorail gliding around the plaza between the tents, holographic-looking pastel stars, smooth white paths with soft pink edges, far pastel city towers on the horizon among cherry trees. Clear pink-to-aqua sky. Screens show simple picture scenes (star, flower, little tree). Soft clean light, no heavy glow or bloom, no harsh neon, no black outlines, not brown or vintage. No mushrooms. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "@marsG1",
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R5 tent direction polished (owner 2027-01-02): near-future tent city"
   }
  ],
  "proposedTotalCapYen": 950

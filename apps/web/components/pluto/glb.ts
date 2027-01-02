@@ -21,7 +21,9 @@ export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: numbe
 /** My Library shows the GLB from this growth stage up (below it the procedural seed / stem kit grows; the GLB already carries the stair, annex and flag) */
 export const GLB_FROM = { library: 4 } as const;
 export const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
-export type PlutoGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
+/** the library model's flag pole is a broken brown arrow with a flat slab: everything above this fraction of its height is cut away and world.ts stands a clean pole, ball and flag there */
+export const LIBRARY_CUT = 0.905;
+export type PlutoGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number; /** y of the cut (library only) */ apex?: number };
 const cache = new Map<GlbKind, Promise<PlutoGlb | null>>();
 /** resolves null when the file is missing or broken (the procedural stand-in stays) */
 export function loadPlutoGlb(kind: GlbKind): Promise<PlutoGlb | null> {
@@ -36,9 +38,10 @@ export function loadPlutoGlb(kind: GlbKind): Promise<PlutoGlb | null> {
       g.applyMatrix4(new THREE.Matrix4().makeRotationY(spec.yaw));
       g.computeBoundingBox(); const b = g.boundingBox!; const s = spec.height / (b.max.y - b.min.y);
       g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s); g.computeBoundingBox();
+      let apex: number | undefined; if (kind === 'library') { apex = g.boundingBox!.max.y * LIBRARY_CUT; const pos = g.attributes.position, idx = g.index ? Array.from(g.index.array) : Array.from({ length: pos.count }, (_, i) => i), keep: number[] = []; for (let i = 0; i + 2 < idx.length; i += 3) if (pos.getY(idx[i]) <= apex && pos.getY(idx[i + 1]) <= apex && pos.getY(idx[i + 2]) <= apex) keep.push(idx[i], idx[i + 1], idx[i + 2]); g.setIndex(keep); }
       const mat = m.material as THREE.MeshStandardMaterial; const map = mat.map ?? new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
       const size = new THREE.Vector3(); g.boundingBox!.getSize(size);
-      resolve({ geometry: g, map, size, tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
+      resolve({ geometry: g, map, size, apex, tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
     }, undefined, () => resolve(null));
   });
   cache.set(kind, p); return p;
@@ -64,7 +67,7 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
     mesh: im,
     fill(items) {
       const n = Math.min(capacity, items.length);
-      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.55) : white); }
+      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.72) : white); }
       im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
     },
     dispose() { mat.dispose(); },

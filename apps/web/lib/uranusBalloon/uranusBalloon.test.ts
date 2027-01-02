@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { uranusBatiFromQuery, uranusForm } from '@/lib/rider/uranusBatiMount';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { SLOTS, clampTurn, workAt } from '@/components/uranusBalloon/room';
@@ -9,6 +10,7 @@ import { fakeSource, flying } from './works';
 
 const run = (r: ReturnType<typeof createRide>, sec: number, stop?: () => boolean, stage = 8) => { for (let i = 0; i < sec * 60; i++) { stepRide(r, 1 / 60, { stage }); if (stop?.()) return true; } return false; };
 describe('My Uranus', () => {
+  it('rides the spinning top (owner 2027-01-02) unless ?bati=saucer asks for the other', () => { expect(REGISTRY.uranus.ride).toBe('uranustop'); expect(uranusForm(uranusBatiFromQuery())).toBe('uranustop'); vi.stubGlobal('window', { location: { search: '?bati=saucer' } }); expect(uranusBatiFromQuery()).toBe('saucer'); vi.unstubAllGlobals(); });
   it('is closed everywhere', () => { expect(REGISTRY.uranus).toMatchObject({ available: false, scene: 'uranus', server: 'closed', coreProvider: false, sky: null }); expect(REGISTRY.uranus.rocket.destination).toBe('never'); expect(newWorldArea('uranusBalloon')).toBe(false); });
   it('has My Balloon and 8 oshi balloons that do not overlap; neighbours use different base shapes', () => {
     expect(ALL_SITES).toHaveLength(9); for (const a of ALL_SITES) for (const b of ALL_SITES) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R);
