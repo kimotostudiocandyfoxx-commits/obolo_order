@@ -4,6 +4,8 @@ on:
   push:
     branches: [main, 'claude/**']
   pull_request:
+  # a dispatched run is the "tip check" (scripts/tipcheck.sh): it runs on the branch head it is given and is never cancelled by a newer push (this workflow has no concurrency group at all)
+  workflow_dispatch:
 
 jobs:
   check:
