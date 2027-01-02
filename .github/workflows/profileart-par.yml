@@ -1,4 +1,4 @@
-name: Profile art lab PARALLEL (saturn / venus / pluto / a3d)
+name: Profile art lab PARALLEL (saturn / venus / pluto / neptune / a3d)
 
 # DISPATCH ONLY. Same scripts and caps as profileart-lab.yml, but every job id (or chunk of ids) runs on its own runner, max 4 at a time.
 # Cap safety: each paid job first pushes a reservation file to the branch (compare-and-swap on the branch head), see design/spec/moon-core/PAID-ART-PARALLEL.md
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'saturn | venus | pluto | a3d'
+        description: 'saturn | venus | pluto | neptune | a3d'
         required: true
         default: 'saturn'
       ids:
@@ -80,6 +80,7 @@ jobs:
             design/concepts/saturn
             design/concepts/venus
             design/concepts/pluto
+            design/concepts/neptune
             apps/web/public/lab/moon/bati-original.webp
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@v4

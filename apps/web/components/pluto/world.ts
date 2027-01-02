@@ -99,7 +99,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
   const disposers: (() => void)[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
-  const syncLib = () => { const on = !!libGlb && w.stage >= GLB_FROM.library; if (libGlb) libGlb.visible = on; lib.visible = !on; };
+  const syncLib = () => { const on = !!libGlb && w.stage >= GLB_FROM.library; if (libGlb) { libGlb.visible = on; libGlb.scale.setScalar(Math.min(1, 0.8 + 0.05 * (w.stage - GLB_FROM.library))); } lib.visible = !on; };
   if (glbOn() && typeof window !== 'undefined') {
     void loadPlutoGlb('library').then((g) => { if (!g) return; libGlb = new THREE.Mesh(g.geometry, glbMaterial(g.map)); libGlb.name = 'libraryGlb'; libGlb.position.copy(lib.position); scene.add(libGlb); glbInfo.library = true; syncLib(); });
     for (const base of ['base1', 'base2', 'base3', 'base4'] as const) {

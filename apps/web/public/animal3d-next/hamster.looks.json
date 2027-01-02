@@ -1,0 +1,51 @@
+{
+ "animal": "hamster",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.06568647509061772,
+   0.7652638846204333
+  ],
+  [
+   0.06953905427481817,
+   0.7652638846204333
+  ]
+ ],
+ "scale": 1345.8997043979762,
+ "blushFur": {
+  "L": 0.9172,
+  "C": 0.0624,
+  "h": 78.18
+ },
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 2599,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 2273,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 2550,
+   "texelsB": 1186,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

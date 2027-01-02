@@ -10,6 +10,10 @@ import { clampRow, colAngle, indexOf, slotOf, windowCells } from './archive';
 import { loadPage, paginate, savePage, swipeTurn, tasteOf, withinLimits, type KV } from './reader';
 import { fakePast, fakeSource } from './fakeFeed';
 import { AROUND, aroundCapacity, placeAround } from './around';
+import * as THREE from 'three';
+import { buildPenguinStandIn, mountFaceDir, PENGUIN } from '@/lib/rider/plutoPenguinMount';
+import { GLASSES_TUNE } from '@/lib/rider/glasses';
+import { MOUNT_TUNE } from '@/lib/rider/rider';
 import { plutoSettings, tierOf } from './tier';
 
 const run = (r: Ride, sec: number, stage = 8, hz = 30) => { for (let i = 0; i < sec * hz; i++) stepRide(r, 1 / hz, { stage }); };
@@ -32,7 +36,7 @@ describe('pluto config', () => {
     expect(hasDoor(1)).toBe(false); expect(hasDoor(2)).toBe(true);
   });
   it('closed everywhere: registry, area and planet config', () => {
-    expect(REGISTRY.pluto).toMatchObject({ available: false, scene: 'pluto', server: 'closed', coreProvider: false, ride: 'sled' });
+    expect(REGISTRY.pluto).toMatchObject({ available: false, scene: 'pluto', server: 'closed', coreProvider: false, ride: 'penguin' });
     expect(REGISTRY.pluto.entry).toEqual({ route: '/pluto', area: 'plutoLibrary' }); expect(REGISTRY.pluto.sky).toBeNull(); expect(REGISTRY.pluto.rocket.destination).toBe('never');
     expect(PLANETS.pluto.available).toBe(false); expect(newWorldArea('plutoLibrary')).toBe(false); expect(newWorldArea('plutoLibrary', { master: true })).toBe(false);
   });
@@ -129,5 +133,15 @@ describe('pluto tier', () => {
   it('picks a tier from the query or the device and scales the knobs down', () => {
     expect(tierOf({ search: '?tier=low' })).toBe('low'); expect(tierOf({ search: '', cores: 4 })).toBe('mid'); expect(tierOf({ search: '' })).toBe('high');
     expect(plutoSettings('high').flakes).toBeGreaterThan(plutoSettings('mid').flakes); expect(plutoSettings('mid').flakes).toBeGreaterThan(plutoSettings('low').flakes); expect(plutoSettings('low').maxDpr).toBe(1);
+  });
+});
+
+describe('pluto penguin Bati mount', () => {
+  it('the stand-in has its face on +z, is one unit long and stands on y = 0; the model yaw puts a +x face on +z; forms are registered', () => {
+    const g = buildPenguinStandIn(); const b = new THREE.Box3().setFromObject(g);
+    expect(b.min.y).toBeGreaterThanOrEqual(-1e-6); expect(b.max.z - b.min.z).toBeGreaterThan(0.8); expect(b.max.z - b.min.z).toBeLessThan(1.3);
+    const eyes = g.children.filter((c) => Math.abs(c.position.x) > 0.15 && c.position.z > 0.4 && c.position.y > 0.45 && c.position.y < 0.6); expect(eyes.length).toBeGreaterThanOrEqual(2);
+    const [x, z] = mountFaceDir([1, 0]); expect(x).toBeCloseTo(0, 9); expect(z).toBeCloseTo(1, 9); expect(PENGUIN.faceYaw).toBeCloseTo(-Math.PI / 2, 9);
+    expect(GLASSES_TUNE.penguin.er).toBeGreaterThan(0.05); expect(MOUNT_TUNE.penguin.height).toBe(0.95);
   });
 });

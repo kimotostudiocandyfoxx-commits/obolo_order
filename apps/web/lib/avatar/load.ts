@@ -37,7 +37,7 @@ const loadTex = (url: string) => new Promise<THREE.Texture>((res, rej) => texLoa
 const protos = new Map<string, Promise<AnimalProto>>();
 
 /** A-pose source bodies (TPOSE-EXPERIMENT.md): files in public/animal3d-next/<animal>.*, used ONLY with ?animalnext=1 in the page url (production avatars are untouched until the owner approves) */
-export const ANIMAL3D_NEXT = new Set<string>(['wolf']);
+export const ANIMAL3D_NEXT = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox']);
 const nextBase = (animal: string, base: string) => (typeof location !== 'undefined' && /[?&]animalnext=1(&|$)/.test(location.search) && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
 
 /** the shared prototype of one animal (cached per base url + animal) */

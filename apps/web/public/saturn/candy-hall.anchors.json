@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "unit": "height 1.0; the genre hall body (saturnT11 from saturnVQmesa3vD): door and window baked on +z; explore scales it",
+ "front": "+z",
+ "size": [
+  0.797,
+  1,
+  0.774
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.23
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "budget": {
+  "tris": 2480,
+  "draws": 1
+ }
+}
