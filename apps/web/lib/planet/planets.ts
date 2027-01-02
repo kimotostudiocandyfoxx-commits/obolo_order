@@ -215,7 +215,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     // Exploration stays off (spec §6: later), Showtime / rooms are not built in this slice.
     world: { groundTexDir: '/lab/planet/venus/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'dome', wake: 'cloud', explore: false,
       skyDisc: { planet: 'jupiter', u: 0.2, v: 0.2, size: 0.15 } }, caps: CAPS, growth: GROWTH,
-    available: REGISTRY.venus.available, paint: { bands: ['#fbdc99', '#f9cc84', '#fad28b', '#fbd896', '#facf88'], wipe: ['#fbd48d', '#fbf5d9', '#faae65', '#fac379', '#fbeccb', '#fabc73'] },
+    available: REGISTRY.venus.available, paint: { bands: ['#fbdc99', '#f9cc84', '#fad28b', '#fbd896', '#facf88'], wipe: ['#f9c9dc', '#fff4e6', '#d8c9f6', '#c4ecdf', '#ffe3cf', '#f3dcf3'] },
   },
   pluto: {
     id: 'pluto', planetColor: 'fuji', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', consumedAt: 'later', kindJa: '本', magic: 'ブック魔法',

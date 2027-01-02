@@ -1,25 +1,20 @@
-// QA film of Pluto (iPhone portrait 390x844): start, a floating book tapped and kept, ride to an oshi library, in, pull a book, turn a page, leave.  node film.mjs <outdir> <url-base>
-// Outside the time is the lab's manual clock (1/15 s a frame), inside the animations run on the wall clock, so every frame carries its own duration; ffmpeg turns that into a constant 15 fps mp4.
-import { createRequire } from 'node:module'; import { mkdirSync, writeFileSync } from 'node:fs'; import { execSync } from 'node:child_process';
-const require = createRequire('/opt/node-tools/'); const { chromium } = require('playwright-core');
-const [out, base] = process.argv.slice(2); mkdirSync(out + '/frames', { recursive: true });
+// QA film of Pluto (iPhone portrait 390x844, 15 fps): the rocket lands, a floating book is met and kept, the whole ride to an oshi library, in, a book is read, out.   node film.mjs <outdir> <url-base>
+// Every clock is stepped by hand, so the film shows the real speed however slow this machine draws: the scene by ?manual=1 (window.__pluto.step), timers and rAF by page.clock, CSS animations and transitions by the Web Animations API.
+import { createRequire } from 'node:module'; import { mkdirSync, rmSync } from 'node:fs'; import { execSync } from 'node:child_process';
+const { chromium } = createRequire('/opt/node-tools/')('playwright-core'); const [out, base] = process.argv.slice(2), FPS = 15, TO = process.env.TO || 'oshi-romance'; rmSync(out + '/frames', { recursive: true, force: true }); mkdirSync(out + '/frames', { recursive: true });
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true });
-const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300)));
-await page.goto(base + '/lab.html?manual=1&animal=fox&stage=8'); await page.waitForFunction(() => window.__pluto, null, { timeout: 90000 });
-await page.waitForFunction(() => window.__pluto.state().riderReady, null, { timeout: 120000 }).catch(() => undefined); await page.waitForTimeout(4000);
-const frames = []; let n = 0; const snap = async (dur) => { const f = `frames/f${String(n++).padStart(5, '0')}.jpg`; await page.screenshot({ path: `${out}/${f}`, type: 'jpeg', quality: 72 }); frames.push([f, dur]); };
-const outside = async (sec, each) => { for (let i = 0; i < Math.round(sec * 15); i++) { await page.evaluate(() => window.__pluto.step(1 / 15, 60)); if (each) await each(i); await snap(1 / 15); } };
-const wall = async (ms, every = 120) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const t = Date.now(); await snap(0); frames[frames.length - 1][1] = (Date.now() - t) / 1000; await page.waitForTimeout(every); frames[frames.length - 1][1] += every / 1000; } };
-await outside(2.2);                                                   // the start view, the library, the books floating round it
-await page.evaluate(() => window.__pluto.tapBook(0)); await outside(1.6); await page.evaluate(() => window.__pluto.tapBook(0)); await outside(1.4); // a floating book tapped: its taste card, tapped again: kept
-await page.evaluate(() => window.__pluto.go(48.5, -19.9));                                              // the full, uncut ride to the romance library (about 50 units)
-for (let i = 0; i < 40; i++) { await outside(0.5); if (await page.evaluate(() => window.__pluto.state().mode === 'nook')) break; }
-await outside(1.0); await page.touchscreen.tap(170, 450); await page.waitForFunction(() => window.__plutoIn, null, { timeout: 20000 }).catch(() => undefined); await wall(1500); // tap the building: inside
-await page.evaluate(() => window.__plutoIn.scrollTo(1)); await wall(800);
-await page.evaluate(() => window.__plutoIn.cover(4)); await wall(2000, 60);                                        // the book slides out, shows its cover, opens
-await page.evaluate(() => window.__plutoIn.turn(1)); await wall(900); await page.evaluate(() => window.__plutoIn.turn(1)); await wall(900);
-await page.evaluate(() => window.__plutoIn.close()); await wall(700); await page.mouse.click(45, 30); await wall(1200);  // close, でる: back outside
-writeFileSync(out + '/list.txt', frames.map(([f, d]) => `file '${f}'\nduration ${Math.max(0.02, d).toFixed(3)}`).join('\n') + `\nfile '${frames[frames.length - 1][0]}'\n`);
-execSync(`ffmpeg -y -loglevel error -f concat -safe 0 -i ${out}/list.txt -vf "fps=15,scale=390:-2,format=yuv420p" -c:v libx264 -crf 24 -movflags +faststart ${out}/pluto-film.mp4`);
-console.log('frames', frames.length, 'seconds', frames.reduce((a, b) => a + b[1], 0).toFixed(1)); await browser.close();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true }), page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 300)));
+await page.clock.install(); await page.goto(`${base}/lab.html?manual=1&animal=fox&stage=8&tier=mid&rocketarrive=1`); await page.clock.resume(); await page.waitForFunction(() => window.__pluto, null, { timeout: 90000 });
+const outside = () => page.evaluate(() => !!window.__pluto && !window.__plutoIn), st = () => page.evaluate(() => window.__pluto.state());
+for (let i = 0; i < 400 && !(await st()).shown; i++) { await page.evaluate(() => window.__pluto.step(0.02, 50)); await page.waitForTimeout(100); } await page.waitForTimeout(2500); // load in real time, behind the cover; the landing starts with the first shown picture
+await page.evaluate(() => { const t = new Map(); window.__anim = (ms) => { for (const a of document.getAnimations()) { if (!t.has(a)) { a.pause(); t.set(a, Number(a.currentTime ?? 0)); } const end = a.effect.getComputedTiming().endTime, v = t.get(a) + ms; if (v >= end && end !== Infinity) { a.finish(); t.delete(a); } else { t.set(a, v); a.currentTime = v; } } }; });
+await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 50));
+let n = 0; const marks = []; const mark = (s) => { marks.push([(n / FPS).toFixed(1), s]); console.log(marks.at(-1).join(' s  ')); };
+const frame = async () => { if (await page.evaluate(() => !!window.__pluto && document.querySelector('[data-testid=pluto-play]')?.getAttribute('aria-hidden') !== 'true')) await page.evaluate((f) => window.__pluto.step(1 / f, 60), FPS); await page.clock.runFor(Math.round(1000 / FPS)); await page.evaluate((ms) => window.__anim(ms), 1000 / FPS); await page.screenshot({ path: `${out}/frames/f${String(n++).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 80 }); };
+const run = async (sec) => { for (let i = 0; i < Math.round(sec * FPS); i++) await frame(); }, until = async (f, max) => { for (let i = 0; i < max * FPS; i++) { await frame(); if (await f()) return true; } console.log('NOT REACHED'); return false; };
+mark('the rocket lands'); await until(async () => !(await st()).rocket.landing, 20); await run(0.4);
+mark('a floating book'); { const f = (await st()).floats.filter((q) => q[1] > 40 && q[1] < 350 && q[2] > 60).sort((a, b) => b[2] - a[2])[0]; await page.touchscreen.tap(f[1], f[2]); } await until(async () => (await st()).card, 5); await run(1.5); await page.getByTestId('plaza-card').tap(); mark('kept'); await run(0.9);
+mark('ride to ' + TO); await page.evaluate((id) => window.__pluto.door(id), TO); await until(async () => !(await outside()), 20); mark('inside'); await until(() => page.evaluate(() => window.__plutoIn.state().ready), 5); await run(0.7);
+for (let i = 1; i <= 12; i++) { await page.evaluate((x) => window.__plutoIn.scrollTo(x), 0.5 + 0.5 * (1 - (1 - i / 12) ** 2)); await frame(); } await run(0.3); mark('a book'); await page.evaluate(() => window.__plutoIn.cover(4)); await run(2); await page.evaluate(() => window.__plutoIn.turn(1)); await run(0.9); await page.evaluate(() => window.__plutoIn.turn(1)); await run(0.8);
+await page.evaluate(() => window.__plutoIn.close()); await run(0.4); await page.getByTestId('exit').tap(); mark('out'); await run(1.8); mark('end'); await browser.close();
+execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${out}/frames/f%05d.jpg -vf "scale=480:-2,format=yuv420p" -c:v libx264 -crf 23 -movflags +faststart ${out}/pluto-film.mp4`); console.log('frames', n, 'seconds', (n / FPS).toFixed(1));

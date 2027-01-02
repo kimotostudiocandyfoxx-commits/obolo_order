@@ -52,7 +52,7 @@ def bend_x(V, r, deg0, deg1, L): d = V - r; l = np.linalg.norm(d, axis=1); t = n
 L = np.linalg.norm(tip - root)
 # the original front pictures show the tail on the animal's left (screen right), swung out from behind the robe: same here, so it also never shows between the boots
 def ry(V, r, deg): d = V - r; a = np.radians(deg); return r + np.stack([d[:, 0] * np.cos(a) - d[:, 2] * np.sin(a), d[:, 1], d[:, 2] * np.cos(a) + d[:, 0] * np.sin(a)], 1)
-if A == 'dog': V = ry((Q - root) * 1.22, np.zeros(3), 84) + np.array([.142, .318, -.062]); parts.append(V)
+if A == 'dog': V = ry((Q - root) * [1.18, 1.18, 1.5], np.zeros(3), 84) + np.array([.160, .318, -.066]); parts.append(V)
 elif A == 'cat': V = ry(Q - root, np.zeros(3), 72) + np.array([.125, .215, -.08]); parts.append(V)
 BP, BN, BU = b['P'], b['N'], b['U'].copy(); BU[:, 1] *= base.size[1] / TH; AP, AN, AU, AI, ex = [BP], [BN], [BU], [b['I']], []; v0 = len(BP); o = v0
 for V in parts:

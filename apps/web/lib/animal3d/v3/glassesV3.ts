@@ -10,7 +10,7 @@ const ROW = { rim: 328, bridge: 368, stub: 408 } as const; const LENS = 320, ATL
 
 const VERT = /* glsl */ `attribute vec3 aTan; attribute vec4 aFlat; attribute float aKind; varying vec2 vUv; varying vec3 vN, vT, vP; varying vec4 vFlat; varying float vKind;
 void main() { vUv = uv; vFlat = aFlat; vKind = aKind; vN = normalMatrix * normal; vT = normalMatrix * aTan; vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; gl_Position = projectionMatrix * p; }`;
-const FRAG = /* glsl */ `precision highp float; uniform sampler2D uMap; uniform bool isOrthographic; varying vec2 vUv; varying vec3 vN, vT, vP; varying vec4 vFlat; varying float vKind;
+const FRAG = /* glsl */ `precision highp float; uniform sampler2D uMap; varying vec2 vUv; varying vec3 vN, vT, vP; varying vec4 vFlat; varying float vKind;
 void main() {
   vec3 c;
   if (vKind < 0.5) c = texture2D(uMap, vUv).rgb;

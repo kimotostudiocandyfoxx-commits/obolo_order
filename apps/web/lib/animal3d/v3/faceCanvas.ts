@@ -48,8 +48,9 @@ async function draw(a: V3AnimalId, S: FaceSpec, look: LookId | null, colour: Mem
     // the 2D look layers at their 2D anchors (art px -> head widths); an animal whose painting already has swirls keeps that drawing for the coloured swirl
     const A = S.art, an = anchorOf(pa);
     if (an) for (const q of placementsFor(an, layersOf(look))) { if (q.sprite.startsWith('swirl') && look === 'bold' && artSwirl.length) continue; if (q.sprite === 'blush' && bl.length) continue;
-      const src = await sprite(q.sprite); const t = q.tint ? resolveTint(q.tint, byName) : null; const im = t ? tinted(src, t) : src; const k = (q.scale / LOOK_SPRITE_PPU / A.hw) * SC; c.save(); c.globalAlpha = Math.min(1, q.opacity); c.translate(CX((q.cx - A.cx) / A.hw), CY((q.cy - A.eyeY) / A.hw)); c.rotate(q.rot); c.scale(q.mirror ? -k : k, k); c.drawImage(im, -src.width / 2, -src.height / 2); c.restore(); }
-    if (look === 'bold' || (look === 'normal' && !an?.swirl)) { const t = resolveTint('swirl', byName); for (const m of artSwirl) { const im = M.img.get(m.name); if (im) stamp(m, t && look === 'bold' ? shift(im, REGION.cheek) : im); } }
+      const src = await sprite(q.sprite); if (an && (q.sprite === 'lash' || q.sprite === 'brow')) { const sd = q.mirror ? 1 : -1; q.cx = A.cx + sd * S.lens.du * A.hw; q.cy = A.eyeY + S.lens.dy * A.hw; q.scale = S.lens.r * A.hw; q.rot = 0; } // sit on OUR lenses (level, same size), not on the slightly tilted painted pair: a lower left lens hid its lashes
+      const t = q.tint ? resolveTint(q.tint, byName) : null; const im = t ? tinted(src, t) : src; const k = (q.scale / LOOK_SPRITE_PPU / A.hw) * SC; c.save(); c.globalAlpha = Math.min(1, q.opacity); c.translate(CX((q.cx - A.cx) / A.hw), CY((q.cy - A.eyeY) / A.hw)); c.rotate(q.rot); c.scale(q.mirror ? -k : k, k); c.drawImage(im, -src.width / 2, -src.height / 2); c.restore(); }
+    if (look === 'bold' || (look === 'normal' && !an?.swirl)) { const t = resolveTint('swirl', byName); for (const m of artSwirl) { const im = M.img.get(m.name); if (im) stamp(m, t ? shift(im, REGION.cheek) : im); } }
   }
   for (const m of art(/^mouth/)) stamp(m, M.img.get(m.name));
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.premultiplyAlpha = true; return t;

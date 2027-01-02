@@ -34,7 +34,7 @@ export function loadCloudBoard(animal: ProfileAnimalId, colour: MemberColorId, l
   };
   o.ready = (async () => {
     try {
-      mount = await createVenusCloudMount(); lean.add(mount.root); kind = 'glb';
+      mount = await createVenusCloudMount(); lean.add(mount.root); kind = 'glb'; for (const b of mount.bodyMeshes ?? []) for (const q of Array.isArray(b.material) ? b.material : [b.material]) { const c = (q as THREE.MeshStandardMaterial).color; c?.multiply(new THREE.Color().setRGB(1.3, 1.27, 1.36)); } // whipped cream, not beige: the scene's warm light alone greyed the painted cloud
       if (glassesOn()) glasses = attachGlasses(mount.root, 'venuscloud', {}, mount.bodyMeshes); // the Bati's sunglasses on its sculpted eyes (GLASSES_TUNE 'venuscloud'); ?glasses=0 turns them off
     } catch (e) { console.warn('venus: the Bati GLB could not be loaded', e); kind = 'placeholder'; return false; }
     if (noRider) return false;

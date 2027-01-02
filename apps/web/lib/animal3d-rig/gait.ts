@@ -141,8 +141,8 @@ export function solveGait(d: RigDims, g: GaitIn): PoseOut {
     const flex = (baseBend + 0.35 * Math.max(0, F) * 2) * T.armSwing * move + (1 - move) * 0.0;
     const roll2 = s * 0.01 * move; // (no abduction: it opens a gap between the sleeve and the robe body)
     const idleArm = (1 - move) * 0.015 * Math.sin(g.t * 2 * Math.PI * 0.28 + s);
-    setE('upperArm' + S as keyof typeof BONE_INDEX, -F + idleArm, 0, roll2);
-    setE('foreArm' + S as keyof typeof BONE_INDEX, -flex * 0.7, 0, 0);
+    const ap = T.armPose; setE('upperArm' + S as keyof typeof BONE_INDEX, -F + idleArm + (ap?.[0] ?? 0), s * (ap?.[1] ?? 0), roll2 + s * (ap?.[2] ?? 0));
+    setE('foreArm' + S as keyof typeof BONE_INDEX, -flex * 0.7 + (ap?.[3] ?? 0), s * (ap?.[4] ?? 0), s * (ap?.[5] ?? 0));
     setE('hand' + S as keyof typeof BONE_INDEX, -flex * 0.2 + 0.1 * F, 0, 0);
   }
   // ---- ears / tail: secondary motion (lagged against the bounce, a wag with the steps)

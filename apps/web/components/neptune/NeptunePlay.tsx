@@ -9,6 +9,12 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import type { PlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
 import { MakerFace } from '@/components/planet/plaza/PlazaCard';
+import { createPlazaRocket } from '@/components/planet/plaza/rocket';
+import { PlanetJump } from '@/components/moon3d/PlanetJump';
+import type { Destination } from '@/lib/moon3d/destinations';
+import { useSeats } from '@/components/planet/plaza/PlazaShow';
+import type { ShowPool } from '@/lib/planet/plaza/show';
+import { NeptuneShow } from './NeptuneShow';
 import { usePlazaCard } from '@/lib/planet/plaza/usePlazaCard';
 import { PlazaHud } from '@/components/planet/plaza/PlazaHud';
 import { readGame } from '@/lib/neptune/work';
@@ -35,7 +41,7 @@ export type NeptunePlayProps = {
 };
 type Ui = { mode: string; site: string | null; door: boolean; ready: boolean; reduced: boolean };
 export type NeptuneApi = {
-  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; inside(id?: string): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
+  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; buildingAt(): number[] | null; sit(): boolean; fly(d: Destination): boolean | void; rocketState(): unknown; inside(id?: string): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
   tapGame(i: number): string; openShell(): boolean; flush(): Promise<void>;
 };
 const T = { enter: 'はいる', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', shellKept: 'ブルーナに入れた', inside: 'なかは まだ つくってないよ' };
@@ -54,6 +60,14 @@ export function NeptunePlay(p: NeptunePlayProps) {
   const floatRef = useRef<Floating[]>([]); const [thumbs, setThumbs] = useState<Record<string, string>>({});
   /** keep is the shared rule (lib/planet/plaza): the opened shell takes the place of the card; kept after 3 s, or when it closes after playing; a swipe throws it away */
   const card = usePlazaCard<NeptuneGame>({ planet: 'neptune', read: readGame, onKeep: (g) => { void p.source.keep(g.id); } });
+  /** Showtime: a tap on the rider sitting at an oshi bench (or at My Bubble's door) = sit; the fresh games then come as open shells (NeptuneShow) */
+  const seats = useSeats<NeptuneGame>(readGame); const [pool, setPool] = useState<ShowPool<NeptuneGame> | null>(null); const [jump, setJump] = useState(false); const sitRef = useRef<() => boolean>(() => false); const poolRef = useRef(pool); poolRef.current = pool;
+  sitRef.current = () => {
+    if (pool || shell || inside) return false;
+    if (ui.mode === 'dock' && ui.site) { const st = siteById(ui.site), f = fanRef.current, r = seats.sit({ oshi: f && f.site === ui.site ? f.games : [] }, st?.genre ? genreOf(st.genre)?.word : undefined); if (r) { setPool(r); return true; } return false; }
+    if (ui.mode === 'door') { const r = seats.sit({ friends: floatRef.current.map((x) => x.game).filter((g) => !g.mine) }); if (r) { setPool(r); return true; } }
+    return false;
+  };
   const cardRef = useRef(card); cardRef.current = card; const x0Ref = useRef<number | null>(null); const playedRef = useRef(false);
   useEffect(() => {
     if (!shell) return; playedRef.current = false; cardRef.current.open(shell);
@@ -69,6 +83,8 @@ export function NeptunePlay(p: NeptunePlayProps) {
     let around: NeptuneGame[] = []; void p.source.around(tierS.capsules).then((g) => { around = g; }).catch(() => undefined);
     const swim = createSwim(START.x, START.z, START.heading);
     const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, orbit: 0, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
+    // the rocket lands on free sea floor left of the path and leaves from where the visitor swims (the shared play, in this planet's size)
+    const rocket = createPlazaRocket({ planet: 'neptune', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: -8.6, z: 18.6 }, spec: p.avatar, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, stay: !!p.manual, place: (x, z) => { swim.x = x; swim.z = z; swim.target = null; swim.speed = 0; G.cx = x; G.cz = z; } });
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { swim.x = 0; swim.z = 20; swim.heading = Math.PI; setTarget(swim, 0, 0); for (let i = 0; i < 60 * 14 && swim.mode !== 'door'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); swim.doorDone = false; G.houseFired = true; }
     if (p.start === 'dock') { const s = ALL_SITES[Math.min(ALL_SITES.length - 1, Math.max(1, Number(new URLSearchParams(window.location.search).get('dock') ?? 1) || 1))]; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; setTarget(swim, s.cx, s.cz); for (let i = 0; i < 60 * 20 && swim.mode !== 'dock'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); }
@@ -84,10 +100,11 @@ export function NeptunePlay(p: NeptunePlayProps) {
       BEND.uFocus.value.set(G.cx, G.cz); // the globe rolls away from where the camera looks
       const bob = G.reduced ? 0 : Math.sin(G.time * 1.3) * MOVE.bob; const gy = groundHeight(swim.x, swim.z); const by = gy + MOVE.height + bob + bendDrop(BEND.uBend.value, swim.x, swim.z, G.cx, G.cz);
       bati.root.position.set(swim.x, by, swim.z); bati.root.rotation.set(0, swim.heading, 0); bati.lean(Math.max(-1, Math.min(1, -swim.yawRate / 0.9)) * 0.1); bati.update(dt);
-      G.cy += (by - G.cy) * kk;
+      G.cy += (by - G.cy) * kk; bati.root.visible = !rocket.riderHidden();
       floatRef.current = placeAround(around, G.time, tierS.capsules, G.reduced); { const dk = swim.mode === 'dock' ? siteById(swim.site) : null, fg = fanRef.current; if (dk && fg && fg.site === dk.id) floatRef.current = [...floatRef.current, ...placeAroundSite(fg.games, G.time, 8, G.reduced, dk)]; }  world.setFloating(floatRef.current, { hide: shellRef.current?.id ?? null, t: G.time });
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); setInsideId('my'); setInside(true); }
-      if (topQ) { camera.position.set(0, 120, 28); camera.lookAt(0, 0, 0); BEND.uFocus.value.set(0, 0); } else if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); const dkS = swim.mode === 'dock' ? siteById(swim.site) : null, fx = dkS ? G.cx * 0.15 + dkS.cx * 0.85 : G.cx, fz = dkS ? G.cz * 0.15 + dkS.cz * 0.85 : G.cz; /* docked: the building is the middle of the picture */ camera.position.set(fx + so * 22 * pull, G.cy + 13 * pull, fz + co * 22 * pull); if (dkS) camera.lookAt(fx, G.cy + 3.4, fz); else camera.lookAt(G.cx - so * 12, G.cy + 2, G.cz - co * 12); } world.fog.near = topQ ? 900 : 40; if (topQ) world.fog.far = 2400; world.update(G.time, camera, G.reduced, topQ ? { x: 0, z: 0 } : { x: G.cx, z: G.cz });
+      if (topQ) { camera.position.set(0, 120, 28); camera.lookAt(0, 0, 0); BEND.uFocus.value.set(0, 0); } else if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (swim.mode === 'dock' && nook.kind === 'oshi' ? Math.atan2(-nook.cx, -nook.cz) : (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7)) : 0; { let dO = orbT - G.orbit; dO -= Math.round(dO / (Math.PI * 2)) * Math.PI * 2; G.orbit += dO * kk; } /* docked: look from the door side, so the entrance faces the camera */ const so = Math.sin(G.orbit), co = Math.cos(G.orbit); const dkS = swim.mode === 'dock' ? siteById(swim.site) : null, fx = dkS ? G.cx * 0.15 + dkS.cx * 0.85 : G.cx, fz = dkS ? G.cz * 0.15 + dkS.cz * 0.85 : G.cz; /* docked: the building is the middle of the picture */ camera.position.set(fx + so * 22 * pull, G.cy + 13 * pull, fz + co * 22 * pull); if (dkS) camera.lookAt(fx, G.cy + 3.4, fz); else camera.lookAt(G.cx - so * 12, G.cy + 2, G.cz - co * 12); } world.fog.near = topQ ? 900 : 40; if (topQ) world.fog.far = 2400; world.update(G.time, camera, G.reduced, topQ ? { x: 0, z: 0 } : { x: G.cx, z: G.cz });
+      rocket.frame(dt);
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       if (!glOk) { glOk = true; reportGlOk('neptune'); }
@@ -100,7 +117,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     // a tap on the screen = a point on the flat map: ray to the plane y = 0 (the bend is gentle near the focus, where the thumb points)
     const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -(rc.ray.origin.y - G.cy) / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
     let down = false;
-    const steer = (x: number, y: number) => { if (swim.mode !== 'swim') return; const gp = groundAt(x, y); if (gp) setTarget(swim, gp.x, gp.z); };
+    const steer = (x: number, y: number) => { if (swim.mode !== 'swim' || rocket.busy()) return; const gp = groundAt(x, y); if (gp) setTarget(swim, gp.x, gp.z); };
     let tapAt: { x: number; y: number; t: number } | null = null;
     /** the floating game shell under a tap (nearest on screen within reach), if any */
     const shellAt = (cx: number, cy: number): NeptuneGame | null => {
@@ -108,9 +125,9 @@ export function NeptunePlay(p: NeptunePlayProps) {
       for (const f of floatRef.current) { if (shellRef.current?.id === f.game.id) continue; const gy = f.y + groundHeight(f.x, f.z) + bendDrop(BEND.uBend.value, f.x, f.z, G.cx, G.cz); v.set(f.x, gy, f.z).project(camera); if (v.z > 1) continue; const sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; const d = Math.hypot(sx - cx, sy - cy); if (d < bd && d < (swim.mode === 'dock' ? 30 : 54)) { bd = d; best = f.game; } }
       return best;
     };
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; if (shellAt(e.clientX, e.clientY)) return; down = true; steer(e.clientX, e.clientY); };
+    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]') || poolRef.current || rocket.busy()) return; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; if (shellAt(e.clientX, e.clientY)) return; down = true; steer(e.clientX, e.clientY); };
     const onMove = (e: PointerEvent) => { if (down) steer(e.clientX, e.clientY); };
-    const onUp = (e: PointerEvent) => { down = false; const t = tapAt; tapAt = null; if (t && performance.now() - t.t < 450 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) { const g = shellAt(t.x, t.y); if (g && !shellRef.current) setShell(g); else if (!g && !shellRef.current && swim.mode === 'swim') { const st = MY_SITE, r = rect(), v = new THREE.Vector3(st.cx, groundHeight(st.cx, st.cz) + 3, st.cz).project(camera), sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; if (v.z < 1 && Math.hypot(sx - t.x, sy - t.y) < 90) setTarget(swim, st.cx, st.cz); } else if (!g && swim.mode === 'dock' && !shellRef.current) { const st = siteById(swim.site); if (st) { const r = rect(), v = new THREE.Vector3(st.cx, groundHeight(st.cx, st.cz) + 3, st.cz).project(camera), sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; if (Math.hypot(sx - t.x, sy - t.y) < 130) { setInsideId(st.id); setInside(true); } else { leave(swim); G.houseFired = false; steer(t.x, t.y); } } } } };
+    const onUp = (e: PointerEvent) => { down = false; const t = tapAt; tapAt = null; if (poolRef.current) return; if (t && performance.now() - t.t < 450 && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) { const g = shellAt(t.x, t.y); const an = p.anchorRef?.current?.(); if (!g && an && (swim.mode === 'dock' || swim.mode === 'door') && Math.hypot(t.x - an.x, t.y - (an.y - an.h * 0.5)) < 60 && sitRef.current()) { /* sat down: Showtime */ } else if (g && !shellRef.current) setShell(g); else if (!g && !shellRef.current && swim.mode === 'swim') { const st = MY_SITE, r = rect(), v = new THREE.Vector3(st.cx, groundHeight(st.cx, st.cz) + 3, st.cz).project(camera), sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; if (v.z < 1 && Math.hypot(sx - t.x, sy - t.y) < 90) setTarget(swim, st.cx, st.cz); } else if (!g && swim.mode === 'dock' && !shellRef.current) { const st = siteById(swim.site); if (st) { const r = rect(), v = new THREE.Vector3(st.cx, groundHeight(st.cx, st.cz) + 3, st.cz).project(camera), sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; if (Math.hypot(sx - t.x, sy - t.y) < 130) { setInsideId(st.id); setInside(true); } else { leave(swim); G.houseFired = false; steer(t.x, t.y); } } } } };
     const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
     el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
     const tapGame = (i: number): string => {
@@ -129,6 +146,9 @@ export function NeptunePlay(p: NeptunePlayProps) {
       stats: () => ({ capsules: Math.min(tierS.capsules, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), bati: bati.tris(), tier: world.tier }),
       go: (x, z) => setTarget(swim, x, z), tp: (x, z, h) => { swim.x = x; swim.z = z; if (h !== undefined) swim.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; swim.mode = 'swim'; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; swim.target = null; swim.cool = 0; G.cx = swim.x; G.cz = swim.z; setTarget(swim, s.cx, s.cz); },
+      buildingAt: () => { const dk = swim.mode === 'dock' ? siteById(swim.site) : null; if (!dk) return null; const r = rect(), v = new THREE.Vector3(dk.cx, groundHeight(dk.cx, dk.cz) + 3, dk.cz).project(camera); return [(v.x * 0.5 + 0.5) * r.width + r.left, (-v.y * 0.5 + 0.5) * r.height + r.top]; },
+      sit: () => sitRef.current(), fly: (d: Destination) => { if (swim.mode !== 'swim') { leave(swim); G.houseFired = false; } rocket.depart(d, { x: swim.x, z: swim.z }); },
+      rocketState: () => rocket.state(),
       inside: (id) => { const st = id ? siteById(id) : MY_SITE; if (!st) return; setInsideId(st.id); setInside(true); },
       leave: () => leave(swim), stage: (n) => { G.stage = Math.max(0, Math.min(8, Math.round(n))); world.setStage(G.stage); }, setReduced: (b) => { G.reduced = b; }, door: () => { if (!hasDoor(G.stage)) return false; setTarget(swim, MY_SITE.cx, MY_SITE.cz); return true; },
       tapGame, openShell: () => { const g = fanRef.current?.games[0]; if (!g) return false; setShell(g); return true; }, flush: () => new Promise((r) => setTimeout(r, 30)),
@@ -146,8 +166,11 @@ export function NeptunePlay(p: NeptunePlayProps) {
       {!shell && word && ui.mode !== 'swim' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.9)', color: '#3f6f86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#3f6f86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
       {inside && !shell && <NeptuneInterior site={insideId} avatar={p.avatar} source={p.source} manual={p.manual} onExit={() => { setInside(false); api.current?.press('leave'); }} />}
-      {shell && <div data-testid="shell-swipe" onPointerDown={(e) => { x0Ref.current = e.clientX; }} onPointerUp={(e) => { const x0 = x0Ref.current; x0Ref.current = null; if (x0 !== null && !playedRef.current && Math.abs(e.clientX - x0) > 90) { cardRef.current.swipe(e.clientX - x0, 0); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => { playedRef.current = true; cardRef.current.hold('content', true); }} onClose={() => setShell(null)} />{p.visit && !shell.mine && shell.author.userId !== p.visit.at && <button data-ui data-testid="shell-maker" aria-label={`${shell.author.displayName}さんのバブルへ`} onPointerDown={(e) => e.stopPropagation()} onClick={() => { const fx = p.visit?.tapMaker(shell.author.userId, 'settle'); if (fx?.wipe) setShell(null); }} style={{ position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', width: 56, height: 56, border: 'none', background: 'transparent', padding: 0 }}><MakerFace spec={null} size={52} tint="#bfe3ea" /></button>}</div>}
-      {!shell && !inside && <PlazaHud pouch={card.pouch} map={() => ({ radius: 70, me: { x: api.current ? (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().x ?? 0 : 0, z: (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().z ?? 0 }, places: ALL_SITES.map((st) => ({ x: st.cx, z: st.cz, colour: st.genre ? genreOf(st.genre)?.hex ?? '#c9b6ea' : '#f4a3bd', my: st.kind === 'my' })) })} onHome={() => { if (p.visit?.at) p.visit.home(); else api.current?.press('home'); }} />}
+      {shell && <div key={shell.id} data-testid="shell-swipe" onPointerDown={(e) => { x0Ref.current = e.clientX; }} onPointerUp={(e) => { const x0 = x0Ref.current; x0Ref.current = null; if (x0 !== null && !playedRef.current && Math.abs(e.clientX - x0) > 90) { cardRef.current.swipe(e.clientX - x0, 0); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => { playedRef.current = true; cardRef.current.hold('content', true); }} onClose={() => setShell(null)} />{p.visit && !shell.mine && shell.author.userId !== p.visit.at && <button data-ui data-testid="shell-maker" aria-label={`${shell.author.displayName}さんのバブルへ`} onPointerDown={(e) => e.stopPropagation()} onClick={() => { const fx = p.visit?.tapMaker(shell.author.userId, 'settle'); if (fx?.wipe) setShell(null); }} style={{ position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', width: 56, height: 56, border: 'none', background: 'transparent', padding: 0 }}><MakerFace spec={null} size={52} tint="#bfe3ea" /></button>}</div>}
+      {seats.note}
+      {jump ? <div data-ui style={{ position: 'absolute', inset: 0, zIndex: 40 }}><PlanetJump id="moon" mode="trial" compact rocket={{ here: 'neptune', onGo: (d) => { setJump(false); (window as unknown as { __neptune?: { fly(d: Destination): void } }).__neptune?.fly(d); } }} onClose={() => setJump(false)} /></div> : null}
+      {pool && <NeptuneShow pool={pool} avatar={p.avatar} manual={p.manual} onStood={() => setPool(null)} />}
+      {!shell && !inside && !pool && <PlazaHud onRocket={() => setJump(true)} pouch={card.pouch} map={() => ({ radius: 70, me: { x: api.current ? (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().x ?? 0 : 0, z: (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().z ?? 0 }, places: ALL_SITES.map((st) => ({ x: st.cx, z: st.cz, colour: st.genre ? genreOf(st.genre)?.hex ?? '#c9b6ea' : '#f4a3bd', my: st.kind === 'my' })) })} onHome={() => { if (p.visit?.at) p.visit.home(); else api.current?.press('home'); }} />}
     </div>
   );
 }

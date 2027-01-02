@@ -9,8 +9,9 @@ const [inF, outStem, which = 'a'] = process.argv.slice(2);
 const NAMES = {
   a: ['bub-pearl', 'bub-pink', 'bub-spring', 'pop', 'turtle0', 'turtle1', 'turtle2', 'turtle3', 'rock', 'pearl', 'star', 'flag', 'shell-pink', 'shell-lilac', 'shell-aqua', 'ring'],
   b: ['jelly0', 'jelly1', 'jelly2', 'jelly3', 'fish0', 'fish1', 'fish2', 'fish3', 'deco-coral', 'deco-kelp', 'deco-house', 'deco-chest', 'food', 'book', 'badge', 'lantern'],
+  p: ['action', 'puzzle', 'race', 'rhythm', 'shooting', 'quiz', 'story', 'sim'],
 }[which];
-const COLS = 4, ROWS = 4, CELL = 128;
+const [COLS, ROWS, CELL] = which === 'p' ? [4, 2, 256] : [4, 4, 128]; /* p = neptQ4, the eight genre props (4 x 2), bigger cells */
 const { data, info } = await sharp(inF).removeAlpha().raw().toBuffer({ resolveWithObject: true }); const W = info.width, H = info.height;
 const px = (x, y) => [data[(y * W + x) * 3], data[(y * W + x) * 3 + 1], data[(y * W + x) * 3 + 2]]; const pts = []; for (const [cx, cy] of [[4, 4], [W - 5, 4], [4, H - 5], [W - 5, H - 5]]) pts.push(px(cx, cy));
 const bg = [0, 1, 2].map((k) => pts.map((p) => p[k]).sort((a, b) => a - b)[1]);

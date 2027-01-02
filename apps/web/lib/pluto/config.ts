@@ -35,15 +35,25 @@ export const ALL_SITES: readonly Site[] = [MY_SITE, ...OSHI_SITES];
 export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) => s.id === id) ?? null;
 
 /** the sled / walk numbers (tune in the lab, then freeze after the owner's iPad pass) */
-export const MOVE = { cruise: 7.4, turnRate: 1.6, accel: 8.7, brake: 10, walk: 3, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rimHyst: 1.2 } as const;
+export const MOVE = { cruise: 7.4, turnRate: 1.6, accel: 8.7, brake: 10, walk: 3, dismountSec: 0.7, standSec: 0.8, arrive: 0.35 } as const;
 export const START = { x: 0, z: 17, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
 /** My Library: footprint and door (hall-local units, entrance toward +z) */
 export const LIBRARY = { halfW: 3.2, door: { x: 0, z: 3.4 }, doorStand: { x: 0, z: 5.6 }, tap: 2.2, height: 9 } as const;
-/** an oshi place: a small building plus a bench, the visitor stops at the bench */
-export const NOOK = { bench: { x: 2.0, z: 2.6 }, tap: 2.2, books: 8 } as const;
+/** an oshi place: the visitor stands here, right of the door steps */
+export const NOOK = { bench: { x: 1.3, z: 3.6 }, tap: 2.2, books: 8 } as const;
+/** where the penguin stops and waits, beside the house and clear of its roof (from the place's centre) */
+export const PARK = { my: { x: -3.3, z: 10 }, oshi: { x: -2.45, z: 3.3 } } as const;
+/** the buildings are solid: the ride goes round them (radius of the body without the steps) */
+export const SOLID_R = { my: 5.4, oshi: 3.4 } as const;
+/** the painted benches: one right of My Library's steps, one right of every oshi library (from the place's centre); sitting there = Showtime */
+export const BENCH = { my: { x: 5, z: 8.4 }, oshi: { x: 2.95, z: 1.6 } } as const;
+export const SEATS: readonly { id: string; site: string; x: number; z: number }[] = [MY_SITE, ...OSHI_SITES].map((s) => ({ id: `seat-${s.id}`, site: s.id, x: s.cx + BENCH[s.kind].x, z: s.cz + BENCH[s.kind].z }));
+/** the Moon's rocket stands here: free snow left of the start lane; the Moon furniture stands left of My Library's steps */
+export const ROCKET_SITE = { x: -6.4, z: 17 } as const;
+export const FURNITURE_AT = { x: -4.6, z: 7.4 } as const;
 
 /**
  * My Library growth: 8 stages by the works inside, the template thresholds 1-3-6-11-20-33-55-88 (additive: each stage keeps every piece before it). The piece names are LOOK-NEUTRAL beats (they work for a book tower, a mushroom

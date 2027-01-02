@@ -15,6 +15,7 @@ for (const s of JSON.parse(script)) {
   if (s.eval) console.log('eval', JSON.stringify(await page.evaluate(s.eval)));
   if (s.click) await page.click(s.click, { timeout: 8000 }).catch((e) => console.log('click failed ' + s.click + ' ' + String(e.message).slice(0, 80)));
   if (s.tap) await page.touchscreen.tap(s.tap[0], s.tap[1]);
+  if (s.tapEval) { const xy = await page.evaluate(s.tapEval); if (xy) await page.touchscreen.tap(xy[0], xy[1]); else console.log('tapEval: no point'); }
   if (s.drag) { const [x0, y0, x1, y1] = s.drag; await page.mouse.move(x0, y0); await page.mouse.down(); for (let k = 1; k <= 6; k++) await page.mouse.move(x0 + ((x1 - x0) * k) / 6, y0 + ((y1 - y0) * k) / 6); await page.mouse.up(); }
   if (s.key) { await page.keyboard.down(s.key); if (s.stepWhile) await page.evaluate(([n, a]) => window[n].step(a, 30), [A, s.stepWhile]); else await page.waitForTimeout(s.hold ?? 350); await page.keyboard.up(s.key); if (s.stepWhile) await page.evaluate(([n]) => window[n].step(0.1, 30), [A]); }
   if (s.step) await page.evaluate(([n, a, b]) => window[n].step(a, b), [A, s.step, s.hz ?? 60]);

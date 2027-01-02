@@ -28,7 +28,7 @@ export type DepartureOpts = {
   /** keeps the rocket's site on solid ground (a planet's island rim): returns the nearest allowed point to (x, z) */ clamp?: (x: number, z: number) => { x: number; z: number };
   /** the controlled hero's place follows the walker (the planet's camera follows it) */ place: (x: number, z: number) => void;
   /** the launch's seam: go to the destination (true = handed over, the page leaves under the cover) */ navigate: (dest: Destination, palette: string[]) => boolean;
-  /** the planet's own brush palette for the strokes */ palette?: string[];
+  /** the planet's own brush palette for the strokes */ palette?: string[]; /** colours of the full-screen brush cover instead of the destination's own (Venus: its pastels; the Moon's browns look muddy over them) */ cover?: string[];
 };
 export type Departure = {
   frame: (dt: number, camPos: THREE.Vector3) => void;
@@ -52,7 +52,7 @@ export function createDeparture(o: DepartureOpts): Departure {
   const fx: RocketFx = createRocketFx(scene, (m) => m);
   const fig: AnimalFig | null = o.spec ? createAnimalFig(o.spec) : null;
   let figOk = false; if (fig) { fig.root.visible = false; scene.add(fig.root); void fig.ready.then((ok) => { figOk = ok; }); }
-  const wipePal = (id: string): string[] => { const p = (PLANETS as unknown as Record<string, { paint: { wipe: readonly string[] } }>)[id]; return p ? [...p.paint.wipe] : DEFAULT_PALETTE; };
+  const wipePal = (id: string): string[] => { if (o.cover && o.cover.length >= 5) return [...o.cover]; const p = (PLANETS as unknown as Record<string, { paint: { wipe: readonly string[] } }>)[id]; return p ? [...p.paint.wipe] : DEFAULT_PALETTE; };
   void loadRocketGlb().then((data) => {
     if (gone || !data) return;
     rocket = buildRocket(data, at, (m) => m, { reduced: o.reduced });

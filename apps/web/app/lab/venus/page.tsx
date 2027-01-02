@@ -7,5 +7,5 @@ import { PlanetFollowers } from '@/components/follower/PlanetFollowers';
 const VenusLab = dynamic(() => import('@/components/venus/VenusLab'), { ssr: false });
 
 export default function Page() {
-  return <VenusLab followers={(anchor) => <PlanetFollowers scene="venus" anchor={() => anchor.current?.() ?? null} />} />;
+  return <VenusLab followers={(anchor, hidden) => (anchor ? <PlanetFollowers scene="venus" anchor={() => anchor.current?.() ?? null} hidden={hidden} /> : <PlanetFollowers scene="room" />)} />;
 }

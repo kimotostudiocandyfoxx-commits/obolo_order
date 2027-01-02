@@ -1,239 +1,193 @@
 'use client';
-// My Hall (マイホール) of Venus, v0 lab scene (VENUS-DESIGN-V2): ride the cloud skateboard through the cloud town, enter a bowl, get off, lie down, look up at the floating radio orbs, tap one to hear it (second tap keeps it in Bluena).
-// One WebGL canvas + a thin DOM overlay. State is pure (lib/venus/*) and advanced by tick(dt); ?manual=1 hands the clock to window.__venus.step (deterministic QA). Closed: only the lab route uses it.
+// My Hall (マイホール) of Venus, lab scene (VENUS-DESIGN-V2): ride the cloud Bati through the sweets town on the shared plaza layer (JUPITER-REFERENCE 3.0), as on Jupiter: hold = ride, let go = stop; tap a record cookie (or a friend who carries one) =
+// dash there and its card opens; tap a door = go in; tap the rug or a donut's cloud bed = lie down for Showtime. Nothing else is on the screen. One WebGL canvas + a thin DOM overlay.
+// State is pure (lib/venus/*) and advanced by tick(dt); ?manual=1 hands the clock to window.__venus.step (deterministic QA). Closed: only the lab route uses it.
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
-import type { VenusGenreId } from '@/lib/venus/config';
-import { PlazaShow, useSeats, useShow } from '@/components/planet/plaza/PlazaShow';
-import type { ShowPool } from '@/lib/planet/plaza/show';
+import type { AvatarSpec } from '@/lib/avatar/spec';
+import { useSeats } from '@/components/planet/plaza/PlazaShow';
+import type { Show, ShowPool } from '@/lib/planet/plaza/show';
 import { createPlazaRocket, type PlazaRocket } from '@/components/planet/plaza/rocket';
 import { PlanetJump } from '@/components/moon3d/PlanetJump';
+import { MeadowFocus, type FocusView } from '@/components/meadow/cutin/MeadowFocus';
+import { useKeySteer, type SteerInput } from '@/lib/input/parity';
+import { createPress, steerTarget, tapHit, type Box } from '@/lib/planet/plaza/press';
 import { usePlazaCard } from '@/lib/planet/plaza/usePlazaCard';
 import { PlazaCard } from '@/components/planet/plaza/PlazaCard';
-import { PlazaHud } from '@/components/planet/plaza/PlazaHud';
+import { PlazaHud, type MapView } from '@/components/planet/plaza/PlazaHud';
 import type { PlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
 import type { WorkReader } from '@/lib/planet/plaza/rules';
-import { avatarSpecOf } from '@/lib/avatar/spec';
-import type { RadioOrb } from '@/lib/venus/types';
-import { VENUS_GENRES } from '@/lib/venus/config';
-import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, OSHI_HALLS, RIDER_H, START, SWEETS_OUT, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
+import type { RadioOrb, VenusSource } from '@/lib/venus/types';
+import { ALL_HALLS, ARRIVE_VIEW, HOUSE, LOOK, MOVE, MY_HALL, OSHI_HALLS, RIDER_H, START, SWEETS_OUT, EDGE, genreOf, hallById, type Hall } from '@/lib/venus/config';
 import { groundHeight, groundSlope, houseLift, oshiWallLift } from '@/lib/venus/bowl';
-import { createRide, goDoor, relocate, setTarget, standAtDoor, stepRide, standUp } from '@/lib/venus/ride';
-import { createLook, dragLook, lookDir, resetLook, stepLook } from '@/lib/venus/lookCam';
-import { createOrbPlan, createShowtime, pickScreen, pushOrbs, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from '@/lib/venus/orbPlan';
-import { createCrowd } from '@/lib/venus/crowd';
-import type { VenusSource } from '@/lib/venus/types';
+import { createRide, goTo, halt, setTarget, standAtDoor, standUp, stepRide, waitAt } from '@/lib/venus/ride';
+import { COOKIES, SKY_COOKIES, atHall, cookieAt, cookieBob, createSeats, seatMore, seatTaken, seated, underCookie, type Seats } from '@/lib/venus/cookies';
+import { createCrowd, crowdTaken, walkerPos, type Walker } from '@/lib/venus/crowd';
 import { venusTierSettings, venusTier } from '@/lib/venus/tier';
 import { reportGlOk } from '@/lib/gl/report';
-import { createAnimalFig } from '@/components/moon3d/animalHero';
-import { HERO_FIG_H } from '@/components/moon3d/animalHero';
-import { mountPlanetFurniture } from '@/components/planet/planetFurniture';
-import { createWorld } from './world';
+import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
+import { LANE, VBEND, bendFocus, bendScene, createWorld, venusBendY } from './world';
 import { loadCloudBoard } from './board';
-import { createOrbField } from './orbField';
+import { createCookieField, type CookieItem } from './cookieField';
 import { createCrowdField } from './crowdField';
-import { VBEND, bendFocus, bendScene } from './world';
+import { VenusShow } from './VenusShow';
+import { Cookie, FONT, INK, LINE } from './ui';
 
 export type VenusPlayProps = {
   source: VenusSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; /** My Hall growth stage 0..8 */ stage?: number;
-  /** QA start: ride (outside), bowl (just inside My Hall), lie (already lying), door (back from the house: standing at its door) */ start?: 'ride' | 'bowl' | 'lie' | 'door'; /** a tap on the door of a favourite's sweets building: go inside its painted room (genre of that hall) */ onOshiHouse?: (genre: VenusGenreId, hallId: string) => void; /** the shared visit (owner order: maker tap = visit, home) */ visit?: PlazaVisit; /** the rider went through the house door: the host shows the inside (the archive of past programmes) */ onHouse?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
+  /** where the visitor is: ride = the start, door = back from the tower, standing at its door; a hall id = back from that favourite's room, in front of its steps */ start?: string;
+  /** through the door of a favourite's sweets building */ onOshiHouse?: (hallId: string) => void; /** through the tower's door */ onHouse?: () => void; /** the shared visit (the maker on a card = visit, おうち = home) */ visit?: PlazaVisit; /** the maker's avatar */ face: (userId: string) => AvatarSpec;
+  /** lying down for Showtime until standing again: the page hides the followers */ onSeated?: (on: boolean) => void; /** the first picture of the scene is there */ onReady?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
   /** the rider's screen point for the follower layer */ anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 };
-type Ui = { door: boolean; showtime: boolean; crowd: number; mode: string; hall: string | null; title: string | null; genre: string | null; phase: string; progress: number; kept: boolean; toast: string | null; reduced: boolean; ready: boolean; lieK: number; empty: boolean};
-const T = { house: 'いえ', ride: 'のる', show: 'ショータイム', showOn: 'ショータイム中', stand: 'おき上がる', calm: 'ゆったり', keepHint: 'もういちど タップで ブルーナへ', kept: 'ブルーナに入れました', empty: 'いまは ラジオ玉が ないよ', myHall: 'マイホール', back: 'もどる' };
 export type VenusApi = {
-  /** QA: open the painted room of the hall the rider is at */ oshiDoor?: () => void;
-  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; stand(): void; lookBy(dx: number, dy: number): void;
-  tapOrb(i: number): string; tapSlope(x: number, z: number): boolean; setReduced(b: boolean): void; cam(kind: 'follow' | 'sky' | 'bowl' | 'booth'): void; tapPlaying(): string; door(): boolean; showtime(b: boolean): void; stage(n: number): void; flush(): Promise<void>;
+  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; parts(): Record<string, number>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; /** lie down in a hall (default My Hall) without riding there */ seat(id?: string): void; door(id?: string): boolean; stand(): void;
+  cam(kind: 'follow' | 'sky' | 'bowl' | 'booth'): void; stage(n: number): void;
 };
-
 /** how the shared layer reads a Venus programme */
-const readOrb: WorkReader<RadioOrb> = (o) => ({ id: o.workId, title: o.title, cover: '', postedAt: o.postedAt, authorId: o.author.userId, authorName: o.author.displayName });
-const ANIMALS = ['cat', 'dog', 'wolf', 'rabbit', 'deer', 'hamster', 'koala', 'sheep'] as const;
+export const readOrb: WorkReader<RadioOrb> = (o) => ({ id: o.workId, title: o.title, cover: '', postedAt: o.postedAt, authorId: o.author.userId, authorName: o.author.displayName });
+/** a taste of the programme plays with the card; the 3 s of the shared card start after it */
+const SAMPLE_S = 5, ENTER_S = 1.45;
+
 export function VenusPlay(p: VenusPlayProps) {
-  const host = useRef<HTMLDivElement>(null); const labels = useRef<HTMLDivElement>(null);
-  const [ui, setUi] = useState<Ui>({ door: false, showtime: false, crowd: 0, mode: 'ride', hall: null, title: null, genre: null, phase: 'none', progress: 0, kept: false, toast: null, reduced: !!p.reducedMotion, ready: false, lieK: 0, empty: false });
-  const api = useRef<{ press: (k: string, a?: unknown) => void } | null>(null);
+  const host = useRef<HTMLDivElement>(null), puffEl = useRef<HTMLDivElement>(null), rocketRef = useRef<PlazaRocket | null>(null), taken = useRef(new Set<string>()), onKept = useRef<((id: string) => void) | null>(null);
+  const [jump, setJump] = useState(false), [down, setDown] = useState(false), [sitting, setSitting] = useState<ShowPool<RadioOrb> | null>(null), tv = useRef<Show<RadioOrb> | null>(null), seats = useSeats<RadioOrb>(readOrb), seatsRef = useRef(seats); seatsRef.current = seats;
+  const keep = (o: RadioOrb) => { taken.current.add(o.workId); void p.source.keep(o.workId); onKept.current?.(o.workId); };
+  const card = usePlazaCard<RadioOrb>({ planet: 'venus', read: readOrb, onKeep: keep }), ctl = useRef(card); ctl.current = card;
+  const keys = useRef<SteerInput>({ hold: false, dx: 0, dz: 0, amt: 0 }), view = useRef<FocusView | null>(null), api = useRef<{ home(): void; map(): MapView; up(): void } | null>(null); useKeySteer(keys, !sitting);
+  const seatedCb = useRef(p.onSeated); seatedCb.current = p.onSeated; useEffect(() => { seatedCb.current?.(down); return () => seatedCb.current?.(false); }, [down]);
   useEffect(() => {
-    const el = host.current!; let disposed = false; let raf = 0; const tierS = venusTierSettings();
+    const el = host.current!; let dead = false, raf = 0; const tierS = venusTierSettings();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
-    const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
+    const world = createWorld({ stage: p.stage ?? 8 }), camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
     const board = loadCloudBoard(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(board.root);
-    const fig = createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
+    const fig = p.noRider ? null : createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }), holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = -0.5 * RIDER_H; holder.add(fig.root); fig.root.visible = false; }
-    const furn = mountPlanetFurniture({ scene: world.scene, planet: 'venus', released: () => true, material: () => new THREE.MeshLambertMaterial({ vertexColors: true }) }); furn.group.scale.setScalar(RIDER_H / 2.9); furn.group.position.set(1.4, groundHeight(1.4, 17.5), 17.5); /* on the cloud beside the start, fully inside the phone frame */
-    bendScene(world.scene);
-    const orbs = createOrbField(Math.min(tierS.orbs, 9)); world.scene.add(orbs.group);
-    const crowd = createCrowdField(Math.min(tierS.crowd, 12)); world.scene.add(crowd.group); void p.source.next(null, 24).then((os) => { crowd.set(createCrowd(os, tierS.crowd)); }).catch(() => undefined);
-    const show = createShowtime(); const plan = createOrbPlan(tierS.orbs); const ride = createRide(START.x, START.z, START.heading); const look = createLook();
+    bendScene(world.scene); const cookies = createCookieField(), crowd = createCrowdField(tierS.crowd); world.scene.add(cookies.mesh, crowd.mesh);
+    const ride = createRide(START.x, START.z, START.heading); if (p.start === 'door') standAtDoor(ride); else { const h = hallById(p.start ?? null); if (h) waitAt(ride, h); }
     /* the Moon's rocket lands on free ground in front of MY hall (right of the path) and takes the rider away again (shared layer, rocket.ts) */
-    const rocket = createPlazaRocket({ planet: 'venus', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: 14, z: 17 }, spec: { animal: p.avatar.animal, colour: p.avatar.colour }, reduced: !!p.reducedMotion, stay: p.manual, place: (x, z) => { ride.x = x; ride.z = z; } }); rocketRef.current = rocket;
-    const G = { rkHid: false, seated: false, homeWish: false, enterK: 0, enterGenre: null as VenusGenreId | null, enterHall: '', wish: null as string | null, time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, camKind: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: START.x as number, cy: 0, cz: START.z as number, feedBusy: false, feedHall: null as string | null, toast: null as null | { text: string; until: number }, uiAt: 0, lastKey: '', camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), eye: new THREE.Vector3(), bodyYaw: 0, empty: false, lastPlayId: '', houseFired: false };
-    const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
-    if (p.start === 'door') standAtDoor(ride);
-    if (p.start === 'bowl' || p.start === 'lie') { ride.x = 0; ride.z = 20; ride.heading = Math.PI; setTarget(ride, 0, 8); }
-    const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
-    removeRef.current = (id) => { const qi = plan.queue.findIndex((q) => q.workId === id); if (qi >= 0) plan.queue.splice(qi, 1); const oi = plan.orbs.findIndex((x) => x.orb.workId === id); if (oi >= 0) plan.orbs.splice(oi, 1); };
-    const refill = () => {
-      if (G.feedBusy || disposed) return; const hall = hallById(ride.hall); const genre = hall?.genre ?? null; if (plan.queue.length + plan.orbs.length >= plan.max + 3) return;
-      G.feedBusy = true; void p.source.next(genre, 4).then((os) => { pushOrbs(plan, os); if (!os.length && !plan.orbs.length) G.empty = true; }).catch(() => { G.empty = true; }).finally(() => { G.feedBusy = false; });
-    };
-    let lastHall: string | null = null;
-    const v3 = new THREE.Vector3();
+    const rocket = createPlazaRocket({ planet: 'venus', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: 14, z: 17 }, spec: { animal: p.avatar.animal, colour: p.avatar.colour }, reduced: !!p.reducedMotion, ownCover: true, stay: p.manual, place: (x, z) => { ride.x = x; ride.z = z; } }); rocketRef.current = rocket;
+    const G = { down: false, rkHid: false, t: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cam: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: ride.x, cy: groundHeight(ride.x, ride.z), cz: ride.z, yaw: 0, steering: false, metX: 0, metZ: 0, enter: 0, into: null as Hall | null, sky: null as Seats | null, going: false };
+    const SZ = new THREE.Vector2(), HV = new THREE.Vector3(); const stat = { calls: 0, tris: 0 }; let ok = false, waiting: { orb: RadioOrb; who: string | null } | null = null, pool: { hall: Hall; works: ShowPool<RadioOrb> } | null = null, lying = false;
+    const resize = () => { const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+
+    // ---- the programmes outside: every hall has its own seats for cookies, filled once from the feed (more when they run low) ----
+    const halls = new Map<string, Seats>(), busy = new Set<string>(); let walkers: Walker[] = [];
+    const feed = (h: Hall) => { if (busy.has(h.id)) return; let s = halls.get(h.id); if (!s) halls.set(h.id, (s = createSeats())); if (s.queue.length > 3) return; busy.add(h.id); void p.source.next(h.genre, 20).then((os) => { if (dead) return; seatMore(s!, os.filter((o) => !taken.current.has(o.workId)), Date.now()); if (h.kind === 'my' && !walkers.length) { walkers = createCrowd([...seated(s!)].reverse(), tierS.crowd); crowd.set(walkers, (w) => p.face(w.id)); } if (os.length) busy.delete(h.id); }).catch(() => undefined); };
+    feed(MY_HALL); onKept.current = (id) => { for (const h of ALL_HALLS) { const s = halls.get(h.id); if (s) { seatTaken(s, id); feed(h); } } const all = halls.get('my'); walkers = crowdTaken(walkers, id, all ? seated(all) : [], (x) => taken.current.has(x)); crowd.set(walkers, (w) => p.face(w.id)); if (G.sky) seatTaken(G.sky, id); };
+    const held = () => ctl.current.card(), meetNow = (o: RadioOrb) => { ctl.current.open(o); ctl.current.hold('sound', true); window.setTimeout(() => { if (held()?.id === o.workId) ctl.current.hold('sound', false); }, Math.min(SAMPLE_S, o.durationSec) * 1000); G.metX = ride.x; G.metZ = ride.z; };
+    const forget = () => { ctl.current.leave(); waiting = null; pool = null; };
+    /** the favourite's hall the visitor is at */ const here = (): Hall | null => OSHI_HALLS.find((h) => atHall(h, ride.x, ride.z)) ?? null;
+
     const tick = (dt: number) => {
-      if (G.enterK > 0) { G.enterK = Math.min(1.6, G.enterK + dt / 0.9); const pf = puffEl.current; if (pf) { const k = Math.max(0, G.enterK - 0.55) / 1.05; pf.style.opacity = String(Math.min(1, k * 1.6)); pf.style.transform = `scale(${0.3 + k * 2.6})`; } if (G.enterK >= 1.6 && G.enterGenre) { const g = G.enterGenre; G.enterGenre = null; G.enterK = 0; if (puffEl.current) puffEl.current.style.opacity = '0'; p.onOshiHouse?.(g, G.enterHall); } }
-      G.time += dt; const wasMode = ride.mode; stepRide(ride, dt, { reduced: G.reduced }); { const bf = bendFocus(ride.x, ride.z, ALL_HALLS); VBEND.focus.value.set(bf.x, bf.z); } const gy = groundHeight(ride.x, ride.z) + houseLift(ride.x, ride.z) + (ride.mode === 'walk' ? oshiWallLift(ride.x, ride.z) : 0);
-      if (ride.hall !== lastHall) { lastHall = ride.hall; if (!ride.hall) { stopPlaying(plan); plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } else { plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } }
-      if (ride.mode === 'lie' || ride.mode === 'rise') { if (!G.empty) refill(); }
-      if (wasMode !== 'lie' && ride.mode === 'lie') resetLook(look);
-      const sl = groundSlope(ride.x, ride.z); const onFoot = ride.mode !== 'ride' || ride.boardK < 0.999;
-      // board + rider (on the board) or fig (on foot); the Bati trails as a companion on foot
-      const k = ride.boardK; board.setRidden(ride.mode === 'ride', k);
-      if (ride.mode === 'ride') { board.root.position.set(ride.x, gy, ride.z); board.root.rotation.set(0, ride.heading, 0); board.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.12); }
-      else { const far = 1 + 2.2 * ride.lieK; /* lying: the Bati companion drifts well clear of the looking-up camera */ const bx = ride.x - Math.sin(ride.heading) * 2.4 * far + Math.cos(ride.heading) * 1.6 * far, bz = ride.z - Math.cos(ride.heading) * 2.4 * far - Math.sin(ride.heading) * 1.6 * far; board.root.position.set(bx, groundHeight(bx, bz) + Math.sin(G.time * 2) * (G.reduced ? 0 : 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
-      board.update(dt, ride.speed / RIDER_H);
+      G.t += dt;
+      // one finger or the keys: hold = ride that way (as seen on the screen), let go = stop; lying and the doors take no steering
+      const st = keys.current.hold || !press.active() ? keys.current : press.steer(performance.now(), hero());
+      if (st.hold && st.amt > 0 && !rocket.busy() && !G.into && (ride.mode === 'ride' || ride.mode === 'stand')) { const c = Math.cos(G.yaw), s = Math.sin(G.yaw), g = steerTarget(ride, { ...st, dx: st.dx * c + st.dz * s, dz: -st.dx * s + st.dz * c }, 9)!; waiting = null; pool = null; if (ride.mode === 'stand') standUp(ride); else { setTarget(ride, g.x, g.z); G.steering = true; } } else if (G.steering) { G.steering = false; halt(ride); }
+      if (waiting?.who && ride.mode === 'ride') { const r = crowd.riders().find((x) => x.w.id === waiting!.who); if (r) { const l = Math.hypot(r.x - ride.x, r.z - ride.z); if (l > 5) setTarget(ride, r.x + ((ride.x - r.x) / l) * 3.6, r.z + ((ride.z - r.z) / l) * 3.6, true); } }
+      stepRide(ride, dt, { reduced: G.reduced }); const at = here(), lie = ride.lieK, lieT = lie * lie * (3 - 2 * lie); { const f = bendFocus(ride.x, ride.z, ALL_HALLS); VBEND.focus.value.set(f.x, f.z); }
+      const gy = groundHeight(ride.x, ride.z) + houseLift(ride.x, ride.z) + (ride.mode === 'lie' ? 0 : oshiWallLift(ride.x, ride.z));
+      // arrivals: the card opens when the rider has reached the thing; riding on = it is kept (shared rule)
+      if (waiting && ride.mode === 'ride' && !ride.dash) { meetNow(waiting.orb); waiting = null; } if (held()?.phase === 'open' && !waiting && Math.hypot(ride.x - G.metX, ride.z - G.metZ) > 8) ctl.current.leave();
+      if (ride.knock) { const h = hallById(ride.knock); ride.knock = null; if (h) { ctl.current.leave(); G.into = h; G.enter = 0; } } if (ride.doorDone && !G.going) { G.going = true; p.onHouse?.(); }
+      if (G.into) { G.enter = Math.min(1, G.enter + dt / (G.reduced ? 0.3 : ENTER_S)); if (G.enter >= 1 && !G.going) { G.going = true; p.onOshiHouse?.(G.into.id); } } // the scene stays covered until the room is there
+      { const pf = puffEl.current, k = G.into ? Math.max(0, G.enter - 0.45) / 0.55 : ride.mode === 'enter' ? Math.min(1, ride.t / MOVE.enterSec) : 0; if (pf) { pf.style.opacity = String(Math.min(1, k * 1.8)); pf.style.transform = `scale(${G.reduced ? 1.4 : 0.25 + k * 1.3})`; } }
+      // lying down is Venus's seat: the shared Showtime starts when the visitor lies
+      if (ride.mode === 'lie' && lie >= 0.98 && !lying && pool) { lying = true; const all = [...(pool.works.friends ?? []), ...(pool.works.oshi ?? [])]; G.sky = createSeats(SKY_COOKIES.length); seatMore(G.sky, all, Date.now()); setSitting(pool.works); pool = null; } if (ride.mode === 'ride' && lying) lying = false; if (lie < 0.3) G.sky = null; { const d = lie > 0.15; if (d !== G.down) { G.down = d; setDown(d); } } // from lying down to standing up the screen is only the sky
+
+      // board + rider (on the cloud) or the figure (on foot); the Bati waits beside a visitor on foot and keeps clear of the lying view
+      const on = ride.mode === 'ride'; board.setRidden(on, ride.boardK);
+      if (on) { board.root.position.set(ride.x, gy, ride.z); board.root.rotation.set(0, ride.heading, 0); board.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.12); }
+      else { const far = 1 + 2.2 * lie, s = Math.sin(ride.heading), c = Math.cos(ride.heading), bx = ride.x - s * 2.4 * far + c * 1.6 * far, bz = ride.z - c * 2.4 * far - s * 1.6 * far; board.root.position.set(bx, groundHeight(bx, bz) + (G.reduced ? 0 : Math.sin(G.t * 2) * 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
+      board.update(dt, ride.speed / RIDER_H); const bodyYaw = ride.spot?.bodyYaw ?? ride.heading;
       if (fig) {
-        const showFig = ride.mode !== 'ride'; fig.root.visible = showFig && fig.loaded();
-        if (showFig) {
-          const lieK = ride.lieK; const slope = Math.atan(Math.hypot(sl.sx, sl.sz));
-          fig.drive(dt, ride.mode === 'walk' ? MOVE.walk : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' });
-          holder.position.set(ride.x, gy + (0.5 * RIDER_H) * (1 - lieK) + 0.34 * lieK, ride.z);
-          const lieYaw = (ride.spot?.bodyYaw ?? ride.heading) + Math.PI; holder.rotation.y = ride.heading + (lieYaw - ride.heading) * 0 + (lieK > 0 ? Math.atan2(Math.sin(lieYaw - ride.heading), Math.cos(lieYaw - ride.heading)) * lieK : 0);
-          holder.rotation.x = -lieK * (Math.PI / 2) + lieK * slope;
-        }
+        fig.root.visible = !on && fig.loaded();
+        if (!on) { const sl = groundSlope(ride.x, ride.z), slope = Math.atan(Math.hypot(sl.sx, sl.sz)), ly = bodyYaw + Math.PI; fig.drive(dt, ride.mode === 'walk' ? MOVE.walk : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy + 0.5 * RIDER_H * (1 - lie) + 0.34 * lie, ride.z); holder.rotation.y = ride.heading + Math.atan2(Math.sin(ly - ride.heading), Math.cos(ly - ride.heading)) * lie; holder.rotation.x = -lie * (Math.PI / 2) + lie * slope; }
       }
-      if (ride.doorDone && !G.houseFired) { G.houseFired = true; stopPlaying(plan); show.on = false; p.onHouse?.(); }
-      G.bodyYaw = ride.spot?.bodyYaw ?? ride.heading;
-      // camera
-      const lieT = ride.lieK * ride.lieK * (3 - 2 * ride.lieK);
-      const pull = ride.mode === 'ride' ? 1 : 1.18; let back = 29 * pull, up = 18 * pull; let fov = 38; let tx = ride.x, tz = ride.z;
-      if (G.camKind === 'sky') { back = 70; up = 120; tx = 0; tz = 20; fov = 42; } else if (G.camKind === 'bowl') { back = 42; up = 30; tx = 0; tz = 6; fov = 44; } else if (G.camKind === 'booth') { back = 25; up = 12; tx = 0; tz = 0; fov = 40; }
+      // ---- camera ----
+      const pull = on ? 1 : 1.18; let back = 20 * pull, up = 10 * pull, fov = 42, tx = ride.x, tz = ride.z;
+      if (G.cam === 'sky') { back = 70; up = 120; tx = 0; tz = 20; fov = 42; } else if (G.cam === 'bowl') { back = 42; up = 30; tx = 0; tz = 6; fov = 44; } else if (G.cam === 'booth') { back = 25; up = 12; tx = 0; tz = 0; fov = 40; }
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 5)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
-      const ap = G.camKind === 'follow' && ride.mode === 'ride' ? Math.max(0, Math.min(1, (G.cz - 8) / 14)) : 0; // on the approach to My Hall: a raised 3/4 view with the whole stack, booth and tower top in frame
-      const tp = new THREE.Vector3(G.cx, G.cy + up + 7 * ap, G.cz + back - 5 * ap), tl = new THREE.Vector3(G.cx, G.cy + 1.2 + 4.6 * ap, G.cz - 3 - 8 * ap); fov += 3 * ap;
-      // arriving at a favourite's hall: the camera swings behind the My Hall side of the hall and rises, so the whole place is in frame: the donut stage in front and its sweets building upright behind it
-      world.setOshi(null, 0);
-      if (G.camKind === 'follow') { let best: { cx: number; cz: number; d: number } | null = null; for (const h of OSHI_HALLS) { const d = Math.hypot(ride.x - h.cx, ride.z - h.cz); if (!best || d < best.d) best = { cx: h.cx, cz: h.cz, d }; }
-        world.setOshi(best && best.d < 27.5 ? OSHI_HALLS.find((h) => h.cx === best!.cx && h.cz === best!.cz) ?? null : null, plan.orbs.length + plan.queue.length); if (best && best.d < 27.5) { const t = Math.max(0, Math.min(1, (27.5 - best.d) / 9)); const oa = t * t * (3 - 2 * t); const out = Math.hypot(best.cx, best.cz), ux = best.cx / out, uz = best.cz / out; const hy = groundHeight(best.cx, best.cz);
-          tp.lerp(new THREE.Vector3(best.cx - ux * 44, hy + 14, best.cz - uz * 44), oa); tl.lerp(new THREE.Vector3(best.cx + ux * 2, hy + 1.6, best.cz + uz * 2), oa); fov += 11 * oa;
-          if (G.enterK > 0) { /* a tap on the building door: the view rides in toward the door (a short ride), then the cream puff, then the room */ const bx = best.cx + ux * (SWEETS_OUT - 6.2), bz = best.cz + uz * (SWEETS_OUT - 6.2), by = groundHeight(bx, bz); const e = G.enterK * G.enterK * (3 - 2 * G.enterK); tp.lerp(new THREE.Vector3(bx - ux * 7, by + 3.4, bz - uz * 7), e); tp.y += Math.sin(e * Math.PI) * 9; tl.lerp(new THREE.Vector3(bx, by + 1.7, bz), e); fov -= 8 * e; } } }
-      stepLook(look, dt, G.reduced); const ld = lookDir(look, G.bodyYaw);
-      const ef = new THREE.Vector3(Math.sin(G.bodyYaw), 0, Math.cos(G.bodyYaw)); const ex = ride.x + ef.x * RIDER_H * 0.38, ez = ride.z + ef.z * RIDER_H * 0.38; G.eye.set(ex, groundHeight(ex, ez) + 0.34 + LOOK.eye, ez);
-      const fl = new THREE.Vector3().copy(G.eye).add(v3.set(ld.x, ld.y, ld.z).multiplyScalar(10));
-      camera.position.lerpVectors(tp, G.eye, lieT); G.camLook.lerpVectors(tl, fl, lieT); camera.lookAt(G.camLook); const f = fov + (LOOK.fov - fov) * lieT; if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); }
-      world.horizon.visible = G.camKind !== 'sky'; world.fog.near = 70 + 90 * lieT; world.fog.far = 300 + 200 * lieT; world.update(G.time, camera); rocket.frame(dt); { const hid = rocket.riderHidden(); if (hid !== G.rkHid) { G.rkHid = hid; board.root.visible = !hid; holder.visible = !hid; } }
-      // orbs
-      const fade = Math.max(0, Math.min(1, (ride.lieK - 0.55) / 0.45)); const hall = hallById(ride.hall);
-      if (ride.mode === 'ride') { const c0 = cardRef.current; if (c0.card()) c0.leave(); } mapRef.current = { x: ride.x, z: ride.z }; if (G.homeWish && ride.mode === 'ride') { G.homeWish = false; setTarget(ride, START.x, START.z); }
-      if ((ride.mode === 'stand' || ride.mode === 'walk') && hall?.kind === 'oshi' && !G.empty && plan.orbs.length + plan.queue.length < 8) refill(); /* the programmes within 88 h are ready as cookies round the hall from arrival on */
-      if (ride.mode === 'lie' || ride.mode === 'rise') { const need = stepOrbPlan(plan, dt).needMore; if (need > 0 && ride.mode === 'lie') refill(); }
-                  if (ride.mode === 'lie') stepShowtime(plan, show, dt); else if (show.on) { show.on = false; }
-      /* lying down is Venus's seat: once the rider lies and the programmes are there, the shared Showtime asks whether anything fresh is round (else the calm line and the rider stands up again) */
-      if (ride.mode === 'lie' && ride.lieK >= 0.98 && !G.seated && (plan.orbs.length + plan.queue.length > 0 || G.empty)) { G.seated = true; const all: RadioOrb[] = [...plan.orbs.map((o) => o.orb), ...plan.queue]; const hh = hallById(ride.hall); const pool: ShowPool<RadioOrb> = hh?.kind === 'oshi' ? { oshi: all } : { friends: all.filter((o) => o.source === 'friend'), oshi: all.filter((o) => o.source !== 'friend') }; sitReq.current?.(pool, hh?.genre ? genreOf(hh.genre)?.word : undefined); }
-      if (ride.mode !== 'lie' && ride.mode !== 'rise') G.seated = false;
-      crowd.update(G.time, ride.lieK < 0.9);
-      orbs.update(plan, { eye: G.eye, bodyYaw: G.bodyYaw, fade: sitFlag.current ? 0 : ride.mode === 'rise' ? Math.min(fade, ride.lieK) : fade, t: G.time, reduced: G.reduced, ground: gy });
-      // labels + card
-      const pl = plan.playing; const r = el.getBoundingClientRect(); const proj = orbs.project(camera, r.width, r.height);
-      if (labels.current) { const kids = labels.current.children; for (let i = 0; i < kids.length; i++) { const d = kids[i] as HTMLElement; const po = plan.orbs.find((x) => x.slot === i); const pr = po ? proj.find((x) => x.id === po.orb.workId) : null; if (po && pr && fade > 0.5 && po.state === 'idle') { if (d.dataset.t !== po.orb.workId) { d.dataset.t = po.orb.workId; d.textContent = po.orb.title; } d.style.opacity = String(fade); d.style.transform = `translate(${pr.x}px, ${pr.y + pr.r * 1.12}px) translate(-50%, 0)`; } else d.style.opacity = '0'; } }
-      if (pl && pl.orb.workId !== G.lastPlayId) { G.lastPlayId = pl.orb.workId; void p.source.seen(pl.orb.workId, 'picked'); }
-      if (G.toast && G.time > G.toast.until) G.toast = null;
-      void hall; void onFoot;
-      if (!glOk && board.kind() !== 'loading') { glOk = true; reportGlOk('venus'); }
-      G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; pushUi(); }
-    };
-    const pushUi = () => {
-      const pl = plan.playing ?? plan.orbs.find((o) => (o.state === 'ended' || o.state === 'playing') ); const o = pl?.orb ?? null;
-      const u: Ui = { door: houseHasDoor(world.stage), showtime: show.on, crowd: crowd.count(), mode: ride.mode, hall: ride.hall, title: o?.title ?? null, genre: o ? genreOf(o.genre)?.word ?? null : null, phase: pl?.state ?? 'none', progress: pl && o ? Math.min(1, pl.t / o.durationSec) : 0, kept: !!pl?.kept, toast: G.toast?.text ?? null, reduced: G.reduced, ready: board.kind() !== 'loading' && (!!board.rider || !!p.noRider || board.kind() === 'placeholder'), lieK: Math.round(ride.lieK * 20) / 20, empty: G.empty && (ride.mode === 'lie') };
-      const key = JSON.stringify([u.door, u.showtime, u.crowd, u.mode, u.hall, u.title, u.phase, Math.round(u.progress * 40), u.kept, u.toast, u.reduced, u.ready, u.lieK, u.empty]); if (key !== G.lastKey) { G.lastKey = key; setUi(u); }
-    };
-    const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stats.frames++; stats.maxCalls = Math.max(stats.maxCalls, i.calls); stats.maxTris = Math.max(stats.maxTris, i.triangles); };
-    let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
-    if (p.start === 'lie') { for (let i = 0; i < 60 * 14; i++) tick(1 / 60); }
-    if (!p.manual) raf = requestAnimationFrame(loop); else { tick(1 / 60); draw(); }
-    // ---- input ----
-    const rect = () => el.getBoundingClientRect();
-    const groundAt = (cx: number, cy: number) => { const r = rect(); const ndc = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, camera); const t = -rc.ray.origin.y / rc.ray.direction.y; return t > 0 ? { x: rc.ray.origin.x + rc.ray.direction.x * t, z: rc.ray.origin.z + rc.ray.direction.z * t } : null; };
-    let down: { x: number; y: number; lx: number; ly: number; moved: boolean } | null = null;
-    const toastNow = (text: string) => { G.toast = { text, until: G.time + 2.4 }; };
-    const nearHouse = (gp: { x: number; z: number } | null) => !!gp && Math.hypot(gp.x - HOUSE.x, gp.z - HOUSE.z) < 4.6 && houseHasDoor(world.stage);
-    const oshiDoorAt = (): { x: number; y: number; z: number } | null => { const hh = hallById(ride.hall); if (!hh || hh.kind !== 'oshi') return null; const o = Math.hypot(hh.cx, hh.cz), ux = hh.cx / o, uz = hh.cz / o; const bx = hh.cx + ux * (SWEETS_OUT - 6.2), bz = hh.cz + uz * (SWEETS_OUT - 6.2); return { x: bx, y: groundHeight(bx, bz) + 1.7, z: bz }; };
-    const doTap = (x: number, y: number) => {
-      if (rocket.busy()) return 'none';
-      if (ride.mode === 'walk' || ride.mode === 'stand') { const dp = oshiDoorAt(); const hh = hallById(ride.hall); if (dp && hh?.genre && p.onOshiHouse) { const r1 = rect(); const q = new THREE.Vector3(dp.x, dp.y, dp.z).project(camera); if (q.z < 1 && Math.hypot((q.x * 0.5 + 0.5) * r1.width - (x - r1.left), (-q.y * 0.5 + 0.5) * r1.height - (y - r1.top)) < 70) { stopPlaying(plan); if (G.enterK === 0) { G.enterK = 0.001; G.enterGenre = hh.genre; G.enterHall = hh.id; } return 'door'; } } }
-      if (ride.mode === 'walk' || ride.mode === 'stand') { /* a record cookie bobbing round the hall: the shared card opens at once (the sample plays, 3 s after its end it is kept) */ const r0 = rect(); const k = world.cookieHit(camera, r0.width, r0.height, x - r0.left, y - r0.top); if (k >= 0) { const o = plan.orbs[k]?.orb ?? plan.queue[k]; if (o) { const c = cardRef.current; c.open(o); c.hold('sound', true); window.setTimeout(() => cardRef.current.hold('sound', false), Math.min(8, o.durationSec) * 1000); return 'picked'; } } }
-      if (ride.mode === 'stand') { const gp = groundAt(x, y); if (nearHouse(gp)) goDoor(ride, world.stage); else if (gp) relocate(ride, gp.x, gp.z); return 'none'; }
-      if (ride.mode === 'lie') {
-        const r = rect(); const hit = pickScreen(orbs.project(camera, r.width, r.height).map((o) => ({ id: o.id, x: o.x, y: o.y, r: o.r })), x - r.left, y - r.top, 36);
-        if (hit) { const res = tapOrb(plan, hit); if (res === 'kept') { toastNow(T.kept); void p.source.keep(hit); } return res; }
-        const gp = groundAt(x, y); if (nearHouse(gp)) { goDoor(ride, world.stage); return 'none'; } if (gp) { const h = hallById(ride.hall); if (h && Math.hypot(gp.x - h.cx, gp.z - h.cz) < h.R) relocate(ride, gp.x, gp.z); }
-        return 'none';
+      const ap = G.cam === 'follow' && on ? Math.max(0, Math.min(1, (G.cz - 8) / 14)) : 0; // on the approach to My Hall: a raised 3/4 view with the whole stack, booth and tower top in frame
+      const tp = new THREE.Vector3(G.cx - 0.3 * ap, G.cy + up + 3 * ap, G.cz + back - 2 * ap), tl = new THREE.Vector3(G.cx + 0.16 * ap, G.cy + 0.8 + 2.6 * ap, G.cz - 2 - 8 * ap); fov += 3.5 * ap;
+      // at a favourite's hall the camera swings to the My Hall side and rises, so the whole place is in frame: the donut in front and its sweets building upright behind it
+      world.setOshi(G.cam === 'follow' ? at : null);
+      if (at && G.cam === 'follow') {
+        const d = Math.hypot(ride.x - at.cx, ride.z - at.cz), t = Math.max(0, Math.min(1, (ARRIVE_VIEW - d) / 4)), oa = t * t * (3 - 2 * t), out = Math.hypot(at.cx, at.cz), ux = at.cx / out, uz = at.cz / out, hy = groundHeight(at.cx, at.cz);
+        tp.lerp(new THREE.Vector3(at.cx - ux * 44, hy + 14, at.cz - uz * 44), oa); tl.lerp(new THREE.Vector3(at.cx + ux * 2, hy + 1.6, at.cz + uz * 2), oa); fov += 7 * oa;
+        if (G.into) { /* in through the door: the view flies over the donut to it, the cream puff covers, then the room */ const dr = doorAt(at), e = G.enter * G.enter * (3 - 2 * G.enter); tp.lerp(new THREE.Vector3(dr.x - ux * 7, dr.y + 1.7, dr.z - uz * 7), e); tp.y += Math.sin(e * Math.PI) * 9; tl.lerp(new THREE.Vector3(dr.x, dr.y, dr.z), e); fov -= 8 * e; }
       }
-      const pl = plan.playing; if (pl) { if (tapOrb(plan, pl.orb.workId) === 'kept') { toastNow(T.kept); void p.source.keep(pl.orb.workId); } }
-      return 'none';
+      const sway = G.reduced ? 0 : Math.sin(G.t * 0.22) * 0.06, lp = LOOK.pitch + (G.reduced ? 0 : Math.sin(G.t * 0.31) * 0.025), ly = bodyYaw + sway, ex = ride.x + Math.sin(bodyYaw) * RIDER_H * 0.38, ez = ride.z + Math.cos(bodyYaw) * RIDER_H * 0.38, eye = new THREE.Vector3(ex, groundHeight(ex, ez) + 0.34 + LOOK.eye, ez), look = new THREE.Vector3(eye.x + Math.sin(ly) * Math.cos(lp) * 10, eye.y + Math.sin(lp) * 10, eye.z + Math.cos(ly) * Math.cos(lp) * 10);
+      camera.position.lerpVectors(tp, eye, lieT); camera.lookAt(tl.lerp(look, lieT)); { const f = fov + (LOOK.fov - fov) * lieT; if (Math.abs(camera.fov - f) > 1e-3) { camera.fov = f; camera.updateProjectionMatrix(); } } { const dx = tl.x - camera.position.x, dz = tl.z - camera.position.z; G.yaw = Math.atan2(-dx, -dz); } camera.updateMatrixWorld(); { const db = renderer.getDrawingBufferSize(SZ); HV.set(ride.x, gy + RIDER_H * 0.7, ride.z); const d = HV.distanceTo(camera.position); HV.project(camera); LANE.value.set((HV.x * 0.5 + 0.5) * db.x, (HV.y * 0.5 + 0.5) * db.y, lieT > 0.05 || !!G.into ? 0 : ((RIDER_H * 1.25) / d) * (db.y / 2) / Math.tan((camera.fov * Math.PI) / 360), d - 1.2); }
+      world.horizon.visible = G.cam !== 'sky'; world.fog.near = 48 + 90 * lieT; world.fog.far = 170 + 200 * lieT; world.update(G.t, camera); rocket.frame(dt); { const hid = rocket.riderHidden(); if (hid !== G.rkHid) { G.rkHid = hid; board.root.visible = !hid; holder.visible = !hid; } }
+
+      // ---- cookies: round My Hall at all times, round the favourite's hall the visitor is at, over the riders; in the sky during Showtime ----
+      const items: CookieItem[] = [], open = held(), gone = (id: string) => taken.current.has(id) || (!!open && open.id === id); if (at && !halls.has(at.id)) feed(at);
+      if (lieT < 0.6) for (const h of at ? [at] : [MY_HALL]) halls.get(h.id)?.at.forEach((o, i) => { if (!o || gone(o.workId)) return; const q = cookieAt(h, i); items.push({ id: o.workId, genre: o.genre, x: q.x, y: q.y + cookieBob(i, G.t, G.reduced), z: q.z, size: h.kind === 'my' ? COOKIES.size : COOKIES.oshiSize }); });
+      crowd.update(dt, camera, lie < 0.5, waiting?.who ?? (open ? walkers.find((w) => w.orb.workId === open.id)?.id ?? null : null)); for (const r of crowd.riders()) if (!gone(r.w.orb.workId) && !items.some((i) => i.id === r.w.orb.workId)) items.push({ id: r.w.orb.workId, genre: r.w.orb.genre, x: r.x, y: r.y + 0.5 + cookieBob(3, G.t + r.w.a0, G.reduced) * 0.4, z: r.z, size: 1.25 });
+      if (G.sky && lieT > 0.5) { const now = tv.current?.now()?.workId, k = (lieT - 0.5) * 2, s = Math.sin(bodyYaw), c = Math.cos(bodyYaw); G.sky.at.forEach((o, i) => { if (!o || o.workId === now) return; const [x, y, z] = SKY_COOKIES[i]; items.push({ id: o.workId, genre: o.genre, x: eye.x - c * x + s * z, y: eye.y + y + cookieBob(i, G.t, G.reduced) * 1.3, z: eye.z + s * x + c * z, size: COOKIES.skySize * k, dumb: true }); }); }
+      cookies.fill(items, camera);
+      if (!ok && ready()) { ok = true; reportGlOk('venus'); p.onReady?.(); }
     };
-    const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false }; if (ride.mode === 'ride') { const gp = groundAt(e.clientX, e.clientY); if (nearHouse(gp)) goDoor(ride, world.stage); else if (gp) setTarget(ride, gp.x, gp.z); } };
-    const onMove = (e: PointerEvent) => { if (!down) return; const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY; if (Math.hypot(e.clientX - down.x, e.clientY - down.y) > 10) down.moved = true; if (ride.mode === 'lie' && down.moved) dragLook(look, -dx, dy); else if (ride.mode === 'ride' && down.moved && !ride.wantDoor) { const gp = groundAt(e.clientX, e.clientY); if (gp) setTarget(ride, gp.x, gp.z); } };
-    const onUp = (e: PointerEvent) => { const d = down; down = null; if (!d || d.moved) return; doTap(e.clientX, e.clientY); };
-    const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
-    el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
-    api.current = { press: (k, a) => { if (k === 'stand') { stopPlaying(plan); show.on = false; standUp(ride); } else if (k === 'show') { show.on = !show.on; } else if (k === 'door') { goDoor(ride, world.stage); } else if (k === 'stand2') { setSitting(null); } else if (k === 'home') { if (ride.mode !== 'ride') { stopPlaying(plan); show.on = false; standUp(ride); } G.homeWish = true; } else if (k === 'reduced') G.reduced = !!a; pushUi(); } };
-    if (p.anchorRef) p.anchorRef.current = () => { const r = rect(); const q = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 0.6, ride.z).project(camera); const h = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 1.2, ride.z).project(camera); return { x: r.left + (q.x * 0.5 + 0.5) * r.width, y: r.top + (-q.y * 0.5 + 0.5) * r.height, h: Math.abs(h.y - q.y) * 0.5 * r.height * 2 }; };
-    const w = window as unknown as { __venus?: VenusApi; __venusScene?: THREE.Scene };
-    if (p.manual) { w.__venusScene = world.scene; (w as unknown as { __venusCamera?: unknown }).__venusCamera = camera; (w as unknown as { __venusShot?: unknown }).__venusShot = (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov: number) => { camera.position.set(x, y, z); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(lx, ly, lz); draw(); }; }
-    const api2: VenusApi = {
-      step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); pushUi(); },
-      state: () => ({ mode: ride.mode, hall: ride.hall, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, boardK: ride.boardK, lieK: ride.lieK, orbs: plan.orbs.map((o) => ({ id: o.orb.workId, slot: o.slot, state: o.state, kept: o.kept })), playing: plan.playing?.orb.workId ?? null, kept: [...plan.keptIds], riderReady: !!board.rider, board: board.kind(), fig: !!fig?.loaded(), tier: venusTier(), stage: world.stage, doorDone: ride.doorDone, wantDoor: ride.wantDoor, house: world.house ? Math.round(world.house.tris) : 0, showtime: show.on, glasses: board.hasGlasses(), look: { yaw: look.yaw, pitch: look.pitch }, log: plan.log.slice(-6) }),
-      stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), board: board.tris(), crowd: crowd.count(), booth: world.booth ? { tris: Math.round(world.booth.tris), draws: world.booth.draws } : null, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
-      go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { ride.x = x; ride.z = z; if (h !== undefined) ride.heading = h; G.cx = x; G.cz = z; },
-      enter: (id) => { const h = (id ? hallById(id) : MY_HALL) as Hall; ride.x = h.cx; ride.z = h.cz + h.R + 6; ride.heading = Math.PI; ride.target = null; setTarget(ride, h.cx, h.cz); },
-      stand: () => api.current?.press('stand'), door: () => goDoor(ride, world.stage), lookBy: (dx, dy) => dragLook(look, dx, dy),
-      tapOrb: (i) => { const r = rect(); const pr = orbs.project(camera, r.width, r.height).sort((a, b) => a.slot - b.slot)[i]; return pr ? String(doTap(r.left + pr.x, r.top + pr.y)) : 'none'; },
-      tapSlope: (x, z) => { const r = rect(); const q = new THREE.Vector3(x, groundHeight(x, z), z).project(camera); return doTap(r.left + (q.x * 0.5 + 0.5) * r.width, r.top + (-q.y * 0.5 + 0.5) * r.height) === 'none'; },
-      showtime: (b) => { show.on = b; pushUi(); },
-      tapPlaying: () => (plan.playing ? tapOrb(plan, plan.playing.orb.workId) : 'none'),
-      setReduced: (b) => { G.reduced = b; pushUi(); }, cam: (kind) => { G.camKind = kind; }, stage: (n) => world.setStage(n), flush: () => new Promise((r) => setTimeout(r, 30)),
+    const ready = () => board.kind() !== 'loading' && (!!board.rider || !!p.noRider || board.kind() === 'placeholder');
+    const draw = () => { renderer.render(world.scene, camera); const i = renderer.info.render; stat.calls = Math.max(stat.calls, i.calls); stat.tris = Math.max(stat.tris, i.triangles); };
+
+    // ---- one finger, and what a tap hits (the shared order: seat, thing, door) ----
+    const press = createPress(), rect = () => el.getBoundingClientRect(), V = new THREE.Vector3();
+    const box = (x: number, y: number, z: number, w: number, h: number): Box | null => { const v = rect(); V.set(x, y + venusBendY(x, z), z); const d = V.distanceTo(camera.position), k = v.height / 2 / Math.tan((camera.fov * Math.PI) / 360) / d; V.project(camera); return V.z > 1 || Math.abs(V.x) > 1.1 || Math.abs(V.y) > 1.1 ? null : { x: v.left + (V.x * 0.5 + 0.5) * v.width, y: v.top + (-V.y * 0.5 + 0.5) * v.height, w: w * k, h: h * k, z: d }; };
+    const hero = () => { const v = rect(); V.set(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 0.5, ride.z).project(camera); return { x: v.left + (V.x * 0.5 + 0.5) * v.width, y: v.top + (-V.y * 0.5 + 0.5) * v.height }; };
+    const doorAt = (h: Hall) => { if (h.kind === 'my') return { x: HOUSE.door.x, y: MY_HALL.lift + 1.5, z: HOUSE.door.z }; const l = Math.hypot(h.cx, h.cz), x = h.cx * (1 + (SWEETS_OUT - 6.2) / l), z = h.cz * (1 + (SWEETS_OUT - 6.2) / l); return { x, y: groundHeight(x, z) + 1.7, z }; };
+    /** the halls whose door and seat can be tapped: the one the visitor is at, else My Hall and the favourites' halls near enough to see them */
+    const near = (): Hall[] => { const a = here(); return a ? [a] : ALL_HALLS.filter((h) => h.kind === 'my' || Math.hypot(ride.x - h.cx, ride.z - h.cz) < 44); };
+    const doorBoxes = () => near().flatMap((h) => { const d = doorAt(h), b = box(d.x, d.y, d.z, 2.6, 3.4); return b ? [{ id: h.id, ...b }] : []; }), seatBoxes = () => near().flatMap((h) => { const b = h.kind === 'my' ? box(0.4, MY_HALL.lift + 0.7, 5.4, 7.6, 2.6) : box(h.cx, groundHeight(h.cx, h.cz) + 0.9, h.cz, 7.5, 2.6); return b && b.w > 30 ? [{ id: h.id, ...b }] : []; });
+    const meet = (id: string) => {
+      const all = [...halls.values()].flatMap((s) => s.at), o = all.find((x) => x?.workId === id), a = here(), who = walkers.find((w) => w.orb.workId === id) ?? null, carried = !!who && !(a ? halls.get(a.id) : halls.get('my'))?.at.some((x) => x?.workId === id), orb = o ?? who?.orb; if (!orb) return; const c = held(); if (c?.id === id) { ctl.current.tap(); return; } void p.source.seen(id, 'picked');
+      if (ride.mode !== 'ride' || (a && !carried)) { meetNow(orb); return; } forget(); waiting = { orb, who: carried ? who!.id : null }; if (carried) { setTarget(ride, ride.x, ride.z, true); return; }
+      const g = underCookie(halls.get('my')!.at.findIndex((x) => x?.workId === id)); setTarget(ride, g.x, g.z, true);
     };
-    if (p.manual) (w as unknown as { __venusRocket?: unknown }).__venusRocket = { busy: () => rocket.busy(), state: () => rocket.state() };
-    api2.oshiDoor = () => { const hh = hallById(ride.hall); if (hh?.genre && G.enterK === 0) { G.enterK = 0.001; G.enterGenre = hh.genre; G.enterHall = hh.id; } };
-    w.__venus = api2; void ALL_HALLS;
-    return () => { disposed = true; rocket.dispose(); cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); board.dispose(); fig?.dispose(); furn.dispose(); orbs.dispose(); crowd.dispose(); world.dispose(); renderer.dispose(); renderer.domElement.remove(); if (p.anchorRef) p.anchorRef.current = null; delete w.__venus; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  const puffEl = useRef<HTMLDivElement>(null); const rocketRef = useRef<PlazaRocket | null>(null); const [jump, setJump] = useState(false); const seats = useSeats<RadioOrb>(readOrb); const seatsRef = useRef(seats); seatsRef.current = seats; const [sitting, setSitting] = useState<ShowPool<RadioOrb> | null>(null); const sitFlag = useRef(false); const sitReq = useRef<((pool: ShowPool<RadioOrb>, name?: string) => void) | null>(null);
-  /* the shared card (lib/planet/plaza): a bobbing cookie opens it; the sample plays, 3 s after its end the work is kept in Bluena, a tap keeps at once, a swipe throws it away */
-  const card = usePlazaCard<RadioOrb>({ planet: 'venus', read: readOrb, onKeep: (o) => { void p.source.keep(o.workId); removeRef.current?.(o.workId); /* the kept cookie leaves the sky */ } }); const cardRef = useRef(card); cardRef.current = card; sitFlag.current = !!sitting; sitReq.current = (pool, name) => { if (seatsRef.current.sit(pool, name)) setSitting(pool); else api.current?.press('stand'); };
-  const mapRef = useRef({ x: 0, z: 0 }); const removeRef = useRef<((id: string) => void) | null>(null);
-  const P = (k: string, a?: unknown) => api.current?.press(k, a);
-  const btn = { pointerEvents: 'auto' as const, border: '2px solid #d9c6ee', background: 'rgba(255,250,254,0.95)', color: '#6e5a86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '12px 26px', boxShadow: '0 6px 18px rgba(120,70,60,0.2)' };
-  const hall = ui.hall ? hallById(ui.hall) : null; const gw = hall?.genre ? genreOf(hall.genre)?.word : null;
+    const knock = (id: string) => { if (G.into) return; forget(); goTo(ride, { kind: 'door', hall: id }, world.stage); };
+    const sit = (id: string) => { const h = hallById(id)!, s = halls.get(id); if (!s) feed(h); const go = (w: RadioOrb[]) => { if (dead || ride.mode === 'lie') return; const works: ShowPool<RadioOrb> = h.kind === 'oshi' ? { oshi: w } : { friends: w.filter((o) => o.source === 'friend'), oshi: w.filter((o) => o.source !== 'friend') }; if (!seatsRef.current.sit(works, h.genre ? `${genreOf(h.genre)!.word}のホール` : undefined)) return; forget(); pool = { hall: h, works }; goTo(ride, { kind: 'seat', hall: id }); }; if (s) go(seated(s)); else void p.source.next(h.genre, 12).then(go).catch(() => go([])); };
+    const pick = (x: number, y: number) => { if (rocket.busy() || G.into || ride.mode === 'lie' || ride.mode === 'enter') return; const hit = tapHit({ seats: seatBoxes(), things: cookies.boxes(camera, rect()), doors: doorBoxes() }, x, y); if (hit?.kind === 'seat') sit(hit.id); else if (hit?.kind === 'thing') meet(hit.id); else if (hit?.kind === 'door') knock(hit.id); };
+    const pd = (e: PointerEvent) => { if (!(e.target as HTMLElement).closest('[data-ui]')) press.down(e.pointerId, e.clientX, e.clientY, performance.now()); }, pm = (e: PointerEvent) => press.move(e.pointerId, e.clientX, e.clientY), pu = (e: PointerEvent) => { if (press.up(e.pointerId, e.clientX, e.clientY, performance.now(), e.type !== 'pointerup')) pick(e.clientX, e.clientY); }, no = (e: TouchEvent) => e.preventDefault();
+    el.addEventListener('pointerdown', pd); window.addEventListener('pointermove', pm); window.addEventListener('pointerup', pu); window.addEventListener('pointercancel', pu); el.addEventListener('touchmove', no, { passive: false }); el.style.overscrollBehavior = 'none';
+    // keys: the shared focus ring goes round the cookies and the doors
+    view.current = { frames: () => cookies.boxes(camera, rect()).map((b) => ({ id: b.id, x: b.x, y: b.y, d: Math.max(46, b.w) })), doors: () => doorBoxes().map((b) => { const h = hallById(b.id)!; return { uid: h.id, kind: h.kind, x: b.x, y: b.y, w: b.w, h: b.h, dist: Math.hypot(ride.x - h.cx, ride.z - h.cz) }; }) };
+    const onFrame = (e: Event) => { const id = (e as CustomEvent<{ id: number | string }>).detail?.id; if (typeof id === 'string') meet(id); }, onDoorKey = (e: Event) => { const id = (e as CustomEvent<{ uid: number | string }>).detail?.uid; if (typeof id === 'string' && hallById(id)) knock(id); }; window.addEventListener('meadow:frameTap', onFrame); window.addEventListener('meadow:doorTap', onDoorKey);
+    if (p.anchorRef) p.anchorRef.current = () => { if (lying || ride.lieK > 0.2 || rocket.riderHidden()) return null; const v = rect(), y = groundHeight(ride.x, ride.z), a = new THREE.Vector3(ride.x, y + RIDER_H * 0.7, ride.z).project(camera), h = new THREE.Vector3(ride.x, y + RIDER_H * 1.7, ride.z).project(camera); return { x: v.left + (a.x * 0.5 + 0.5) * v.width, y: v.top + (-a.y * 0.5 + 0.5) * v.height, h: Math.abs(h.y - a.y) * 0.5 * v.height * 1.3 }; };
+    const ride0 = (x: number, z: number) => { if (ride.mode === 'ride') setTarget(ride, x, z, true); else standUp(ride, { x, z }); };
+    api.current = {
+      up: () => { setSitting(null); tv.current = null; standUp(ride); }, home: () => { forget(); ride0(START.x, START.z); },
+      map: () => ({ radius: EDGE + 6, me: { x: ride.x, z: ride.z }, places: ALL_HALLS.map((h) => ({ x: h.cx, z: h.cz, colour: genreOf(h.genre ?? '')?.hex ?? '#e98fa8', my: h.kind === 'my' })), things: [...(halls.get('my')?.at ?? []).flatMap((o, i) => (o && !taken.current.has(o.workId) ? [cookieAt(MY_HALL, i)] : [])), ...walkers.map((w) => walkerPos(w, 0))].map((q) => ({ x: q.x, z: q.z, colour: '#a5744f' })) }),
+    };
+
+    let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); draw(); };
+    if (!p.manual) raf = requestAnimationFrame(loop); else { tick(1 / 60); draw(); }
+    const w = window as unknown as Record<string, unknown>; if (p.manual) { w.__venusScene = world.scene; w.__venusCamera = camera; w.__venusRocket = { busy: () => rocket.busy(), state: () => rocket.state() }; w.__venusShot = (x: number, y: number, z: number, lx: number, ly: number, lz: number, f: number) => { camera.position.set(x, y, z); camera.fov = f; camera.updateProjectionMatrix(); camera.lookAt(lx, ly, lz); draw(); }; }
+    const q: VenusApi = {
+      step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n; i++) tick(1 / hz); draw(); },
+      state: () => ({ mode: ride.mode, hall: ride.hall, at: here()?.id ?? null, x: ride.x, z: ride.z, heading: ride.heading, speed: ride.speed, moving: !!ride.target || ride.speed > 0.05, boardK: ride.boardK, lieK: ride.lieK, goal: ride.goal, into: G.into?.id ?? null, cookies: cookies.boxes(camera, rect()).map((b) => [b.id, Math.round(b.x), Math.round(b.y), Math.round(b.w)]), doors: doorBoxes().map((b) => [b.id, Math.round(b.x), Math.round(b.y)]), seats: seatBoxes().map((b) => [b.id, Math.round(b.x), Math.round(b.y), Math.round(b.w)]), crowd: crowd.riders().map((r) => { const b = box(r.x, r.y - 2.4, r.z, 3, 3); return [r.w.name, r.w.orb.workId, b && Math.round(b.x), b && Math.round(b.y)]; }), card: held() ? { id: held()!.id, phase: held()!.phase } : null, kept: [...taken.current], riderReady: !!board.rider || !!p.noRider, board: board.kind(), fig: !!fig?.loaded(), tier: venusTier(), stage: world.stage, lying, glasses: board.hasGlasses() }),
+      stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stat.calls, maxTris: stat.tris, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries }),
+      parts: () => { const o: Record<string, number> = {}; world.scene.traverseVisible((x) => { const m = x as THREE.Mesh; if (!m.isMesh) return; const g = m.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3, key = m.name || m.parent?.name || m.type; o[key] = (o[key] ?? 0) + Math.round(n * (m instanceof THREE.InstancedMesh ? m.count : 1)); }); return o; },
+      go: (x, z) => setTarget(ride, x, z), tp: (x, z, h) => { Object.assign(ride, createRide(x, z, h ?? ride.heading)); G.cx = x; G.cz = z; G.cy = groundHeight(x, z); }, seat: (id = 'my') => { const h = hallById(id)!; waitAt(ride, h); sit(id); }, door: (id = 'my') => { knock(id); return !!ride.goal; }, stand: () => api.current?.up(), cam: (k) => { G.cam = k; }, stage: (n) => world.setStage(n),
+    };
+    w.__venus = q;
+    return () => { dead = true; api.current = null; view.current = null; onKept.current = null; window.removeEventListener('meadow:frameTap', onFrame); window.removeEventListener('meadow:doorTap', onDoorKey); rocket.dispose(); cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', no); el.removeEventListener('pointerdown', pd); window.removeEventListener('pointermove', pm); window.removeEventListener('pointerup', pu); window.removeEventListener('pointercancel', pu); board.dispose(); fig?.dispose(); cookies.dispose(); crowd.dispose(); world.dispose(); renderer.dispose(); cv.remove(); if (p.anchorRef) p.anchorRef.current = null; if (w.__venus === q) delete w.__venus; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div ref={host} data-testid="venus-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#f6d6bf', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif', userSelect: 'none', WebkitUserSelect: 'none' }}>
+    <div ref={host} data-testid="venus-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#eedcf3', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none' }}>
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.09, mixBlendMode: 'multiply', backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.6  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} />
-      <div ref={labels} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>{Array.from({ length: 9 }, (_, i) => <div key={i} style={{ position: 'absolute', left: 0, top: 0, opacity: 0, whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700, color: '#6a4a46', background: 'rgba(255,250,254,0.86)', borderRadius: 999, padding: '3px 10px' }} />)}</div>
-      <div ref={puffEl} aria-hidden data-testid="enter-puff" style={{ position: 'absolute', left: '50%', top: '46%', width: '150vmax', height: '150vmax', marginLeft: '-75vmax', marginTop: '-75vmax', borderRadius: '50%', background: 'radial-gradient(circle, #fffaf2 0%, #fff0f4 38%, rgba(255,240,246,0.95) 62%, rgba(255,240,246,0) 72%)', opacity: 0, transform: 'scale(0.3)', pointerEvents: 'none' }} />
-      {p.onExit && <button data-ui style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px' }} onClick={p.onExit} aria-label={T.back}>‹</button>}
-      {ui.title && (ui.phase === 'coming' || ui.phase === 'playing' || ui.phase === 'ended') && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(96px, calc(env(safe-area-inset-bottom) + 84px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.94)', color: '#6a4a46', borderRadius: 22, padding: '10px 18px', textAlign: 'center', border: '2px solid #d9c6ee', minWidth: 220 }}><div style={{ fontWeight: 800, fontSize: 17 }}>{ui.title}</div><div style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>{ui.genre}</div><div style={{ height: 4, borderRadius: 2, background: '#efd9bd', marginTop: 8 }}><div style={{ height: 4, borderRadius: 2, width: `${ui.progress * 100}%`, background: '#e98f84' }} /></div><div style={{ fontSize: 12, marginTop: 6 }}>{ui.kept ? T.kept : T.keepHint}</div></div></div>}
+      {p.onExit && <button data-ui style={{ position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px', border: `2px solid ${LINE}`, background: 'rgba(255,250,254,0.95)', color: INK, borderRadius: 999, fontWeight: 700, fontSize: 16 }} onClick={p.onExit} aria-label="もどる">‹</button>}
+      {down || sitting ? null : <PlazaHud pouch={card.pouch} onRocket={() => setJump(true)} onHome={() => (p.visit?.at ? p.visit.home() : api.current?.home())} map={() => api.current?.map() ?? null} paper="#fffaf2" ink={INK} shade="#e5d4f0" ground="#f7e3ee" outside="#e6d8f5" />}
+      {sitting ? null : <PlazaCard planet="venus" card={card} read={readOrb} visit={p.visit} face={(o) => p.face(o.author.userId)} paper="rgba(255,250,254,0.97)" ink={INK} edge={LINE} font={FONT}>{(o) => <div style={{ height: 92, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}><Cookie genre={o.genre} size={76} spin /><span style={{ fontSize: 12, opacity: 0.75 }}>{genreOf(o.genre)?.word ?? ''}</span></div>}</PlazaCard>}
+      {sitting ? null : <MeadowFocus view={view} />}
       {seats.note}
-      {sitting && <VenusShow key="sit" pool={sitting} source={p.source} onStand={() => { setSitting(null); api.current?.press('stand'); }} />}
-      {jump ? <PlanetJump id="moon" mode="trial" compact rocket={{ here: 'venus', onGo: (d) => { setJump(false); rocketRef.current?.depart(d, { x: mapRef.current.x, z: mapRef.current.z }); } }} onClose={() => setJump(false)} /> : null}
-      <PlazaHud pouch={card.pouch} onRocket={() => setJump(true)} onHome={() => { if (p.visit?.at) p.visit.home(); else P('home'); }} map={() => ({ radius: 70, me: mapRef.current, places: [{ x: 0, z: 0, colour: '#e98fa8', my: true }, ...OSHI_HALLS.map((h) => ({ x: h.cx, z: h.cz, colour: genreOf(h.genre ?? '')?.hex ?? '#ccc' }))] })} paper="#fffaf2" ink="#6e5a86" shade="#e5d4f0" ground="#f7e3ee" outside="#e6d8f5" />
-      <PlazaCard planet="venus" card={card} read={readOrb} visit={p.visit} face={(o) => avatarSpecOf({ animal: ANIMALS[(o.author.userId.length + o.author.userId.charCodeAt(o.author.userId.length - 1)) % ANIMALS.length], colour: 'sakura' })} paper="rgba(255,250,254,0.97)" ink="#6e5a86" edge="#d9c6ee" font='"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif'>{(o) => { const gi = Math.max(0, VENUS_GENRES.findIndex((g) => g.id === o.genre)); return <div style={{ height: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}><span style={{ width: 72, height: 72, backgroundImage: 'url(/venus/cookies.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(gi % 4) * 33.3333}% ${Math.floor(gi / 4) * 100}%`, filter: 'drop-shadow(0 3px 3px rgba(110,70,50,0.38))' }} /><span style={{ fontSize: 12, opacity: 0.75 }}>{genreOf(o.genre)?.word ?? ''}</span></div>; }}</PlazaCard>
-      {ui.toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.95)', color: '#6e5a86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{ui.toast}</div></div>}
-      {ui.empty && <div style={{ position: 'absolute', left: 0, right: 0, top: '40%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.92)', color: '#6e5a86', borderRadius: 999, padding: '8px 20px' }}>{T.empty}</div></div>}
-      {!sitting && (ui.mode === 'lie' || ui.mode === 'stand') && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}><button data-ui data-testid="stand" style={btn} onClick={() => P('stand')}>{ui.mode === 'stand' ? T.ride : T.stand}</button></div>}
+      {sitting ? <VenusShow pool={sitting} bind={(s) => { tv.current = s; }} onKeep={keep} onMaker={p.visit ? (o) => { p.visit!.tapMaker(o.author.userId, 'gone'); } : undefined} onOut={() => api.current?.up()} /> : null}
+      {jump ? <PlanetJump id="moon" mode="trial" compact rocket={{ here: 'venus', onGo: (d) => { setJump(false); const m = api.current?.map().me; if (m) rocketRef.current?.depart(d, m); } }} onClose={() => setJump(false)} /> : null}
+      <div ref={puffEl} aria-hidden data-testid="enter-puff" style={{ position: 'absolute', zIndex: 28 /* over the followers (26) */, left: '50%', top: '46%', width: '150vmax', height: '150vmax', marginLeft: '-75vmax', marginTop: '-75vmax', borderRadius: '50%', background: 'radial-gradient(circle, #fffaf2 0%, #fff0f4 38%, rgba(255,240,246,0.97) 62%, rgba(255,240,246,0) 72%)', opacity: 0, transform: 'scale(0.25)', pointerEvents: 'none' }} />
     </div>
   );
-}
-
-/** one sitting of the shared Showtime (lying down is the seat): tap keeps and goes on, swipe aside = next, swipe down = stand up; the big view is the record cookie with its title and maker */
-function VenusShow({ pool, source, onStand }: { pool: ShowPool<RadioOrb>; source: VenusSource; onStand: () => void }) {
-  const s = useShow<RadioOrb>({ works: pool, read: readOrb, onKeep: (o) => { void source.keep(o.workId); } });
-  useEffect(() => { const t = window.setTimeout(() => s.seated(), 300); return () => window.clearTimeout(t); }, [s]);
-  useEffect(() => { if (s.state().phase === 'exiting') onStand(); });
-  return <PlazaShow show={s} paper="#fffaf2" ink="#6e5a86" edge="#d9c6ee66">{(o) => { const gi = Math.max(0, VENUS_GENRES.findIndex((g) => g.id === o.genre)); return <div style={{ textAlign: 'center', color: '#6e5a86', fontWeight: 800, fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif' }}><div style={{ width: 168, height: 168, margin: '0 auto 10px', backgroundImage: 'url(/venus/cookies.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(gi % 4) * 33.3333}% ${Math.floor(gi / 4) * 100}%`, filter: 'drop-shadow(0 6px 6px rgba(110,70,50,0.35))' }} /><div style={{ fontSize: 18 }}>{o.title}</div><div style={{ fontSize: 12, opacity: 0.75 }}>{o.author.displayName}</div></div>; }}</PlazaShow>;
 }
