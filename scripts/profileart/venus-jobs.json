@@ -1603,6 +1603,66 @@
     "scripts/profileart/venus-refs/views/swirl-back.jpg"
    ],
    "note": "LOW-POLY swirl (700 faces) for 20-40 instances (venusT14 is 2.9k faces, only 2-4 instances fit the 80k budget). Same views as T14 (prefix swirl)."
+  },
+  {
+   "id": "venusV1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE seamless horizontally TILEABLE painted sky PANORAMA strip (left edge continues into the right edge, no seam), very wide and low: the sky of the reference picture: periwinkle blue at the top turning to soft lilac, then plump pink, peach and lavender cumulus clouds with soft rounded edges and white tops, and a thick soft cloud bank along the bottom (the horizon). Clean soft painted edges, no torn or ragged shapes, no sun, no ground, no objects. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    512
+   ],
+   "estYen": 8.6,
+   "note": "sky panorama for the dome (replaces the shader sky); seamless left-right"
+  },
+  {
+   "id": "venusV2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SQUARE painted sky seen from directly below, looking straight UP (for a lying-down view): periwinkle blue in the middle, with plump pink, peach and lavender clouds with soft rounded white-topped edges drifting round the border, clean soft painted edges, no sun, no ground, no objects. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "overhead sky for lying views"
+  },
+  {
+   "id": "venusV3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE landscape SHEET of SIX separate plump CLOUD BANKS, each a wide low bank of big rounded puffy cumulus (pink, peach, lavender and white, rounded tops, flat soft bottoms), arranged in a 3 by 2 grid with wide plain flat warm-white space between them, nothing overlapping or touching the sheet edge, every cloud with clean soft painted rounded edges (NOT ragged, NOT torn), no sky behind them, no ground. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "cloud bank sheet: cut out (saturn-cutout style) into alpha cards, 2-3 rings between platform and horizon"
+  },
+  {
+   "id": "venusV4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, fresh soft morning light, soft rounded fluffy forms, delicate thin warm brown pencil lines (NO black outlines, no true black anywhere). NEW PALETTE (no orange sunset): pale sky-blue to lilac and pink dawn sky, whipped-cream white ground with soft pink and lilac shadows, candy accents of bubblegum pink, mint, butter yellow and lilac, pearl and peach only as tiny accents, matte pale-gold brass, warm cocoa brown for small details. Draw ONE SQUARE seamless TILEABLE painted texture (left into right, top into bottom, no seam) of a flat CLOUD SEA seen from above at a slant: soft cream and white cotton-candy cloud billows with pale pink and lilac soft shadows, warm and bright (no grey), NO sprinkles, NO candies, no objects, no horizon. NO glow, NO bloom, NO lens flare, NO neon, no emoji, no humans or people, no animals, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, never a photograph.",
+   "refs": [
+    "scripts/profileart/venus-refs/owner-goal.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "ground tile without sprinkles (replaces ground.webp)"
   }
  ]
 }
