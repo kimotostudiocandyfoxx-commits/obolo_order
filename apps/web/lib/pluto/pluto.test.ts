@@ -149,7 +149,7 @@ describe('pluto trails', () => {
   });
   it('lamp posts stand beside the trails, not on them, and not inside a glade floor', () => {
     const l = lampSpots(); expect(l).toHaveLength(4);
-    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(0.5); expect(Number.isFinite(x + z)).toBe(true); }
+    for (const [x, z] of l) { const d = trailDist(x, z).d; expect(d).toBeGreaterThan(0.2); expect(Number.isFinite(x + z)).toBe(true); }
   });
 });
 

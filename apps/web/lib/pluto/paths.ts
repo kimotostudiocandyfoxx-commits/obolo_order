@@ -19,13 +19,15 @@ export const FENCE_OFF = 0.75;
 /** the start trail's sideways sway and its centre line x at a given z */
 const START_SWAY = 0;
 export function startCenterX(z: number): number { const z0 = START.z + 16, z1 = MY_SITE.cz + LIBRARY.doorStand.z, t = Math.max(0, Math.min(1, (z - z0) / (z1 - z0))); return START.x + START_SWAY * Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI); }
+/** a gentle single bow from a to b (sine offset, `k` of the length): smooth curves for the spokes (30 points, no zigzag) */
+function bow(a: readonly [number, number], b: readonly [number, number], k: number): [number, number][] { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, px = -dz / L, pz = dx / L, out: [number, number][] = []; for (let i = 0; i <= 30; i++) { const t = i / 30, o = Math.sin(t * Math.PI) * L * k; out.push([a[0] + dx * t + px * o, a[1] + dz * t + pz * o]); } return out; }
 export const TRAIL_W = { start: 4.6, spoke: 3.8, ring: 3 } as const;
 export const RING_TRAIL_R = OSHI_RING_R;
 export const TRAILS: readonly Trail[] = (() => {
   const t: Trail[] = [{ id: 'start', pts: (() => { const z0 = START.z + 16, z1 = MY_SITE.cz + LIBRARY.doorStand.z, out: [number, number][] = []; for (let i = 0; i <= 22; i++) { const t = i / 22; out.push([START.x + START_SWAY * Math.sin(t * Math.PI * 2) * Math.sin(t * Math.PI), z0 + (z1 - z0) * t]); } return out; })(), w: TRAIL_W.start }];
   for (const s of OSHI_SITES) {
     const L = Math.hypot(s.cx, s.cz), ux = s.cx / L, uz = s.cz / L; const a: [number, number] = [ux * 10.5, uz * 10.5], b: [number, number] = [s.cx + NOOK.bench.x - ux * 1.5, s.cz + NOOK.bench.z - uz * 1.5];
-    t.push({ id: 'spoke-' + s.id, pts: winding(a, b, 8, s.cx * 0.13), w: TRAIL_W.spoke });
+    t.push({ id: 'spoke-' + s.id, pts: bow(a, b, 0.06 * (s.cx > 0 ? 1 : -1)), w: TRAIL_W.spoke });
   }
   const ring: [number, number][] = []; for (let i = 0; i <= 64; i++) { const a = (i / 64) * Math.PI * 2, r = RING_TRAIL_R + Math.sin(a * 3 + 0.5) * 1.2; ring.push([Math.sin(a) * r, -Math.cos(a) * r]); }
   t.push({ id: 'ring', pts: ring, w: TRAIL_W.ring });
