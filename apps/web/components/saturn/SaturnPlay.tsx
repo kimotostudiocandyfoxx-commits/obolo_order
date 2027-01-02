@@ -191,6 +191,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
   }, []);
   useEffect(() => { api.current?.icon(); }, [ui.orb?.workId, ui.phase]);
   const P = (k: string, a?: unknown) => api.current?.press(k, a);
+  const oshiRoomOpen = roomMode === 'painted' && !!ui.at && ui.at.startsWith('oshi-') && !!ui.sheet; /* pattern B at a favourite record: its cottage opens the smaller painted room */
   const g = ui.sheet ? genreOf(ui.sheet) : null; const orb = ui.orb; const mem = orb?.author.avatarSpec ? MEMBER_COLORS[orb.author.avatarSpec.colour].hex : '#d7c8ee'; const og = orb ? genreOf(orb.genre) : null;
   const btn = 'pointer-events-auto select-none rounded-full px-6 py-3 min-h-[46px] text-[17px] font-bold tracking-[0.06em] shadow-[0_6px_18px_rgba(90,60,120,0.22)] active:scale-95 transition-[transform,box-shadow] duration-150';
   const pill = { background: 'linear-gradient(180deg, rgba(255,252,242,0.96), rgba(255,244,222,0.94))', color: '#6a5384', border: '2px solid #e8d3a0', boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.85), 0 5px 14px rgba(120,80,130,0.16)', backdropFilter: 'blur(6px)' } as const;
@@ -222,7 +223,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
           </div>
         </div>)}
       {!orb && ui.toast && <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'max(40px, env(safe-area-inset-bottom))' }}><div className="rounded-full px-5 py-2 text-[15px] font-bold" style={pill} data-testid="toast">{ui.toast}</div></div>}
-      {g && (
+      {g && !oshiRoomOpen && (
         <div data-ui data-testid="genre-sheet" className="absolute inset-x-0 bottom-0 flex justify-center" style={{ paddingBottom: 'max(20px, env(safe-area-inset-bottom))' }}>
           <div className="w-[344px] max-w-[94vw] rounded-[28px] p-4" style={{ background: 'rgba(255,250,236,0.97)', border: `3px solid ${g.hex}`, color: '#6a5384', boxShadow: '0 10px 28px rgba(90,60,120,0.3)' }}>
             <div className="flex items-center justify-between"><span className="text-[19px] font-bold">{g.label}</span><button className="px-2 text-[20px]" onClick={() => P('closeSheet')} aria-label="とじる">×</button></div>
@@ -248,6 +249,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
       {showUi.on && showUi.empty && <div data-testid="show-empty" className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '32%' }}><div className="rounded-2xl px-5 py-3 text-[16px] font-bold" style={pill}>{T.showEmpty}</div></div>}
       {showBluena && <BluenaButton shared hideButton />}
       <style>{`@keyframes satspeak { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }`}</style>
+      {oshiRoomOpen && ui.sheet && <HousePainted source={p.source} manual={p.manual} oshi={ui.sheet} onExit={() => P('closeSheet')} />}
       {ui.houseSheet && roomMode !== 'ride' && <HousePainted source={p.source} manual={p.manual} onExit={() => P('closeHouse')} />}
       {ui.houseSheet && roomMode === 'ride' && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
     </div>

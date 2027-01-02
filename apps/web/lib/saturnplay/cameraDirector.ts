@@ -43,11 +43,11 @@ export function stepCamera(c: CamState, i: CamIn): CamOut {
   const rad = plate ? { x: (k.x - plate.cx), z: (k.z - plate.cz) } : { x: 0, z: 0 }; const rl = Math.hypot(rad.x, rad.z) || 1; const ro = { x: rad.x / rl, z: rad.z / rl };
   const shift = -(1 - ch.laneFollow) * lat;
   const oshi = !!plate && plate.kind === 'oshi' && i.onPlate; /* at a favourite record the camera leaves the riding position and shows the PLACE: its candy cottage whole, door to the camera, seen from the south side and a little above; the rider circles in front */ c.pw = (c.pw ?? 0) + ((oshi ? 1 : 0) - (c.pw ?? 0)) * (1 - Math.exp(-dt / 0.6)); const pw = c.pw;
-  const behind = ch.behind * sc, ahead = ch.ahead * sc, height = lerp(ch.height * sc, 4.4, c.pw ?? 0);
+  const behind = ch.behind * sc, ahead = ch.ahead * sc, height = lerp(ch.height * sc, 4.3, c.pw ?? 0);
   const out_ = i.onPlate ? CAM.outward * sc : 0; // the camera sits outside the lane (away from the record's centre): the curve reads gently
   const camXZ0 = { x: k.x - fwd.x * behind + ro.x * (shift + out_), z: k.z - fwd.z * behind + ro.z * (shift + out_) };
-  const placeXZ = plate ? { x: plate.cx, z: plate.cz + 11 } : camXZ0; const camXZ = plate && pw > 0.001 ? { x: lerp(camXZ0.x, placeXZ.x, pw), z: lerp(camXZ0.z, placeXZ.z, pw) } : camXZ0;
-  const lookC0 = { x: k.x + fwd.x * ahead + ro.x * shift * 0.5, y: ch.lookY * sc, z: k.z + fwd.z * ahead + ro.z * shift * 0.5 }; const lookC = plate && pw > 0.001 ? { x: lerp(lookC0.x, plate.cx, pw), y: lerp(lookC0.y, 3.6, pw), z: lerp(lookC0.z, plate.cz, pw) } : lookC0;
+  const ang = plate ? Math.atan2(k.x - plate.cx, k.z - plate.cz) : 0, camAng = Math.max(-1.2, Math.min(1.2, ang * 0.5)); /* the camera orbits slowly after the rider so the rider stays in the picture */ const placeXZ = plate ? { x: plate.cx + Math.sin(camAng) * 10.5, z: plate.cz + Math.cos(camAng) * 10.5 } : camXZ0; const camXZ = plate && pw > 0.001 ? { x: lerp(camXZ0.x, placeXZ.x, pw), z: lerp(camXZ0.z, placeXZ.z, pw) } : camXZ0;
+  const lookC0 = { x: k.x + fwd.x * ahead + ro.x * shift * 0.5, y: ch.lookY * sc, z: k.z + fwd.z * ahead + ro.z * shift * 0.5 }; const lookC = plate && pw > 0.001 ? { x: lerp(lookC0.x, plate.cx, pw), y: lerp(lookC0.y, 2.0, pw), z: lerp(lookC0.z, plate.cz, pw) } : lookC0;
   const off = { x: camXZ.x - lookC.x, y: height - lookC.y, z: camXZ.z - lookC.z };
   const chDist = Math.hypot(off.x, off.y, off.z), chPitch = Math.asin(off.y / chDist), chYaw = Math.atan2(off.x, off.z);
   // reduced: a fixed chase pose and a straight cut at the middle of the fade
