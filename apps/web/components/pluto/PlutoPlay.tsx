@@ -68,7 +68,7 @@ export function PlutoPlay(p: PlutoPlayProps) {
       if (ride.mode === 'ride' || ride.mode === 'mount') { sled.root.position.set(ride.x, gy, ride.z); sled.root.rotation.set(0, ride.heading, 0); void sl; sled.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.1); }
       else { sled.lean(0); const bx = ride.x - Math.sin(ride.heading) * 2.6 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.6 - Math.sin(ride.heading) * 1.6; sled.root.position.set(bx, groundHeight(bx, bz), bz); sled.root.rotation.set(0, ride.heading, 0); }
       if (fig) { fig.root.visible = fig.loaded() && ride.mode !== 'ride' && ride.mode !== 'mount'; fig.drive(dt, ride.mode === 'walk' || ride.mode === 'dismount' ? Math.max(ride.speed, ride.mode === 'walk' ? MOVE.walk : 0) : 0, ride.heading, RIDER_H, { idle: ride.mode !== 'walk' }); holder.position.set(ride.x, gy, ride.z); holder.rotation.y = ride.heading; }
-      world.setFloating(placeAround(around, G.time, tierS.books, G.reduced));
+      world.setFloating(placeAround(around, G.time, tierS.books, G.reduced), camera.position);
       if (ride.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); }
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
       const nook = ride.mode === 'nook' ? siteById(ride.site) : null; const pull = ride.mode === 'ride' ? 1 : 0.86; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 1.5 : ride.z;

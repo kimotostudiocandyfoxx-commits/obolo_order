@@ -12,7 +12,7 @@ function winding(a: readonly [number, number], b: readonly [number, number], n: 
   for (let i = 0; i <= n; i++) { const t = i / n, k = Math.sin(t * Math.PI) * wob(i, seed); out.push([a[0] + dx * t + px * k, a[1] + dz * t + pz * k]); }
   return out;
 }
-export const TRAIL_W = { start: 5, spoke: 3.6, ring: 3 } as const;
+export const TRAIL_W = { start: 6.5, spoke: 3.8, ring: 3 } as const;
 export const RING_TRAIL_R = 26;
 export const TRAILS: readonly Trail[] = (() => {
   const t: Trail[] = [{ id: 'start', pts: winding([START.x, START.z], [MY_SITE.cx + LIBRARY.doorStand.x, MY_SITE.cz + LIBRARY.doorStand.z], 10, 0.6), w: TRAIL_W.start }];
