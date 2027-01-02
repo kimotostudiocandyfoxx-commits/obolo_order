@@ -1,7 +1,13 @@
 name: Visual
 
 # The screen tests (design/spec/README.md §7): the built web app in demo mode (no server, no secrets), every screen
-# compared with its approved picture in apps/web/e2e/__screenshots__, plus the playthrough of the story's days.
+# compared with its approved picture in apps/web/e2e/__screenshots__, plus the behaviour tests and the playthrough of the story's days.
+# Jobs (2027-01-02: one serial job took over 60 min and was cut off, so no tip ever had a verdict; the suite now runs in parallel):
+#   screens      the pictures (visual.spec.ts), the before / after page and the commit of pictures or report
+#   behaviour    every other e2e/*.spec.ts, split over 6 shards (a new spec is picked up by itself)
+#   playthrough  the story's days (warns only, see verdict)
+#   verdict      the one result: red if screens or any behaviour shard failed, cancelled or did not run
+# Every job checks out only what it needs (sparse) and records no trace.
 # - On a push: a changed screen fails this run, and the before / after page is put on the branch at
 #   design/visual/report/index.html for the client to look at.
 # - Run by hand with update = true (only after the client's OK): the approved pictures are made again and committed.
@@ -30,7 +36,7 @@ concurrency:
 jobs:
   screens:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     permissions:
       contents: write
     env:
@@ -39,17 +45,17 @@ jobs:
       CI: '1'
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build:packages
-      - name: Build web (demo mode)
-        run: pnpm --filter @obolo/web build
-      - name: Chromium
-        run: pnpm --filter @obolo/web exec playwright install --with-deps chromium
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/*
+            /apps/web
+            /packages
+            /.github
+            /design/visual
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/web-e2e
       - name: Screens
         id: screens
         continue-on-error: true
@@ -67,22 +73,6 @@ jobs:
       - name: Before / after page
         if: steps.screens.outcome == 'failure' && inputs.update != true
         run: node apps/web/scripts/visual-report.mjs --results apps/web/e2e/.results --out design/visual/report
-      - name: Behaviour (every e2e/*.spec.ts but the pictures and the playthrough — a new spec runs here by itself)
-        id: behave
-        continue-on-error: true
-        working-directory: apps/web
-        run: |
-          SPECS=$(ls e2e/*.spec.ts | grep -v -E '/(visual|playthrough)\.spec\.ts$')
-          echo "$SPECS"
-          [ -n "$SPECS" ] || exit 0
-          pnpm exec playwright test --trace off $SPECS
-      - name: Playthrough (the story's days, demo)
-        id: play
-        # not on the hand run that makes the approved pictures: the playthrough is long, and the pictures must get committed
-        if: inputs.update != true
-        continue-on-error: true
-        working-directory: apps/web
-        run: pnpm exec playwright test --trace off e2e/playthrough.spec.ts
       - name: Commit pictures or the report
         if: always()
         run: |
@@ -109,11 +99,87 @@ jobs:
             sleep $((i * 5))
           done
           exit 1
+      - name: Screens result
+        run: |
+          if [ "${{ steps.screens.outcome }}" != "success" ]; then
+            echo "::error::Screens changed or failed — see design/visual/report/index.html on the branch"; exit 1
+          fi
+
+  behaviour:
+    # not on the hand run that makes the approved pictures
+    if: inputs.update != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: ''
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/*
+            /apps/web
+            /packages
+            /.github
+            /design/concepts/moon/stickers
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/web-e2e
+      - name: Behaviour, shard ${{ matrix.shard }} of 6 (every e2e/*.spec.ts but the pictures and the playthrough)
+        working-directory: apps/web
+        run: |
+          SPECS=$(ls e2e/*.spec.ts | grep -v -E '/(visual|playthrough)\.spec\.ts$')
+          echo "$SPECS"
+          [ -n "$SPECS" ] || exit 0
+          pnpm exec playwright test --trace off --shard=${{ matrix.shard }}/6 $SPECS
+
+  playthrough:
+    if: inputs.update != true
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: ''
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/apps/*
+            /apps/web
+            /packages
+            /.github
+            /docs/journey
+          sparse-checkout-cone-mode: false
+      - uses: ./.github/actions/web-e2e
+      - name: Playthrough (the story's days, demo)
+        working-directory: apps/web
+        run: pnpm exec playwright test --trace off e2e/playthrough.spec.ts
+
+  verdict:
+    if: always()
+    needs: [screens, behaviour, playthrough]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
       - name: Result
         run: |
-          echo "screens: ${{ steps.screens.outcome }}  behaviour: ${{ steps.behave.outcome }}  playthrough: ${{ steps.play.outcome }}"
-          if [ "${{ steps.behave.outcome }}" != "success" ]; then echo "::error::A behaviour test failed — see the Behaviour step"; fi
-          if [ "${{ steps.screens.outcome }}" != "success" ]; then echo "::error::Screens changed or failed — see design/visual/report/index.html on the branch"; exit 1; fi
-          [ "${{ steps.behave.outcome }}" = "success" ] || exit 1
+          echo "screens: ${{ needs.screens.result }}  behaviour: ${{ needs.behaviour.result }}  playthrough: ${{ needs.playthrough.result }}"
+          bad=0
+          [ "${{ needs.screens.result }}" = "success" ] || { echo "::error::Screens: ${{ needs.screens.result }}"; bad=1; }
+          if [ "${{ inputs.update }}" != "true" ]; then
+            [ "${{ needs.behaviour.result }}" = "success" ] || { echo "::error::Behaviour: ${{ needs.behaviour.result }} — see the behaviour shards"; bad=1; }
+          fi
           # the screen playthrough is new: it warns until it has passed reliably for a while (then make this an error)
-          if [ "${{ steps.play.outcome }}" != "success" ]; then echo "::warning::The screen playthrough did not finish every day — see the Playthrough step"; fi
+          if [ "${{ needs.playthrough.result }}" != "success" ] && [ "${{ inputs.update }}" != "true" ]; then
+            echo "::warning::The screen playthrough did not finish every day: ${{ needs.playthrough.result }}"
+          fi
+          exit $bad
