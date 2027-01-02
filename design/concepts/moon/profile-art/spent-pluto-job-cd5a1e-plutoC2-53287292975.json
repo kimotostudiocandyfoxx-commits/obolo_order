@@ -1,0 +1,18 @@
+{
+ "id": "plutoC2",
+ "run": "53287292975",
+ "yen": 9.6,
+ "entries": [
+  {
+   "id": "plutoC2",
+   "kind": "image",
+   "yen": 9.51,
+   "usd": 0.06137
+  },
+  {
+   "id": "plutoC2-cut",
+   "kind": "cut",
+   "yen": 0.09
+  }
+ ]
+}
