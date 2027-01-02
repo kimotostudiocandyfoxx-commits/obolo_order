@@ -54,7 +54,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const bati = loadWhaleBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(bati.root);
     let around: NeptuneGame[] = []; void p.source.around(tierS.capsules).then((g) => { around = g; }).catch(() => undefined);
     const swim = createSwim(START.x, START.z, START.heading);
-    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
+    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, orbit: 0, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { swim.x = 0; swim.z = 20; swim.heading = Math.PI; setTarget(swim, 0, 0); for (let i = 0; i < 60 * 14 && swim.mode !== 'door'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); swim.doorDone = false; G.houseFired = true; }
     if (p.start === 'dock') { const s = ALL_SITES[Math.min(ALL_SITES.length - 1, Math.max(1, Number(new URLSearchParams(window.location.search).get('dock') ?? 1) || 1))]; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; setTarget(swim, s.cx, s.cz); for (let i = 0; i < 60 * 20 && swim.mode !== 'dock'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); }
@@ -73,7 +73,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       G.cy += (by - G.cy) * kk;
       world.setFloating(placeAround(around, G.time, tierS.capsules, G.reduced));
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); setInside(true); }
-      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { camera.position.set(G.cx, G.cy + 13 * pull, G.cz + 22 * pull); camera.lookAt(G.cx, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - 12); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); camera.position.set(G.cx + so * 22 * pull, G.cy + 13 * pull, G.cz + co * 22 * pull); camera.lookAt(G.cx - so * 12, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - co * 12); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
