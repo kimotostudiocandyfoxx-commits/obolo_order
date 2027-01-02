@@ -9,6 +9,7 @@ import { blobTexture, paintGrooveOverlay, paintRecordFromImage, recordTexture, r
 import { loadProp } from '@/lib/saturn/props';
 import { SATURN_BASE } from '@/lib/saturn/trike';
 import { cottageGroups, cottagePropName } from '@/lib/saturnplay/cottageSet';
+import { GARDEN_R, gardenAt } from '@/lib/saturnplay/houseGrowth';
 import { LABEL_OF_GENRE, SKY_SPAN, type SaturnTextures } from './saturnTextures';
 import { BEND, bend, bendY } from '@/components/meadow/look';
 
@@ -165,7 +166,7 @@ export function buildBridges(tx?: SaturnTextures): { pieces: BridgePieces[]; ram
   const deckMat = lamb({ side: THREE.DoubleSide }), rampMat = lamb({ side: THREE.DoubleSide, transparent: true }); const pieces: BridgePieces[] = [];
   /* the painted honey planks (wood atlas cell 0, mirror-tiled every ~4 u) on every UP-facing face of the deck / ramp (aWood); rails, posts, plinth sides keep their colours */
   const woodUV = (g: THREE.BufferGeometry) => { const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2), w = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i) / 12; uv[i * 2 + 1] = p.getZ(i) / 12; w[i] = n && n.getY(i) > 0.7 ? 1 : 0; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('aWood', new THREE.BufferAttribute(w, 1)); return g; };
-  if (tx) for (const m of [deckMat, rampMat]) { m.map = tx.wood; m.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float aWood; varying float vWood; varying vec2 vWUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vWood = aWood; vWUv = uv;'); sh.fragmentShader = 'varying float vWood; varying vec2 vWUv;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 mm = abs(fract(vWUv * 3.0 * 0.5) * 2.0 - 1.0); mm = mm * 0.98 + 0.01; vec4 wt = texture2D(map, vec2(mm.x / 3.0, 0.5 + mm.y * 0.5)); diffuseColor.rgb *= mix(vec3(1.0), mix(wt.rgb, vec3(1.0), 0.25) * 1.2, vWood * 0.6);`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (1.0 - vWood) * vec3(0.30, 0.24, 0.15); /* undersides, sides and rails: only the hemisphere ground light reaches them, so they read dark brown (race view) */'); }; }
+  if (tx) for (const m of [deckMat, rampMat]) { m.map = tx.wood; m.onBeforeCompile = (sh) => { sh.vertexShader = 'attribute float aWood; varying float vWood; varying vec2 vWUv;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vWood = aWood; vWUv = uv;'); sh.fragmentShader = 'varying float vWood; varying vec2 vWUv;\n' + sh.fragmentShader.replace('#include <map_fragment>', `vec2 mm = abs(fract(vWUv * 3.0 * 0.5) * 2.0 - 1.0); mm = mm * 0.98 + 0.01; vec4 wt = texture2D(map, vec2(mm.x / 3.0, 0.5 + mm.y * 0.5)); float wk = vWood * (gl_FrontFacing ? 1.0 : 0.0); /* a deck top seen from BELOW (the race runs under the bridge) is no wood */ diffuseColor.rgb *= mix(vec3(1.0), mix(wt.rgb, vec3(1.0), 0.25) * 1.2, wk * 0.6);`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += (1.0 - vWood * (gl_FrontFacing ? 1.0 : 0.0)) * vec3(0.46, 0.38, 0.24); /* undersides, sides and rails: only the hemisphere ground light reaches them, so they read dark brown (race view) */'); }; }
   for (const p of ALL_PLATES) { const main: THREE.BufferGeometry[] = [], ramp: THREE.BufferGeometry[] = []; bridgeParts(p, BRIDGES[p.id], main, ramp); const deck = new THREE.Mesh(tx ? woodUV(bakeAO(merge(main), 0, 0.1, 0.5)) : bakeAO(merge(main), 0, 0.1, 0.5), deckMat); deck.name = 'bridge-' + p.id; deck.frustumCulled = false; const rm = new THREE.Mesh(tx ? woodUV(merge(ramp)) : merge(ramp), rampMat); rm.name = 'ramp-' + p.id; rm.frustumCulled = false; pieces.push({ plateId: p.id, cx: p.cx, cz: p.cz, deck, ramp: rm }); }
   // My Record's tonearm + needle: a brass pivot post on the sand right of the ramp, an arm curving over the ramp's side, a headshell with a needle pointing at the record's rim
   // My Record's TONEARM (Showtime = a record player, owner 2026-12-30): a brass pivot post on the sand beside the sofa (static) and the ARM in a pivot group that swings and lowers: RAISED normally, the needle drops onto the outer lane
@@ -208,6 +209,7 @@ function genreSigns(tx: SaturnTextures): THREE.Object3D {
   for (const m of [posts, disc]) { m.frustumCulled = false; grp.add(m); } posts.name = 'sign-posts'; disc.name = 'sign-discs'; return grp;
 }
 export type World = {
+  /** set the garden stage (0..8): the house-kit pieces round My Record's plinth; a no-op until house-kit.glb is loaded */ setHouseStage(stage: number): void;
   scene: THREE.Scene; sky: THREE.Mesh; fog: THREE.Fog; plates: Map<string, THREE.Mesh>; /** the tonearm's pivot group: rotation.y / .x are set by armPose */ armPivot: THREE.Group; laneBands: THREE.Mesh[]; flags: THREE.Sprite[]; house: THREE.Group; locator: THREE.Mesh; sun: THREE.DirectionalLight; hemi: THREE.HemisphereLight;
   update(time: number, cam: THREE.PerspectiveCamera, o: { laneCur: number; onPlate: boolean; plate: Plate | null; t: number; focus?: { x: number; z: number } }): void; /** swap the procedural house / cottages for the asset lane's GLBs (public/saturn); keeps the placeholders when they do not load */ useGlb(): Promise<void>; glb(): 'glb' | 'placeholder'; setMood(m: 'day' | 'evening'): void; dispose(): void;
 };
@@ -234,7 +236,8 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const cot = new THREE.Mesh(bakeAO(merge(cg), BRIDGES[OSHI_PLATES[0].id].plinthTop - 0.1, 0.12, 0.7), lamb({ side: THREE.DoubleSide })); cot.name = 'cottages'; scene.add(cot);
   scene.add(contactShadows()); if (tx) scene.add(genreSigns(tx));
   // brass posts + pennants round My Record's rim, and small bunting on the favourite records
-  const post = merge([col(new THREE.CylinderGeometry(0.28, 0.34, 2.2, 8).translate(0, 1.1, 0), '#d6a94a'), col(new THREE.SphereGeometry(0.42, 8, 6).translate(0, 2.4, 0), '#e8c168')]);
+  /* candy rim posts (polish batch 4): a barber-pole of cream / blush / cream / lilac bands, a brass collar and a round pearl cap */
+  const bandCols = ['#f7e7cf', '#f4b3c8', '#f7e7cf', '#cdb8e8']; const post = merge([...bandCols.map((c, i) => col(new THREE.CylinderGeometry(0.28 + (3 - i) * 0.0133, 0.28 + (4 - i) * 0.0133, 0.55, 7, 1, i > 0).translate(0, 0.275 + i * 0.55, 0), c)), col(new THREE.CylinderGeometry(0.34, 0.34, 0.12, 7).translate(0, 2.22, 0), '#d6a94a'), col(new THREE.SphereGeometry(0.42, 7, 5).translate(0, 2.44, 0), '#fff4e0')]);
   const NP = 22; const posts = new THREE.InstancedMesh(post, lamb(), NP + OSHI_PLATES.length * 8); const m4 = new THREE.Matrix4(); let pi = 0; for (let i = 0; i < NP; i++) { const a = (i / NP) * Math.PI * 2; m4.makeTranslation(Math.cos(a) * (MY_PLATE.R - 0.7), PLATE_TOP, Math.sin(a) * (MY_PLATE.R - 0.7)); m4.scale(new THREE.Vector3(0.55, 0.55, 0.55)); posts.setMatrixAt(pi++, m4); }
   for (const p of OSHI_PLATES) for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; m4.makeTranslation(p.cx + Math.cos(a) * (p.R - 0.5), PLATE_TOP, p.cz + Math.sin(a) * (p.R - 0.5)); m4.scale(new THREE.Vector3(0.4, 0.4, 0.4)); posts.setMatrixAt(pi++, m4); }
   posts.count = pi; posts.frustumCulled = false; scene.add(posts);
@@ -268,9 +271,13 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
         if (k !== 'fallback') candyBoost(prop.mesh.material as THREE.MeshLambertMaterial);
         const inst = new THREE.InstancedMesh(prop.mesh.geometry, prop.mesh.material as THREE.Material, ids.length); ids.forEach((id, n) => inst.setMatrixAt(n, cottageMats[id])); inst.count = 0; /* culled per frame by cullCottages (only the near ones draw) */ bendAll(inst); inst.frustumCulled = false; inst.name = 'cottages-glb'; scene.add(inst); made.push({ inst, ids }); scene.remove(cot); cottageGroupsLive = made;
       }
-      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter();
+      cottageGroupsLive = made; scene.remove(cot); glbState = 'glb'; void swapScatter(); void loadGarden();
     } catch (e) { console.warn('saturn: the house / cottage GLBs could not be loaded, keeping the placeholders', e); }
   };
+  /* My Record's garden: one house-kit GLB (lantern post + bunting + pots) per stage, instanced, filled round the plinth (lib/saturnplay/houseGrowth.ts) */
+  let gardenStage = 0; let gardenInst: THREE.InstancedMesh | null = null;
+  const applyGarden = () => { if (!gardenInst) return; const slots = gardenAt(gardenStage); const mm = new THREE.Matrix4(), qq = new THREE.Quaternion(); slots.forEach((a, i) => { const x = Math.sin(a) * GARDEN_R, z = Math.cos(a) * GARDEN_R; qq.setFromEuler(new THREE.Euler(0, a, 0)); mm.compose(new THREE.Vector3(x, BRIDGES.my.plinthTop - 0.05, z), qq, new THREE.Vector3(2.2, 2.2, 2.2)); gardenInst!.setMatrixAt(i, mm); }); gardenInst.count = slots.length; gardenInst.instanceMatrix.needsUpdate = true; };
+  const loadGarden = async () => { try { const kit = await loadProp('house-kit'); if (gone) { kit.dispose(); return; } candyBoost(kit.mesh.material as THREE.MeshLambertMaterial, 0.86, 1.3); const inst = new THREE.InstancedMesh(kit.mesh.geometry, kit.mesh.material as THREE.Material, 8); inst.count = 0; inst.frustumCulled = false; inst.name = 'garden-kit'; bendAll(inst); scene.add(inst); gardenInst = inst; applyGarden(); } catch (e) { console.warn('saturn: house-kit.glb could not be loaded, no garden', e); } };
   const TREE_NEAR_N = 10, TREE_NEAR_D = 55;
   let treeNear: { far: THREE.InstancedMesh; near: THREE.InstancedMesh; base: THREE.Matrix4[]; glb: THREE.Matrix4[]; spots: { x: number; z: number }[]; last: THREE.Vector3 } | null = null;
   const zeroM = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -311,6 +318,7 @@ export function createWorld(skyTex: THREE.Texture | null, tx?: SaturnTextures): 
   const petals = new THREE.Points(petalGeo, new THREE.PointsMaterial({ size: 0.55, vertexColors: true, map: blobTexture(), transparent: true, opacity: 0.85, depthWrite: false, sizeAttenuation: true, fog: false })); petals.name = 'petals'; petals.frustumCulled = false; scene.add(petals);
   const updatePetals = (time: number, cx: number, cy: number, cz: number) => { for (let i = 0; i < PET_N; i++) { const [a, b, c] = [petalSeed[i * 3], petalSeed[i * 3 + 1], petalSeed[i * 3 + 2]]; const fall = (time * (0.35 + c * 0.3) + b * 20) % 20; petalPos[i * 3] = cx + (a - 0.5) * 70 + Math.sin(time * 0.4 + b * 20) * 1.6; petalPos[i * 3 + 1] = cy + 14 - fall; petalPos[i * 3 + 2] = cz + (b - 0.5) * 70 + Math.cos(time * 0.3 + a * 20) * 1.6; } petalGeo.attributes.position.needsUpdate = true; };
   const world: World = {
+    setHouseStage(st) { gardenStage = Math.max(0, Math.min(8, Math.floor(st))); applyGarden(); },
     scene, sky, fog, plates, armPivot: rd.armPivot, laneBands, flags, house, locator, sun, hemi, useGlb, glb: () => glbState,
     update(time, cam, o) {
       updateTrees(cam.position.x, cam.position.z); updatePetals(time, cam.position.x, cam.position.y, cam.position.z);

@@ -6,11 +6,10 @@ import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
 import { glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
-import { bend } from '@/components/meadow/look';
 import { buildSweets, NEAR_HALLS, type Sweets } from './sweets';
 
 /** the chosen GLB models replace the procedural shells from this stage up (below it the procedural bud / cap / door kit grows); ?glb=0 = procedural only */
-export const GLB_FROM = { house: 2, booth: 5 } as const;
+export const GLB_FROM = { house: 2, booth: 2 } as const;
 const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
 
 /**
@@ -20,13 +19,39 @@ const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParam
  */
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const C = { cream: new THREE.Color('#fbeedb'), apricot: new THREE.Color('#f7cfa6'), peach: new THREE.Color('#f6c6b2'), rose: new THREE.Color('#f3b0a6'), shade: new THREE.Color('#efc6b4'), cotton: new THREE.Color('#fde2e6') };
-/** the globe bend (owner 2027-01-01: every planet has a small-planet ground that rolls away at the horizon; same shared uniforms as Saturn / the meadow, `components/meadow/look` BEND): k = y drop per unit distance squared from the focus (the rider) */
-export const VENUS_BEND = 0.0012;
+/**
+ * The Venus globe bend (owner 2027-01-01: the ground must READ as a small planet): the drop is flat inside a core of radius R0 round the focus (the rider) so the bowls, the house terrace and the halls the rider is in stay exactly as designed,
+ * and beyond it the ground falls away quadratically: drop = K * max(0, |xz - focus| - R0)^2. Own uniforms (Saturn and the meadow keep their shared BEND). The horizon, for an eye 8 above the ground, is about 46 units away: the halls (r 52) show their tops, the sweets buildings beyond them and everything further sink under the curve.
+ * Inside a hall the focus is the hall's centre (blended in over 12 units, `bendFocus`), so a whole bowl sits in the flat core and stays as designed.
+ */
+export const VBEND = { k: { value: 0.0045 }, r0: { value: 18 }, focus: { value: new THREE.Vector2() } };
+/** the bend focus: the rider, pulled to the centre of the hall it is in (or approaching) so the bowl is never bent */
+export function bendFocus(x: number, z: number, halls: readonly { cx: number; cz: number; R: number }[]): { x: number; z: number } {
+  let best = halls[0], bd = Infinity; for (const h of halls) { const d = Math.hypot(x - h.cx, z - h.cz); if (d < bd) { bd = d; best = h; } }
+  const t = Math.max(0, Math.min(1, 1 - (bd - best.R) / 12)); const w = t * t * (3 - 2 * t); return { x: x + (best.cx - x) * w, z: z + (best.cz - z) * w };
+}
+export const venusBendY = (x: number, z: number): number => { const d = Math.max(0, Math.hypot(x - VBEND.focus.value.x, z - VBEND.focus.value.y) - VBEND.r0.value); return -VBEND.k.value * d * d; };
+function vbend<M extends THREE.Material>(m: M, key: string): M {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r); sh.uniforms.uVK = VBEND.k; sh.uniforms.uVR0 = VBEND.r0; sh.uniforms.uVF = VBEND.focus;
+    sh.vertexShader = 'uniform float uVK;\nuniform float uVR0;\nuniform vec2 uVF;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+vec4 bw = modelMatrix * mvPosition;
+float bdl = max(0.0, length(bw.xz - uVF) - uVR0);
+bw.y -= uVK * bdl * bdl;
+mvPosition = viewMatrix * bw;
+gl_Position = projectionMatrix * mvPosition;`);
+  };
+  m.customProgramCacheKey = () => 'vbend' + key; return m;
+}
 /** bend every static world material under `root` (ground, puffs, buildings, booths, poles, flags ...): not the sky, not skinned meshes (riders / animals), not shader materials; a unique program key per material so the custom shaders never share a program */
 export function bendScene(root: THREE.Object3D): void {
   root.traverse((o) => {
     const m = o as THREE.Mesh; if (!m.isMesh || m.name === 'sky' || (m as THREE.SkinnedMesh).isSkinnedMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
-    for (const mt of mats) { if ((mt as THREE.ShaderMaterial).isShaderMaterial || mt.userData.bent) continue; bend(mt, m.uuid); mt.userData.bent = true; mt.needsUpdate = true; }
+    for (const mt of mats) { if ((mt as THREE.ShaderMaterial).isShaderMaterial || mt.userData.bent) continue; vbend(mt, m.uuid); mt.userData.bent = true; mt.needsUpdate = true; }
   });
 }
 export type VenusWorld = {
@@ -192,7 +217,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
       if (w.house) { scene.remove(w.house.group); w.house.dispose(); }
       if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st, 0.4 + 0.6 * (st - GLB_FROM.house) / (8 - GLB_FROM.house)); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
       scene.add(w.house.group);
-      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
+      if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st, 0.55 + 0.45 * (st - GLB_FROM.booth) / (8 - GLB_FROM.booth)); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
       scene.add(w.booth.group); bendScene(w.house.group); bendScene(w.booth.group);
     },
     update(_t, camera) { sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); },
@@ -206,7 +231,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   w.setStage(o.stage ?? 8);
   if (useGlb) {
     loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
-    loadVenusGlb('booth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
+    loadVenusGlb('donutbooth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */
       scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); sweets = sw; scene.add(sw.group); bendScene(sw.group);
     }).catch(() => undefined);
