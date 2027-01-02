@@ -1,0 +1,3 @@
+- 2027-01-02T01:57 saturn: 1 job(s) to make: saturnXKtexPetal; estimate ¥12.0; run cap ¥175; ledger ¥1787.71 (incl. in-flight); total cap ¥2000
+- 2027-01-02T01:58 saturn: saturnXKtexPetal: image ok ¥10.11 (cost field 0.065204) 1024x1024, 250258 bytes (ledger ¥10.11)
+- 2027-01-02T01:58 saturn: run done: ¥10.1; ledger ¥10.11 of ¥2000
