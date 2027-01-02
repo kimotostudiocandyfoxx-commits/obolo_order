@@ -1,0 +1,3 @@
+- 2027-01-02T15:08 a3d: 1 job(s) to make: deerNback; estimate ¥9.5; run cap ¥90; ledger ¥1698.5700000000002 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:09 a3d: deerNback: image ok ¥10.41 (cost field 0.067186) 1024x1536, 214478 bytes (ledger ¥10.41)
+- 2027-01-02T15:09 a3d: run done: ¥10.4; ledger ¥10.41 of ¥2300
