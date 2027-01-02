@@ -12,7 +12,7 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 5. **Soft contact shadows for hills / trees / cottages** (we have blobs for the house + cottages only) | M | ¥0 | no | todo.
 
 ## B. The big record, plinth, house
-6. **Plinth + bridge deck are flat colour next to the richly painted house GLB -> use the wood / cream-stone texture atlases (UVs on the merged bridge + plinth geometry)**, because the contrast between a painted house and flat slabs is the main "unfinished" tell | H | ¥0 engine (UV generation) | wood-atlas exists | todo (biggest next engine item).
+6. **Plinth + bridge deck are flat colour next to the richly painted house GLB -> use the wood / cream-stone texture atlases (UVs on the merged bridge + plinth geometry)**, because the contrast between a painted house and flat slabs is the main "unfinished" tell | H | ¥0 engine (UV generation) | wood-atlas exists | **done (batch 2)** wood atlas on every up-facing deck / ramp / plinth-top face (planar UV, mirror-tiled).
 7. **Bridge underside reads dark ochre in the race view (normal faces down, only the hemisphere ground colour lights it)** -> lighter underside colour + a little emissive, or a painted underside | M | ¥0 | no | partly (colour lightened; still dark) todo.
 8. **Record grooves: the purple vinyl is good; add a faint pastel rainbow sheen ring and a soft rim highlight** | M | ¥0 (texture paint) | no | todo.
 9. **House (My Record): gramophone GLB is strong; candy stripe / growth pieces (saturnVQgrow1, kit3v) still to come** | H | paid | saturnVQgrow1, kit3v, T7 queued | todo.
@@ -46,3 +46,5 @@ Format: **change X to Y because Z** | value (H/M/L) | cost | paid art?. Status: 
 ---
 ## Batch log (done / learned)
 **Batch 1 (2027-01-01):** sand moved to cream-peach (mix 0.6), bridge underside colour lightened, trees / bushes kept away from the sofa, drifting petals (1 draw). Learned: sand + deck now sit close in value, so the bridge deck needs its wood texture (item 6) next; the dark race slab is lighting, not colour (item 7). Stills: /tmp/claude-0/satm12/{before,after}.
+
+**Batch 2 (2027-01-02):** painted honey-wood planks on the bridge decks, ramps and plinth tops (aWood per vertex; rails, posts and sides keep their colours). Learned: one shader patch on two shared materials gives all 9 bridges the wood at zero extra draws; the underside texture shows in the race view, so item 7 is now a tone problem only. New art in hand, integration queue (no 3D needed): in1 (interior wall painting), in2 (vinyl tube + plank textures), in3 (lamp / plant / porthole / rug / shelf / gramophone props), marks1 (8 genre medallions for the sign plates), orb1 (6 soft orb shells), sign1 (6 sign shapes), grow1 (plinth growth swatches), ribbon1 (race ribbon + finish checker + start knob). Tripo queue: T6 house, T7 kit, T8 gramo, T9 wing, T10 gate, T11 hall (views split and pushed).
