@@ -1,0 +1,3 @@
+- 2027-01-02T13:25 a3d: 1 job(s) to make: wolfNback; estimate ¥9.5; run cap ¥25; ledger ¥1402.24 (incl. in-flight); total cap ¥1450
+- 2027-01-02T13:25 a3d: wolfNback: image ok ¥9.79 (cost field 0.06318) 1024x1536, 211330 bytes (ledger ¥9.79)
+- 2027-01-02T13:25 a3d: run done: ¥9.8; ledger ¥9.79 of ¥1450

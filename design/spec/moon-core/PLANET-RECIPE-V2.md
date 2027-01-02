@@ -240,3 +240,10 @@ Cost for Uranus: about 701 yen (concepts, 21 images and 10 models).
 * Far enough apart to read as separate places. Jupiter: ring radius 25 for a 9 high centre tree and 5.6 high oshi trees (2.8 centre heights). Not tighter than that; the visitor rides from one to the next.
 * The start is at the south, just outside or in the ring's gap, looking through it at MY place (Jupiter: z 28 for radius 25).
 * Never move, hide or cluster oshi places to fill the start picture. Fill it with scenery (cards, flowers, lamps) instead. This overrides earlier framing notes and the number of oshi buildings seen in the goal paintings.
+
+## Light rims round cut-outs, and a flat rectangle above a video (found on Mars, 2027-01-02)
+
+* **A light rim of single pixels round every cut-out.** Two causes, fix both. (1) `alphaToCoverage` writes the soft edge's alpha into the canvas, so the page colour behind the canvas shines through. Keep the canvas opaque: custom blending with source alpha factor 0 and destination alpha factor 1 (`keepOpaque` in `components/marsplay/mats.ts`). (2) The sheet's background colour is still in the edge pixels: bleed the colour outward from about 3 px inside the edge and save the WebP with `exact=True`, otherwise the colour under transparent pixels is lost (`key` in `scripts/marsplay/assets.py`).
+* **A flat rectangle above a playing video** (headless Chromium, or Chromium without GPU compositing): the software compositor hides the WebGL canvas behind the opaque video at the upside-down place. Give the video a clip: `clipPath: 'inset(0 round 2px)'` (`components/marsplay/Film.tsx`). With GPU compositing it does not happen.
+* **Shader colours are linear.** A pink stone edge written as (0.97, 0.8, 0.82) in the shader comes out nearly white; convert the picked colour first.
+

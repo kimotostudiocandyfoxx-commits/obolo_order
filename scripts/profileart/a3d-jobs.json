@@ -720,6 +720,54 @@
    "estYen": 9.5,
    "approved": true,
    "note": "REBUILD v3 (owner 2027-01-02): bare face, neutral robe, A-pose. Glasses, mouth, blush and swirl become separate parts."
+  },
+  {
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "id": "wolfNside",
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a WOLF with bare face (no glasses, no eyes, no mouth, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and a tiny dark nose tip, the near ear seen from the side, clear soft border between the blue-grey upper head and the cream cheek and muzzle; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; the big bushy blue-grey tail with a cream tip hangs down BEHIND the robe, clearly separate from it. The second reference shows an older side view of the same character for the shapes only. The face stays completely bare: NO glasses, NO eyes, NO mouth, NO blush, NO spirals. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/views/wolfA-side.jpg"
+   ],
+   "note": "REBUILD v3: made from the approved bare front."
+  },
+  {
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "id": "wolfNback",
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a WOLF with bare face (no glasses, no eyes, no mouth, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears in blue-grey fur with NO face; the folded hood lying on the upper back with its lattice band; plain back of the robe with the lattice band along hem and cuffs; backs of trousers and boots; the big bushy blue-grey tail with a clean cream tip hangs straight down in the middle over the robe, smooth outline. The second reference shows an older back view of the same character for the shapes only. The face stays completely bare: NO glasses, NO eyes, NO mouth, NO blush, NO spirals. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/views/wolfA-back.jpg"
+   ],
+   "note": "REBUILD v3: made from the approved bare front."
+  },
+  {
+   "id": "wolfNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "REBUILD v3 (ANIMAL-RIG.md): bare-face neutral-robe A-pose body from the approved wolfNfront/side/back (aligned by a3d-prep-v3.mjs: ear tip row 77, boot bottom row 1471, nose removed from the side, forehead moon removed from the front (it is a face part), silhouette outline softened). Same settings as wolfAtripo. Set approved:true to release; the coordinator dispatches."
   }
  ]
 }

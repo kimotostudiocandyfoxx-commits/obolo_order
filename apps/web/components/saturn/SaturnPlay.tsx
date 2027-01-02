@@ -51,6 +51,7 @@ export type SaturnApi = { jump(): boolean; sit(): void; stand(): void; show(): R
 export function SaturnPlay(p: SaturnPlayProps) {
   const host = useRef<HTMLDivElement>(null); const cardIcon = useRef<HTMLCanvasElement>(null); const showEl = useRef<HTMLDivElement>(null); const showFace = useRef<HTMLCanvasElement | null>(null); const faceDraw = useRef<(() => void) | null>(null); const showIconCv = useRef<HTMLCanvasElement | null>(null);
   type ShowUi = { on: boolean; w: number; phase: string; text: string; genre: string | null; label: string; empty: boolean; loading: boolean; toast: string | null; cur: boolean }; const [showUi, setShowUi] = useState<ShowUi>({ on: false, w: 0, phase: 'off', text: '', genre: null, label: '', empty: false, loading: false, toast: null, cur: false });
+  /* the inside of the house: the PAINTED room by default once its painting exists; the trike ride stays behind ?ride=1 (and is the fallback while the painting is missing) */ const [roomMode, setRoomMode] = useState<'painted' | 'ride'>(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('ride') === '1' ? 'ride' : 'painted')); useEffect(() => { if (roomMode === 'ride') return; let off = false; const im = new Image(); im.onerror = () => { if (!off) setRoomMode('ride'); }; im.src = '/saturn/interior-room.webp'; return () => { off = true; }; }, [roomMode]);
   const [ui, setUi] = useState<Ui>({ onPlate: false, plateId: null, mode: 'parked', phase: 'closed', orb: null, progress: 0, elapsed: 0, canCollect: false, alpha: 1, toast: null, sheet: null, dry: false, closed: false, reduced: !!p.reducedMotion, veil: 0, hint: false, at: null, houseSheet: false });
   const api = useRef<{ press: (k: string, a?: unknown) => void; icon: () => void } | null>(null);
   const [oshi, setOshi] = useState<GenreId[]>([]); const [showBluena, setShowBluena] = useState(false); const voiceEl = useRef<HTMLDivElement>(null);
@@ -247,8 +248,8 @@ export function SaturnPlay(p: SaturnPlayProps) {
       {showUi.on && showUi.empty && <div data-testid="show-empty" className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ top: '32%' }}><div className="rounded-2xl px-5 py-3 text-[16px] font-bold" style={pill}>{T.showEmpty}</div></div>}
       {showBluena && <BluenaButton shared hideButton />}
       <style>{`@keyframes satspeak { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-2px) scale(1.06); } }`}</style>
-      {ui.houseSheet && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('room') === '1' && <HousePainted source={p.source} manual={p.manual} onExit={() => P('closeHouse')} />}
-      {ui.houseSheet && !(typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('room') === '1') && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
+      {ui.houseSheet && roomMode !== 'ride' && <HousePainted source={p.source} manual={p.manual} onExit={() => P('closeHouse')} />}
+      {ui.houseSheet && roomMode === 'ride' && <HouseInterior source={p.source} avatar={p.avatar} noRider={p.noRider} manual={p.manual} reducedMotion={ui.reduced} maxDpr={p.maxDpr} onExit={() => P('closeHouse')} />}
     </div>
   );
 }
