@@ -9,7 +9,7 @@ import type { SaturnSource } from '@/lib/saturnplay/types';
 
 export type RoomApi = { state(): Record<string, unknown>; tap(i: number): boolean; tapGramophone(): boolean; showList(): void; exit(): void; stop(): void };
 /** hotspot boxes in percent of the painting (tuned on saturnRM1; defaults follow the job prompt: door left, gramophone on its table, shelf wall centre, round window right) */
-export const ROOM = { door: { l: 5, t: 30, w: 13, h: 50 }, gramo: { l: 62, t: 42, w: 14, h: 34 }, shelf: { x: 30, y: 14, w: 30, h: 42, cols: 8, rows: 4 } } as const;
+export const ROOM = { door: { l: 3.5, t: 20, w: 12, h: 40 }, gramo: { l: 81, t: 36, w: 16, h: 36 }, window: { l: 72, t: 6, w: 28, h: 44 }, shelf: { x: 22.5, y: 17, w: 45, h: 37, cols: 8, rows: 3 } } as const;
 const SLOTS: readonly { col: number; row: number }[] = Array.from({ length: ROOM.shelf.cols * ROOM.shelf.rows }, (_, i) => ({ col: i % ROOM.shelf.cols, row: ROOM.shelf.rows - 1 - Math.floor(i / ROOM.shelf.cols) }));
 const T = { out: 'でる', empty: 'まだ こえが ないよ', list: 'こえの いちらん' };
 const audioUrl = (v: OwnVoice) => (v.mediaUrl.startsWith('fake:') ? fakeOwnAudioUrl(v) : v.mediaUrl);
@@ -31,10 +31,11 @@ export function HousePainted(p: { source: SaturnSource; manual?: boolean; onExit
       <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/saturn/interior-room.webp)', backgroundSize: '100% 100%' }}>
           {hot(ROOM.door, 'room-door', p.onExit)}
+          {hot(ROOM.window, 'room-window', p.onExit)}
           {hot(ROOM.gramo, 'room-gramophone', () => { const v = voices?.[0]; if (v) play(v); })}
           {hot({ l: s.x, t: s.y, w: s.w, h: s.h }, 'room-shelf', () => setList(true))}
           {(voices ?? []).slice(0, SLOTS.length).map((v, i) => { const { col, row } = SLOTS[i], cw = s.w / s.cols, ch = s.h / s.rows, hex = genreOf(v.genre)?.hex ?? '#c9b6ea';
-            return <button key={v.id} data-ui data-testid={`room-sleeve-${i}`} aria-label={dateLabel(v.postedAt)} onClick={() => play(v)} style={{ position: 'absolute', left: `${s.x + col * cw + cw / 2}%`, top: `${s.y + row * ch + ch / 2}%`, transform: 'translate(-50%,-50%)', height: `${ch * 0.8}%`, aspectRatio: '1', padding: 0, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.92)', background: `radial-gradient(circle at 50% 50%, #fff7ea 0 16%, ${hex} 17% 42%, #4a3a62 43% 100%)`, boxShadow: '0 3px 6px rgba(90,60,40,0.35)', outline: playing?.id === v.id ? '3px solid #f4a6c0' : 'none' }} />; })}
+            return <button key={v.id} data-ui data-testid={`room-sleeve-${i}`} aria-label={dateLabel(v.postedAt)} onClick={() => play(v)} style={{ position: 'absolute', left: `${s.x + col * cw + cw / 2}%`, top: `${s.y + row * ch + ch / 2}%`, transform: 'translate(-50%,-50%)', height: `${ch * 0.4}%`, aspectRatio: '1', padding: 0, borderRadius: '50%', opacity: 0.92, border: '2px solid rgba(255,255,255,0.92)', background: `radial-gradient(circle at 50% 50%, #fff7ea 0 16%, ${hex} 17% 42%, #4a3a62 43% 100%)`, boxShadow: '0 3px 6px rgba(90,60,40,0.35)', outline: playing?.id === v.id ? '3px solid #f4a6c0' : 'none' }} />; })}
         </div>
       </div>
       {!list && <button data-ui data-testid="room-exit" style={{ ...pill, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={p.onExit}>{T.out}</button>}
