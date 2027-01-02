@@ -49,7 +49,7 @@ export function cardSet(cap: number, name: string, sway: { value: number }, fold
   const m = new THREE.MeshBasicMaterial({ map: tex('/mars/props.webp', { aniso: 4 }), side: THREE.DoubleSide, alphaTest: 0.45 }); keepOpaque(m);
   m.onBeforeCompile = (sh) => { sh.uniforms.uSway = sway; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 iRect;\nattribute float iSway;\nuniform float uSway;\nvarying float vFar;').replace('#include <begin_vertex>', `#include <begin_vertex>
 vMapUv = iRect.xy + uv * iRect.zw;
-${fold ? FOLD + ' transformed.y *= up; transformed.x *= step(0.22, up);' : ''}
+${fold ? FOLD + ' transformed.xy *= up * step(0.3, up);' : ''}
 vFar = smoothstep(50.0, 100.0, length(instanceMatrix[3].xz - uFocus));
 transformed.x += sin(uSway + instanceMatrix[3].x * 0.7 + instanceMatrix[3].z) * iSway * uv.y * uv.y;`); sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFar;').replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = pow(diffuseColor.rgb, vec3(1.18)) * 1.03; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.98, 0.76, 0.86), vFar * 0.5);'); };
   curve(m, 'mars-card' + (fold ? 'f' : '')); const im = new THREE.InstancedMesh(g, m, cap); im.name = name; im.frustumCulled = false; const M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();

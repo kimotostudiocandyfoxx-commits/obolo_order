@@ -84,13 +84,17 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 
 **Layout (owner's rule for every planet):** My Theatre at the centre; 8 oshi theatres in one even ring, radius 32 (`lib/planet/oshiRing.ts`, a test keeps it), half-step offset so that the start lane runs through the south gap. A loop path round My Theatre, a spoke to each theatre, a ring path, a short way to each front. The monorail runs outside the ring, so it is never in front of a theatre. The start is at z 30.
 
-**Outside (as Jupiter):** tap a theatre, the cart rides along the paths to it, the rider goes to the door, the theatre's own curtain closes and opens: inside. No buttons and no labels. Films younger than 88 h hang as small gold frames over the theatre one is near, otherwise over My Theatre. Tap one = a small low card with about 3 s of it, tap again = keep.
+**Outside (as Jupiter, with the shared layer `lib/planet/plaza`):** hold = ride toward the finger, let go = stop. Tap a theatre: the cart rides along the paths to it, the rider goes to the door, the theatre's own curtain closes and opens: inside. Only a tap leads in, never just riding there. Films younger than 88 h hang as small gold frames over the theatre one is near, otherwise over My Theatre. Tap one: the cart rides in front of it and the shared card opens in the same gold frame; about 3 s play, 3 s later the film is kept by itself; a tap keeps at once, a swipe throws it away. A kept film is gone from the air. The maker stands beside the card: tap = visit their Mars. Pouch, map and home are the shared icons; keys and the focus ring work.
 
 **Inside (Mars's own way):** one painted room to drag sideways (My Theatre = marsC9, the oshi theatres = marsC12 with the cloth in the genre's colour and the genre's prop of marsC13). Films hang as framed posters: the first ones in the painted frames near the door, the rest, up to 88, on the curtain wall further left. Tap a poster: the lights go down, the curtain opens, the film plays on the big screen (at most 1 s, a tap skips it, calm mode = a fade). Tap beside the film = the lights go up. でる top left. The rules come from the shared layer (`lib/planet/plaza/`): an oshi theatre holds the shared 88 (`oshi88`), a second tap on the film keeps it, and it has the one 推す heart; in My Theatre the owner gets the shared tools under the film (earlier, pin, back to the Moon with one undo, later), and films that passed 88 h since the last visit come in and are hung on the wall. My Theatre opens at every growth stage.
 
-**Cost:** iPhone start view 31 draws, about 77k triangles (tier mid).
+**Feel (`lib/planet/feel.ts`):** camera up 13, back 15.2, fov 54; `MARS_K` rel 0.66; cruise 5.2. The dash (x 1.35) is only for a tapped film, a cushion and home, so that a tapped theatre keeps the 4.5-6 s. The ground is rounder now, so the monorail sinks only 55 % of its fall (`FALL` in `rail.ts`) and the city is taller: both stay in the start picture.
 
-**Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), keeping (only in memory); 推す, order and pins are stored on the device only, the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are the owner's (approved 2027-01-02).
+**Tests:** `lib/marsplay/marsplay.test.ts`, `e2e/mars-plaza.spec.ts` (film, cushion, room, rocket in the real scene).
+
+**Cost:** iPhone start view 31 draws, about 77k triangles (tier mid); with the rebuilt animals (`?animalv3=1`) 33 draws, about 83k.
+
+**Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), other members and their avatars (the shared lab members); keeping, 推す, order and pins are stored on the device only, the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are the owner's (approved 2027-01-02).
 
 **Needed before members:**
 * A try on a real iPhone and iPad (speed, touch, sound). Not done yet.
@@ -98,7 +102,11 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 * Uploading: length and size limits, a still picture per film, one format that plays everywhere. Reporting a film.
 * The home and warp wiring, then the registry entry (`mars`: `available: false`, server closed) and the area switch `marsTheatre` (off). The old Mars stays until then.
 
-**Waiting for the shared parts** (`JUPITER-REFERENCE.md` 3.0): the automatic keep outside (3 s after the sample; until then a second tap keeps), riding to a floating film and swiping it away, the pouch, visiting, Showtime, the rocket, Moon furniture.
+**Showtime (Mars's way):** a striped cushion stands left of My Theatre's steps and one in front of every oshi theatre (`seatOf`). Tap it: the cart rides there, the rider sits down in the cushion, the lights go down, that theatre's curtain opens and the fresh films (under 88 h) run one after another on one big gold screen, each for its own length. Tap = keep and next, swipe aside = next, swipe down = stand up. Nothing fresh there: the calm line, nobody sits down. A room has the two followers, as on every planet.
 
-**Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31 draws instead of about 25.
+**Rocket:** lands where the lane meets the ring path (`ROCKET_SITE`), the animal walks out and is in its cart. It leaves from the nearest free piece of path (`freeSpot`); the destinations open with the planet icon in the HUD. `rocket.landing` is true in the registry; Mars is still no destination for the other planets.
+
+**Waiting for the shared parts** (`JUPITER-REFERENCE.md` 3.0): Moon furniture, explore.
+
+**Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31-33 draws instead of about 25.
 

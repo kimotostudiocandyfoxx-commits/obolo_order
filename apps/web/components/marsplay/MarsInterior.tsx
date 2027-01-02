@@ -8,6 +8,7 @@ import { readFilm, type MarsFilm, type MarsSource } from '@/lib/marsplay/types';
 import { Heart } from '@/components/planet/plaza/Heart';
 import { MoonUndo, OwnerTools } from '@/components/planet/plaza/OwnerTools';
 import { useMyPlace, usePushed } from '@/lib/planet/plaza/hooks';
+import { keepInPouch } from '@/lib/planet/plaza/pouch';
 import { oshi88 } from '@/lib/planet/plaza/rules';
 import { CUES, type Cue } from '@/lib/marsplay/cues';
 import { INSIDE_OUT, INSIDE_WORDS } from '@/lib/planet/insideUi';
@@ -23,13 +24,13 @@ const sound = (c: Cue) => { const q = CUES[c]; if ('sfx' in q) playSfx(q.sfx, tr
 /** room = looking round, act = the lights go down and the curtain opens, play = the film runs */
 type Phase = 'room' | 'act' | 'play';
 
-export function MarsInterior({ site, source, onExit, reducedMotion }: { site: string; source: MarsSource; onExit: () => void; reducedMotion?: boolean }) {
-  const genre = siteById(site)?.genre ?? null, R = useMemo(() => (genre ? oshiRoom(genre) : MY_ROOM), [genre]); const W = R.w, H = R.h, S = R.screen;
+export function MarsInterior({ site, guest, source, onExit, reducedMotion }: { site: string; /** whose My Theatre a visitor is in */ guest?: string | null; source: MarsSource; onExit: () => void; reducedMotion?: boolean }) {
+  const genre = siteById(site)?.genre ?? null, R = useMemo(() => (genre ? oshiRoom(genre) : MY_ROOM), [genre]), /** my own films: I arrange them, I do not keep them */ mine = !genre && !guest; const W = R.w, H = R.h, S = R.screen;
   const calm = useMemo(() => !!reducedMotion || (typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches), [reducedMotion]);
   const [shelf, setShelf] = useState<MarsFilm[] | null>(null); const [id, setId] = useState<string | null>(null); const pushed = usePushed('mars'), [undo, setUndo] = useState(0), [fresh, setFresh] = useState<readonly string[]>([]);
   // mine: the shared MyPlace (88 h, at most 88, my order, pins, back to the Moon); an oshi theatre: the shared 88
-  const place = useMyPlace<MarsFilm>({ planet: 'mars', read: readFilm, owner: !genre }, () => (genre ? Promise.resolve([]) : source.ownPast())); const films = genre ? shelf : place?.works() ?? null; const n = id === null ? null : films?.findIndex((f) => f.id === id) ?? null;
-  useEffect(() => { if (!place || genre) return; setFresh(place.arrivals().show.map((f) => f.id)); const t = window.setTimeout(() => setFresh([]), 3000); return () => window.clearTimeout(t); }, [place, genre]);
+  const place = useMyPlace<MarsFilm>({ planet: 'mars', read: readFilm, owner: !genre && !guest }, () => (genre ? Promise.resolve([]) : source.ownPast(guest ?? undefined))); const films = genre ? shelf : place?.works() ?? null; const n = id === null ? null : films?.findIndex((f) => f.id === id) ?? null;
+  useEffect(() => { if (!place || genre || guest) return; setFresh(place.arrivals().show.map((f) => f.id)); const t = window.setTimeout(() => setFresh([]), 3000); return () => window.clearTimeout(t); }, [place, genre, guest]);
   const [phase, setPhase] = useState<Phase>('room'); const [kept, setKept] = useState<readonly string[]>([]); const [time, setTime] = useState<[number, number]>([0, 0]); const [view, setView] = useState({ w: 390, h: 844 }); const sc = useRef<HTMLDivElement>(null);
   useEffect(() => { let on = true; if (genre) void source.gallery(genre).then((f) => { if (on) setShelf(oshi88(f, readFilm, Date.now())); }).catch(() => { if (on) setShelf([]); }); return () => { on = false; }; }, [source, genre]);
   useEffect(() => { const el = sc.current!; const f = () => setView({ w: el.clientWidth, h: el.clientHeight }); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
@@ -38,7 +39,7 @@ export function MarsInterior({ site, source, onExit, reducedMotion }: { site: st
   useEffect(() => { look(R.enter, false); }, [pw, view.w, wing]); // eslint-disable-line react-hooks/exhaustive-deps
   /** a poster was tapped: the film goes to the big screen */
   const start = (i: number) => { if (!films?.[i]) return false; sound('start'); setId(films[i].id); setTime([0, films[i].seconds]); look(S.x + S.w / 2, true); setPhase('act'); return true; };
-  const keep = () => { if (film && genre && !kept.includes(film.id)) { setKept((k) => [...k, film.id]); void source.keep(film.id); sound('keep'); } };
+  const keep = () => { if (film && !mine && !kept.includes(film.id)) { setKept((k) => [...k, film.id]); keepInPouch(film.id); void source.keep(film.id); sound('keep'); } };
   const back = () => { sound('close'); setPhase('room'); setId(null); };
   useEffect(() => { if (phase !== 'act') return; const t = window.setTimeout(() => setPhase('play'), calm ? ACT_CALM_MS : ACT_MS); return () => window.clearTimeout(t); }, [phase, calm]);
   useEffect(() => { const w = window as unknown as { __marsIn?: unknown }; w.__marsIn = { state: () => ({ ready: films !== null, site, films: films?.length ?? 0, phase, film: film?.id ?? null, kept: kept.length, time: +time[0].toFixed(2), video: (() => { const v = document.querySelector('[data-testid="mars-inside"] video') as HTMLVideoElement | null; return v ? { t: v.currentTime, paused: v.paused, size: v.videoWidth } : null; })() }), start, back, keep, look: (x: number) => look(x, false) }; return () => { delete w.__marsIn; }; });
@@ -68,7 +69,7 @@ export function MarsInterior({ site, source, onExit, reducedMotion }: { site: st
       {phase === 'act' && <button data-testid="skip" aria-label={T.play} onClick={() => setPhase('play')} style={{ position: 'absolute', inset: 0, ...hot }} />}
       {phase === 'play' && film && <><button data-testid="stop" aria-label={T.stop} onClick={back} style={{ position: 'absolute', inset: 0, ...hot }} /><button data-testid="film" aria-label={film.title} onClick={keep} style={{ position: 'absolute', left: view.w / 2 - (S.w * u * zoom) / 2, top: up + lift + cy - (S.h * u * zoom) / 2, width: S.w * u * zoom, height: S.h * u * zoom, ...hot, borderRadius: 0 }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: up + lift + cy + (S.h * u * zoom) / 2 + 34, display: 'flex', justifyContent: 'center', pointerEvents: 'none', animation: 'mars-in .3s ease both' }}><div style={{ minWidth: 190, maxWidth: 'min(84vw, 420px)', background: 'rgba(255,250,246,0.95)', borderRadius: 20, padding: '10px 20px 12px', color: INK, textAlign: 'center', boxShadow: '0 8px 24px rgba(120,60,90,0.28)' }}>
-          <div style={{ fontWeight: 800, fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{film.title}</div><div style={{ fontSize: 13, opacity: 0.85, marginTop: 1 }}>{film.author.displayName}</div><div style={{ height: 5, borderRadius: 3, background: '#f6dcdf', margin: '8px 0 6px', overflow: 'hidden' }}><div style={{ width: `${Math.min(100, (time[0] / Math.max(0.1, time[1])) * 100)}%`, height: '100%', background: '#e88ea4' }} /></div>{genre ? kept.includes(film.id) && <div data-testid="keep-line" style={{ fontSize: 12, opacity: 0.85 }}>{T.kept}</div> : place && <div style={{ marginTop: 10, pointerEvents: 'auto' }}><OwnerTools place={place} id={film.id} look={TOOL} onMoon={() => { back(); setUndo((k) => k + 1); }} /></div>}</div></div></>}
+          <div style={{ fontWeight: 800, fontSize: 17, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{film.title}</div><div style={{ fontSize: 13, opacity: 0.85, marginTop: 1 }}>{film.author.displayName}</div><div style={{ height: 5, borderRadius: 3, background: '#f6dcdf', margin: '8px 0 6px', overflow: 'hidden' }}><div style={{ width: `${Math.min(100, (time[0] / Math.max(0.1, time[1])) * 100)}%`, height: '100%', background: '#e88ea4' }} /></div>{!mine ? kept.includes(film.id) && <div data-testid="keep-line" style={{ fontSize: 12, opacity: 0.85 }}>{T.kept}</div> : place && <div style={{ marginTop: 10, pointerEvents: 'auto' }}><OwnerTools place={place} id={film.id} look={TOOL} onMoon={() => { back(); setUndo((k) => k + 1); }} /></div>}</div></div></>}
       {undo > 0 && place && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 5 }}><MoonUndo key={undo} place={place} look={TOOL} onGone={() => setUndo(0)} /></div>}
       {films?.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '62%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ ...PILL, pointerEvents: 'none' }}>{T.empty}</div></div>}
       <button data-testid="inside-exit" style={{ ...LOOK, ...INSIDE_OUT }} onClick={() => { sound('out'); onExit(); }}>{T.out}</button>

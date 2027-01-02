@@ -45,7 +45,7 @@ export const LIBRARY = { halfW: 3.2, door: { x: 0, z: 3.4 }, doorStand: { x: 0, 
 /** an oshi place: the visitor stands here, right of the door steps */
 export const NOOK = { bench: { x: 1.3, z: 3.6 }, tap: 2.2, books: 8 } as const;
 /** where the penguin stops and waits, beside the house and clear of its roof (from the place's centre) */
-export const PARK = { my: { x: -3.3, z: 10 }, oshi: { x: -2.45, z: 3.3 } } as const;
+export const PARK = { my: { x: -2.3, z: 7.4 }, oshi: { x: -2.45, z: 3.3 } } as const;
 /** the buildings are solid: the ride goes round them (radius of the body without the steps) */
 export const SOLID_R = { my: 5.4, oshi: 3.4 } as const;
 /** the painted benches: one right of My Library's steps, one right of every oshi library (from the place's centre); sitting there = Showtime */

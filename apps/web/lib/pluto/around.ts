@@ -6,7 +6,7 @@ import type { PlutoBook } from './types';
  * Round My Library: fixed spots in front and at both sides, the newest in the lowest row; each bobs and sways on its own spot (behind the building nobody could see or reach them). Beside an oshi library: three, over the back of its roof, never in front of the door.
  */
 const A = Math.PI / 180;
-export const AROUND = { rows: [{ r: 9, h: 5.4, deg: [32, -36, 82, -86] }, { r: 10.4, h: 9, deg: [56, -52, 104, -100] }, { r: 11.4, h: 12.6, deg: [38, -42, 76, -72] }] as const, bob: 0.35, sway: 0.06 } as const;
+export const AROUND = { rows: [{ r: 9, h: 5.4, deg: [26, -29, 78, -82] }, { r: 10.4, h: 9, deg: [56, -52, 104, -100] }, { r: 11.4, h: 12.6, deg: [38, -42, 76, -72] }] as const, bob: 0.35, sway: 0.06 } as const;
 export const aroundCapacity = (): number => AROUND.rows.reduce((a, r) => a + r.deg.length, 0);
 export type Floating = { book: PlutoBook; x: number; y: number; z: number; yaw: number; scale?: number };
 /** positions at time t for up to `cap` books (newest first); `reduced` = they stand still */

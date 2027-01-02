@@ -16,7 +16,7 @@ import { BAND, bv, createRail, turned } from './rail';
  * The world of My Mars after the picked goal painting marsR4, the near-future tent city: My Theatre in the middle of a small round planet under a floating arc of picture screens, the 8 oshi theatres in an oval round it, a white monorail, pale curved paths, globe lamps, masses of cherry
  * blossom and a far pastel city on the edge of the planet. Everything visible is a painted model, cut-out, tile or band; code only places, bends and moves it. Unlit, no glow.
  */
-export const MARS_K = kFor(RIDER_H, (() => { const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('k') ?? NaN); return Number.isFinite(v) ? v : 0.3; })()); // ?k= for QA
+export const MARS_K = kFor(RIDER_H, (() => { const v = typeof window === 'undefined' ? NaN : Number(new URLSearchParams(window.location.search).get('k') ?? NaN); return Number.isFinite(v) ? v : 0.66; })()); // ?k= for QA
 /** world size of the models' longest side (they are 1 long) */
 const SIZE: Record<OshiBase, number> = { pavilion: 6.8, wagon: 6.8, awning: 7.3, tipi: 6.9 };
 /** pearl balls between the floating screens: x, y, z, size */

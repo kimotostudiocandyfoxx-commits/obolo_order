@@ -6,7 +6,7 @@ const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf(k); re
 const ALL = ['jupiter', 'mercury', 'saturn', 'venus', 'mars', 'uranus', 'neptune', 'pluto'], only = args.includes('--table') ? [] : opt('--only')?.split(',') ?? ALL;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.css': 'text/css' };
 const srv = createServer((q, r) => { const f = path.join(dir, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (!existsSync(f) || statSync(f).isDirectory()) return void r.writeHead(404).end(); r.writeHead(200, { 'content-type': MIME[path.extname(f)] ?? 'application/octet-stream' }); r.end(readFileSync(f)); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}`;
-const QUERY = { jupiter: 'animalplaza=1&sky=off&debug=1', mercury: 'animalplaza=1&sky=off&debug=1' };
+const QUERY = { jupiter: 'animalplaza=1&sky=off&debug=1', mercury: 'animalplaza=1&sky=off&debug=1', mars: 'stayout=1' };
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-sandbox'] });
 
 /** runs in the page: everything that can be read from the last rendered frame */
