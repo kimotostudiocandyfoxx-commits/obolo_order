@@ -32,4 +32,5 @@ console.error(view,'bbox',t,bt,l,r,'scale',s.toFixed(4),'centre x',cxs.toFixed(1
 const buf=Buffer.alloc(N*3); for(let i=0;i<N*3;i++)buf[i]=Math.max(0,Math.min(255,Math.round(out[i])));
 const sw=Math.round(W*s),sh=Math.round(H*s); const res=await sharp(buf,{raw:{width:W,height:H,channels:3}}).resize(sw,sh,{kernel:'lanczos3'}).png().toBuffer();
 const left=Math.round(512-cxs*s), top=Math.round(77-t*s);
-await sharp({create:{width:1024,height:1536,channels:3,background:'#fff'}}).composite([{input:res,left,top}]).jpeg({quality:95}).toFile(outp);
+const big=await sharp({create:{width:2600,height:2800,channels:3,background:'#fff'}}).composite([{input:res,left:left+800,top:top+600}]).png().toBuffer();
+await sharp(big).extract({left:800,top:600,width:1024,height:1536}).jpeg({quality:95}).toFile(outp);
