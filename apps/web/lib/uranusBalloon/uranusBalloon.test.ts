@@ -27,3 +27,10 @@ describe('My Uranus', () => {
   it('only works younger than 88 h fly; the feed keeps a kept work once', async () => { const f = fakeSource(); const now = Date.UTC(2027, 0, 2); for (const w of await f.around(8)) expect(now - w.postedAt).toBeLessThan(88 * 3_600_000); for (const w of await f.ownPast()) expect(flying([w], now)).toHaveLength(0); await f.keep('a'); await f.keep('a'); expect(f.kept).toEqual(['a']); expect(await fakeSource({ empty: true }).ownPast()).toEqual([]); });
   it('the table shows 8 works at a time and reaches the last one', () => { expect(SLOTS).toBe(8); const seen = (t: number, n: number) => Array.from({ length: 8 }, (_, s) => workAt(s, t, n)).filter((x) => x !== null); expect(seen(0, 12)).toContain(0); expect(seen(11, 12)).toContain(11); expect(seen(50, 88)).toHaveLength(8); expect(workAt(0, 0, 0)).toBeNull(); expect(clampTurn(99, 12)).toBeCloseTo(11.3); expect(clampTurn(5, 0)).toBeLessThanOrEqual(0.3); });
 });
+import { CUES, cueOfMode, windOf } from './cues';
+import { SAMPLE_URLS } from '@/lib/planetTemplate/sfx';
+import { existsSync, readFileSync } from 'node:fs';
+describe('My Uranus sound', () => {
+  it('uses only effects that are already in the app; the recorded ones are in the licence list', () => { const lic = new URL('../../../../docs/sfx/LICENSES.md', import.meta.url); for (const q of Object.values(CUES)) if ('sample' in q) { expect(SAMPLE_URLS[q.sample]).toMatch(/^\/sfx\//); if (existsSync(lic)) expect(readFileSync(lic, 'utf8')).toContain(SAMPLE_URLS[q.sample]); } });
+  it('one cue per change of state, wind only while flying', () => { expect(cueOfMode('ride', 'ride')).toBeNull(); expect(cueOfMode('ride', 'dismount')).toBe('stepOff'); expect(cueOfMode('walk', 'door')).toBe('door'); expect(cueOfMode('walk', 'nook')).toBe('arrive'); expect(cueOfMode('nook', 'mount')).toBe('climbOn'); expect(windOf('walk', 3, 7)).toBe(0); expect(windOf('ride', 0, 7)).toBe(0); expect(windOf('ride', 7, 7)).toBe(1); });
+});
