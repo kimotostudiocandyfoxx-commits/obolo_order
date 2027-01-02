@@ -22,7 +22,7 @@ const SIZE: Record<OshiBase, number> = { pavilion: 6.8, wagon: 6.8, awning: 7.3,
 /** pearl balls between the floating screens: x, y, z, size */
 const BUBBLES = [[-4.9, 7.9, -2.4, 0.8], [5, 8, -2.4, 0.8], [-1.3, 7.9, -4.1, 0.75], [1.5, 8, -4.1, 0.75], [0.1, 12.2, -4.6, 1.15]] as const;
 const SKIP: Record<OshiBase, readonly [number, number]> = { pavilion: [0.15, 0.5], wagon: [0.28, 0.58], awning: [0.43, 0.43], tipi: [0.16, 0.44] };
-const HALF = 76;
+const HALF = 130;
 /** the painted panorama. The high riding camera sees the sky only between about -27 and -10 degrees, the close cameras see up to +25: `uHi` (the elevation of the picture's upper edge) follows the camera, so the whole painting always shows */
 function sky(hi: { value: number }): THREE.Mesh {
   const g = new THREE.SphereGeometry(700, 40, 40, 0, Math.PI * 2, 0, Math.PI * 0.75), p = g.attributes.position, el = new Float32Array(p.count); for (let i = 0; i < p.count; i++) el[i] = (Math.asin(Math.max(-1, Math.min(1, p.getY(i) / 700))) * 180) / Math.PI; g.setAttribute('aEl', new THREE.BufferAttribute(el, 1)); const uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setX(i, uv.getX(i) * LOOK.sky.turns);
@@ -30,7 +30,7 @@ function sky(hi: { value: number }): THREE.Mesh {
   const m = new THREE.Mesh(g, mat); m.name = 'sky'; m.renderOrder = -10; m.frustumCulled = false; m.rotation.y = LOOK.sky.yaw; return m;
 }
 /** the part of the ground that has paths: half size and the middle (z) of the mask picture */
-const MASK = { half: 52, z: 8 } as const;
+const MASK = { half: 50, z: 7 } as const;
 /** R = signed distance to the paths (0.5 = the edge, +-4 units), G = the soft shade under the theatres. Far from an edge a coarse grid is good enough, only the pixels near an edge are measured exactly */
 function mask(): THREE.DataTexture {
   const N = 1024, C = 128, d = new Uint8Array(N * N * 4), at = (i: number, n: number) => ((i + 0.5) / n * 2 - 1) * MASK.half; const coarse = new Float32Array(C * C); for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) coarse[j * C + i] = pathSoft(at(i, C), at(j, C) + MASK.z);
@@ -38,7 +38,7 @@ function mask(): THREE.DataTexture {
   const t = new THREE.DataTexture(d, N, N); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t;
 }
 function ground(): THREE.Mesh {
-  const n = 52, g = new THREE.PlaneGeometry(HALF * 2, HALF * 2, n, n); g.rotateX(-Math.PI / 2); g.deleteAttribute('normal'); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, groundHeight(p.getX(i), p.getZ(i)));
+  const n = 54, g = new THREE.PlaneGeometry(2, 2, n, n); g.rotateX(-Math.PI / 2); g.deleteAttribute('normal'); const p = g.attributes.position, far = (v: number) => Math.sign(v) * (Math.abs(v) * 0.45 + Math.abs(v) ** 3 * 0.55) * HALF; for (let i = 0; i < p.count; i++) p.setXYZ(i, far(p.getX(i)), 0, far(p.getZ(i))); /* finer in the middle */ for (let i = 0; i < p.count; i++) p.setY(i, groundHeight(p.getX(i), p.getZ(i)));
   const v3 = (a: readonly number[]) => `vec3(${a.map((x) => x.toFixed(3)).join(', ')})`; const U = { uS: { value: tex(LOOK.ground, { wrap: THREE.RepeatWrapping, aniso: 8 }) }, uP: { value: tex(LOOK.paving, { wrap: THREE.RepeatWrapping, aniso: 8 }) }, uM: { value: mask() } }; const m = new THREE.MeshBasicMaterial();
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;\nvarying float vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz; vD = length(position.xz - uFocus);');
@@ -48,7 +48,7 @@ function ground(): THREE.Mesh {
       a = mix(a, vec3(1.0, 0.9, 0.9), 0.12); vec3 grass = a * mix(vec3(0.96, 0.9, 0.94), vec3(1.03), smoothstep(0.6, 0.85, dot(b, vec3(0.333)))); grass *= 1.0 - 0.16 * smoothstep(0.7, 0.0, d) * (1.0 - path);
       vec3 pave = mix(pv, vec3(1.0, 0.95, 0.94), 0.22) * vec3(1.02, 0.99, 1.0); vec3 chip = texture2D(uS, vW / 2.6).rgb; pave = mix(pave, mix(vec3(0.9, 0.64, 0.7), chip, 0.35), band * 0.55); pave = mix(pave, vec3(0.89, 0.62, 0.66) * (1.0 - 0.1 * smoothstep(0.07, 0.03, abs(fract((vW.x + vW.y) * 0.8) - 0.5))), kerb * 0.92); pave = mix(pave, vec3(0.93, 0.72, 0.78), seam * 0.35);
       vec3 c = mix(grass, pave, path); c *= mix(vec3(1.0), ${v3(LOOK.shade)}, smoothstep(0.0, 1.0, k.g) * 0.42);
-      c = mix(c, ${v3(LOOK.limb)}, smoothstep(26.0, 66.0, vD) * 0.6); diffuseColor.rgb = pow(c, vec3(1.3)) * 1.03;`);
+      c = mix(c, ${v3(LOOK.limb)}, smoothstep(34.0, 84.0, vD) * 0.6); diffuseColor.rgb = pow(c, vec3(1.3)) * 1.03;`);
   }; const o = new THREE.Mesh(g, curve(m, 'mars-ground')); o.name = 'ground'; o.frustumCulled = false; return o;
 }
 /** the far city stands on the edge of the planet: a ring round the camera whose foot follows the horizon */
@@ -84,7 +84,7 @@ export type MarsWorld = { scene: THREE.Scene; tier: QualityTier; stage: number; 
 export function createWorld(o: { stage: number; tier?: QualityTier; }): MarsWorld {
   const tier = o.tier ?? marsTier(), K = marsKnobs(tier); PLANET.k.value = MARS_K; const scene = new THREE.Scene(); scene.background = new THREE.Color(LOOK.back);
   scene.add(new THREE.HemisphereLight('#ffffff', '#f6dcd8', 1.8), new THREE.AmbientLight('#fff2ee', 0.6)); const sun = new THREE.DirectionalLight('#fff0e0', 1.5); sun.position.set(-3, 6, 6); scene.add(sun); // only the Bati and the animal are lit
-  const skyHi = { value: -6 }; const dome = sky(skyHi), far = city(), balls = planets(); scene.add(dome, balls.group, far.mesh, ground(), banks()); const sway = { value: 0 }, wave = { value: 0 }; const set = cardSet(760, 'cards', sway); scene.add(set.mesh); const sh = shadows(460); scene.add(sh); const ropeMat = curve(new THREE.MeshBasicMaterial({ color: LOOK.rope }), 'mars-rope'); const rope = new THREE.Mesh(new THREE.BufferGeometry(), ropeMat); rope.name = 'ropes'; rope.frustumCulled = false; scene.add(rope);
+  const skyHi = { value: -6 }; const dome = sky(skyHi), far = city(), balls = planets(); scene.add(dome, balls.group, far.mesh, ground(), banks()); const sway = { value: 0 }, wave = { value: 0 }; const set = cardSet(1500, 'cards', sway); scene.add(set.mesh); const sh = shadows(1000); scene.add(sh); const ropeMat = curve(new THREE.MeshBasicMaterial({ color: LOOK.rope }), 'mars-rope'); const rope = new THREE.Mesh(new THREE.BufferGeometry(), ropeMat); rope.name = 'ropes'; rope.frustumCulled = false; scene.add(rope);
   const my = new THREE.Group(); my.name = 'myTheatre'; const first = new THREE.Group(); first.name = 'firstTent'; scene.add(my, first); const made: string[] = [], look = new THREE.Vector3();
   const fm = new THREE.MeshBasicMaterial({ map: tex('/mars/bands.webp', { wrap: THREE.RepeatWrapping, aniso: 8 }), color: '#ffe3ea', side: THREE.DoubleSide }); fm.onBeforeCompile = (s) => { s.uniforms.uWave = wave; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWave;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat u = position.x / 2.5; transformed.z += sin(u * 5.5 - uWave) * 0.26 * u; transformed.y += sin(u * 4.0 - uWave * 0.8) * 0.12 * u;'); };
   const flag = new THREE.Mesh(flagGeo(), bendRigid(fm, 'mars-flag', 0, 3)); flag.name = 'flag'; flag.frustumCulled = false; scene.add(flag);
@@ -97,7 +97,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier; }): MarsWorl
     scene, tier, stage: o.stage, ready: Promise.resolve(),
     setStage(n) {
       w.stage = Math.max(0, Math.min(8, Math.round(n))); const s = THEATRE_SCALE[w.stage];  my.visible = hasPiece(w.stage, 'theatre'); my.scale.setScalar(Math.max(s, 0.01)); first.visible = hasPiece(w.stage, 'pavilion');  flag.scale.setScalar(Math.max(s * 0.8, 0.01)); flag.position.set(0.18 * s, THEATRE.width * 0.645 * s, 0);
-      const str = strings(w.stage); rope.geometry.dispose(); rope.geometry = ropes(str); const list: Card[] = cards(w.stage, K.scatter); let k = 0; const M = new THREE.Matrix4(), q = new THREE.Quaternion(); for (const c of list) { if (k >= 460) continue; const wd = c.h * aspect(c.n) * (/^(tree|green)/.test(c.n) ? 0.34 : 0.5); sh.setMatrixAt(k++, M.compose(new THREE.Vector3(c.x, groundHeight(c.x, c.z) + 0.05, c.z + 0.05), q, new THREE.Vector3(wd, 1, wd * 0.5))); } sh.count = k; sh.instanceMatrix.needsUpdate = true;
+      const str = strings(w.stage); rope.geometry.dispose(); rope.geometry = ropes(str); const list: Card[] = cards(w.stage, K.scatter); let k = 0; const M = new THREE.Matrix4(), q = new THREE.Quaternion(); for (const c of list) { if (k >= 1000) continue; const wd = c.h * aspect(c.n) * (/^(tree|green)/.test(c.n) ? 0.34 : 0.5); sh.setMatrixAt(k++, M.compose(new THREE.Vector3(c.x, groundHeight(c.x, c.z) + 0.05, c.z + 0.05), q, new THREE.Vector3(wd, 1, wd * 0.5))); } sh.count = k; sh.instanceMatrix.needsUpdate = true;
       for (const b of bulbs(str)) list.push({ n: 'lantern', x: b[0], y: b[1] - 0.6, z: b[2] + 0.03, h: 0.64 }); set.set(list, groundHeight);
     },
     setFloating(fl) {
@@ -120,7 +120,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier; }): MarsWorl
   const load = async () => {
     await Promise.all([
       train.ready, loadModel('theatre').then((m) => { if (!m) return; const x = new THREE.Mesh(m.geo, building(m.map, 'theatre', 5, 3, undefined, [6, 9])); x.scale.setScalar(THEATRE.width); x.frustumCulled = false; x.name = 'theatre'; my.add(x); made.push('theatre'); }),
-      ...(['pavilion', 'wagon', 'awning', 'tipi'] as const).map((b) => loadModel(b).then((m) => { if (!m) return; const at = OSHI_SITES.filter((s) => s.base === b).map((s) => ({ x: s.cx, y: 0, z: s.cz, yaw: -s.cx * 0.022, s: SIZE[b] * s.k, tint: MARS_GENRES.find((g) => g.id === s.genre)!.hex })); scene.add(tintedSet(m, at, b, SKIP[b])); made.push(b); if (b === 'pavilion') { const x = new THREE.Mesh(m.geo, building(m.map, 'first', 3, 2)); x.scale.setScalar(6); x.frustumCulled = false; first.add(x); } })),
+      ...(['pavilion', 'wagon', 'awning', 'tipi'] as const).map((b) => loadModel(b).then((m) => { if (!m) return; const at = OSHI_SITES.filter((s) => s.base === b).map((s) => ({ x: s.cx, y: 0, z: s.cz, yaw: -s.cx * 0.005, s: SIZE[b], tint: MARS_GENRES.find((g) => g.id === s.genre)!.hex })); scene.add(tintedSet(m, at, b, SKIP[b])); made.push(b); if (b === 'pavilion') { const x = new THREE.Mesh(m.geo, building(m.map, 'first', 3, 2)); x.scale.setScalar(6); x.frustumCulled = false; first.add(x); } })),
     ]);
   };
   w.setStage(o.stage); w.ready = load(); return w;

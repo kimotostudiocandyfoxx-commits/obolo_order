@@ -46,7 +46,10 @@ lb = sp['lantern'].getchannel('A').getbbox(); sp['lantern'] = sp['lantern'].crop
 q = Image.open('design/concepts/moon/profile-art/mars-plaza-animals.webp').convert('RGBA')   # the small round visitors on the plaza, cut out of marsR4
 for i, n in enumerate(['pair', 'bunny', 'bear', 'cub']): c = q.crop((i * 420, 0, i * 420 + 420, 240)); sp[n] = c.crop(c.getchannel('A').getbbox())
 rects = pack(sp, (2048, 2048), 'props.webp'); rects['_screen'] = inner + [0]
-if has('C11'): rects.update({k + '@2': v for k, v in pack(cells('C11', ['bankL', 'bankR'], 2, 1), (2048, 1024), 'banks.webp').items()})
+def ragged(i, left):
+    """the outer side of a blossom bank is cut straight in the painting: bite blossom-sized rounds out of it, so that a wide screen shows no edge"""
+    a = np.asarray(i).copy(); h, w = a.shape[:2]; n = nd.gaussian_filter(np.random.default_rng(5).standard_normal((h, w)), 13); n = n / np.abs(n).max(); u = np.arange(w) / w; u = u if left else 1 - u; keep = (u[None, :] + n * 0.16) > 0.13; a[..., 3] = (a[..., 3] * np.clip(nd.gaussian_filter(keep.astype(float), 1.2) * 1.6 - 0.3, 0, 1)).astype('uint8'); return Image.fromarray(a)
+if has('C11'): bk = cells('C11', ['bankL', 'bankR'], 2, 1); bk = {'bankL': ragged(bk['bankL'], True), 'bankR': ragged(bk['bankR'], False)}; rects.update({k + '@2': v for k, v in pack(bk, (2048, 1024), 'banks.webp').items()})
 json.dump(rects, open('apps/web/lib/marsplay/atlas.json', 'w'), indent=1)
 if has('C5'):
     c = key(im('C5'), 4, 10); b = c.getchannel('A').getbbox(); c = c.crop((0, b[1], c.width, c.height)); c.resize((2048, round(c.height * 2048 / c.width)), Image.LANCZOS).save(O + 'city.webp', quality=88, alpha_quality=92, exact=True); print('city', c.size)

@@ -76,6 +76,23 @@ Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent directi
 ## RESUMED 2027-01-02: the pick is marsR4, "near-future tent city" (wins over everything above)
 
 * Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Lab: `/lab/mars` (`components/marsplay/`, logic `lib/marsplay/`), registry closed. Look in one place: `lib/marsplay/theme.ts`; placement: `layout.ts`, `ground.ts`, `rail.ts`, `around.ts`.
-* My Theatre (marsT14), 8 oshi theatres (T2-T5 twice, cloth re-coloured in the shader), two monorail trains (marsT15) on a loop round all theatres, 4 floating screens = films of the last 88 h, painted cut-outs (marsC3, C4, C11), city strip (C5), sky (C6), paving (C7), petal ground (C8), inside (C9, a wide picture to drag), bands (C10).
+* My Theatre (marsT14), 8 oshi theatres (T2-T5 twice, cloth re-coloured in the shader), two monorail trains (marsT15) on a loop OUTSIDE the ring of theatres, 4 floating screens = films of the last 88 h, painted cut-outs (marsC3, C4, C11), city strip (C5), sky (C6), paving (C7), petal ground (C8), inside (C9, a wide picture to drag), bands (C10).
 * Build the pictures again: `python3 scripts/marsplay/assets.py`; models: `M3D_TOOLS=<dir> node scripts/marsplay/models.mjs`; offline page: `scripts/marsplay/build.sh <dir>`, pictures: `shots.mjs`.
 * The round-planet shader and the one-piece bend come from `components/uranusBalloon/kit.ts` (second user: move to a shared place when a third one comes).
+
+## State of Mars (2027-01-02, after the owner approved the look)
+
+**Layout (owner's rule for every planet):** My Theatre at the centre; 8 oshi theatres in one even ring, radius 32 (`lib/planet/oshiRing.ts`, a test keeps it), half-step offset so that the start lane runs through the south gap. A loop path round My Theatre, a spoke to each theatre, a ring path, a short way to each front. The monorail runs outside the ring, so it is never in front of a theatre. The start is at z 30.
+
+**Works (lab `/lab/mars`, offline pictures, iPhone and iPad sizes):** ride, walk, 8 theatres with films, first tap = a taste of about 3 s, second tap = keep, the door, the inside with list and player, 9 growth stages (0-8), calm mode, empty state, sound cues. Start view on an iPhone: 31 draws, about 77k triangles (tier mid).
+
+**Sample data, not real:** all films, titles, names and posters (`fakeFeed.ts`; 8 stills and 8 clips made from our own paintings), keeping (only in memory), the number of own films (growth), the small round visitors on the plaza (scenery, not members). The 8 theatre words are placeholders until the owner names them.
+
+**Needed before members:**
+* The owner's OK on the 8 words, and a try on a real iPhone and iPad (speed, touch, sound). Not done yet.
+* Server: posted films with a theatre word, the 88 h window, blocked / deleted members, keep into ブルーナ, limits. Nothing of this exists for the new Mars; `MarsSource` in `types.ts` is the interface to fill.
+* Uploading: length and size limits, a still picture per film, one format that plays everywhere. Reporting a film.
+* The home and warp wiring, then the registry entry (`mars`: `available: false`, server closed) and the area switch `marsTheatre` (off). The old Mars stays until then.
+
+**Known differences from marsR4:** the theatres stand farther apart than in the painting (owner's wish), the camera is lower, the cart's awning is off while riding, 31 draws instead of about 25.
+
