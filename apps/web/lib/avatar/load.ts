@@ -39,7 +39,7 @@ const protos = new Map<string, Promise<AnimalProto>>();
 /** A-pose source bodies (TPOSE-EXPERIMENT.md): public/animal3d-next/<animal>.* (the rig is built from the A-pose mesh, real sleeves / cuffs). `?animalnext=1` forces them, `?animalnext=0` forces the old standing bodies in public/animal3d (fallback);
  *  without the parameter ANIMAL3D_NEXT_DEFAULT decides. No location (unit tests, SSR) = always the old files. The owner releases by hand: flipping the default is one constant. */
 export const ANIMAL3D_NEXT = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox']);
-export const ANIMAL3D_NEXT_DEFAULT = false;
+export const ANIMAL3D_NEXT_DEFAULT = true;
 export const animalNextOn = (): boolean => { if (typeof location === 'undefined') return false; if (/[?&]animalnext=1(&|$)/.test(location.search)) return true; if (/[?&]animalnext=0(&|$)/.test(location.search)) return false; return ANIMAL3D_NEXT_DEFAULT; };
 const nextBase = (animal: string, base: string) => (animalNextOn() && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
 
