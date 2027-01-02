@@ -4,7 +4,7 @@ import { bend, BEND } from '@/components/meadow/look';
 import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, ROOMS, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
 import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
-import type { Floating } from '@/lib/neptune/around';
+import { coverCell, type Floating } from '@/lib/neptune/around';
 import { particleAt } from '@/lib/neptune/sea';
 import { neptuneSettings, neptuneTier } from '@/lib/neptune/tier';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -139,7 +139,7 @@ function postsMesh(capacity: number): THREE.InstancedMesh {
     vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; uniform float uSize; varying vec2 vUv; varying float vCell;
       void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float sc = length(instanceMatrix[0].xyz); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; mv.xy += position.xy * uSize * sc; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vCell;
-      void main(){ float cx = mod(vCell, 4.); float cy = floor(vCell / 4.); vec2 q = vUv; float r = length(q - .5); float a = smoothstep(.56, .46, r); vec2 c = vec2((cx + .06 + q.x * .88) / 4., 1. - (cy + .06 + (1. - q.y) * .88) / 2.); vec4 t = texture2D(map, c); gl_FragColor = vec4(t.rgb, t.a * a); if (gl_FragColor.a < .02) discard; }` });
+      void main(){ float cx = mod(vCell, 4.); float cy = floor(vCell / 4.); vec2 q = vUv; float r = length(q - .5); float a = smoothstep(.56, .46, r); vec2 c = vec2((cx + .06 + q.x * .88) / 4., 1. - (cy + .06 + (1. - q.y) * .88) / 2.); vec4 t = texture2D(map, c); gl_FragColor = vec4(mix(t.rgb, vec3(1.), .4), t.a * a * .9); if (gl_FragColor.a < .02) discard; }` });
   const im = new THREE.InstancedMesh(g, mat, Math.max(1, capacity)); im.count = 0; im.frustumCulled = false; im.name = 'gamePosts'; im.renderOrder = 3; return im;
 }
 /**
@@ -155,11 +155,11 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
     vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; varying vec2 vUv; varying float vCell; varying float vDepth;
       void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 uFogC; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vCell; varying float vDepth;
-      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .5) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .62); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .62 + .38; gl_FragColor = vec4(mix(col, uFogC, f * .8), 1.); }` });
+      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .5) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .82); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .7 + .3; gl_FragColor = vec4(mix(col, uFogC, f * .8), 1.); }` });
   const im = new THREE.InstancedMesh(geo, mat, count); im.frustumCulled = false; im.name = 'dressing'; const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
   const put = (x: number, z: number, h: number, ci: number) => { if (k >= count) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
   const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
-  const big = Math.round(count * 0.05), pathN = Math.round(count * 0.5), towerN = Math.round(count * 0.14), oshiN = Math.round(count * 0.3);
+  const big = Math.round(count * 0.04), pathN = Math.round(count * 0.3), towerN = Math.round(count * 0.1), oshiN = Math.round(count * 0.52);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
   for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (7 + r() * 7), z = 30 + r() * 10; put(x, z, 3.4 + r() * 1.8, Math.floor(r() * 10)); }
   // along the sand paths, both sides (and the start lane)
@@ -167,7 +167,7 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
   for (let i = 0, g = 0; i < pathN * 0.3 && g < 600; g++) { const z = 10 + r() * 34, x = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 4); if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }
   // round the tower (inside its hollow, outside the footprint) and round each oshi building
   for (let i = 0, g = 0; i < towerN && g < 400; g++) { const a = r() * 6.28, d = 7 + r() * 7, x = Math.sin(a) * d, z = Math.cos(a) * d; if (pathDist(x, z).lateral < 3 || Math.abs(x) < 3.2 && z > 0) continue; put(x, z, 1.4 + r() * 2.2, Math.floor(r() * 10)); i++; }
-  for (let i = 0, g = 0; i < oshiN && g < 400; g++) { const st = OSHI_SITES[Math.floor(r() * 8)], a = r() * 6.28, d = 4.6 + r() * 5.4, len = Math.hypot(st.cx, st.cz), ox = st.cx / len, oz = st.cz / len, back = r() < 0.5, x = back ? st.cx + ox * (3 + r() * 11) - oz * (r() - 0.5) * 16 : st.cx + Math.sin(a) * d, z = back ? st.cz + oz * (3 + r() * 11) + ox * (r() - 0.5) * 16 : st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3) continue; put(x, z, 1.5 + r() * 2.6, Math.floor(r() * 10)); i++; }
+  for (let i = 0, g = 0; i < oshiN && g < 600; g++) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = 4.6 + r() * 5.4, len = Math.hypot(st.cx, st.cz), ox = st.cx / len, oz = st.cz / len, back = r() < 0.65, x = back ? st.cx + ox * (3 + r() * 19) - oz * (r() - 0.5) * 24 : st.cx + Math.sin(a) * d, z = back ? st.cz + oz * (3 + r() * 19) + ox * (r() - 0.5) * 24 : st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3) continue; put(x, z, 1.5 + r() * 2.6, Math.floor(r() * 10)); i++; }
   for (let g = 0; k < count && g < count * 6; g++) { const ang = r() * 6.28, rad = 16 + r() * 60, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (okPlace(x, z, 3.2)) put(x, z, 1.4 + r() * 2.2, Math.floor(r() * 10)); }
   im.count = k; im.instanceMatrix.needsUpdate = true; cell.needsUpdate = true; return im;
 }
@@ -209,13 +209,14 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
   // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
   if (glbOn() && typeof window !== 'undefined' && S.cards > 0) {
-    const props: [GlbKind, number, number][] = [['coral', Math.round(S.cards / 28), 31], ['lamp', Math.round(S.cards / 50), 37]];
+    const props: [GlbKind, number, number][] = [['coral', Math.round(S.cards / 28), 31], ['lamp', Math.round(S.cards / 36), 37]];
     for (const [kind, n, sd] of props) void loadNeptuneGlb(kind).then((g) => {
       if (!g || n <= 0) return; const im = new THREE.InstancedMesh(simplifiedGeometry(g.geometry, kind === 'lamp' ? 1800 : 1200), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
       const put = (x: number, z: number, sc: number) => { if (k >= n) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m); };
       for (let i = 0, t = 0; i < n && t < n * 40; t++) {
         let x: number, z: number;
         if (kind === 'lamp' && i < n * 0.5) { z = 14 + ((i % 6) + 1) * 4.6 - 2; x = (i % 2 ? 1 : -1) * 4.9; } // a row of lamps down the start lane, both sides
+        else if (r() < (kind === 'lamp' ? 0.6 : 0.7)) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = kind === 'lamp' ? 5.4 + r() * 1.5 : 6.5 + r() * 8; x = st.cx + Math.sin(a) * d; z = st.cz + Math.cos(a) * d; } // round each oshi building, also behind and beside it (the dock view)
         else { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 11 + r() * (len - 19), off = (r() < 0.5 ? -1 : 1) * (kind === 'lamp' ? 4.9 : 4.6 + r() * 4); x = dx * d - dz * off; z = dz * d + dx * off; }
         if (ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5))) continue;
         put(x, z, kind === 'lamp' ? 1 : 0.9 + r() * 0.7); i++;
@@ -257,7 +258,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       });
     }
   }
-  const posts = postsMesh(S.capsules); scene.add(posts); const cellOf = (g: string) => Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g)) % 8;
+  const posts = postsMesh(S.capsules); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
   const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
@@ -265,7 +266,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
     scene, fog, stage: o.stage, tier,
     setFloating(items) {
       const n = Math.min(items.length, S.capsules); posts.count = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
-      for (let i = 0; i < n; i++) { const f = items[i]; const k = f.game.mine ? 1.3 : 1; fm.compose(new THREE.Vector3(f.x, f.y + groundHeight(f.x, f.z), f.z), fq.identity(), new THREE.Vector3(k, k, k)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game.genre)); }
+      for (let i = 0; i < n; i++) { const f = items[i]; const k = f.game.mine ? 1.3 : 1; fm.compose(new THREE.Vector3(f.x, f.y + groundHeight(f.x, f.z), f.z), fq.identity(), new THREE.Vector3(k, k, k)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game)); }
       posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },

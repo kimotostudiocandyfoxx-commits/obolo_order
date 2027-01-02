@@ -13,6 +13,7 @@ import { createFakeEngine, formatTime, type KV } from '@/lib/venus/radioResume';
 import { venusTierSettings } from '@/lib/venus/tier';
 import { reportGlOk } from '@/lib/gl/report';
 import { RadioPlayer } from './RadioPlayer';
+import { VenusInteriorPainted } from './VenusInteriorPainted';
 
 export type VenusInteriorProps = { source: VenusSource; manual?: boolean; reducedMotion?: boolean; onExit?: () => void };
 export type InteriorApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; focus(i: number): void; drag(dy: number): void; tapFront(): string; flush(): Promise<void> };
@@ -24,7 +25,12 @@ function waffle(rx: number, ry: number): THREE.Texture {
   /* the painted waffle tile (venusI1, public/venus/waffle.webp); big cells, so fewer repeats than the old canvas grid */
   const t = new THREE.TextureLoader().load('/venus/waffle.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx / 0.8, ry / 0.8); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+/** the painted room by default (public/venus/inside.webp); the 3D spiral with `?inside3d=1` */
 export function VenusInterior(p: VenusInteriorProps) {
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') !== '1') return <VenusInteriorPainted source={p.source} manual={p.manual} onExit={p.onExit} />;
+  return <VenusInterior3d {...p} />;
+}
+function VenusInterior3d(p: VenusInteriorProps) {
   const host = useRef<HTMLDivElement>(null); const api = useRef<{ open: (i: number) => void } | null>(null);
   const [items, setItems] = useState<PastWork[] | null>(null); const [front, setFront] = useState(0); const [playing, setPlaying] = useState<PastWork | null>(null);
   const kv = useMemo((): KV => { try { return window.localStorage; } catch { return FALLBACK_KV(); } }, []);
