@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { ALL_SITES, LIBRARY, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SNOW, type GrowthPiece, type Site } from '@/lib/pluto/config';
 import { dipOf, groundHeight, siteAt } from '@/lib/pluto/terrain';
@@ -8,6 +9,7 @@ import { flakeAt } from '@/lib/pluto/snow';
 import { plutoSettings, plutoTier } from '@/lib/pluto/tier';
 import { BEND, bend } from '@/components/meadow/look';
 import { PLUTO_K } from '@/lib/planet/sphereGround';
+import { loadCards, type CardItem } from './cards';
 import { GLB_FROM, glbMaterial, glbOn, LOD_NEAR, loadPlutoGlb, simplifiedGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
 import { OSHI_LOOK } from '@/lib/pluto/config';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -65,17 +67,23 @@ export function buildCottages(sites: readonly Site[] = OSHI_SITES): THREE.Buffer
   }
   return merge(P);
 }
-/** the painted sky panel (plutoS1: periwinkle to blush, flat white snow dots, cloud banks): u = |azimuth| (mirrored, no seam), v = elevation -40..+60 degrees, so the panel's pink / cloud band sits at the horizon and the far pine hills are hidden behind the sphere's limb */
+/** the painted sky panel (plutoS1: periwinkle to blush, flat white snow dots, cloud banks): u = azimuth all round (the strip is the panel mirrored 4 times, so it wraps with no seam), v = elevation -39..+53 degrees so the panel's lilac mountains and far pine hills stand right above the sphere's limb */
 function skyDome(): { mesh: THREE.Mesh; load(): void } {
   const g = new THREE.SphereGeometry(900, 32, 20); const pos = g.attributes.position, n = pos.count, a = new Float32Array(n * 3), uv = new Float32Array(n * 2);
   const top = new THREE.Color('#aab0ec'), mid = new THREE.Color('#dcc0ee'), hor = new THREE.Color('#f8d4e0'); const c = new THREE.Color();
   for (let i = 0; i < n; i++) {
     const x = pos.getX(i), y = pos.getY(i) / 900, z = pos.getZ(i); const yy = Math.max(0, y); if (yy > 0.2) c.copy(mid).lerp(top, Math.min(1, (yy - 0.2) / 0.7)); else c.copy(hor).lerp(mid, yy / 0.2); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b;
-    uv[i * 2] = (Math.abs(Math.atan2(x, z)) / Math.PI) * 2.5; uv[i * 2 + 1] = Math.max(0, Math.min(1, (Math.asin(Math.max(-1, Math.min(1, y))) * 57.2958 + 40) / 100));
+    uv[i * 2] = g.attributes.uv.getX(i); /* the sphere's own u runs 0..1 round with a duplicated seam column: no triangle straddles a jump */ void x; void z; uv[i * 2 + 1] = Math.max(0, Math.min(1, (Math.asin(Math.max(-1, Math.min(1, y))) * 57.2958 + 39) / 92));
   }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -10;
-  return { mesh, load() { new THREE.TextureLoader().load('/pluto/sky.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.MirroredRepeatWrapping; m.vertexColors = false; m.map = t; m.needsUpdate = true; }, undefined, () => undefined); } };
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false });
+  // the painted panel pinches into vertical streaks at the zenith (every azimuth meets there): fade to the painted zenith tone above about 45 degrees
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyY = normalize(position).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.52, 0.5, 0.86), smoothstep(0.5, 0.78, vSkyY));\n#endif');
+  };
+  const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -10;
+  return { mesh, load() { new THREE.TextureLoader().load('/pluto/sky.webp', (t) => { t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; m.vertexColors = false; m.map = t; m.needsUpdate = true; }, undefined, () => undefined); } };
 }
 /** the painted ground (plutoG1 snow drifts, plutoG2 trampled trail with footprints, both seamless tiles; a world-sized mask says where the trails run) on top of the vertex shading; a radial shading gradient makes the sphere read: brighter under the player, cooler toward the limb */
 function trailMask(): THREE.Texture {
@@ -92,7 +100,7 @@ function groundMaterial(): { mat: THREE.MeshLambertMaterial; load(): void } {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;\nvarying float vDist;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz; vDist = length(position.xz - uFocus);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG;\nuniform sampler2D uP;\nuniform sampler2D uM;\nvarying vec2 vW;\nvarying float vDist;').replace('#include <map_fragment>', `#include <map_fragment>
       { vec3 gt = texture2D(uG, vW / 15.0).rgb; vec3 pt = texture2D(uP, vW / 11.0).rgb; float pm = texture2D(uM, (vW + 130.0) / 260.0).r;
-        pm = smoothstep(0.15, 0.85, pm); float edge = pm * (1.0 - pm) * 4.0; vec3 gc = clamp((gt - 0.7) * 1.75 + 0.62, 0.0, 1.0); float gl = dot(gc, vec3(0.333)); gc = mix(vec3(gl), gc, 1.18) * vec3(0.92, 0.9, 1.02); float pl = dot(pt, vec3(0.333)); vec3 pc = vec3(1.0, 0.8, 0.6) * (0.55 + pl * 0.6); vec3 tex = mix(gc, pc, pm); tex *= mix(vec3(1.0), vec3(0.84, 0.82, 0.92), edge * 0.5); diffuseColor.rgb *= tex * 1.1;
+        pm = smoothstep(0.15, 0.85, pm); float edge = pm * (1.0 - pm) * 4.0; vec3 gc = clamp((gt - 0.7) * 1.45 + 0.7, 0.0, 1.0); float gl = dot(gc, vec3(0.333)); gc = mix(vec3(gl), gc, 1.18) * vec3(0.92, 0.9, 1.02); float pl = dot(pt, vec3(0.333)); vec3 pc = vec3(1.0, 0.86, 0.7) * (0.62 + pl * 0.55); vec3 tex = mix(gc, pc, pm); tex *= mix(vec3(1.0), vec3(0.84, 0.82, 0.92), edge * 0.5); diffuseColor.rgb *= tex * 1.1;
         float limb = smoothstep(22.0, 84.0, vDist); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.56, 0.9), limb * 0.68);
         diffuseColor.rgb *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 50.0, vDist)); }`);
   };
@@ -131,7 +139,7 @@ function mounds(count: number): THREE.InstancedMesh | null {
 /** lamp posts along the start trail and the ring trail (one instanced draw): a brown post, a warm flat lamp box, a snow cap */
 function lamps(max: number): THREE.InstancedMesh | null {
   const spots = lampSpots(8).slice(0, max); if (!spots.length) return null;
-  const geo = merge([box(0.16, 1.9, 0.16, 0, 0, 0, C.wood), box(0.5, 0.5, 0.5, 0, 1.9, 0, C.lamp), box(0.62, 0.12, 0.62, 0, 2.4, 0, C.cap)]);
+  const lan = new THREE.CylinderGeometry(0.3, 0.26, 0.56, 10).toNonIndexed(); lan.translate(0, 2.18, 0); const top = new THREE.SphereGeometry(0.4, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); top.scale(1, 0.55, 1); top.translate(0, 2.44, 0); const post = new THREE.CylinderGeometry(0.1, 0.14, 1.95, 7).toNonIndexed(); post.translate(0, 0.98, 0); const foot = new THREE.SphereGeometry(0.34, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(); foot.scale(1.3, 0.5, 1.3); const geo = merge([paint(post, C.wood), paint(lan, C.lamp), paint(top, C.cap), paint(foot, C.cap)]);
   const im = new THREE.InstancedMesh(geo, curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'), spots.length); const m = new THREE.Matrix4();
   spots.forEach(([x, z], i) => { m.makeTranslation(x, groundHeight(x, z), z); im.setMatrixAt(i, m); }); im.instanceMatrix.needsUpdate = true; im.name = 'lamps'; return im;
 }
@@ -144,6 +152,12 @@ function shadows(spots: readonly { x: number; z: number; r: number }[]): THREE.I
   const im = new THREE.InstancedMesh(geo, mat, spots.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3();
   spots.forEach((s, i) => { m.compose(p.set(s.x, groundHeight(s.x, s.z) + 0.06, s.z), q, sc.set(s.r, 1, s.r)); im.setMatrixAt(i, m); }); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.name = 'shadows'; return im;
 }
+/** a floating book: rounded cover slab with a cream page block (the cover takes the instance's genre tint) */
+function bookGeo(): THREE.BufferGeometry {
+  const cover = new RoundedBoxGeometry(1.1, 0.2, 1.5, 2, 0.07).toNonIndexed(); paint(cover, new THREE.Color('#ffffff'));
+  const pages = new RoundedBoxGeometry(1.0, 0.13, 1.4, 2, 0.04).toNonIndexed(); pages.translate(0.03, 0, 0); paint(pages, new THREE.Color('#fff3dc'));
+  const g = mergeGeometries([cover, pages], false)!; g.computeVertexNormals(); return g;
+}
 function flakeTexture(): THREE.Texture { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(16, 16, 13, 0, Math.PI * 2); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
 /** the sphere ground: every world material takes the shared bend patch (components/meadow/look.ts) with its own program key (lib/planet/sphereGround.ts) and is never frustum-culled by its FLAT bounds */
@@ -154,7 +168,11 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   scene.add(new THREE.HemisphereLight('#fdf2fa', '#cfc2e8', 0.95)); scene.add(new THREE.AmbientLight('#f6eefa', 0.55)); const sun = new THREE.DirectionalLight('#fff1e6', 1.7); sun.position.set(-40, 60, 50); scene.add(sun);
   const skyD = skyDome(); const sky = skyD.mesh; scene.add(sky); skyD.load(); /* past ~100 units the sphere has dropped below the horizon (sphereGround.ts), so the plane ends at 130 */ const gm = groundMaterial(); gm.load(); const ground = groundMesh(S.groundStep, 130, curve(gm.mat, 'ground')); scene.add(ground);
   const cott = new THREE.Mesh(buildCottages(), curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam')); cott.name = 'cottages'; scene.add(cott);
-  const pn = pines(S.pines); if (pn) scene.add(pn); const sh = shadows([{ x: MY_SITE.cx + 0.6, z: MY_SITE.cz + 0.4, r: 7.5 }, ...OSHI_SITES.map((o) => ({ x: o.cx, z: o.cz, r: 4.6 })), ...lampSpots(8).slice(0, S.lamps).map(([x, z]) => ({ x, z, r: 0.9 }))]); if (sh) scene.add(sh); const mn = mounds(S.mounds); if (mn) { mn.frustumCulled = false; scene.add(mn); } const lp = lamps(S.lamps); if (lp) { lp.frustumCulled = false; scene.add(lp); }
+  const pn = pines(S.pines); if (pn) scene.add(pn);
+  // painted cut-out sheets, when they exist (jobs plutoC1 trees, plutoC2 props): trees replace the procedural pines, props the lamps / mounds
+  const cardDisposers: (() => void)[] = [];
+  { const r = mul(41); const trees: CardItem[] = []; let g = 0; while (trees.length < S.pines * 3 && g++ < S.pines * 60) { const ang = r() * Math.PI * 2, rad = 19 + Math.pow(r(), 0.8) * 105, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((q) => Math.hypot(x - q.cx, z - q.cz) < q.R + 1.5) || trailDist(x, z).d < 4 || (Math.abs(x) < 10 && z > 24)) continue; trees.push({ x, y: groundHeight(x, z) - 0.3, z, h: 5 + r() * 5, cell: Math.floor(r() * 8), flip: r() > 0.5 }); }
+    void loadCards({ url: '/pluto/trees.webp', cols: 4, rows: 2, aspect: 0.8 }, trees, 'trees').then((c) => { if (!c) return; if (pn) pn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); } const sh = shadows([{ x: MY_SITE.cx + 0.6, z: MY_SITE.cz + 0.4, r: 7.5 }, ...OSHI_SITES.map((o) => ({ x: o.cx, z: o.cz, r: 4.6 })), ...lampSpots(8).slice(0, S.lamps).map(([x, z]) => ({ x, z, r: 0.9 }))]); if (sh) scene.add(sh); const mn = mounds(S.mounds); if (mn) { mn.frustumCulled = false; scene.add(mn); } const lp = lamps(S.lamps); if (lp) { lp.frustumCulled = false; scene.add(lp); }
   const mat = curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
   const disposers: (() => void)[] = []; const lods: { items: { x: number; y: number; z: number; yaw: number; tint: string | null }[]; hi: TintedSet; lo: TintedSet; key: string; tris: { hi: number; lo: number } }[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
@@ -171,7 +189,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
       });
     }
   }
-  const bookG = new THREE.BoxGeometry(1.1, 0.16, 1.5).toNonIndexed(); const fl = new THREE.InstancedMesh(bookG, curve(new THREE.MeshLambertMaterial(), 'book'), Math.max(1, S.books)); fl.count = 0; fl.name = 'flyingBooks'; fl.frustumCulled = false; scene.add(fl);
+  const bookG = bookGeo(); const fl = new THREE.InstancedMesh(bookG, curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'book'), Math.max(1, S.books)); fl.count = 0; fl.name = 'flyingBooks'; fl.frustumCulled = false; scene.add(fl);
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const snowG = new THREE.BufferGeometry(); const sp = new Float32Array(S.flakes * 3); snowG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const tex = flakeTexture();
   const snow = new THREE.Points(snowG, curve(new THREE.PointsMaterial({ color: '#ffffff', size: SNOW.size * 2.4, sizeAttenuation: true, map: tex, transparent: true, alphaTest: 0.5, depthWrite: false, fog: true }), 'snow')); snow.frustumCulled = false; snow.name = 'snow'; scene.add(snow);
@@ -192,7 +210,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
       snowG.attributes.position.needsUpdate = true;
     },
     tris() { let n = 0; scene.traverse((m) => { const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g && (m as THREE.Mesh).isMesh) { const c = (g.index ? g.index.count : g.attributes.position.count) / 3; n += m instanceof THREE.InstancedMesh ? c * m.count : c; } }); return Math.round(n); },
-    dispose() { disposers.forEach((d) => d()); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); tex.dispose(); },
+    dispose() { disposers.forEach((d) => d()); cardDisposers.forEach((d) => d()); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); tex.dispose(); },
   };
   return w;
 }

@@ -73,7 +73,7 @@ export function VenusPlay(p: VenusPlayProps) {
       // board + rider (on the board) or fig (on foot); the Bati trails as a companion on foot
       const k = ride.boardK; board.setRidden(ride.mode === 'ride', k);
       if (ride.mode === 'ride') { board.root.position.set(ride.x, gy, ride.z); board.root.rotation.set(0, ride.heading, 0); board.lean(Math.max(-1, Math.min(1, -ride.yawRate / 0.9)) * 0.12); }
-      else { const bx = ride.x - Math.sin(ride.heading) * 2.4 + Math.cos(ride.heading) * 1.6, bz = ride.z - Math.cos(ride.heading) * 2.4 - Math.sin(ride.heading) * 1.6; board.root.position.set(bx, groundHeight(bx, bz) + Math.sin(G.time * 2) * (G.reduced ? 0 : 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
+      else { const far = 1 + 2.2 * ride.lieK; /* lying: the Bati companion drifts well clear of the looking-up camera */ const bx = ride.x - Math.sin(ride.heading) * 2.4 * far + Math.cos(ride.heading) * 1.6 * far, bz = ride.z - Math.cos(ride.heading) * 2.4 * far - Math.sin(ride.heading) * 1.6 * far; board.root.position.set(bx, groundHeight(bx, bz) + Math.sin(G.time * 2) * (G.reduced ? 0 : 0.08), bz); board.root.rotation.set(0, ride.heading, 0); board.lean(0); }
       board.update(dt, ride.speed / RIDER_H);
       if (fig) {
         const showFig = ride.mode !== 'ride'; fig.root.visible = showFig && fig.loaded();
