@@ -16,4 +16,3 @@ export type FaceSpec = {
 };
 const make = (a: V3AnimalId): FaceSpec => ({ art: (T as Record<string, { art: FaceSpec['art'] }>)[a].art, frame: (FRAME as Record<string, FrameSpec>)[a], window: { u: 0.47, top: -0.4, bottom: 0.27 } });
 export const FACE_TABLE = Object.fromEntries(V3_ANIMALS.map((a) => [a, make(a)])) as Record<V3AnimalId, FaceSpec>;
-export const animalV3On = (): boolean => typeof location !== 'undefined' && /[?&]animalv3=1(&|$)/.test(location.search);

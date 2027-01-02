@@ -5,7 +5,7 @@ import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); 
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
 A, BODY, DON, OUT = sys.argv[1:5]; VAR = int(sys.argv[5]) if len(sys.argv) > 5 else 6
 b = read(BODY)
-if A == 'fox': import foxtail; foxtail.run(b, DON, OUT, VAR); sys.exit()
+if A in ('fox', 'wolf'): import foxtail; foxtail.run(b, DON, OUT, VAR if A == 'fox' else 1, A); sys.exit()
 g = read(DON); P = g['P']  # donor already processed (a3d-process.mjs --yaw -90 --tex 2048)
 U, I = g['U'], g['I']; w, n = weld(P); W = np.zeros((n, 3)); W[w] = P; WI = w[I]; im = Image.open(io.BytesIO(g['img'])).convert('RGB'); D = np.asarray(im).astype(float); DS = im.size[0]
 def col(u): x = np.clip((u[:, 0] * DS).astype(int), 0, DS - 1); y = np.clip((u[:, 1] * DS).astype(int), 0, DS - 1); return D[y, x]
@@ -50,9 +50,10 @@ def frame(d, up): d = d / np.linalg.norm(d); s = np.cross(up, d); s /= np.linalg
 parts = []
 def bend_x(V, r, deg0, deg1, L): d = V - r; l = np.linalg.norm(d, axis=1); t = np.clip(l / L, 0, 1); a = np.radians(deg0 + (deg1 - deg0) * t * t); return r + np.stack([d[:, 0], d[:, 1] * np.cos(a) - d[:, 2] * np.sin(a), d[:, 2] * np.cos(a) + d[:, 1] * np.sin(a)], 1)
 L = np.linalg.norm(tip - root)
-if A == 'wolf': V = bend_x(Q, np.array([0, .41, -.1]), 16, 62, L * 1.25); parts.append(V)
-elif A == 'dog': parts.append(Q.copy())
-elif A == 'cat': V = Q.copy(); V = bend_x(V, root, 0, 0, L); V += np.array([0, .105, -.035]); parts.append(V)
+# the original front pictures show the tail on the animal's left (screen right), swung out from behind the robe: same here, so it also never shows between the boots
+def ry(V, r, deg): d = V - r; a = np.radians(deg); return r + np.stack([d[:, 0] * np.cos(a) - d[:, 2] * np.sin(a), d[:, 1], d[:, 2] * np.cos(a) + d[:, 0] * np.sin(a)], 1)
+if A == 'dog': V = ry((Q - root) * 1.22, np.zeros(3), 84) + np.array([.142, .318, -.062]); parts.append(V)
+elif A == 'cat': V = ry(Q - root, np.zeros(3), 72) + np.array([.125, .215, -.08]); parts.append(V)
 BP, BN, BU = b['P'], b['N'], b['U'].copy(); BU[:, 1] *= base.size[1] / TH; AP, AN, AU, AI, ex = [BP], [BN], [BU], [b['I']], []; v0 = len(BP); o = v0
 for V in parts:
     qw2 = qw; fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]); ww, wn = weld(V, 1e-6); N = np.zeros((wn, 3)); [np.add.at(N, ww[T[:, k]], fn) for k in range(3)]; N /= np.maximum(1e-9, np.linalg.norm(N, axis=1))[:, None]; AP.append(V); AN.append(N[ww]); AU.append(NU); AI.append(T + o); o += len(V); r_ = V[:ROOTIN][np.linalg.norm(Q[:ROOTIN] - root, axis=1) < .03 + np.linalg.norm(Q[:ROOTIN] - root, axis=1).min()].mean(0); t_ = V[np.argmax(np.linalg.norm(V - r_, axis=1))]; ex.append([o, r_.round(4).tolist(), t_.round(4).tolist()])

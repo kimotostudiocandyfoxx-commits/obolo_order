@@ -37,7 +37,7 @@ export type PlutoApi = {
   tapBook(i: number): string; flush(): Promise<void>;
 };
 /** the follow camera: LOW and close so the limb of the sphere shows (the horizon dips to atan(2 sqrt(h k)) below level, section 22); the WIDE fov makes the limb read as an arc (it sags about sqrt(h k) tan^2(half fov) at the sides) */
-const CAM0 = { up: 13, back: 10, aimY: 6.5, aimZ: 3, fov: 90 };
+const CAM0 = { up: 9, back: 12.4, aimY: 3.2, aimZ: 6, fov: 64 };
 /** QA: ?cam=up,back,aimY,aimZ,fov overrides the camera (empty field keeps the default) */
 const CAM = (() => { const c = { ...CAM0 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] !== undefined && v[i] !== '' && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const readBook: WorkReader<PlutoBook> = (b) => ({ id: b.id, title: b.title, cover: '', postedAt: b.postedAt, authorId: b.author.userId, authorName: b.author.displayName });
@@ -74,9 +74,9 @@ export function PlutoPlay(p: PlutoPlayProps) {
       if (ride.doorDone && !G.houseFired) { G.houseFired = true; doorMoment(MY_SITE.cx + LIBRARY.door.x, MY_SITE.cz + LIBRARY.door.z, 1.2, () => p.onHouse?.()); }
       if (G.wantIn && ride.mode === 'nook' && ride.site === G.wantIn) { const os = siteById(G.wantIn); G.wantIn = null; if (os) doorMoment(os.cx, os.cz + 1.2, 1.0, () => p.onEnter?.(os.id)); }
       // camera: the plaza follow camera (no shake, no FOV push), eased; at a book place it settles a little closer on the place
-      const nook = ride.mode === 'nook' ? siteById(ride.site) : null; G.pull += ((ride.mode === 'ride' ? 1 : 0.66) - G.pull) * (1 - Math.exp(-dt * (G.reduced ? 40 : 3))); const pull = G.pull; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 4.6 : ride.z;
+      const nook = ride.mode === 'nook' ? siteById(ride.site) : null; G.pull += ((ride.mode === 'nook' ? 0.97 : 1) - G.pull) * (1 - Math.exp(-dt * (G.reduced ? 40 : 3))); const pull = G.pull; const tx = nook ? nook.cx : ride.x, tz = nook ? nook.cz + 4.6 : ride.z;
       const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk; G.cy += (gy - G.cy) * kk;
-      camera.position.set(G.cx, G.cy + CAM.up * pull, G.cz + CAM.back * pull); camera.lookAt(G.cx, G.cy + CAM.aimY - (nook ? 1.6 : 0), G.cz - CAM.aimZ * (nook ? 0.1 : 1)); world.fog.near = 90; CARD_CLEAR.cam.copy(camera.position); CARD_CLEAR.rider.set(ride.x, 0, ride.z); world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      camera.position.set(G.cx, G.cy + CAM.up * pull, G.cz + CAM.back * pull); camera.lookAt(G.cx, G.cy + CAM.aimY - (nook ? 2.4 : 0), G.cz - CAM.aimZ); world.fog.near = 90; CARD_CLEAR.cam.copy(camera.position); CARD_CLEAR.rider.set(ride.x, 0, ride.z); world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       const want = ride.mode === 'nook' ? ride.site : null; if (want !== G.cardFor) { G.cardFor = want; cardRef.current.leave(); }
       if (!glOk) { glOk = true; reportGlOk('pluto'); }
       G.uiAt += dt; if (G.uiAt > 0.08) { G.uiAt = 0; const u: Ui = { mode: ride.mode, site: ride.site, door: hasDoor(G.stage), ready: (!fig || fig.loaded()) && (p.noRider || !!sled.rider), reduced: G.reduced, shown: world.ready() || G.time > 9 }; const key = JSON.stringify(u); if (key !== G.lastKey) { G.lastKey = key; setUi(u); } }
