@@ -1,0 +1,3 @@
+- 2027-01-02T15:44 a3d: 1 job(s) to make: rabbitNtripo2; estimate ¥47.0; run cap ¥100; ledger ¥2366.6400000000003 (incl. in-flight); total cap ¥2600
+- 2027-01-02T15:45 a3d: rabbitNtripo2: tripo ok 1267968 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T15:45 a3d: run done: ¥46.5; ledger ¥46.5 of ¥2600

@@ -1,5 +1,5 @@
 {
- "totalCapYen": 2300,
+ "totalCapYen": 2850,
  "jobs": [
   {
    "id": "dogsheet",
@@ -980,7 +980,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1029,7 +1029,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1095,7 +1095,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the rabbitNright picture); release after the pictures are checked."
   },
   {
@@ -1144,7 +1144,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1193,7 +1193,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1242,7 +1242,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1291,7 +1291,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1340,8 +1340,209 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "hamsterNback2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a HAMSTER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a tiny round orange-tan tail stub peeks out CENTRED at the lower back. FROM BEHIND the two big round ears show ONLY their plain orange-brown fur backs (NO pale, pink or yellow inner skin is visible from behind at all), and the whole back of the head is plain uniform orange-brown fur: NO pale cheek patches, NO cream muzzle patch, NO whisker tips sticking out at the sides of the head. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "hamsterNback showed the pale ear insides, cheek patches and whisker tips from behind; this one says plain brown ear backs and head."
+  },
+  {
+   "id": "sheepNside2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a SHEEP with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm HANGS STRAIGHT DOWN along the side of the body with the paw at hip height (only very slightly forward), it does NOT point or reach forward; the robe from the side with its hem band and front edge; trousers and boots in profile; a small round white wool pompom tail sits behind the robe at the lower back. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arm hangs down, straight, with a slender straight sleeve. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "sheepNside had the near arm pointing forward (the only one): hang it straight down like the others."
+  },
+  {
+   "id": "koalaNback2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/koala-front.jpg",
+    "scripts/profileart/a3d-refs/views/koala-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a KOALA with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; no visible tail. FROM BEHIND the backs of the two big ears are soft GREY fur like the head, with the pale cream fringe ONLY along the rim of each ear (no pink inner skin and no large cream area visible from behind). The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "koalaNback ear backs were cream; make them grey with only the rim fringe pale."
+  },
+  {
+   "id": "dogNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-side.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-back.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: dogNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "catNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: catNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "hamsterNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-side.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-back.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: hamsterNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "deerNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/deer-front.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-side.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-back.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: deerNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "rabbitNtripo2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-back.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Second try: rabbitNtripo split the front trim off the robe because the side pictures showed the far front panel apart; the side and right pictures now show ONE closed robe edge (v3/close-front.py)."
+  },
+  {
+   "id": "dogNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Body WITHOUT the tail (the tail hid the robe back and left a smear there on the first two bodies); the tail of Ntripo2 becomes its own mesh on the tail bone."
+  },
+  {
+   "id": "catNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Body WITHOUT the tail (the tail hid the robe back and left a smear there on the first two bodies); the tail of Ntripo2 becomes its own mesh on the tail bone."
+  },
+  {
+   "id": "rabbitNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-back.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "The upright ear got two pink insides because the right picture showed the full inside again; that ear side is plain fur now (v3/no-tail.py)."
+  },
+  {
+   "id": "catNtripo4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "catNtripo3 kept a notch in the back hem: the side picture had a pleat seam with a step there and its hem rose 60 px above the back picture's hem. Both are fixed in the pictures (v3/no-tail.py)."
+  },
+  {
+   "id": "wolfNtripo4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back-nt.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-right-nt.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Wolf body WITHOUT the tail and with ONE closed robe edge (like dog, cat, koala, fox). The tail of wolfNtripo3 is welded to the robe back: lifting it in the rig tears the robe, so it becomes its own mesh on the tail bones."
   }
  ]
 }

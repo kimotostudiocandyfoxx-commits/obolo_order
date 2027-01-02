@@ -108,7 +108,7 @@ same · diff = there, but works another way · miss = not there. Last column: wh
 | 24 | Followers | same | diff | diff | diff | diff | diff | diff | fix |
 | 25 | Rocket arrival | miss | miss | miss | miss | miss | miss | miss | fix |
 | 26 | Rocket departure | same | miss | miss | miss | miss | miss | miss | fix |
-| 27 | Trip off the rim | same | diff | miss | miss | miss | miss | miss | good to differ, later |
+| 27 | Trip off the rim | same | diff | miss | miss | miss | miss | miss | fix in step 5; the look good to differ |
 | 28 | Moon furniture | same | same | same | miss | miss | miss | miss | fix |
 | 29 | Reduced motion from the phone | same | same | same | same | same | same | same | - |
 
@@ -150,7 +150,34 @@ Everything that must be the same on every planet lives in `lib/planet/plaza/` (r
 - Moving in: `place.arrivals()` gives the works to show coming in.
 - 推しの〜: `oshi88(works, read, now)`.
 - 推す: `const pushed = usePushed(planet)` and `<Heart on={pushed.has(id)} onPush={() => pushed.toggle(id)} />`. A server route goes in as `remote`.
-<!-- STEP2 -->
+
+**4. Outside: meeting a work**
+- `const card = usePlazaCard({ planet, read, onKeep })` and `<PlazaCard card={card} visit={v} face={...}>{(w) => your small taste}</PlazaCard>`. When the rider has reached a thing call `card.open(work)`, when it rides away `card.leave()`. Keeping after 3 s, tap, swipe, for sale, the pouch: done for you.
+- A voice or sample plays: `card.hold('sound', true)`, and `false` when it ends; the 3 s start then. A game, film or book started from the card: `card.hold('content', true / false)`; closing it keeps the work.
+- One finger: `createPress()`: `steer()` every frame (hold = ride, let go = stop), `up()` says whether it was a tap. For a ride that goes to a point: `steerTarget()`.
+- What a tap hits: `tapHit({ seats, things, doors, sky }, x, y)`, in Jupiter's order.
+- Keys: `useKeySteer` (`lib/input/parity.ts`) and Jupiter's `<MeadowFocus view={...}>`, which needs only `frames()` and `doors()`.
+
+**5. Visiting:** `const v = usePlazaVisit(planet)`. Build your scene with `key={v.at ?? 'me'}`, show `v.guest`'s place (`useMyPlace` with `owner: false`) at stage `v.stage`, and put `<PlazaVisitLayer planet v={v} />` over everything.
+
+**6. Screen:** `<PlazaHud pouch={card.pouch} map={...} onHome={() => (v.at ? v.home() : glide to the start)} />`. Nothing else stays on the screen.
+
+**7. Showtime and seats:** `const seats = useSeats(read)`, `{seats.note}` over the scene. A tap on MY place's own seat: `seats.sit({ friends, oshi })`; on a 推しの〜's seat: `seats.sit({ oshi: itsWorks }, name)`. `null` = nothing fresh there, the calm line shows, stay standing. Otherwise sit down in your planet's way and mount `<PlazaShow show={useShow({ works, read })}>{(w, wrapped) => your big view}</PlazaShow>`; call `show.seated()` when seated, and get up when `show.state().phase` is `'exiting'`. A voice's own length: `lengthOf`. Venus lies down, Saturn sits by its record: only the way of sitting and the big view differ.
+
+**8. Followers:** outside `<PlanetFollowers scene="…" anchor={…} hidden={seated} />`; in every room `<PlanetFollowers scene="room" />`. Saturn: a tap on the trike calls `openBatiTalk()`.
+
+**9. Rocket:** `createPlazaRocket({ planet, scene, camera, renderer, figH, site, spec, reduced, place })` (`components/planet/plaza/rocket.ts`; the lines to call are at its top), `<BrushArrival planet="…" />` on the page, and `<PlazaHud onRocket={() => open <PlanetJump rocket={{ here: planet, onGo }} />}>`. `site` = free ground in front of MY place, left of the path. Then set `rocket.landing: true` for it in `lib/planet/registry.ts`: from then on the Moon and the other planets leave the landing note. Before that: `?rocketarrive=1`.
+
+**See it work without a planet:** `/lab/plaza-kit` (card, visit, map, seats, Showtime, followers), `?room=1` (inside rules, heart) and `?mini=1` (a tiny 3D plaza: ride, taps, doors, keys, rocket). `e2e/plaza-kit.spec.ts` tests each step there, `PLAZA_PLANET=venus` in your planet's words and colours; your own test should check the same things in your scene.
+
+#### Step 5 (after 4): explore
+
+The owner wants Jupiter's and Mercury's explore mode on every planet, with the same mechanism: leave the plaza, lift off, genre islands, land, find and 推す new places, fly home. Not built yet, only noted.
+
+- **Exists and can be shared:** the order of scenes (`lib/sky/flow.ts`), the endless field (`field.ts`), islands that rise and sink (`rise.ts`, `rim.ts`), place saving (`store.ts`), the map (`components/sky/SkyMap.tsx`), the edge that forgives (`lib/meadow/edgeGrace.ts`), the switches `exploreOn()`, `PlanetConfig.world.explore` and `world.sky` (`style`, `islands`). Specs: `sky-explore.md`, `sea-explore.md`.
+- **Each planet's own:** how it lifts off, its sky, the look of its islands and of the places on them, its island list by genre, its sounds.
+- **The border to the plaza:** one event out, "past the rim or through the gate, in this direction", and one in, "came home", which puts the rider at the start. A plaza scene must not know more about explore than these two. Jupiter has both already (`onLeave(dir)` and `arrive` of ML).
+- **Further along:** Saturn has its design, scene parts and server mode (`SATURN-EXPLORE-DESIGN.md`). Venus and Pluto have one line each in their V2 designs (sections 8 and 9).
 ### 3.1 Mercury
 1. Add: rocket arrival (3.0), and a 3D branch at `/mercury` when it opens. Nothing to remove.
 
@@ -231,5 +258,5 @@ Keep these identical, because people learn them once: tap, keep, swipe away, the
 | D4 | ゆったり and おと | Go |
 | D5 | Walking to the door | Fine when short and without a button |
 | D6 | A visible でる in Jupiter's rooms | No, Jupiter's rooms stay as built |
-| D7 | Before a planet opens | Rocket both ways. The trip off the rim comes later |
+| D7 | Before a planet opens | Rocket both ways. The trip off the rim: yes, on all planets, as step 5 (section 3.0) |
 | D8 | `/jupiter` shows the plaza for everyone | **Open**, waits for the owner |

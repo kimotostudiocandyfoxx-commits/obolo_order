@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useKeyNav } from '@/lib/input/parity';
-import type { MeadowView } from '../MeadowCanvas';
 import { warpHostOn } from '@/lib/planet/warp';
+
+/** what the focus ring needs of a scene (any planet may give it; lib/planet/plaza). Ids may be numbers (Jupiter) or strings: they come back as they are in the events */
+export type FocusId = number | string;
+export type FocusView = { frames(): { id: FocusId; x: number; y: number; d: number }[]; doors?(): { uid: FocusId; kind: string; x: number; y: number; w: number; h: number; dist: number }[]; skyDisc?(): { x: number; y: number; d: number } | null };
 
 /**
  * Keyboard / TV-remote focus for the meadow (input parity): Tab or ] / [ (or the arrows, when nothing else steers) moves a round FOCUS RING between the friends'
@@ -14,24 +17,24 @@ import { warpHostOn } from '@/lib/planet/warp';
  * The planet in the sky (or its HUD token while it is hidden) is in the ring too: Enter on it opens the planet carousel.
  */
 const DOOR_NEAR = 6;
-type Target = { key: string; x: number; y: number; d: number; door?: { uid: number; kind: 'home' | 'tree' } };
+type Target = { key: string; x: number; y: number; d: number; id?: FocusId; door?: { uid: FocusId; kind: string } };
 /** the planet carousel's way in (planet-warp.md): the HUD planet token when the sky planet is hidden, else the sky planet itself */
-const skyTarget = (v: MeadowView | null): Target[] => {
+const skyTarget = (v: FocusView | null): Target[] => {
   if (!warpHostOn()) return [];
   const tok = document.querySelector('[data-sky-planet-token]')?.getBoundingClientRect();
   if (tok) return [{ key: 'sky', x: tok.x + tok.width / 2, y: tok.y + tok.height / 2, d: tok.width }];
   const s = v?.skyDisc?.();
   return s ? [{ key: 'sky', x: s.x, y: s.y, d: Math.max(56, s.d) }] : [];
 };
-const targets = (v: MeadowView | null): Target[] => [
+const targets = (v: FocusView | null): Target[] => [
   ...skyTarget(v),
-  ...(v?.frames() ?? []).map((f) => ({ key: 'f' + f.id, x: f.x, y: f.y, d: f.d })),
+  ...(v?.frames() ?? []).map((f) => ({ key: 'f' + f.id, id: f.id, x: f.x, y: f.y, d: f.d })),
   ...(v?.doors?.() ?? []).filter((o) => o.x > 0 && o.x < innerWidth && o.y > 0 && o.y < innerHeight).map((o) => ({ key: 'd' + o.uid, x: o.x, y: o.y, d: Math.max(48, Math.max(o.w, o.h) * 1.05), door: { uid: o.uid, kind: o.kind } })),
 ];
-export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView | null> }) {
+export function MeadowFocus({ view }: { view: React.RefObject<FocusView | null> }) {
   const [on, setOn] = useState(false);
   const [open, setOpen] = useState(false);
-  const idRef = useRef<string | null>(null);
+  const idRef = useRef<string | null>(null), workRef = useRef<FocusId>(0); // the focused thing, and its own id when it is a work
   const ring = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const o = () => setOpen(true), c = () => setOpen(false);
@@ -43,7 +46,8 @@ export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView 
     const fr = targets(view.current).sort((a, b) => a.x - b.x);
     if (!fr.length) return;
     const i = fr.findIndex((f) => f.key === idRef.current);
-    idRef.current = fr[(i + k + fr.length * 2) % fr.length].key;
+    const t = fr[(i + k + fr.length * 2) % fr.length];
+    idRef.current = t.key; if (t.id !== undefined) workRef.current = t.id;
     setOn(true);
   };
   useKeyNav({
@@ -51,9 +55,9 @@ export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView 
     onPrev: () => cycle(-1),
     onEnter: () => {
       const k = idRef.current;
-      const door = (uid: number, kind: string) => window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid, kind } }));
+      const door = (uid: FocusId, kind: string) => window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid, kind } }));
       if (on && k === 'sky') return void window.dispatchEvent(new CustomEvent('planet:skyTap'));
-      if (on && k?.startsWith('f')) return void window.dispatchEvent(new CustomEvent('meadow:frameTap', { detail: { id: Number(k.slice(1)) } }));
+      if (on && k?.startsWith('f')) return void window.dispatchEvent(new CustomEvent('meadow:frameTap', { detail: { id: workRef.current } }));
       if (on && k?.startsWith('d')) { const d = targets(view.current).find((t) => t.key === k)?.door; if (d) return door(d.uid, d.kind); }
       // nothing focused: the nearest door within reach of the hero
       const near = (view.current?.doors?.() ?? []).filter((o) => o.dist < DOOR_NEAR).sort((a, b) => a.dist - b.dist)[0];

@@ -1,0 +1,3 @@
+- 2027-01-02T15:41 a3d: 1 job(s) to make: hamsterNtripo2; estimate ¥47.0; run cap ¥150; ledger ¥2226.6400000000003 (incl. in-flight); total cap ¥2600
+- 2027-01-02T15:43 a3d: hamsterNtripo2: tripo ok 1382828 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T15:43 a3d: run done: ¥46.5; ledger ¥46.5 of ¥2600

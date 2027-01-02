@@ -25,7 +25,7 @@ export function stepRide(r: Ride, dt: number, o: { stage: number; reduced?: bool
   if (r.mode === 'ride' && r.dash) {
     const s = siteById(r.dash), g = s ? goalOf(s, o.stage) : r.spot; if (!g) { r.dash = null; return; } const v = walkVia(r.x, r.z, g, bodyAt(o.stage)), dx = v.x - r.x, dz = v.z - r.z, d = Math.hypot(dx, dz), left = Math.hypot(g.x - r.x, g.z - r.z);
     const diff = wrap(Math.atan2(dx, dz) - r.heading), m = 9 * dt, turn = Math.max(-m, Math.min(m, diff)); r.heading = wrap(r.heading + turn); r.yawRate = Math.max(-1.5, Math.min(1.5, turn / Math.max(dt, 1e-6))); const want = Math.min(r.dashV, Math.max(5, left * 4)); r.speed += (want - r.speed) * Math.min(1, dt * 7);
-    const k = Math.min(1, (r.speed * dt) / Math.max(d, 1e-6)); r.x += dx * k; r.z += dz * k; if (left < 0.6 && !s) { r.dash = r.spot = null; } else if (left < 0.6 && s) { r.into = r.dash; r.site = r.dash; r.dash = null; r.speed = 0; r.mode = s.kind === 'my' ? 'door' : 'nook'; r.doorDone = s.kind === 'my'; r.t = 0; r.batiK = 1; /* still on the Bati: the cloth closes over the rider */ } return;
+    const k = Math.min(1, (r.speed * dt) / Math.max(d, 1e-6)); r.x += dx * k; r.z += dz * k; if (left < 0.6 && !s) { r.dash = r.spot = null; r.speed = Math.min(r.speed, 1.5); } else if (left < 0.6 && s) { r.into = r.dash; r.site = r.dash; r.dash = null; r.speed = 0; r.mode = s.kind === 'my' ? 'door' : 'nook'; r.doorDone = s.kind === 'my'; r.t = 0; r.batiK = 1; /* still on the Bati: the cloth closes over the rider */ } return;
   }
   if (r.mode === 'ride') {
     r.batiK = Math.min(1, r.batiK + dt / MOVE.standSec);
