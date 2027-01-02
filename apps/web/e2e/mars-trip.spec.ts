@@ -147,8 +147,8 @@ for (const [name, vp] of SIZES)
       await expect(cut.getByText('あとで見る')).toBeVisible();
       await expect(cut.getByText('今すぐ見る')).toBeVisible();
       // the panel never shows through under the cut-in
-      const p = await snap(page);
-      if (p.panel) expect(p.panel.o).toBe('0');
+      // (the panel fades out over a moment once the cut-in opens — the read was taking it halfway on a slow runner: wait for the fade, it must end at 0 and stay)
+      await expect.poll(async () => { const p = await snap(page); return p.panel ? p.panel.o : '0'; }, { timeout: 4000, message: 'the panel is gone under the cut-in' }).toBe('0');
       // a tap outside: back on the trip
       await page.mouse.click(8, vp.height - 8);
       await expect(cut).toBeHidden({ timeout: 4000 });
