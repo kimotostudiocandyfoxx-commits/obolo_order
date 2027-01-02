@@ -9,6 +9,8 @@ export function makeExcl(nm) { const f = fits[nm]; const w = f?.wrist, t = f?.ti
   /** white chest fur under the chin, between the hood edges (above the brooch): no robe / trim class */
   const chest = (x, y, z) => Math.abs(x) < 0.065 && y > 0.575 && y < 0.66 && z > 0.03;
   /** hamster: the tiny tail at the back hem (fur coloured, must not be recoloured): a sphere around the backmost point */
-  const smallTail = (x, y, z) => /^hamster/.test(nm) && Math.hypot(x, y - 0.25, z + 0.185) < 0.055;
+  const smallTail = (x, y, z) => /^hamster/.test(nm) && Math.hypot(x, y - 0.235, z + 0.20) < 0.06;
+  /** the pom itself (hard): no class at all */
+  const pom = (x, y, z) => /^hamster/.test(nm) && Math.hypot(x, y - 0.225, z + 0.205) < 0.034;
   const sole = (y) => y < +(process.env.SOLE_Y ?? 0.03);
-  return { hand, sole, tail, chest, smallTail }; }
+  return { hand, sole, tail, chest, smallTail, pom }; }

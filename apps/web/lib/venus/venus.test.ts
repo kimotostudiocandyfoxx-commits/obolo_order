@@ -62,10 +62,10 @@ describe('bowl ground', () => {
 const run = (r: Ride, sec: number, o = {}) => { for (let i = 0; i < Math.round(sec * 60); i++) stepRide(r, 1 / 60, o); };
 describe('ride / walk / lie state machine', () => {
   it('rides toward a target, turn rate capped, speed never above cruise', () => {
-    const r = createRide(START.x, START.z, START.heading); setTarget(r, -20, 34);
+    const r = createRide(START.x, START.z, START.heading); setTarget(r, -20, 27);
     let maxTurn = 0, maxSpeed = 0; for (let i = 0; i < 600; i++) { const h0 = r.heading; stepRide(r, 1 / 60); maxTurn = Math.max(maxTurn, Math.abs(Math.atan2(Math.sin(r.heading - h0), Math.cos(r.heading - h0))) * 60); maxSpeed = Math.max(maxSpeed, r.speed); }
     expect(maxTurn).toBeLessThanOrEqual(MOVE.turnRate + 1e-6); expect(maxSpeed).toBeLessThanOrEqual(MOVE.cruise + 1e-6);
-    expect(Math.hypot(r.x + 20, r.z - 34)).toBeLessThan(2);
+    expect(Math.hypot(r.x + 20, r.z - 27)).toBeLessThan(2);
   });
   it('crossing the rim dismounts, walks to the spot and lies down; standing up rides out and the hall is locked until clear', () => {
     const r = createRide(START.x, START.z, START.heading); setTarget(r, 0, 0);
@@ -261,3 +261,14 @@ describe('donut halls (oshi): the ring is entered by the gate only', () => {
     expect(SWEETS_OUT).toBeGreaterThan(OSHI_BOWL.R + 1.5); expect(OSHI_HALLS.every((h) => Math.hypot(h.cx, h.cz) + SWEETS_OUT < 52 + 30)).toBe(true);
   });
 });
+
+import { isEvenOshiRing } from '@/lib/planet/oshiRing';
+import { OSHI_HALLS as RING_HALLS, OSHI_RING_R } from './config';
+describe('the oshi halls stand in the one even ring of every planet', () => {
+  it('is an even ring of eight round My Hall with the south open', () => {
+    expect(isEvenOshiRing(RING_HALLS)).toBe(true);
+    expect(RING_HALLS.every((h) => Math.abs(Math.hypot(h.cx, h.cz) - OSHI_RING_R) < 1e-6)).toBe(true);
+    expect(RING_HALLS.every((h) => Math.hypot(h.cx - START_POS.x, h.cz - START_POS.z) > 30)).toBe(true);
+  });
+});
+import { START as START_POS } from './config';
