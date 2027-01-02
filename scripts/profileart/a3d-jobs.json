@@ -754,6 +754,20 @@
     "scripts/profileart/a3d-refs/views/wolfA-back.jpg"
    ],
    "note": "REBUILD v3: made from the approved bare front."
+  },
+  {
+   "id": "wolfNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "REBUILD v3 (ANIMAL-RIG.md): bare-face neutral-robe A-pose body from the approved wolfNfront/side/back (aligned by a3d-prep-v3.mjs: ear tip row 77, boot bottom row 1471, nose removed from the side, silhouette outline softened). Same settings as wolfAtripo. Set approved:true to release; the coordinator dispatches."
   }
  ]
 }
