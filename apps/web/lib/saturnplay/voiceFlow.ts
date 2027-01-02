@@ -1,5 +1,5 @@
-// The voice card's state machine (SATURN-DESIGN b4; owner 2026-12-29, Mario-Kart-item style, NOT auto-collected): driving into an orb plays the voice AT ONCE (<= 60 s); a tap on the card/orb stores it in Bluena
-// (works while it plays AND in the few seconds the card stays after the end); the minimal "ブルーナに入れました" confirms; no tap = the card fades away by itself ~5 s after the end (during playback it stays).
+// The voice card's state machine (SATURN-DESIGN b4; owner 2026-12-29, Mario-Kart-item style): driving into an orb plays the voice AT ONCE (<= 60 s); a tap on the card/orb stores it in Bluena
+// (works while it plays AND in the 3 s after the end); 3 s after the end it is kept BY ITSELF (owner 2027-01-02, as Jupiter); the minimal "ブルーナに入れました" confirms; a swipe throws it away.
 // Swipe / つぎへ = skip (seen). Pure: the component feeds time + audio events and runs the effects named in `fx`.
 import { PLAY } from './config';
 import type { Orb } from './types';
@@ -19,10 +19,10 @@ export function tickVoice(v: Voice, dt: number, audioT?: number, audioDur?: numb
     if (v.phase === 'loading' && audioT === undefined) v.phase = 'playing';
     if (audioDur && isFinite(audioDur) && audioDur > 0) v.duration = Math.min(audioDur, PLAY.maxVoiceSecs);
     if (v.phase === 'playing') { v.elapsed = audioT !== undefined ? audioT : v.elapsed + dt; if (v.elapsed >= v.duration - 1e-6) endVoice(v); }
-  } else if (v.phase === 'ended' || v.phase === 'confirm') { v.left -= dt; if (v.left <= 0) closeVoice(v); }
+  } else if (v.phase === 'ended' || v.phase === 'confirm') { v.left -= dt; if (v.left <= 0) { if (v.phase === 'ended' && !v.collected) { v.collected = true; v.left = 6; emit(v, 'collect'); /* kept by itself (as Jupiter); the answer shows the confirm and closes the card, 6 s at the latest */ } else closeVoice(v); } }
 }
-/** playback reached its end: the card stays ~5 s so the person can still tap */
-export function endVoice(v: Voice) { if (v.phase !== 'playing' && v.phase !== 'loading') return; v.phase = 'ended'; v.finished = true; v.elapsed = v.duration; v.left = PLAY.collectWindow; emit(v, 'stop'); emit(v, 'seen-finished'); }
+/** playback reached its end: 3 s later the voice is kept by itself; until then a swipe throws it away and a tap keeps it at once. A voice kept while it played just closes */
+export function endVoice(v: Voice) { if (v.phase !== 'playing' && v.phase !== 'loading') return; v.phase = 'ended'; v.finished = true; v.elapsed = v.duration; v.left = v.collected ? PLAY.confirmSecs : PLAY.keepAfter; emit(v, 'stop'); emit(v, 'seen-finished'); }
 /** the tap that stores it in Bluena: while playing or in the end window, once */
 export function tapCollect(v: Voice): boolean { if ((v.phase !== 'playing' && v.phase !== 'ended') || v.collected) return false; v.collected = true; emit(v, 'collect'); return true; }
 /** the collect answer: the confirm shows; while the voice still plays it keeps playing (the card keeps its own phase, the confirm is a flag via `result`) */
@@ -37,7 +37,9 @@ export function failVoice(v: Voice) { if (v.phase !== 'loading' && v.phase !== '
 export function closeVoice(v: Voice) { if (v.phase === 'closed') return; emit(v, 'closed'); v.phase = 'closed'; v.orb = null; }
 export const takeFx = (v: Voice): Fx[] => { const f = v.fx; v.fx = []; return f; };
 export const progressOf = (v: Voice) => (v.duration > 0 ? Math.min(1, v.elapsed / v.duration) : 0);
-/** card opacity: full while playing, an eased fade over the last 1.2 s of the end window (the tap target fades with it) */
-export const cardAlpha = (v: Voice) => { if (v.phase !== 'ended' && v.phase !== 'confirm') return 1; const k = Math.min(1, Math.max(0, v.left / 1.2)); return k * k * (3 - 2 * k); };
+/** card opacity: full until the voice is kept, then an eased fade */
+export const cardAlpha = (v: Voice) => { if (v.phase !== 'confirm') return 1; const k = Math.min(1, Math.max(0, v.left / 1.2)); return k * k * (3 - 2 * k); };
 /** is the minimal "入れる" affordance shown (not yet stored)? */
+/** the next voice was picked while this one still waited: keep it now and make room */
+export function finishVoice(v: Voice) { if (v.phase === 'ended' && !v.collected) { v.collected = true; emit(v, 'collect'); } if (v.phase === 'ended' || v.phase === 'confirm') closeVoice(v); }
 export const canCollect = (v: Voice) => (v.phase === 'playing' || v.phase === 'ended') && !v.collected;

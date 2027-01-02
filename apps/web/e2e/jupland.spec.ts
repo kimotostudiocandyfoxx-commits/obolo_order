@@ -45,7 +45,8 @@ test('Jupiter: the rocket lands in front of My Tree, the animal walks out, the r
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage(); const errors = errs(page);
   await page.addInitScript(() => { (window as unknown as { __meadowManual: boolean }).__meadowManual = true; });
-  await page.goto('/lab/planet/jupiter?rocketarrive=1&animal=wolf&colour=mint&look=soft', { timeout: 240_000 });
+  // debug=1: a production page has only the tiny lite handle (lib/debugHandle.ts, heap audit 2026-12-18); the tests need __meadow.step and the read-outs
+  await page.goto('/lab/planet/jupiter?rocketarrive=1&animal=wolf&colour=mint&look=soft&debug=1', { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as unknown as { __meadow?: { ready: boolean } }).__meadow?.ready, null, { timeout: 240_000 });
   await page.waitForTimeout(2500);
   const L = () => page.evaluate(() => (window as unknown as { __meadow: { landing: () => unknown } }).__meadow.landing()) as Promise<Land>;
@@ -68,24 +69,24 @@ test('Jupiter: the rocket lands in front of My Tree, the animal walks out, the r
 test('Jupiter without the flag opens as always; ?rocketarrive=0 forbids it', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage();
-  await page.goto('/lab/planet/jupiter?rocketarrive=0', { timeout: 240_000 });
+  await page.goto('/lab/planet/jupiter?rocketarrive=0&debug=1', { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as unknown as { __meadow?: { ready: boolean } }).__meadow?.ready, null, { timeout: 240_000 });
   expect(await page.evaluate(() => (window as unknown as { __meadow: { landing: () => unknown } }).__meadow.landing())).toBeNull();
   await ctx.close();
 });
 
-test('Jupiter DEPARTURE: the sky planet opens the card (Moon, Earth; never Jupiter), the rocket appears from the floor, the animal boards, the launch flies', async ({ browser }) => {
+test('Jupiter DEPARTURE: the sky planet opens the card (Moon, Mercury, Earth; never Jupiter), the rocket appears from the floor, the animal boards, the launch flies', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage(); const errors = errs(page);
   await page.addInitScript(() => { (window as unknown as { __meadowManual: boolean }).__meadowManual = true; });
-  await page.goto('/lab/planet/jupiter?animal=wolf&colour=mint', { timeout: 240_000 });
+  await page.goto('/lab/planet/jupiter?animal=wolf&colour=mint&debug=1', { timeout: 240_000 });
   await page.waitForFunction(() => !!(window as unknown as { __meadow?: { ready: boolean } }).__meadow?.ready, null, { timeout: 240_000 });
   await page.waitForTimeout(2500);
   await page.evaluate(() => { (window as unknown as { __meadowNoNav: boolean }).__meadowNoNav = true; }); // the hand-over is not taken: the rocket comes back and sinks away
   const step = (n: number) => page.evaluate((k) => { for (let i = 0; i < k; i++) (window as unknown as { __meadow: { step: (d: number) => void } }).__meadow.step(0.05); }, n);
   await step(40);
   await page.click('[data-sky-planet-token]'); await page.waitForSelector('[data-planet-go]');
-  expect(await page.locator('[data-planet-icon]').evaluateAll((els) => els.map((e) => e.getAttribute('data-planet-icon')))).toEqual(['moon', 'earth']);
+  expect(await page.locator('[data-planet-icon]').evaluateAll((els) => els.map((e) => e.getAttribute('data-planet-icon')))).toEqual(['moon', 'mercury', 'earth']);
   await page.click('[data-planet-go]');
   const phases: string[] = []; let walked = false, minScale = 9, maxScale = 0;
   for (let i = 0; i < 20 * 50; i++) {

@@ -182,12 +182,9 @@ The owner wants Jupiter's and Mercury's explore mode on every planet, with the s
 1. Add: rocket arrival (3.0), and a 3D branch at `/mercury` when it opens. Nothing to remove.
 
 ### 3.2 Saturn (`components/saturn/SaturnPlay.tsx`)
-1. **Fix first: you can never get into an oshi record.** はいる rides to the door and then opens the genre panel (line 117). Build its inside with `galleryOf`.
-2. Remove: genre panel, はいる, いえ, すわる, ゆったり. Use doors, the sofa and the heart.
-3. Change: voices also float round the records when you are not racing, and can be tapped. Now they exist only on the race road.
-4. Change: inside, hide works under 88 h. Pattern A: move でる to the top left. Pattern B: remove いちらん.
-5. Add: tapping the Bati you ride opens the Bati talk.
-6. Keep: the race; the record-player Showtime; both inside patterns until the owner picks.
+Done 2027-01-02 (SATURN-DESIGN round 6): the oshi rooms, no panel and no start buttons, drifting voices with the shared card, 88 h inside, でる top left, no いちらん, the screen icons.
+Kept: the race; the record-player Showtime; both inside patterns until the owner picks.
+Open: a tap on the trike opens the Bati talk (`openBatiTalk`); visiting (`usePlazaVisit`), the shared seats and Showtime (section 3.0, part 7); the server query for an oshi room's works (`SaturnSource.oshiWorks`).
 
 ### 3.3 Venus (`components/venus/VenusPlay.tsx`, `VenusInteriorPainted.tsx`)
 1. Small bug: one tap path shows ブルーナに入れました without saving (line 145 does not call `source.keep`; line 141 does).

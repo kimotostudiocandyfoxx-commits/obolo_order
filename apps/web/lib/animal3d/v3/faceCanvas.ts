@@ -39,10 +39,10 @@ async function draw(a: V3AnimalId, S: FaceSpec, look: LookId | null, colour: Mem
   // blush: the measured soft ellipse of the painting (both sides averaged), its colour moved like the 2D blush region
   if (bl.length && (look === null || look === 'soft')) {
     const av = (f: (e: Ellipse) => number) => bl.reduce((s, m) => s + f(m.ellipse as Ellipse), 0) / bl.length; const prof = (bl[0].ellipse as Ellipse).profile.map((_, i) => av((e) => e.profile[i])); let col = [0, 1, 2].map((k) => av((e) => e.peak[k])); const fur = bl[0].bgRgb; const al = Math.max(0.15, prof[0]);
-    if (colour && fur && stats[7] && tints[7]) { const mix = col.map((v, k) => fur[k] + (v - fur[k]) * al); const l = rgbToOklab(mix[0], mix[1], mix[2]); const n = regionTarget(l[0], l[1], l[2], stats[7], tints[7]); const to = oklabToRgb(n[0], n[1], n[2]); col = to.map((v, k) => Math.max(0, Math.min(255, fur[k] + (v - fur[k]) / al))); }
+    if (colour && fur && stats[7] && tints[7]) { const mix = col.map((v, k) => fur[k] + (v - fur[k]) * al); const l = rgbToOklab(Math.round(mix[0]), Math.round(mix[1]), Math.round(mix[2])); const n = regionTarget(l[0], l[1], l[2], stats[7], tints[7]); const to = oklabToRgb(n[0], n[1], n[2]); col = to.map((v, k) => Math.max(0, Math.min(255, fur[k] + (v - fur[k]) / al))); }
     for (const s of [-1, 1]) { const g = c.createRadialGradient(0, 0, 0, 0, 0, 1); prof.forEach((v, i) => g.addColorStop(Math.min(1, (i + 0.5) / prof.length), `rgba(${col.map(Math.round).join(',')},${v.toFixed(3)})`)); g.addColorStop(1, `rgba(${col.map(Math.round).join(',')},0)`); c.save(); c.translate(CX(s * av((e) => Math.abs(e.u))), CY(av((e) => e.dy))); c.scale(av((e) => e.rx) * 1.5 * SC, av((e) => e.ry) * 1.5 * SC); c.fillStyle = g; c.beginPath(); c.arc(0, 0, 1, 0, Math.PI * 2); c.fill(); c.restore(); }
   }
-  for (const m of art(/^(moon|petals|spiral)/)) { const im = M.img.get(m.name); if (im) stamp(m, shift(im, REGION.forehead)); }
+  for (const m of art(/^(moon|petals|spiral)/)) { const im = M.img.get(m.name); if (im) stamp(m, m.name === 'moon' ? im : shift(im, REGION.forehead)); } // the wolf's moon is cream in the painting and stays cream in every colour (the 2D tint would hide it on the blue fur)
   if (look === null) { for (const m of artSwirl) { const im = M.img.get(m.name); if (im) stamp(m, shift(im, REGION.cheek)); } for (const m of art(/^lash/)) stamp(m, M.img.get(m.name)); }
   else {
     // the 2D look layers at their 2D anchors (art px -> head widths); an animal whose painting already has swirls keeps that drawing for the coloured swirl

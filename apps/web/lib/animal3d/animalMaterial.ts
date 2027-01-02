@@ -22,6 +22,7 @@ uniform sampler2D uOvA, uOvB;
 uniform float uOvAOn, uOvBOn;
 uniform vec3 uOvTint;
 uniform float uShade;
+uniform vec3 uGrade;
 uniform vec2 uOutline;
 uniform vec3 uLightDir;
 uniform vec3 uHem; uniform vec3 uHemY;
@@ -56,9 +57,10 @@ vec3 regionTarget(float L, float a, float b, vec3 ref, vec3 t) {
   float C = length(vec2(a, b)); float hDeg = mod(degrees(atan(b, a)) + 360.0, 360.0);
   float d = L - ref.x; float R = max(0.05, ${TUNE.rollTop.toFixed(3)} - t.x);
   float Ln = d >= 0.0 ? t.x + R * (1.0 - exp(-d / R)) : t.x + d;
-  float ratio = ref.y > 1e-6 ? C / ref.y : 1.0;
+  bool flatCloth = ref.y <= 1e-6; // source chroma 0 in the stats = neutral grey cloth (v3 bodies): the tint's own chroma / hue, no amplified noise of the grey
+  float ratio = flatCloth ? 1.0 : C / ref.y;
   float Cn = t.y * min(${TUNE.chromaMax.toFixed(2)}, ratio);
-  float dh = hDeg - ref.z; dh = mod(dh + 540.0, 360.0) - 180.0; dh = clamp(dh, -${TUNE.hueClamp.toFixed(1)}, ${TUNE.hueClamp.toFixed(1)});
+  float dh = flatCloth ? 0.0 : hDeg - ref.z; dh = mod(dh + 540.0, 360.0) - 180.0; dh = clamp(dh, -${TUNE.hueClamp.toFixed(1)}, ${TUNE.hueClamp.toFixed(1)});
   float hn = t.z + ${TUNE.hueFollow.toFixed(2)} * dh;
   float Lc = clamp(Ln, 0.0, 1.0);
   vec2 ab = gamutAB(Lc, Cn, hn);
@@ -71,6 +73,7 @@ vec3 tintColour(vec3 t, float g) {
 }
 void main() {
   vec3 c = texture2D(uMap, vUv).rgb;
+  if (uGrade.x != 1.0 || uGrade.y != 1.0 || uGrade.z != 0.0) { vec3 g = rgb2lab(c); float gk = smoothstep(0.03, 0.08, length(g.yz)), gh = radians(uGrade.z) * gk; g.x *= mix(1.0, uGrade.x, gk); g.yz = mat2(cos(gh), sin(gh), -sin(gh), cos(gh)) * g.yz * mix(1.0, uGrade.y, gk); c = toSrgb(lab2lin(g.x, g.y, g.z)); } // v3: one lightness / chroma factor + hue turn (degrees) per animal (fur measured against the original); near-white and grey keep their lightness
   vec3 A = texture2D(uMaskA, vUv).rgb, B = texture2D(uMaskB, vUv).rgb, Cm = texture2D(uMaskC, vUv).rgb;
   float w[9]; w[0] = 0.0; w[1] = A.r; w[2] = A.g; w[3] = A.b; w[4] = B.r; w[5] = B.g; w[6] = B.b; w[7] = Cm.r; w[8] = Cm.g;
   float tot = 0.0; for (int k = 1; k < 9; k++) tot += w[k] * uOn[k];
@@ -116,7 +119,7 @@ void main() {
   gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
 }`;
 
-export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture; stats: (Tint | null)[]; shade?: number; /** outline protection window (lightness below the region mean where the effect fades out; 2D default 0.42 / 0.28, darker 3D bakes use less) */ outline?: { lo: number; hi: number } };
+export type AnimalMaterialOpts = { map: THREE.Texture; maskA: THREE.Texture; maskB: THREE.Texture; maskC: THREE.Texture; stats: (Tint | null)[]; shade?: number; /** outline protection window (lightness below the region mean where the effect fades out; 2D default 0.42 / 0.28, darker 3D bakes use less) */ outline?: { lo: number; hi: number }; /** v3 bodies: lightness / chroma factor of the albedo (stats.json grade) */ grade?: { L: number; C: number; h?: number } };
 /** ShaderMaterial: one draw; setTints(...) switches colour without a rebuild. stats = per-region source mean measured on THIS model's albedo (index = region id) */
 export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void; setRobeHem(h: Tint | null): void } {
   for (const t of [o.map, o.maskA, o.maskB, o.maskC]) { t.colorSpace = THREE.NoColorSpace; t.flipY = false; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
@@ -125,7 +128,7 @@ export function createAnimalMaterial(o: AnimalMaterialOpts): THREE.ShaderMateria
   for (let k = 1; k < 9; k++) { const s = o.stats[k]; if (s) src[k].set(s.L, s.C, s.h); }
   const mat = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG,
-    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uOutline: { value: new THREE.Vector2(o.outline?.lo ?? TUNE.outlineLo, o.outline?.hi ?? TUNE.outlineHi) }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() }, uHem: { value: new THREE.Vector3() }, uHemY: { value: new THREE.Vector3(HEM.y0, HEM.y1, 0) } },
+    uniforms: { uMap: { value: o.map }, uMaskA: { value: o.maskA }, uMaskB: { value: o.maskB }, uMaskC: { value: o.maskC }, uSrc: { value: src }, uTint: { value: tint }, uOn: { value: on }, uShade: { value: o.shade ?? 0 }, uGrade: { value: new THREE.Vector3(o.grade?.L ?? 1, o.grade?.C ?? 1, o.grade?.h ?? 0) }, uOutline: { value: new THREE.Vector2(o.outline?.lo ?? TUNE.outlineLo, o.outline?.hi ?? TUNE.outlineHi) }, uOvA: { value: o.maskA }, uOvB: { value: o.maskA }, uOvAOn: { value: 0 }, uOvBOn: { value: 0 }, uOvTint: { value: new THREE.Vector3() }, uLightDir: { value: new THREE.Vector3(0.35, 0.6, 0.72).normalize() }, uHem: { value: new THREE.Vector3() }, uHemY: { value: new THREE.Vector3(HEM.y0, HEM.y1, 0) } },
     side: THREE.FrontSide,
   }) as THREE.ShaderMaterial & { setTints(t: (Tint | null)[]): void; setLook(l: LookTextures | null): void; setRobeHem(h: Tint | null): void };
   mat.setTints = (t) => { for (let k = 1; k < 9; k++) { const x = t[k], s = o.stats[k]; if (x && s) { tint[k].set(x.L, x.C, x.h); on[k] = 1; } else on[k] = 0; } };
