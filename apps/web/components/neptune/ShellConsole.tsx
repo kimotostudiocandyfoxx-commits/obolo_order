@@ -9,18 +9,24 @@ import { createShellGlb } from './shellGlb';
 import { emptyInput, KEY_OF_CODE, OPEN_SEC, press, shellTurn, stepOpen, type KeyId, type ShellInput } from '@/lib/neptune/shellInput';
 import type { NeptuneGame } from '@/lib/neptune/types';
 import { genreOf } from '@/lib/neptune/config';
+import { realGameOf } from '@/lib/neptune/games';
+import { Runner, localBest } from '@/lib/neptune/games/runner';
+import { botCtl } from '@/lib/neptune/games/bots';
+import { emptyCtl, type Ctl, type GameSound, type Pointer } from '@/lib/neptune/games/types';
 
-export type ShellApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; press(k: KeyId, down: boolean): void; close(): void };
+export type ShellApi = { auto(v: boolean): void; fast(sec: number): void; step(sec: number, hz?: number): void; state(): Record<string, unknown>; press(k: KeyId, down: boolean): void; close(): void };
 type Rect = { x: number; y: number; w: number; h: number };
 /** the Tripo clam is seen from the front, this many degrees above the table (the screen stays nearly face-on, the keys are seen at a slant) */
 const FRONT_ELEV = 30;
 const T = { close: 'とじる', keep: 'ブルーナ' };
+/** the app's own effects, loaded the first time a game asks (silent before the first tap, when muted, or without Web Audio) */
+const playGameSound = (k: GameSound): void => { void import('@/lib/planetTemplate/sfx').then((m) => m.playSfx(k)).catch(() => undefined); };
 
 export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
   const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
   const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>('opening');
-  const inputRef = useRef<ShellInput>(emptyInput()); const closeRef = useRef<() => void>(() => undefined);
+  const inputRef = useRef<ShellInput>(emptyInput()); const pointerRef = useRef<Pointer>({ x: 0, y: 0, down: false, pressed: false, released: false }); const runnerRef = useRef<Runner | null>(null); const closeRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     const el = host.current!; let raf = 0; let disposed = false;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -30,6 +36,7 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const boot = async () => {
     const shell = (await createShellGlb()) ?? createShell(); if (disposed) { shell.dispose(); return; } scene.add(shell.root); const front = shell.view === 'front';
     const cam: THREE.PerspectiveCamera | THREE.OrthographicCamera = front ? new THREE.PerspectiveCamera(30, 1, 0.1, 100) : new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); if (!front) { cam.position.set(0, 20, 0); cam.up.set(0, 0, -1); }
+    const realGame = realGameOf(p.game.genre); let auto = new URLSearchParams(window.location.search).get('auto') === '1'; /* QA: an autopilot plays (?auto=1, or __neptuneShell.auto(true)) */ runnerRef.current = realGame ? new Runner(realGame, localBest(), p.manual ? 7 : (Date.now() & 0xffff) + 1) : null;
     const S = { t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
     const fit = () => {
       const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); const turn = shellTurn(w, h); S.turn = turn;
@@ -58,7 +65,11 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const rnd = () => { S.seed = (S.seed * 16807) % 2147483647; return S.seed / 2147483647; };
     // the placeholder game: a little pink jelly whale collects pearls that rise; arrows / D-pad move it (the harness contract: left right up down action)
     const drawGame = (dt: number) => {
-      const cvs = gameCv.current; if (!cvs || S.t < 1) return; const ctx = cvs.getContext('2d'); if (!ctx) return; const W = cvs.width, H = cvs.height; const I = inputRef.current;
+      const cvs = gameCv.current; if (!cvs || S.t < 1) return; const ctx = cvs.getContext('2d'); if (!ctx) return; const W = cvs.width, H = cvs.height; const I = inputRef.current; const rn = runnerRef.current;
+      if (rn) { // a real game: the console is open (S.t >= 1), so it runs; a closed console simply stops calling this = pause
+        const P = pointerRef.current, q = rn.toLogical(P.x, P.y, W, H); const ctl: Ctl = auto && rn.phase === 'play' ? botCtl(rn.game) : { ...emptyCtl(), left: I.left, right: I.right, up: I.up, down: I.down, a: I.action, b: I.b, pointer: { x: q.x, y: q.y, down: P.down, pressed: P.pressed, released: P.released } };
+        if (auto && rn.phase !== 'play') ctl.hit.a = true; if (I.tapped) ctl.hit.a = true; rn.update(dt, ctl); P.pressed = false; P.released = false; S.score = rn.game.score(); rn.draw(ctx, W, H); for (const k of rn.sounds()) playGameSound(k); return;
+      }
       S.px = Math.max(0.06, Math.min(0.94, S.px + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * dt * (I.action || I.b ? 0.9 : 0.5))); S.py = Math.max(0.1, Math.min(0.9, S.py + ((I.down ? 1 : 0) - (I.up ? 1 : 0)) * dt * 0.5));
       if (rnd() < dt * 2.2) S.pearls.push({ x: 0.08 + rnd() * 0.84, y: 1.05, v: 0.12 + rnd() * 0.12 });
       for (const q of S.pearls) q.y -= q.v * dt; S.pearls = S.pearls.filter((q) => { if (Math.hypot((q.x - S.px) * W, (q.y - S.py) * H) < W * 0.08) { S.score++; return false; } return q.y > -0.05; });
@@ -82,7 +93,7 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     const onKey = (e: KeyboardEvent, down: boolean) => { const k = KEY_OF_CODE[e.code]; if (k) { press(inputRef.current, k, down); e.preventDefault(); } if (down && e.code === 'Escape') closeRef.current(); };
     const kd = (e: KeyboardEvent) => onKey(e, true), ku = (e: KeyboardEvent) => onKey(e, false); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
     const w = window as unknown as { __neptuneShell?: ShellApi };
-    w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ t: S.t, opening: S.opening, turn: S.turn, score: S.score, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), close: () => closeRef.current() };
+    w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ t: S.t, opening: S.opening, turn: S.turn, score: S.score, game: runnerRef.current ? { genre: runnerRef.current.game.genre, phase: runnerRef.current.phase, t: runnerRef.current.t, best: runnerRef.current.best } : null, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), auto: (v) => { auto = v; }, fast: (sec) => { const rn = runnerRef.current; if (!rn) return; for (let i = 0; i < sec * 20; i++) { const ctl = emptyCtl(); if (rn.phase === 'play') Object.assign(ctl, botCtl(rn.game)); else if (i < 10) ctl.hit.a = true; rn.update(0.05, ctl); rn.sounds(); } const a0 = auto; auto = false; tick(1 / 60); auto = a0; },  close: () => closeRef.current() };
     cleanup = () => { cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); shell.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneShell; };
     };
     void boot();
@@ -96,7 +107,9 @@ export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?:
     <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'linear-gradient(rgba(190,225,240,0.18), rgba(190,225,240,0.18)), url(/neptune/water.webp) center 55% / cover #8fc3dc', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
       {layout && phase !== 'closing' && layout.screen.w > 0 && (
         <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: '13% / 26%', opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', outline: dbg ? '2px solid #ff3ea5' : 'none' }}
-          onPointerDown={() => press(inputRef.current, 'a', true)} onPointerUp={() => press(inputRef.current, 'a', false)} />
+          onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* no capture for this pointer */ } const r = e.currentTarget.getBoundingClientRect(), P = pointerRef.current; P.x = (e.clientX - r.left) * (e.currentTarget.width / r.width); P.y = (e.clientY - r.top) * (e.currentTarget.height / r.height); P.down = true; P.pressed = true; if (!runnerRef.current) press(inputRef.current, 'a', true); }}
+          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(), P = pointerRef.current; if (P.down) { P.x = (e.clientX - r.left) * (e.currentTarget.width / r.width); P.y = (e.clientY - r.top) * (e.currentTarget.height / r.height); } }}
+          onPointerUp={() => { const P = pointerRef.current; P.down = false; P.released = true; if (!runnerRef.current) press(inputRef.current, 'a', false); }} onPointerCancel={() => { const P = pointerRef.current; P.down = false; P.released = true; }} />
       )}
       {layout && phase === 'open' && layout.keys.map((k) => (
         <button key={k.id} data-ui data-testid={`key-${k.id}`} aria-label={k.id} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(k.id, true); }} onPointerUp={() => hold(k.id, false)} onPointerCancel={() => hold(k.id, false)}

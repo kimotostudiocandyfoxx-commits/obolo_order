@@ -24,7 +24,7 @@ import { Film } from './Film';
 
 export type MarsPlayProps = { source: MarsSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number; start?: 'ride' | 'watch' | 'door'; reducedMotion?: boolean; noRider?: boolean; onHouse?: () => void; onExit?: () => void; anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null> };
 /** the follow camera: high enough to see the ring of theatres behind My Theatre and the round edge of the planet (marsG2, marsR1-R4). It never turns. ?cam=up,back,aimY,aimZ,fov for QA */
-const CAM = (() => { const c = { up: 17, back: 17, aimY: 0.5, aimZ: 11, fov: 54 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
+const CAM = (() => { const c = { up: 13.6, back: 16.6, aimY: 0.5, aimZ: 13, fov: 57.5 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const T = { ride: 'のる', calm: 'ゆったり', kept: 'ブルーナに入れた', again: 'もういちど タップで ブルーナへ', empty: 'まだ映像がないよ', close: 'とじる' };
 export const INK = '#8a5566';
 export const PILL: React.CSSProperties = { pointerEvents: 'auto', border: '2px solid #f3c6cf', background: 'rgba(255,250,246,0.95)', color: INK, borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '12px 26px', boxShadow: '0 6px 18px rgba(150,80,100,0.18)' };
