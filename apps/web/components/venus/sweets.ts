@@ -7,7 +7,7 @@ import { loadVenusGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
  * The 8 推しホール as SWEETS halls (VENUS-DESIGN-V2 section 31): each = a donut ring (donut.glb, the hole is the bowl you lie in, the stair gap faces My Hall) + its own small sweets building beside it (4 Tripo bases x2, the second of each retinted).
  * Budget: only the K nearest halls draw the real models (about 3k tris each; K from the quality tier), the others are a cheap proxy (a torus and a cone, about 250 tris) that the fog hides; the swap is by distance to the camera each frame.
  */
-export const NEAR_HALLS = { high: 4, mid: 3, low: 0 } as const;
+export const NEAR_HALLS = { high: 3, mid: 2, low: 0 } as const;
 const BASES: readonly ('shop' | 'puff' | 'macaron' | 'crepe')[] = ['shop', 'puff', 'macaron', 'crepe'];
 export type Sweets = { group: THREE.Group; update(camera: THREE.Camera): void; tris(): number; dispose(): void };
 

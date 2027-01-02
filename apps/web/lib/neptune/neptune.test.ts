@@ -76,3 +76,13 @@ describe('neptune seashell console input and animation', () => {
     let t = 0; for (let i = 0; i < 60; i++) t = stepOpen(t, true, 1 / 60, false); expect(t).toBe(1); expect(stepOpen(0.5, false, 10, false)).toBe(0); expect(stepOpen(0, true, 0.01, true)).toBe(1); expect(ease(0)).toBe(0); expect(ease(1)).toBe(1);
   });
 });
+
+import { splitTriangles, lidAngle, SHELL_SPLIT } from './shellSplit';
+describe('neptune shell model split', () => {
+  it('every triangle goes to exactly one of lid / base, by its centroid against the hinge plane', () => {
+    // a low triangle at the front (base) and a high one at the back (lid)
+    const pos = new Float32Array([0, 0, 0.5, 1, 0, 0.5, 0, 0.1, 0.5, 0, 1.2, -0.6, 1, 1.2, -0.6, 0, 1.3, -0.6]); const uv = new Float32Array(12).fill(0.5);
+    const r = splitTriangles(pos, uv, SHELL_SPLIT); expect(r.base.pos.length).toBe(9); expect(r.lid.pos.length).toBe(9); expect(r.lid.pos[1]).toBeGreaterThan(1); expect(r.lid.uv.length + r.base.uv.length).toBe(12);
+  });
+  it('the lid angle is 0 closed and the opening angle open, clamped', () => { expect(lidAngle(0)).toBe(0); expect(lidAngle(1)).toBeCloseTo((110 * Math.PI) / 180, 6); expect(lidAngle(5)).toBe(lidAngle(1)); expect(lidAngle(-1)).toBe(0); });
+});

@@ -1,4 +1,4 @@
-// Parallel-safe paid-art helper shared by saturn.mjs / venus.mjs / pluto.mjs / a3d.mjs (doc: design/spec/moon-core/PAID-ART-PARALLEL.md).
+// Parallel-safe paid-art helper shared by saturn.mjs / venus.mjs / pluto.mjs / neptune.mjs / mars.mjs / mercury.mjs / uranus.mjs / a3d.mjs (doc: design/spec/moon-core/PAID-ART-PARALLEL.md).
 //
 // Two modes (env PAR):
 //   legacy (PAR unset)  the old single ledger spent-<task>.json is read and written as before; the cap check now ALSO counts per-job ledgers and open reservations.

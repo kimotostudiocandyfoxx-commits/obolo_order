@@ -1,0 +1,3 @@
+- 2027-01-02T07:13 mercury: 1 job(s) to make: mercuryB1; estimate ¥8.6; run cap ¥30; ledger ¥0 (incl. in-flight); total cap ¥120
+- 2027-01-02T07:14 mercury: mercuryB1: image ok ¥8.76 (cost field 0.056548) 1536x1024, 534708 bytes (ledger ¥8.76)
+- 2027-01-02T07:14 mercury: run done: ¥8.8; ledger ¥8.76 of ¥120
