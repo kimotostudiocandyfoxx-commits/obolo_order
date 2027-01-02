@@ -6,6 +6,7 @@ import { isMemberColorId, type MemberColorId } from '@/lib/planet/memberColor';
 import { isLookId, type LookId } from '@/lib/profile/looksOverlay';
 import { fakeSource } from '@/lib/neptune/fakeFeed';
 import { NeptunePlay } from './NeptunePlay';
+import { BrushArrival } from '@/components/moon3d/BrushArrival';
 import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
 import { usePlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
 import { PlazaVisitLayer } from '@/components/planet/plaza/PlazaHud';
@@ -23,6 +24,7 @@ export default function NeptuneLab({ followers }: { followers?: (anchor: Mutable
     <div style={{ position: 'fixed', inset: 0 }}>
       <NeptunePlay key={visit.at ?? 'me'} visit={visit} source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={visit.at ? visit.stage ?? 0 : q.get('stage') === null ? 8 : Number(q.get('stage'))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
       {followers?.(anchor)}
+      <BrushArrival planet="neptune" />
       <PlazaVisitLayer planet="neptune" v={visit} />
     </div>
   );

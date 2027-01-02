@@ -21,9 +21,10 @@ export function placeAroundSite(games: readonly NeptuneGame[], t: number, cap: n
   return placeRing(games, t, cap, reduced, site.cx, site.cz, Math.atan2(-site.cx, -site.cz), OSHI_AROUND.rings);
 }
 function placeRing(games: readonly NeptuneGame[], t: number, cap: number, reduced: boolean, cx: number, cz: number, doorA: number, rings: readonly { r: number; n: number; h: number; speed: number }[]): Floating[] {
+  const gap = doorA === 0 ? 0.7 : 1.2; /* an oshi building's door side is the camera side when docked: the shells stay beside and above it */
   const out: Floating[] = []; let i = 0;
   for (const ring of rings) for (let k = 0; k < ring.n && i < Math.min(cap, games.length); k++, i++) {
-    const a0 = ((k / ring.n) * Math.PI * 2 + (reduced ? 0 : t * ring.speed) + (ring === rings[1] ? 0.4 : 0)) % (Math.PI * 2), a = doorA + 0.7 + ((a0 + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * (Math.PI * 2 - 1.4); // never in front of the door (a = doorA)
+    const a0 = ((k / ring.n) * Math.PI * 2 + (reduced ? 0 : t * ring.speed) + (ring === rings[1] ? 0.4 : 0)) % (Math.PI * 2), a = doorA + gap + ((a0 + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2) * (Math.PI * 2 - 2 * gap); // never in front of the door (a = doorA)
     out.push({ game: games[i], x: cx + Math.sin(a) * ring.r, z: cz + Math.cos(a) * ring.r, y: ring.h + HEIGHTS[i % HEIGHTS.length] + (reduced ? 0 : Math.sin(t * 0.9 + i * 1.3) * AROUND.bob), yaw: a + Math.PI / 2 });
   }
   return out;

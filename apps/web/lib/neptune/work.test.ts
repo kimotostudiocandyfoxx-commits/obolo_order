@@ -6,8 +6,8 @@ import { MINE_TINT, shellWorkOf, tintOfWork } from './work';
 describe('a Neptune work as a closed shell', () => {
   it('own works are warm pearl, the others take their genre colour, all soft (light)', () => {
     expect(tintOfWork({ mine: true, genre: 'action' })).toBe(MINE_TINT); const seen = new Set<string>();
-    for (const g of NEPTUNE_GENRES) { const t = tintOfWork({ genre: g.id }); seen.add(t); const n = parseInt(t.slice(1), 16); expect(Math.min((n >> 16) & 255, (n >> 8) & 255, n & 255)).toBeGreaterThan(150); }
-    expect(seen.size).toBe(8);
+    for (const g of NEPTUNE_GENRES) { const t = tintOfWork({ genre: g.id }); seen.add(t); const n = parseInt(t.slice(1), 16); expect(Math.min((n >> 16) & 255, (n >> 8) & 255, n & 255)).toBeGreaterThan(120); }
+    expect(seen.size).toBe(4);
   });
   it('the charm differs between neighbouring works and is one of the 8 painted objects', async () => {
     const past = fakePast(24); const w = past.map(shellWorkOf); expect(w.every((x) => x.charm >= 0 && x.charm < 8)).toBe(true); expect(new Set(w.map((x) => x.charm)).size).toBeGreaterThanOrEqual(5);

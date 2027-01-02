@@ -94,7 +94,7 @@ function PaintedInside({ source, manual, onExit, avatar, site }: { site: string;
   useEffect(() => { if (!oshiSite) return; const i = new Image(); i.onload = () => setRoomOk(true); i.onerror = () => setRoomOk(false); i.src = OSHI_ROOM; }, [oshiSite]); const sc = useRef<HTMLDivElement>(null); const [thumbs, setThumbs] = useState<Record<string, string>>({});
   useEffect(() => { let off = false; for (const g of games ?? []) { const t = tintOfGame(g, (x) => genreOf(x)?.hex); void closedShellThumb(t, 128).then((u) => { if (u && !off) setThumbs((m) => (m[t] ? m : { ...m, [t]: u })); }); } return () => { off = true; }; }, [games]);
   useEffect(() => { let off = false; void (site === 'my' ? source.ownPast() : source.oshiPast(siteById(site)?.genre ?? 'action', 30)).then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
-  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.66; }, [games]);
+  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * (site === 'my' ? 0.66 : 0.8); }, [games]);
   useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, page, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showPage: (n: number) => setPage(n) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, page]);
   const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
   const hot = (l: number, t: number, w: number, h: number, id: string, onClick: () => void) => <button key={id} data-ui data-testid={id} aria-label={id} onClick={onClick} style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, border: 'none', background: 'transparent', borderRadius: 24 }} />;
@@ -102,6 +102,11 @@ function PaintedInside({ source, manual, onExit, avatar, site }: { site: string;
     <div data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#cfe9ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
       <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: `url(${oshiSite && roomOk ? OSHI_ROOM : '/neptune/inside.webp'})`, backgroundSize: '100% 100%', filter: oshiSite && !roomOk ? `hue-rotate(${genreIdx * 45 - 30}deg) saturate(1.1)` : undefined }}>
+          {oshiSite && roomOk && <>
+            {/* the genre's prop (neptQ4, one of eight) on the floor at the right, with a soft shadow; multiplied onto the wall so the paper colour drops out and the bubbles keep their soft edges */}
+            <div aria-hidden style={{ position: 'absolute', left: '66.5%', top: '82%', width: '14%', height: '5%', borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(90,70,50,0.32), rgba(90,70,50,0) 70%)', pointerEvents: 'none' }} />
+            <div aria-hidden data-testid="oshi-prop" style={{ position: 'absolute', left: '66%', top: '57%', width: '15%', height: '30%', backgroundImage: 'url(/neptune/props.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(genreIdx % 4) * (100 / 3)}% ${Math.floor(genreIdx / 4) * 100}%`, mixBlendMode: 'multiply', WebkitMaskImage: 'radial-gradient(ellipse at 50% 52%, #000 58%, transparent 74%)', maskImage: 'radial-gradient(ellipse at 50% 52%, #000 58%, transparent 74%)', pointerEvents: 'none' }} />
+          </>}
           {oshiSite && roomOk && <div aria-hidden style={{ position: 'absolute', inset: 0, background: NEPTUNE_GENRES[genreIdx]?.hex ?? '#c9b6ea', opacity: 0.16, mixBlendMode: 'multiply', pointerEvents: 'none' }} />}
           {hot(9, 38, 11, 42, 'inside-door', onExit)}
           {hot(77, 44, 15, 44, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
@@ -113,7 +118,7 @@ function PaintedInside({ source, manual, onExit, avatar, site }: { site: string;
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
       {oshiSite && !play && <Heart on={pushed.has(oshiSite.genre ?? 'action')} onPush={() => { pushed.toggle(oshiSite.genre ?? 'action'); void source.push?.(oshiSite.genre ?? 'action'); }} paper="#f4fcfd" ink="#3f6f86" shade="#bfe3ea" />}
       {!play && (games?.length ?? 0) > slots.length && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 8, pointerEvents: 'none' }}>{Array.from({ length: Math.ceil((games?.length ?? 0) / slots.length) }, (_, k) => <span key={k} style={{ width: 9, height: 9, borderRadius: '50%', background: k === page ? '#f4a3bd' : 'rgba(255,255,255,0.8)' }} />)}</div>}
-      {play && <ShellConsole tint={play ? tintOfGame(play, (g) => genreOf(g)?.hex) : undefined} avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
+      {play && <ShellConsole key={play.id} tint={play ? tintOfGame(play, (g) => genreOf(g)?.hex) : undefined} avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
     </div>
   );
 }
