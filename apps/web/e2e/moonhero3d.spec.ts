@@ -78,7 +78,8 @@ test('?hero=moonBody keeps the kit stand-in body (legacy avatars), and an unknow
 test('graceful fallback: the animal\'s model fails to load -> the kit stand-in body is the hero', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage();
-  await page.route('**/animal3d/rabbit.glb', (r) => r.abort());
+  // the model is public/animal3d/ or, for the animals already rebuilt, public/animal3d-next/ (lib/avatar/load.ts nextBase): a failed load of either must give the stand-in
+  await page.route(/\/animal3d(-next)?\/rabbit\.glb/, (r) => r.abort());
   await open(page, 'animal=rabbit&colour=sky', { waitHero: false });
   await page.waitForFunction(() => (window as unknown as { __moon3d: { world: World } }).__moon3d.world.heroInfo().kind === 'moonBody', null, { timeout: 60_000 });
   await step(page, 48);

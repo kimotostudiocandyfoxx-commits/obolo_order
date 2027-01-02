@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
+import type { PlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
+import { MakerFace } from '@/components/planet/plaza/PlazaCard';
 import { usePlazaCard } from '@/lib/planet/plaza/usePlazaCard';
 import { PlazaHud } from '@/components/planet/plaza/PlazaHud';
 import { readGame } from '@/lib/neptune/work';
@@ -26,7 +28,7 @@ import { ShellConsole } from './ShellConsole';
 import NeptuneInterior from './NeptuneInterior';
 
 export type NeptunePlayProps = {
-  source: NeptuneSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number;
+  source: NeptuneSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number; visit?: PlazaVisit;
   /** QA start: swim (outside), dock (parked at the first oshi bubble), door (parked at My Bubble's door) */ start?: 'swim' | 'dock' | 'door'; reducedMotion?: boolean; noRider?: boolean;
   /** the Bati reached My Bubble's door: the host shows the inside */ onHouse?: () => void; onExit?: () => void;
   anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
@@ -103,7 +105,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     /** the floating game shell under a tap (nearest on screen within reach), if any */
     const shellAt = (cx: number, cy: number): NeptuneGame | null => {
       const r = rect(); let best: NeptuneGame | null = null, bd = 1e9; const v = new THREE.Vector3();
-      for (const f of floatRef.current) { if (shellRef.current?.id === f.game.id) continue; const gy = f.y + groundHeight(f.x, f.z) + bendDrop(BEND.uBend.value, f.x, f.z, G.cx, G.cz); v.set(f.x, gy, f.z).project(camera); if (v.z > 1) continue; const sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; const d = Math.hypot(sx - cx, sy - cy); if (d < bd && d < 54) { bd = d; best = f.game; } }
+      for (const f of floatRef.current) { if (shellRef.current?.id === f.game.id) continue; const gy = f.y + groundHeight(f.x, f.z) + bendDrop(BEND.uBend.value, f.x, f.z, G.cx, G.cz); v.set(f.x, gy, f.z).project(camera); if (v.z > 1) continue; const sx = (v.x * 0.5 + 0.5) * r.width + r.left, sy = (-v.y * 0.5 + 0.5) * r.height + r.top; const d = Math.hypot(sx - cx, sy - cy); if (d < bd && d < (swim.mode === 'dock' ? 30 : 54)) { bd = d; best = f.game; } }
       return best;
     };
     const onDown = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('[data-ui]')) return; tapAt = { x: e.clientX, y: e.clientY, t: performance.now() }; if (shellAt(e.clientX, e.clientY)) return; down = true; steer(e.clientX, e.clientY); };
@@ -116,7 +118,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       const g = f.games[i]; if (!g) return 'none';
       setShell(g); return 'open'; // the tapped shell comes to the front, opens on its hinge and is played there
     };
-    api.current = { press: (k, a) => { if (k === 'leave') { leave(swim); G.houseFired = false; } else if (k === 'door') setTarget(swim, MY_SITE.cx, MY_SITE.cz); else if (k === 'reduced') G.reduced = !!a; tick(0); }, tapGame };
+    api.current = { press: (k, a) => { if (k === 'leave') { leave(swim); G.houseFired = false; } else if (k === 'home') { if (swim.mode !== 'swim') { leave(swim); G.houseFired = false; } setTarget(swim, START.x, START.z); } else if (k === 'door') setTarget(swim, MY_SITE.cx, MY_SITE.cz); else if (k === 'reduced') G.reduced = !!a; tick(0); }, tapGame };
     if (p.anchorRef) p.anchorRef.current = () => { const r = rect(); const q = new THREE.Vector3(swim.x, by0(), swim.z).project(camera); const h = new THREE.Vector3(swim.x, by0() + RIDER_H * 1.4, swim.z).project(camera); return { x: r.left + (q.x * 0.5 + 0.5) * r.width, y: r.top + (-q.y * 0.5 + 0.5) * r.height, h: Math.abs(((q.y - h.y) * 0.5) * r.height) }; };
     function by0() { return bati.root.position.y; }
     const w = window as unknown as { __neptune?: NeptuneApi; __neptuneScene?: THREE.Scene };
@@ -144,8 +146,8 @@ export function NeptunePlay(p: NeptunePlayProps) {
       {!shell && word && ui.mode !== 'swim' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.9)', color: '#3f6f86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#3f6f86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
       {inside && !shell && <NeptuneInterior site={insideId} avatar={p.avatar} source={p.source} manual={p.manual} onExit={() => { setInside(false); api.current?.press('leave'); }} />}
-      {shell && <div data-testid="shell-swipe" onPointerDown={(e) => { x0Ref.current = e.clientX; }} onPointerUp={(e) => { const x0 = x0Ref.current; x0Ref.current = null; if (x0 !== null && !playedRef.current && Math.abs(e.clientX - x0) > 90) { cardRef.current.swipe(e.clientX - x0, 0); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => { playedRef.current = true; cardRef.current.hold('content', true); }} onClose={() => setShell(null)} /></div>}
-      {!shell && !inside && <PlazaHud pouch={card.pouch} map={() => ({ radius: 70, me: { x: api.current ? (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().x ?? 0 : 0, z: (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().z ?? 0 }, places: ALL_SITES.map((st) => ({ x: st.cx, z: st.cz, colour: st.genre ? genreOf(st.genre)?.hex ?? '#c9b6ea' : '#f4a3bd', my: st.kind === 'my' })) })} onHome={() => { const w = (window as unknown as { __neptune?: { tp(x: number, z: number, h?: number): void } }).__neptune; w?.tp(START.x, START.z, Math.PI); }} />}
+      {shell && <div data-testid="shell-swipe" onPointerDown={(e) => { x0Ref.current = e.clientX; }} onPointerUp={(e) => { const x0 = x0Ref.current; x0Ref.current = null; if (x0 !== null && !playedRef.current && Math.abs(e.clientX - x0) > 90) { cardRef.current.swipe(e.clientX - x0, 0); setShell(null); } }} style={{ position: 'absolute', inset: 0, zIndex: 6 }}><ShellConsole tint={tintOfGame(shell, (g) => genreOf(g)?.hex)} avatar={p.avatar} game={shell} manual={p.manual} reduced={ui.reduced} onPlay={() => { playedRef.current = true; cardRef.current.hold('content', true); }} onClose={() => setShell(null)} />{p.visit && !shell.mine && shell.author.userId !== p.visit.at && <button data-ui data-testid="shell-maker" aria-label={`${shell.author.displayName}さんのバブルへ`} onPointerDown={(e) => e.stopPropagation()} onClick={() => { const fx = p.visit?.tapMaker(shell.author.userId, 'settle'); if (fx?.wipe) setShell(null); }} style={{ position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', width: 56, height: 56, border: 'none', background: 'transparent', padding: 0 }}><MakerFace spec={null} size={52} tint="#bfe3ea" /></button>}</div>}
+      {!shell && !inside && <PlazaHud pouch={card.pouch} map={() => ({ radius: 70, me: { x: api.current ? (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().x ?? 0 : 0, z: (window as unknown as { __neptune?: { state(): { x: number; z: number } } }).__neptune?.state().z ?? 0 }, places: ALL_SITES.map((st) => ({ x: st.cx, z: st.cz, colour: st.genre ? genreOf(st.genre)?.hex ?? '#c9b6ea' : '#f4a3bd', my: st.kind === 'my' })) })} onHome={() => { if (p.visit?.at) p.visit.home(); else api.current?.press('home'); }} />}
     </div>
   );
 }

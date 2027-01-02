@@ -99,7 +99,8 @@ import { defaultOpener, type FigureSlot, type WorkOpener } from "./WorkView";
 import s from "./PlanetTemplate.module.css";
 import { BatiButton } from "@/components/bati/BatiButton";
 import { setAssistScreen, useBatiNav } from "@/lib/bati/assistNav";
-import { marsColourHex, type AssistPersonIn } from "@obolo/shared";
+import { isCosmosAfter, marsColourHex, type AssistPersonIn } from "@obolo/shared";
+import { useMaybeMe } from "@/lib/auth";
 import { getApi } from "@/lib/api";
 import { isPlacePlanet } from "@/lib/player/places";
 import { registerShowOpener } from "@/lib/player/showOpener";
@@ -1030,7 +1031,11 @@ export function PlanetTemplateHome({
   // 〔コスモス後〕 and the testers (the newest switch); the other visits keep going by Bati, the vehicle and the edge slide.
   // With the picker, the home has no sideways slide of its own: the picker is the one place a swipe goes (home-layout spec)
   const [skyPicker, setSkyPicker] = useState(false);
-  useEffect(() => setSkyPicker(newestHere()), []);
+  // a route with no sign-in wall (Uranus, Neptune, Pluto) mounts this before the member has loaded, when this browser's remembered switch is not written yet (lib/auth.tsx writes it
+  // after the member arrives): the member's own story answers too, so the sky's planet is there on the first load, not only after a reload (e2e/home-layout-unified, uranus)
+  const authMe = useMaybeMe();
+  const cosmosMe = isCosmosAfter(authMe?.story);
+  useEffect(() => setSkyPicker(newestHere() || cosmosMe), [cosmosMe]);
   const pickerOn = !!acStage && skyPicker;
   const [pickerShow, setPickerShow] = useState<{ x: number; y: number; r: number } | null>(null);
   const [pickerWarp, setPickerWarp] = useState<{ to: PickerPlanet; from: WarpFrom | null } | null>(null);

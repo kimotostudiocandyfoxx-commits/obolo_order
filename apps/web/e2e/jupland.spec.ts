@@ -12,7 +12,7 @@ type MoonW = { step: (d: number) => void; rocket: { stage: () => string; tap: ()
 type Land = { phase: string | null; t: number; vanish: number; ready: boolean; rocketVisible: boolean; fig: { shown: boolean; clip: string } | null };
 const errs = (page: Page) => { const l: string[] = []; page.on('pageerror', (e) => l.push(e.message)); page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|GL Driver|script tag|Loading chunk/.test(m.text())) l.push(m.text().slice(0, 200)); }); return l; };
 
-test('the Moon: tap the rocket, board, the card lists Jupiter and the Earth, 「のる」 flies; the back button lets the hero out', async ({ browser }) => {
+test('the Moon: tap the rocket, board, the card lists Jupiter, Mercury and the Earth, 「のる」 flies; the back button lets the hero out', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, locale: 'ja-JP' });
   const page = await ctx.newPage(); const errors = errs(page);
   await page.addInitScript(() => { (window as unknown as { __moonManual: boolean }).__moonManual = true; });
@@ -25,7 +25,7 @@ test('the Moon: tap the rocket, board, the card lists Jupiter and the Earth, 「
   await stepUntil(async () => (await W<string>('w.rocket.stage()')) === 'inside');
   await page.waitForSelector('[data-planet-go]', { timeout: 5000 });
   // the card: the destinations are the released planets and the Earth, nothing else, no emoji
-  expect(await page.locator('[data-planet-icon]').evaluateAll((els) => els.map((e) => e.getAttribute('data-planet-icon')))).toEqual(['jupiter', 'earth']);
+  expect(await page.locator('[data-planet-icon]').evaluateAll((els) => els.map((e) => e.getAttribute('data-planet-icon')))).toEqual(['jupiter', 'mercury', 'earth']);
   expect(await page.locator('[data-planet-go]').innerText()).toBe('のる');
   // the back button lets the hero out (the door opens, the hero walks out, the door shuts)
   await page.click('[data-planet-back]');

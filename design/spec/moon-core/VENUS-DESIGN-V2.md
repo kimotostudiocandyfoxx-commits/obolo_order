@@ -503,3 +503,48 @@ Venus has its OWN bend uniforms (Saturn and the meadow keep the shared `componen
 
 ## 39. Draws and interior polish (2027-01-02)
 Draw calls on mid are now 25 (was 30): the garden, the whipped-cream peaks and jellybeans, the posts with balls and garlands, and the pancake edges with the steps are each BAKED into one static vertex-coloured mesh (`bakeStatic`); tris about 72k (under the 80k ceiling). Interior: round shaded record cookies (lathe), finer waffle cells, a wider camera (fov 78) so a disc is about 40% of the screen width; spotted mushrooms. Still open against the goals X8 / D6: the fluffy cloud wall round the platform and the candy props (sweets stall, cupcakes, macaron speakers on stands) wait for the P1 / P2 art.
+
+## STATE (handover, 2027-01-02)
+
+Written for a fresh agent. Everything below is pushed on `claude/solar-system-home-planets-ew766y` (last Venus head 65ed84b89). Venus is still closed in the registry (`available: false`); it lives in the lab (`/lab/venus`, `lab.html` in the harness).
+
+### What works (seen in stills or film)
+- **My Hall:** pancake platform (Tripo T19, walk height from `lib/venus/platformField.ts`), cone tower with a door from stage 0, painted interior (`inside.webp`, record cookies in 4x8 niches, cookie-radio with dial).
+- **8 oshi halls** in the even ring (`oshiRingAt`, radius 52, south gap open; test `isEvenOshiRing`): painted Tripo donut stage (`donutstage.glb` + 726-tri `donutstageLo.glb`) with a BAKED glaze mask (`donutstageMask.png`, shader mode `glaze` in `components/venus/glb.ts`), 8 pastel glazes, 8 sweets buildings (4 bases, untinted), macaron path stones, name plate, candy posts, cloud cards, bobbing record cookies (two columns beside the house).
+- **Arrival:** camera swings behind the hall (`VenusPlay.tsx`, oshi arrival block); rider climbs the steps over the wall (`oshiWallLift` in `bowl.ts`); a tap on the building door = ride to the door, cream puff, then the oshi room (`VenusOshiRoom.tsx`, 16 niches per page, dial pages through the 88 from `oshi88`, heart via `usePushed`, でる top left). 8 baked rooms `public/venus/oshiroom-<genre>.webp`.
+- **Shared plaza layer:** `usePlazaPlanet('venus')`, card (cookie tap, sample, 3 s auto keep, tap keeps, swipe throws), pouch, map, home, visit (stage only), owner tools inside My Hall (`useMyPlace`), Showtime seat when lying down (`VenusShow`), rocket landing/departure (`createPlazaRocket`, site (14, 17)).
+- Tests: `lib/venus`, `components/venus`, `lib/planet` pass; only `lib/planetTemplate/sfxSamples.test.ts` fails, and only in sparse worktrees.
+
+### Open, in order
+1. The shared card cuts the maker's name at the figure's feet (kit owner: reference agent; I could not message it, so tell it via the coordinator).
+2. Guest's works on a visit (`useMyPlace` with `owner: false`; today a visit shows the host's stage only).
+3. Cookies round MY hall at all times (today only at oshi halls, `world.ts` `hallBed.cookies`, `setOshi`).
+4. Remove のる in stand mode and the bottom おき上がる button rules (careful: a standing rider must still be able to ride out).
+5. Followers (`PlanetFollowers`, part 8 of the how-to).
+6. Crowd riders (`crowdField`) should carry a thing and be tappable.
+7. Tapping a cookie after arrival opens the card; the old "pick an orb while lying" path still exists behind Showtime.
+8. Run `e2e/plaza-kit.spec.ts` with `PLAZA_PLANET=venus` (needs a Next server; not possible in the sparse worktree).
+9. The rider walks the wall as a hill (fine) but the donut has no real notch; a tidier look needs a mesh edit.
+10. Visual workflow failures on earlier heads were general shards, not Venus tests; the CI agent owns them.
+
+### File map
+- Scene: `apps/web/components/venus/world.ts` (ground, sky, props, oshi signs, path stones, deco posts, cloud cards, cookies), `sweets.ts` (halls, buildings, stage sets), `glb.ts` (GLB loader + tint shaders), `VenusPlay.tsx` (ride, arrival camera, taps, card, HUD, seat, rocket), `VenusLab.tsx` (lab page, visit, oshi room mount), `VenusInteriorPainted.tsx` (My Hall inside), `VenusOshiRoom.tsx` (oshi room), `RadioPlayer.tsx`.
+- Rules: `lib/venus/config.ts` (halls, genres, `OSHI_BOWL`, `SWEETS_OUT`), `bowl.ts` (ground height, `oshiWallLift`), `ride.ts`, `orbPlan.ts`, `fakeFeed.ts`, `venus.test.ts`.
+- Assets: `public/venus/*` (glb, webp, masks); art jobs `scripts/profileart/venus-jobs.json`, results `design/concepts/moon/profile-art/venus-*`.
+- Harness: `scripts/venusplay/` (`build.sh`, `entry.tsx`, `entry-glb.tsx`, `glb-views.mjs`, `stub-unread.tsx`).
+
+### How to build the lab, shoot and film
+- Worktree (sparse, under /dev/shm, never touch /home/user/obolo_order): currently `/dev/shm/venus28`, branch `venus-work28`. Make a new one with `git worktree add`, then `git sparse-checkout init --no-cone; git sparse-checkout set '/apps/web/' '/apps/core/src/planets/' '/scripts/' '/packages/' '/design/spec/' '/design/concepts/moon/profile-art/' '/package.json'`. Never `git sparse-checkout disable`. Link node_modules from an existing checkout for vitest/tsc.
+- Build: `WT=<worktree> bash scripts/venusplay/build.sh /dev/shm/venus-out28` (esbuild, needs TOOLS dir with esbuild/three/react; default `/tmp/claude-0/a3d-tools`). Serve: `python3 -m http.server 8931 -d /dev/shm/venus-out28 &` (kill by pid, never pkill). Open `lab.html?manual=1&animal=dog`. GLB lab: `ENTRY=entry-glb.tsx` build, then `glb-views.mjs`.
+- Shoot / film: Playwright chromium at `/opt/pw-browsers/chromium-1243`, `playwright-core` from `/opt/node-tools`, flags `--use-angle=swiftshader --enable-unsafe-swiftshader`. `window.__venus` (step, state, go, tp, oshiDoor, tapOrb), `window.__venusScene`, `window.__venusCamera`, `window.__venusShot(x,y,z,lx,ly,lz,fov)`, `window.__venusRocket`, `window.__venusOshiRoom`. Manual clock: `__venus.step(1/15)` per frame, screenshot each, `ffmpeg -f concat` with durations. URL flags: `?rocketarrive=1`, `?oshiroom=<genre>`, `?inside=1&own=40`, `?plaza=mio`.
+- Paid art: the coordinator dispatches; I only prepare jobs and ids. Tipcheck: `bash scripts/tipcheck.sh <branch>` (run it in the background with a long timeout; it often hits the time limit).
+
+### Traps met
+- The builds seemed to lag one command behind when started in the same command as file edits: always check the bundle (`grep` a new string in `lab.js`) before trusting a still.
+- three.js MeshBasic with `instanceColor` multiplies the whole mesh (this tinted steps and dough); the glaze shader cancels it at `color_fragment`.
+- Textures arrive linear in the shader: test colours after `pow(c, 0.4545)`.
+- esbuild cannot tell `UnreadMark.tsx` from `unreadMark.ts` (stubbed in the harness). Process env keys used by the kit are defined in `build.sh`.
+- The fake feed used a 2023 timestamp, so nothing was "fresh"; it now uses `Date.now()` for live orbs.
+- `setTarget` redirects any target inside an oshi hall to the front of its steps, so the rider always arrives in front of them.
+- Commit trailers: `Co-Authored-By` + `Claude-Session` lines from the system attribution; no model IDs in commit subjects; `[skip ci]` only for docs/scripts/assets commits; fetch + merge before push; never delete the local branch before the push succeeded.
+- Owner rules to keep: no emoji in UI, no "AI" word, no glow, no black outlines in art prompts; oshi halls come from `oshiRingAt`; inside does NOT follow Jupiter; outside follows the shared layer.

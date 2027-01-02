@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { passAudioGate, seedMember } from './helpers';
+import { firstTappableFigure, passAudioGate, seedMember } from './helpers';
 
 /**
  * The shared player chrome (stage 3, client 2026-12-14; design/quality/rounds-player.md) on the five sizes:
@@ -75,8 +75,9 @@ test('a planet player uses the ink controls (Mercury\'s ship)', async ({ page })
   await page.goto('/mercury');
   await passAudioGate(page);
   await expect.poll(() => page.locator('[data-testid=ac-figure]').count(), { timeout: 30_000 }).toBeGreaterThan(0);
-  const b = (await page.locator('[data-testid=ac-figure]').first().boundingBox())!;
-  await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.6);
+  // the first figure that takes a tap where it stands (with the one home layout the seat covers the near-left spot; same as e2e/mercury.spec.ts)
+  const pt = await firstTappableFigure(page);
+  await page.mouse.click(pt.x, pt.y);
   await expect(page.getByTestId('mercury-player')).toBeVisible({ timeout: 20_000 });
   await expect.poll(() => page.locator('[data-testid=mercury-player] [data-ink="1"]').count(), { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
 });

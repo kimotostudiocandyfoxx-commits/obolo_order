@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { kFor } from '@/lib/planet/sphereGround';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { GROWTH_SCALE, MY, OSHI_SITES, RIDER_H, hasPart } from '@/lib/uranusBalloon/config';
-import { FENCES, MOORINGS, PADS, cards, stoneDist, type Card, type CardKind } from '@/lib/uranusBalloon/layout';
+import { FENCES, MOORINGS, PADS, SEATS, SEAT_R, cards, stoneDist, type Card, type CardKind } from '@/lib/uranusBalloon/layout';
 import { uranusKnobs, uranusTier } from '@/lib/uranusBalloon/tier';
 import { PLANET, ball, bendRigid, curve, finish, loadModel, merge, paintMat, post, rope, sag, texture, type Model } from './kit';
 import { createOshi, type OshiSet } from './oshi';
@@ -71,6 +71,12 @@ function capGeo(r: number): THREE.BufferGeometry {
   C.forEach((c, i) => { const g = new THREE.SphereGeometry(r, 5, 6, (i / 8) * Math.PI * 2, Math.PI / 4, 0, Math.PI / 2); g.scale(1, 0.42, 1); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.1 + uv.getX(k) * 0.3, (0.33 + (1 - uv.getY(k)) * 0.28) / 6); P.push(finish(g, c)); const a = (i / 8) * Math.PI * 2; for (let k = 1; k < 7; k++) { const t = (k / 7) * (Math.PI / 2), q = new THREE.BoxGeometry(0.42, 0.07, 0.1); q.rotateY(Math.PI / 2 - a + Math.PI / 2); q.translate(-Math.cos(a) * Math.sin(t) * r * 1.005, Math.cos(t) * r * 0.426, Math.sin(a) * Math.sin(t) * r * 1.005); const w = q.attributes.uv; for (let m = 0; m < w.count; m++) w.setXY(m, 0.5, 0.5 / 6); P.push(finish(q, '#fff6e6')); } });
   P.push(ball(0.55, 0, r * 0.42 + 0.25, 0, undefined, 10)); return merge(P);
 }
+/** the seats: low domes of eight cloth wedges, all in one mesh */
+function seatsGeo(): THREE.BufferGeometry {
+  const C = ['#f2bfc6', '#fbeedb', '#b9d0ee', '#fbeedb', '#d6c5ea', '#fbeedb', '#cfe3d2', '#fbeedb'], P: THREE.BufferGeometry[] = [];
+  for (const s of SEATS) C.forEach((c, i) => { const g = new THREE.SphereGeometry(SEAT_R, 2, 5, (i / 8) * Math.PI * 2, Math.PI / 4, 0, Math.PI * 0.62); g.scale(1, 0.44, 1); g.translate(s.x, 0.2, s.z); const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, 0.1 + uv.getX(k) * 0.3, (0.33 + (1 - uv.getY(k)) * 0.28) / 6); P.push(finish(g, c)); });
+  return merge(P);
+}
 /** mooring ropes from a brass ball ON the cloth to a wooden stake in the ground. Built in full-size units inside My Balloon's group and bent by the same rule as the balloon, so both ends stay where they belong; `radius` = the measured body radius at a height and azimuth */
 function moorings(radius: (y: number, az: number) => number): THREE.BufferGeometry {
   const P: THREE.BufferGeometry[] = []; for (const m of MOORINGS) { const y = MY.height * m.y, rb = radius(y, m.az) + 0.12, sx = Math.sin(m.az), cz = Math.cos(m.az), a = new THREE.Vector3(sx * rb, y, cz * rb), b = new THREE.Vector3(sx * m.r, 1.35, cz * m.r); P.push(ball(0.42, a.x, a.y, a.z, undefined, 9), rope(sag(a, b, 0.28, 5), 0.16, 6), post(0.45, 2.1, b.x, -0.4, b.z, 9), ball(0.45, b.x, 1.62, b.z, '#c9a27a', 8)); } return merge(P);
@@ -89,8 +95,8 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): UranusWor
   // far sky: cloud banks and rock islets that hang round the planet (they follow the visitor, a little slower: depth)
   const far = cardMesh(tex, K.sky, 'skyCards', false, sway); far.renderOrder = -5; scene.add(far); const FAR = Array.from({ length: K.sky }, (_, i) => { const islet = i % 3 === 0, s = i % 2 ? 1 : -1, u = ((i * 0.618) % 1), az = s * (0.09 + u * (islet ? 0.5 : 0.62)), d = 120 + ((i * 37) % 60), el = islet ? -0.07 + ((i * 0.37) % 1) * 0.3 : -0.2 + ((i * 0.29) % 1) * 0.28; return { kind: (islet ? 'islet' : (['cloudWide', 'cloudFlat', 'cloudTall'] as const)[i % 3]) as CardKind, az, d, el, w: (islet ? 17 : 30) * (0.8 + ((i * 0.71) % 1) * 0.6), drift: ((i % 5) - 2) * 0.12 }; }).sort((a, b) => b.d - a.d);
   FAR.forEach((f, i) => setRect(far, i, f.kind, i % 2 > 0));
-  const spots = [...PADS.slice(1).map((p) => ({ x: p.x - 0.6, z: p.z - 0.8, r: 5.2 }))]; const sh = shadowMesh(spots.length + 2 + all.length); scene.add(sh);
-  const bands = texture(B + 'bands.webp', { repeat: THREE.RepeatWrapping }); const code = new THREE.Mesh(fences(), curve(paintMat(bands, { grade: true }), 'ub-code')); code.frustumCulled = false; code.name = 'fences'; scene.add(code);
+  const spots = [...PADS.slice(1).map((p) => ({ x: p.x - 0.6, z: p.z - 0.8, r: 5.2 }))]; const sh = shadowMesh(spots.length + 2 + all.length + SEATS.length); scene.add(sh);
+  const bands = texture(B + 'bands.webp', { repeat: THREE.RepeatWrapping }); const code = new THREE.Mesh(fences(), curve(paintMat(bands, { grade: true }), 'ub-code')); code.frustumCulled = false; code.name = 'fences'; scene.add(code); const seats = new THREE.Mesh(seatsGeo(), curve(paintMat(bands, { grade: true }), 'ub-seats')); seats.frustumCulled = false; seats.name = 'seats'; scene.add(seats);
   const wave = { value: 0 }; const flag = new THREE.Mesh(flagGeo(), bendRigid(paintMat(bands, { side: THREE.DoubleSide, head: 'uniform float uWave;\n', uniforms: { uWave: wave }, vert: 'transformed.z += sin(position.x * 2.4 - uWave) * 0.22 * position.x / 3.6; transformed.y += sin(position.x * 1.7 - uWave * 0.8) * 0.1 * position.x / 3.6;' }), 'ub-flag', 0, 3)); flag.frustumCulled = false; flag.name = 'flag'; scene.add(flag); const top = new THREE.Mesh(merge([post(0.17, POLE + 0.3, 0, -0.3, 0, 8), ball(0.34, 0, POLE + 0.2, 0, undefined, 10)]), bendRigid(paintMat(bands), 'ub-pole', 0, 3)); top.frustumCulled = false; top.name = 'pole'; scene.add(top); // the modelled pole is short: a taller top carries the cloth over the flowers
  
   const my = new THREE.Group(); my.name = 'myBalloon'; scene.add(my); let model: Model | null = null; const pole = new THREE.Vector3(); let body: THREE.Mesh | null = null, cap: THREE.Mesh | null = null, moor: THREE.Mesh | null = null, deckFrom = 0, full = 0;
@@ -106,7 +112,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): UranusWor
     setStage(n) {
       w.stage = Math.max(0, Math.min(8, Math.round(n))); const s = GROWTH_SCALE[w.stage]; my.scale.setScalar(s); if (body) { const deck = hasPart(w.stage, 'deck'); body.geometry.setDrawRange(0, deck ? full : deckFrom); if (cap) cap.visible = !deck; if (moor) moor.visible = hasPart(w.stage, 'ropes'); }
        flag.visible = hasPart(w.stage, 'flag') && !!body; flag.position.copy(pole).multiplyScalar(s).add(v.set(0.12, POLE - 0.3, 0)); top.visible = flag.visible; top.position.copy(pole).multiplyScalar(s); placeCards(w.stage);
-      let k = 0; const put = (x: number, z: number, r: number, rz = r) => sh.setMatrixAt(k++, M.compose(v.set(x, 0.05, z), q, sc.set(r, 1, rz))); put(0, 0.5, 10.4 * s); for (const c of all) if (vis(c, w.stage) && !c.kind.startsWith('cloud')) put(c.x, c.z + 0.1, c.w * 0.56, c.w * 0.3); base = k; sh.count = k; sh.instanceMatrix.needsUpdate = true;
+      let k = 0; const put = (x: number, z: number, r: number, rz = r) => sh.setMatrixAt(k++, M.compose(v.set(x, 0.05, z), q, sc.set(r, 1, rz))); put(0, 0.5, 10.4 * s); for (const c of all) if (vis(c, w.stage) && !c.kind.startsWith('cloud')) put(c.x, c.z + 0.1, c.w * 0.56, c.w * 0.3); for (const q of SEATS) put(q.x, q.z + 0.1, SEAT_R * 1.35, SEAT_R * 1.1); base = k; sh.count = k; sh.instanceMatrix.needsUpdate = true;
     },
     update(t, dt, cam, f, who, reduced, visiting = null) {
       PLANET.focus.value.set(f.x, f.z); sky.position.copy(cam.position); sway.value = reduced ? 0 : t * 1.5; wave.value = reduced ? 0 : t * 4; oshi.update(t, dt, who, f, cam as THREE.PerspectiveCamera, URANUS_K, reduced, visiting);

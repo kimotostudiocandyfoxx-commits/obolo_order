@@ -72,6 +72,9 @@
   ],
   [
    "neptR1"
+  ],
+  [
+   "neptP1"
   ]
  ],
  "jobs": [
@@ -343,22 +346,6 @@
    ],
    "estYen": 8.6,
    "note": "R4. Water-column backdrop panel (portrait): surface light far above, deep soft teal-lilac below."
-  },
-  {
-   "id": "neptP1",
-   "kind": "image",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing EIGHT separate small floating objects in a neat grid, each with a few rising bubbles, no labels, no numbers, same scale (4 columns by 2 rows): eight ways a newly posted GAME floats in the deep sea: (1) a round pearl bubble capsule holding a tiny game cartridge, (2) a small jelly-bell with a tiny game screen inside, (3) a clam shell opening to show a tiny game console, (4) a little arcade cabinet inside a bubble, (5) a paper-boat-sized submarine with a cartridge in its porthole, (6) a starfish holding a small game pad, (7) a bottle with a rolled cover card inside, (8) a soft sea-anemone flower with a glass bead game screen in its middle. Each is small, round, friendly and readable as \"a game someone just made\". Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
-   "refs": [
-    "scripts/profileart/neptune-refs/styleStorybook.jpg",
-    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
-   ],
-   "size": [
-    1536,
-    1024
-   ],
-   "estYen": 8.6,
-   "note": "R4. The 88 h POSTS: 8 floating game objects (pearl capsule with a cartridge, ticket jellyfish, shell console, bubble cabinet, etc.)."
   },
   {
    "id": "neptI1",
@@ -1061,6 +1048,22 @@
    ],
    "estYen": 8.6,
    "note": "I4. Arcade cabinet turnaround for Tripo (front, side, back): a small pastel shell-decorated arcade cabinet, plain background."
+  },
+  {
+   "id": "neptP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE sheet of EIGHT separate small props for the right wall of a cosy underwater room, on a perfectly plain flat cream-white background, in a clear grid of 4 columns and 2 rows, each prop alone in the middle of its cell, whole, seen from the front and very slightly from above, wide empty space between them, nothing touching, no shadows on the background, no frames or lines between cells. Each prop is about as tall as a child and stands on a tiny soft base. Colours pale and pearly. Row 1: (1) ACTION: a soft cream punching bag shaped like a pearl, hanging from a coral frame, with a tiny lightning-shaped starfish on top; (2) PUZZLE: a tall stack of pastel jigsaw blocks in aqua, lilac and coral, with one block half pulled out; (3) RACE: a tall seafoam trophy cup in the shape of a shell with a small chequered flag and a tiny turtle-shell wheel at its foot; (4) RHYTHM: a shell-shaped drum with two pearl drumsticks and a small pastel music note on a stand. Row 2: (5) SHOOTING: a little bubble cannon made of a cream conch shell with a ring of soft bubbles floating from its mouth and a round pearl target beside it; (6) QUIZ: a round cream signpost with a big soft question-mark made of coral, and a tiny shell bell; (7) STORY: a tall open storybook standing on a scalloped stand, its pages turning into small bubbles; (8) SIM: a cosy round fish tank on a low table with a pastel plant and a tiny watering can. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptD2",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "P1. Eight genre props (one per genre, 4 x 2) for the right wall of the oshi room (neptR1). Cut with scripts/profileart/neptune-sprites.mjs-like whole-sheet keying; shown beside the shelf, tinted by genre."
   }
  ]
 }

@@ -74,7 +74,7 @@ export const REGISTRY = {
     // VENUS-DESIGN-V2: My Hall (a cloud bowl), the cloud skateboard, floating radio orbs. Own lab scene first (components/venus, /lab/venus), closed everywhere: not available, core flag not built yet (server stays 'closed' until VENUS_ENABLED exists), area off.
     available: false, scene: 'venus', server: 'closed', coreProvider: false,
     entry: { route: '/venus', area: 'venusHall' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'provisional', followers: { mode: 'dom', scene: 'venus' }, ride: 'venuscloud', glReport: true,
   },
   pluto: {
