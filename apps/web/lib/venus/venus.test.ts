@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_HALLS, GROWTH_PIECES, LOOK, MOVE, MY_BOWL, MY_HALL, OSHI_BOWL, OSHI_HALLS, ORBS, PIECES_AT, START, VENUS_GENRES, stageOfWorks } from './config';
-import { bowlDepthAt, bowlMaxSlope, groundHeight, groundSlope, hallAt, lieSpotOf } from './bowl';
+import { groundHeight, groundSlope, hallAt, hallLift, lieSpotOf } from './bowl';
 import { createRide, relocate, setTarget, standUp, stepRide, type Ride } from './ride';
 import { createLook, dragLook, lookDir, stepLook } from './lookCam';
 import { SHOWTIME, createOrbPlan, createShowtime, pickScreen, pushOrbs, slotPos, stepOrbPlan, stepShowtime, stopPlaying, tapOrb } from './orbPlan';
@@ -15,12 +15,12 @@ describe('venus config', () => {
     expect(OSHI_HALLS.map((h) => h.genre)).toEqual(VENUS_GENRES.map((g) => g.id));
     expect(new Set(VENUS_GENRES.map((g) => g.hex)).size).toBe(8);
   });
-  it('the small halls are bowls too (radius 10, depth 1.8) on a ring that clears My Hall and each other', () => {
-    expect(OSHI_BOWL).toMatchObject({ R: 13, depth: 1.8 }); expect(MY_BOWL).toMatchObject({ R: 22, depth: 3.6 });
-    for (const a of ALL_HALLS) for (const b of ALL_HALLS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R + 6);
+  it('the halls are pancake platforms (My Hall foot 31, top 3.8; small halls foot 16.5, top 1.4) on a ring that clears My Hall and each other', () => {
+    expect(OSHI_BOWL).toMatchObject({ R: 16.5, lift: 1.4 }); expect(MY_BOWL).toMatchObject({ R: 31, lift: 3.8 });
+    for (const a of ALL_HALLS) for (const b of ALL_HALLS) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R + 3);
   });
   it('the start is outside every bowl; growth thresholds are the template ones', () => {
-    expect(hallAt(START.x, START.z, 4)).toBeNull();
+    expect(hallAt(START.x, START.z, 2)).toBeNull();
     expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 500].map(stageOfWorks)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
   });
   it('growth is additive: every stage keeps the pieces before it and stage 8 has them all', () => {
@@ -30,34 +30,33 @@ describe('venus config', () => {
   });
 });
 describe('bowl ground', () => {
-  it('flat pedestal at the full depth, rim at zero with zero slope, never above the rim plane inside', () => {
-    for (const b of [MY_BOWL, OSHI_BOWL]) {
-      expect(bowlDepthAt(b, 0)).toBe(b.depth); expect(bowlDepthAt(b, b.pedestalR)).toBeCloseTo(b.depth, 9); expect(bowlDepthAt(b, b.R)).toBe(0);
-      expect(bowlDepthAt(b, b.R - 0.01)).toBeLessThan(0.001);
-      let prev = Infinity; for (let d = b.pedestalR; d <= b.R; d += 0.25) { const v = bowlDepthAt(b, d); expect(v).toBeLessThanOrEqual(prev + 1e-12); prev = v; }
+  it('the platforms: flat top at the full lift, zero at the foot, stepping down monotonically away from the entrance side', () => {
+    for (const b of [MY_HALL, OSHI_HALLS[0]]) {
+      expect(hallLift(b, b.cx, b.cz)).toBeCloseTo(b.lift, 9); expect(hallLift(b, b.cx + b.R, b.cz)).toBe(0); expect(hallLift(b, b.cx + b.R - 0.01, b.cz)).toBeLessThan(0.01);
+      const dir = b.kind === 'my' ? [0, -1] : [Math.sin(Math.PI / 2), Math.cos(Math.PI / 2)]; let prev = Infinity; for (let d = 0; d <= b.R; d += 0.25) { const v = hallLift(b, b.cx + dir[0] * d, b.cz + dir[1] * d); expect(v).toBeLessThanOrEqual(prev + 1e-9); prev = v; }
     }
+    expect(hallLift(MY_HALL, 0, 14)).toBeCloseTo(MY_HALL.lift, 6); // the flat top reaches 15 (the lying pad and the booth stand on it)
   });
-  it('the slope is gentle: My Hall about 18 deg, the small halls about 20 deg at most', () => {
-    expect((Math.atan(bowlMaxSlope(MY_BOWL)) * 180) / Math.PI).toBeGreaterThan(16); expect((Math.atan(bowlMaxSlope(MY_BOWL)) * 180) / Math.PI).toBeLessThan(19);
-    expect((Math.atan(bowlMaxSlope(OSHI_BOWL)) * 180) / Math.PI).toBeLessThan(21);
-    let worst = 0; for (let r = 0; r < 22; r += 0.5) { const s = groundSlope(r, 0.001); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); }
-    expect(worst).toBeLessThan(0.36);
+  it('the edges are rideable: My Hall at most about 0.8 (soft pancake rims), the steps ramp gentler, the small halls at most 0.55', () => {
+    let worstMy = 0, worstSteps = 0; for (let x = -32; x <= 32; x += 0.5) for (let z = -32; z <= 32; z += 0.5) { const s = groundSlope(x, z); const v = Math.hypot(s.sx, s.sz); if (Math.hypot(x, z) > MY_BOWL.R - 0.5) continue; worstMy = Math.max(worstMy, v); if (Math.abs(x) < 2 && z > 16) worstSteps = Math.max(worstSteps, v); }
+    expect(worstMy).toBeLessThan(0.85); expect(worstSteps).toBeLessThan(0.6);
+    let worstO = 0; for (let d = 0; d < 17; d += 0.25) { const s = groundSlope(52 + d, 0.001); worstO = Math.max(worstO, Math.hypot(s.sx, s.sz)); } expect(worstO).toBeLessThan(0.55);
   });
-  it('groundHeight is the bowl inside and terrace relief outside, continuous across the rim', () => {
-    expect(groundHeight(0, 0)).toBeCloseTo(-MY_BOWL.depth, 6);
-    expect(Math.abs(groundHeight(MY_BOWL.R - 0.02, 0) - groundHeight(MY_BOWL.R + 0.02, 0))).toBeLessThan(0.05);
+  it('groundHeight is the platform inside and terrace relief outside, continuous across the foot', () => {
+    expect(groundHeight(0, 0)).toBeCloseTo(MY_BOWL.lift, 6);
+    expect(Math.abs(groundHeight(MY_BOWL.R - 0.02, 0) - groundHeight(MY_BOWL.R + 0.02, 0))).toBeLessThan(0.08);
     let max = -Infinity; for (let x = -90; x <= 90; x += 3) for (let z = -90; z <= 90; z += 3) max = Math.max(max, groundHeight(x, z));
-    expect(max).toBeLessThan(1.7);
+    expect(max).toBeLessThan(MY_BOWL.lift + 0.1);
   });
   it('the mokomoko lumps are round, bounded (0..0.66) and never touch a bowl or the house pad', () => {
     let mx = 0, mn = 1; for (let x = -90; x <= 90; x += 1.5) for (let z = -90; z <= 90; z += 1.5) { const l = lumpAt(x, z); mx = Math.max(mx, l); mn = Math.min(mn, l); }
     expect(mn).toBeGreaterThanOrEqual(0); expect(mx).toBeLessThanOrEqual(0.66); expect(mx).toBeGreaterThan(0.4);
     for (const [x, z] of [[0, 0], [0, 10], [5, -3], [52, 0], [0, 52], [-52, 0], [3, 2]] as const) { const rel = groundHeight(x, z) - (groundHeight(x + 0, z)); expect(rel).toBe(0); }
-    expect(groundHeight(0, 0)).toBeCloseTo(-MY_BOWL.depth, 9); expect(groundHeight(52, 0)).toBeCloseTo(-OSHI_BOWL.depth, 9);
+    expect(groundHeight(0, 0)).toBeCloseTo(MY_BOWL.lift, 9); expect(groundHeight(52, 0)).toBeCloseTo(OSHI_BOWL.lift, 9);
   });
-  it('a lying spot is on the slope band, outward of the pedestal, head uphill', () => {
+  it('a lying spot is on the flat top between the booth and the edge, head outward', () => {
     const s = lieSpotOf(MY_HALL, { x: 0, z: 30 }, 0.55); const d = Math.hypot(s.x, s.z);
-    expect(d).toBeGreaterThan(MY_BOWL.pedestalR); expect(d).toBeLessThan(MY_BOWL.R); expect(s.bodyYaw).toBeCloseTo(0, 6);
+    expect(d).toBeGreaterThan(6); expect(d).toBeLessThan(MY_BOWL.pedestalR); expect(s.bodyYaw).toBeCloseTo(0, 6);
   });
 });
 const run = (r: Ride, sec: number, o = {}) => { for (let i = 0; i < Math.round(sec * 60); i++) stepRide(r, 1 / 60, o); };
@@ -73,7 +72,7 @@ describe('ride / walk / lie state machine', () => {
     let sawDismount = false, sawWalk = false; for (let i = 0; i < 60 * 20 && r.mode !== 'lie'; i++) { stepRide(r, 1 / 60); sawDismount ||= r.mode === 'dismount'; sawWalk ||= r.mode === 'walk'; }
     expect(sawDismount && sawWalk && r.mode === 'lie').toBe(true); expect(r.hall).toBe('my');
     run(r, 2); expect(r.lieK).toBe(1); expect(r.boardK).toBe(0);
-    const d = Math.hypot(r.x, r.z); expect(d).toBeGreaterThan(MY_BOWL.pedestalR); expect(d).toBeLessThan(MY_BOWL.R);
+    const d = Math.hypot(r.x, r.z); expect(d).toBeGreaterThan(6); expect(d).toBeLessThan(MY_BOWL.pedestalR);
     expect(standUp(r)).toBe(true); run(r, 3);
     expect(r.mode).toBe('ride'); expect(r.boardK).toBe(1); expect(r.lock).toBe('my'); expect(r.target).not.toBeNull();
     run(r, 8); expect(r.mode).toBe('ride'); expect(r.hall).toBeNull(); // rode out, did not fall back in
@@ -190,8 +189,8 @@ describe('house mushroom', () => {
   it('stands on a flat terrace inside My Hall, behind the booth, clear of the lying band and the booth', () => {
     expect(HOUSE.z).toBeLessThan(-8); expect(hallAt(HOUSE.x, HOUSE.z, 0)?.id).toBe('my');
     expect(Math.abs(groundHeight(HOUSE.x, HOUSE.z) - HOUSE_PAD_Y)).toBeLessThan(1e-9); expect(Math.abs(groundHeight(HOUSE.x + 3, HOUSE.z - 2) - HOUSE_PAD_Y)).toBeLessThan(1e-9);
-    expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(MY_BOWL.pedestalR + 2.5);
-    let worst = 0; for (let x = -9; x <= 9; x += 0.5) for (let z = -22; z <= -3; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.55);
+    expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(8);
+    let worst = 0; for (let x = -9; x <= 9; x += 0.5) for (let z = -16; z <= -3; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.55);
   });
   it('riding to the door dismounts at the rim, walks to the door and enters; no door before stage 2', () => {
     const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 1)).toBe(false);
@@ -259,6 +258,6 @@ describe('donut halls (oshi): the ring is entered by the gate only', () => {
   });
   it('every genre has a sweets building (4 bases x2) and it stands outside the bowl', () => {
     expect(Object.keys(OSHI_SWEETS).sort()).toEqual(VENUS_GENRES.map((g) => g.id).sort()); const n: Record<string, number> = {}; for (const v of Object.values(OSHI_SWEETS)) n[v.base] = (n[v.base] ?? 0) + 1; expect(Object.values(n)).toEqual([2, 2, 2, 2]);
-    expect(SWEETS_OUT).toBeGreaterThan(OSHI_BOWL.R + 3); expect(OSHI_HALLS.every((h) => Math.hypot(h.cx, h.cz) + SWEETS_OUT < 52 + 30)).toBe(true);
+    expect(SWEETS_OUT).toBeGreaterThan(OSHI_BOWL.R + 1.5); expect(OSHI_HALLS.every((h) => Math.hypot(h.cx, h.cz) + SWEETS_OUT < 52 + 30)).toBe(true);
   });
 });

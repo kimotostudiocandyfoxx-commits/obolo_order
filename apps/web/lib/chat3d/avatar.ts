@@ -2,7 +2,7 @@
 // Species assets are loaded ONCE (prototype: geometry + textures) and every avatar of that species is an instance with its own material (own colour / mouth weights) that SHARES the textures,
 // so 4 dogs in a room cost one set of textures. Read-only reuse of lib/animal3d/animalMaterial (createAnimalMaterial); nothing in that file is changed. (The human 3D model was scrapped: PROFILE-HUMAN-3D.md.)
 import * as THREE from 'three';
-import { loadAnimalProto, instantiateAvatar } from '@/lib/avatar/load';
+import { loadAnimalProto, instantiateAvatar, animalNextOn } from '@/lib/avatar/load';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
@@ -63,7 +63,9 @@ export type Avatar = {
 export { SNAP_POSE };
 
 let mouthTable: Promise<MouthTable> | null = null;
-export const loadMouthTable = (url = CHAT3D_ASSETS.mouth) => (mouthTable ??= fetch(url).then((r) => (r.ok ? (r.json() as Promise<MouthTable>) : ({} as MouthTable))).catch(() => ({}) as MouthTable));
+const fetchTable = (url: string) => fetch(url).then((r) => (r.ok ? (r.json() as Promise<MouthTable>) : ({} as MouthTable))).catch(() => ({}) as MouthTable);
+/** the mouth calibrations; with the A-pose bodies (avatar/load.ts animalNextOn) the entries of /chat3d/mouth-next.json (measured on the new atlases) replace those of the old bodies */
+export const loadMouthTable = (url = CHAT3D_ASSETS.mouth) => (mouthTable ??= Promise.all([fetchTable(url), animalNextOn() && url === CHAT3D_ASSETS.mouth ? fetchTable('/chat3d/mouth-next.json') : Promise.resolve({} as MouthTable)]).then(([a, b]) => ({ ...a, ...b })));
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
 const ID = new THREE.Quaternion();
