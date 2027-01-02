@@ -34,6 +34,12 @@
    "neptI2",
    "neptX1",
    "neptL1"
+  ],
+  [
+   "neptK1",
+   "neptK2",
+   "neptK3",
+   "neptK5"
   ]
  ],
  "jobs": [
@@ -477,6 +483,102 @@
     "scripts/profileart/neptune-refs/views/bati-back.jpg"
    ],
    "note": "GATED Tripo: the sea Bati body (views/bati); glasses are mounted by the engine."
+  },
+  {
+   "id": "neptK1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft sandy base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle (3 columns by 2 rows): six variants of a cute SEASHELL-SHAPED HANDHELD GAME CONSOLE that opens like a clamshell (a hinge at the back): the UPPER shell is the SCREEN (a smooth rounded glassy pearl-framed panel showing a tiny soft pastel game preview, for example a little round fish jumping over bubbles) and the LOWER shell holds the CONTROLS like a keyboard (a fan of shell ridges carrying small round pearl buttons, a D-pad made of a little starfish or coral cross, a few sea-glass keys and two bigger pearl A / B buttons without any letters). Soft pearly pastel shell colours (aqua, seafoam, lilac, coral pink, cream), tiny warm lamp-yellow pearl lights only, matte storybook gouache, nothing glowing. Here every console is shown CLOSED (lid shut, three-quarter view from the front, the hinge and a little carry loop of ribbon visible): (1) a SCALLOP shell with fine radial ridges, (2) a CONCH-CLAM with a soft spiral twist, (3) a PEARL OYSTER with a wavy pearly lip and a pearl clasp, (4) a glossy round COWRIE-like shell, (5) a NAUTILUS-spiral shell, (6) a COCKLE heart-shaped shell. No faces, no eyes on any of them. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "K1. Seashell game console CLOSED x6: scallop, conch-clam, pearl oyster, cowrie, nautilus, cockle."
+  },
+  {
+   "id": "neptK2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft sandy base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle (3 columns by 2 rows): the same six variants of a cute SEASHELL-SHAPED HANDHELD GAME CONSOLE that opens like a clamshell (a hinge at the back): the UPPER shell is the SCREEN (a smooth rounded glassy pearl-framed panel showing a tiny soft pastel game preview, for example a little round fish jumping over bubbles) and the LOWER shell holds the CONTROLS like a keyboard (a fan of shell ridges carrying small round pearl buttons, a D-pad made of a little starfish or coral cross, a few sea-glass keys and two bigger pearl A / B buttons without any letters). Soft pearly pastel shell colours (aqua, seafoam, lilac, coral pink, cream), tiny warm lamp-yellow pearl lights only, matte storybook gouache, nothing glowing. Here every console is shown OPEN about 110 degrees, front three-quarter view, so the screen and the controls are both clearly visible: (1) scallop, (2) conch-clam, (3) pearl oyster, (4) cowrie, (5) nautilus, (6) cockle. Each screen shows a different tiny cute game preview (a jumping fish, a race of little shells, falling jigsaw bubbles, a star shooter, a rhythm of pearls, a tiny seahorse adventure) drawn as soft flat shapes without any text or numbers. No faces, no eyes on the shells. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "K2. The same six consoles OPEN: upper shell = screen with a tiny game preview, lower shell = shell-ridge keyboard with pearl buttons, starfish D-pad, sea-glass keys."
+  },
+  {
+   "id": "neptK3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE portrait concept mock for a phone screen: the IN-GAME view of playing a game inside a cute SEASHELL-SHAPED HANDHELD GAME CONSOLE that opens like a clamshell (a hinge at the back): the UPPER shell is the SCREEN (a smooth rounded glassy pearl-framed panel showing a tiny soft pastel game preview, for example a little round fish jumping over bubbles) and the LOWER shell holds the CONTROLS like a keyboard (a fan of shell ridges carrying small round pearl buttons, a D-pad made of a little starfish or coral cross, a few sea-glass keys and two bigger pearl A / B buttons without any letters). Soft pearly pastel shell colours (aqua, seafoam, lilac, coral pink, cream), tiny warm lamp-yellow pearl lights only, matte storybook gouache, nothing glowing. The open shell fills the phone screen vertically: the upper half is the big rounded-rectangle game screen inside the upper shell (a cute pastel game in progress: a little pink jelly whale collecting glowing-free pearls between coral pillars, soft flat shapes, no text, no numbers), the lower half is the lower shell with a wide comfortable thumb layout: a starfish D-pad on the left, two big round pearl buttons on the right, a small row of sea-glass keys in the middle, all large enough for thumbs; behind and around the shell only calm soft seafoam water with a few rising bubbles; the bottom edge stays calm. No people, no hands. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "K3. Phone portrait mock: how a game is played inside the open shell (upper shell = game screen, lower shell = touch keys). iPhone portrait."
+  },
+  {
+   "id": "neptK5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper with TWO small paintings side by side in soft rounded frames, no labels: (left) a cute SEASHELL-SHAPED HANDHELD GAME CONSOLE that opens like a clamshell (a hinge at the back): the UPPER shell is the SCREEN (a smooth rounded glassy pearl-framed panel showing a tiny soft pastel game preview, for example a little round fish jumping over bubbles) and the LOWER shell holds the CONTROLS like a keyboard (a fan of shell ridges carrying small round pearl buttons, a D-pad made of a little starfish or coral cross, a few sea-glass keys and two bigger pearl A / B buttons without any letters). Soft pearly pastel shell colours (aqua, seafoam, lilac, coral pink, cream), tiny warm lamp-yellow pearl lights only, matte storybook gouache, nothing glowing. It is open and standing on the sandy sea floor in front of a big soap-bubble house, a little fox in a cream scarf seen from behind sitting next to it playing, the screen glowing-free and soft; (right) a small round rose-pink jelly Bati whale with gold-rimmed round sunglasses floats in the water with the same closed console tied to its side by a ribbon and a little fox riding it, the open console floating in front of the fox at reading height like a tray. Aqua water, pearl and coral colours, no text, no people. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "K5. Where the console sits: opened on the sand in front of My Bubble and held by the Bati rider (two small scenes)."
+  },
+  {
+   "id": "neptK4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME seashell game console shown open about 110 degrees (EDIT to the picked design: scallop clamshell, upper shell = smooth screen panel, lower shell = ridged keyboard with pearl buttons and a starfish D-pad) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED K4: the chosen seashell console 4-view OPEN (edit to the picked design from K1/K2). Split to views/shell, then Tripo neptT4.",
+   "hold": true
+  },
+  {
+   "id": "neptT4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 5000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/shell-front.jpg",
+    "scripts/profileart/neptune-refs/views/shell-side.jpg",
+    "scripts/profileart/neptune-refs/views/shell-back.jpg"
+   ],
+   "note": "GATED Tripo: seashell console (views/shell from K4)."
   }
  ]
 }
