@@ -74,7 +74,7 @@ export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = 
       const step = new THREE.Mesh(new THREE.CylinderGeometry(TP.stepThick * hw / 2, TP.stepThick * hw / 2, th * 0.55, 14), goldFlat); step.rotation.z = Math.PI / 2; step.position.set(ax + s * len * TP.stepAt, y0, zP - 0.0004); group.add(step);
       const cap = new THREE.Mesh(new THREE.SphereGeometry(th / 2 + TP.capExtra * hw, 14, 10), capMat); cap.position.set(ax + s * len, y0, zP - 0.0004); cap.scale.set(0.7, 1, 1); group.add(cap);
       const endX = ax + s * len; const pts = [new THREE.Vector3(endX, y0, zP - 0.0004)]; const nArm = 8; for (let i = 1; i <= nArm; i++) { const z = zP - 0.004 * hw - (i / nArm) * TP.arm * hw; let x = surf.side(s, y0, z); if (x === null) x = endX; const sink = i >= nArm - 2 ? 0.03 * hw : -0.006 * hw; const xo = x - s * sink; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, endX - 0.0) : Math.min(xo, endX + 0.0), y0, z)); }
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * TP.armThick / 0.5 * 0.5 + 0.0002, 8), goldFlat)); void edgeMat;
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * 0.9, 8), goldFlat)); void edgeMat;
     });
     // bridge: one painted plane, arch above the lens middle, flared ends that sit on the rims
     const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (yEndPlane - bp.h / 2) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
