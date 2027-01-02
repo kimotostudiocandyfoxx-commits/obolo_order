@@ -106,7 +106,7 @@ function tileTex(url: string, mirrored = false): THREE.Texture {
 /** the pale sand path tile made in code: light sand with faint ripples, edged by a row of small pebbles and shells in pearl / pink / lilac / seafoam; the outer 4 % is transparent so the edge is soft. u across, v along (tiles) */
 function pathTexture(): THREE.CanvasTexture {
   const w = 256, h = 256, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-  x.clearRect(0, 0, w, h); const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#efe2cc'); gr.addColorStop(0.5, '#f8efdf'); gr.addColorStop(1, '#efe2cc'); x.fillStyle = gr; x.fillRect(w * 0.04, 0, w * 0.92, h);
+  x.clearRect(0, 0, w, h); const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#f3e9d6'); gr.addColorStop(0.5, '#faf3e6'); gr.addColorStop(1, '#f3e9d6'); x.fillStyle = gr; x.fillRect(w * 0.04, 0, w * 0.92, h);
   x.strokeStyle = 'rgba(214,196,168,0.35)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { const y = rnd() * h, x0 = w * (0.2 + rnd() * 0.3); x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + 30, y - 5, x0 + 60 + rnd() * 30, y + 1); x.stroke(); }
   for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(210,190,160,0.35)'; x.beginPath(); x.arc(w * (0.2 + rnd() * 0.6), rnd() * h, 1 + rnd() * 1.5, 0, 6.3); x.fill(); }
   const cols = ['#fdf6ee', '#f7c6d4', '#d6c7f0', '#bfe8d8', '#f9dcc0'];
@@ -115,16 +115,16 @@ function pathTexture(): THREE.CanvasTexture {
 }
 /** the SAND PATHS: eight ribbons from My Bubble's hollow to each oshi bubble, textured with the painted stepping-stone tile and faded at both edges by an alpha map; ONE draw; the ribbon follows the sea floor */
 function pathsMesh(): THREE.Mesh {
-  const P: number[] = [], U: number[] = [], I: number[] = []; const W = 8; let base = 0;
+  const P: number[] = [], U: number[] = [], I: number[] = [], Cc: number[] = []; const W = 8; let base = 0; const fade = (i: number, n: number): number => Math.max(0, Math.min(1, Math.min(i, n - i) / 2.5)); // both ends of a ribbon fade out (no hard wedge edge)
   for (const s of OSHI_SITES) {
     const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, nx = -dz, nz = dx, r0 = 8, r1 = len - 4.5, n = Math.max(2, Math.round((r1 - r0) / 3));
-    for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 8); Cc.push(1, 1, 1, fade(i, n)); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     base += (n + 1) * 2;
   }
-  { const n = 12; for (let i = 0; i <= n; i++) { const z = 9 + ((44 - 9) * i) / n; for (const sd of [-1, 1]) { const x = sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, z / 8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } base += (n + 1) * 2; } // the start lane: from the player's start to My Bubble's door
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  { const n = 22; for (let i = 0; i <= n; i++) { const z = 9 + ((74 - 9) * i) / n; for (const sd of [-1, 1]) { const x = sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, z / 8); Cc.push(1, 1, 1, i < 3 ? i / 3 : 1); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } base += (n + 1) * 2; } // the start lane: from the player's start to My Bubble's door
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 4)); g.setIndex(I);
   const map = pathTexture();
-  const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
+  const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
 }
 /** the painted WATER COLUMN round the whole scene (surface light far above, soft reef silhouettes at the bottom): an open cylinder textured with the painted panel, mirrored so it wraps without a seam; it follows the camera */
 function waterWall(): THREE.Mesh {
@@ -146,22 +146,24 @@ function postsMesh(capacity: number): THREE.InstancedMesh {
  * The painted DRESSING: hundreds of crossed alpha cards (two vertical quads at 90 degrees) cut from the painted objects of the sheet neptD2 (atlas public/neptune/dress.webp, 5 x 2 cells), ONE instanced draw. Unlit, bent with the globe, fogged with the water; alpha-tested.
  * Placed densely along the sand paths (both sides), round the tower and every oshi building, and as BIG soft cards framing the lower corners of the start view.
  */
+/** the start lane (x within 6 of the centre line, from the door's ring to far behind the camera) stays free of dressing and props */
+const laneBlocked = (x: number, z: number): boolean => Math.abs(x) < 6 && z > 7 && z < 70;
 function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
   if (count <= 0) return null;
   const quad = (yaw: number): THREE.BufferGeometry => { const g = new THREE.PlaneGeometry(1, 1).toNonIndexed(); g.translate(0, 0.5, 0); g.rotateY(yaw); return g; };
   const geo = mergeGeometries([quad(0), quad(Math.PI / 2)], false)!; const cell = new THREE.InstancedBufferAttribute(new Float32Array(count), 1); geo.setAttribute('cell', cell);
-  const tex = tileTex('/neptune/dress.webp'); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-  const mat = new THREE.ShaderMaterial({ transparent: false, depthWrite: true, side: THREE.DoubleSide, uniforms: { map: { value: tex }, uBend: BEND.uBend, uFocus: BEND.uFocus, uFogC: { value: new THREE.Color('#a8d9e8') }, uFogN: { value: 60 }, uFogF: { value: 320 } },
+  const tex = tileTex('/neptune/dress.webp'); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.premultiplyAlpha = false; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { map: { value: tex }, uBend: BEND.uBend, uFocus: BEND.uFocus, uFogC: { value: new THREE.Color('#a8d9e8') }, uFogN: { value: 60 }, uFogF: { value: 320 } },
     vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; varying vec2 vUv; varying float vCell; varying float vDepth;
       void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 uFogC; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vCell; varying float vDepth;
-      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .5) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .82); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .7 + .3; gl_FragColor = vec4(mix(col, uFogC, f * .8), 1.); }` });
+      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .12) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .82); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .7 + .3; gl_FragColor = vec4(mix(col, uFogC, f * .8), smoothstep(.12, .6, t.a)); }` });
   const im = new THREE.InstancedMesh(geo, mat, count); im.frustumCulled = false; im.name = 'dressing'; const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
-  const put = (x: number, z: number, h: number, ci: number) => { if (k >= count) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
+  const put = (x: number, z: number, h: number, ci: number) => { if (k >= count || laneBlocked(x, z)) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
   const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
-  const big = Math.round(count * 0.04), pathN = Math.round(count * 0.3), towerN = Math.round(count * 0.1), oshiN = Math.round(count * 0.52);
+  const big = Math.round(count * 0.12), pathN = Math.round(count * 0.26), towerN = Math.round(count * 0.1), oshiN = Math.round(count * 0.52);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
-  for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (7 + r() * 7), z = 30 + r() * 10; put(x, z, 3.4 + r() * 1.8, Math.floor(r() * 10)); }
+  for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (6.6 + r() * 6), z = 27 + r() * 18; put(x, z, 2.6 + r() * 1.8, Math.floor(r() * 10)); }
   // along the sand paths, both sides (and the start lane)
   for (let i = 0, g = 0; i < pathN && g < pathN * 20; g++) { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 10 + r() * (len - 17), off = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 3.5), x = dx * d - dz * off, z = dz * d + dx * off; if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }
   for (let i = 0, g = 0; i < pathN * 0.3 && g < 600; g++) { const z = 10 + r() * 34, x = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 4); if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }
@@ -209,16 +211,16 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
   // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
   if (glbOn() && typeof window !== 'undefined' && S.cards > 0) {
-    const props: [GlbKind, number, number][] = [['coral', Math.round(S.cards / 28), 31], ['lamp', Math.round(S.cards / 36), 37]];
+    const props: [GlbKind, number, number][] = [['coral', Math.round(S.cards / 55), 31], ['lamp', Math.round(S.cards / 36), 37]];
     for (const [kind, n, sd] of props) void loadNeptuneGlb(kind).then((g) => {
-      if (!g || n <= 0) return; const im = new THREE.InstancedMesh(simplifiedGeometry(g.geometry, kind === 'lamp' ? 1800 : 1200), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
+      if (!g || n <= 0) return; const im = new THREE.InstancedMesh((kind === 'lamp' ? simplifiedGeometry(g.geometry, 1800) : g.geometry), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
       const put = (x: number, z: number, sc: number) => { if (k >= n) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m); };
       for (let i = 0, t = 0; i < n && t < n * 40; t++) {
         let x: number, z: number;
-        if (kind === 'lamp' && i < n * 0.5) { z = 14 + ((i % 6) + 1) * 4.6 - 2; x = (i % 2 ? 1 : -1) * 4.9; } // a row of lamps down the start lane, both sides
+        if (kind === 'lamp' && i < n * 0.5) { z = 14 + ((i % 8) + 1) * 5.6 - 2; x = (i % 2 ? 1 : -1) * 4.9; } // a row of lamps down the start lane, both sides
         else if (r() < (kind === 'lamp' ? 0.6 : 0.7)) { const st = OSHI_SITES[i % 8], a = r() * 6.28, d = kind === 'lamp' ? 5.4 + r() * 1.5 : 6.5 + r() * 8; x = st.cx + Math.sin(a) * d; z = st.cz + Math.cos(a) * d; } // round each oshi building, also behind and beside it (the dock view)
         else { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 11 + r() * (len - 19), off = (r() < 0.5 ? -1 : 1) * (kind === 'lamp' ? 4.9 : 4.6 + r() * 4); x = dx * d - dz * off; z = dz * d + dx * off; }
-        if (ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5))) continue;
+        if (laneBlocked(x, z) && !(kind === 'lamp' && Math.abs(x) > 4.4 && Math.abs(x) < 5.4) || ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5))) continue;
         put(x, z, kind === 'lamp' ? 1 : 0.9 + r() * 0.7); i++;
       }
       im.count = k; im.instanceMatrix.needsUpdate = true; scene.add(im);
