@@ -69,6 +69,14 @@ describe('pluto ride', () => {
     expect(Math.hypot(r.x - (s.cx + NOOK.bench.x), r.z - (s.cz + NOOK.bench.z))).toBeLessThan(0.4);
     leave(r); run(r, 2); expect(r.mode).toBe('ride'); expect(r.sledK).toBe(1); expect(r.site).toBeNull();
   });
+  it('leaving a place re-arms it only after the rider rides out of its circle (no second dismount on the first move)', () => {
+    const s = OSHI_SITES[0]; const r = createRide(s.cx, s.cz + s.R + 8, Math.PI); setTarget(r, s.cx, s.cz);
+    for (let i = 0; i < 30 * 20 && r.mode !== 'nook'; i++) stepRide(r, 1 / 30, { stage: 8 }); expect(r.mode).toBe('nook');
+    leave(r); run(r, 2); expect(r.mode).toBe('ride');
+    setTarget(r, s.cx + 2, s.cz + 1); run(r, 3); expect(r.mode).toBe('ride'); // still inside the circle: must NOT get off again
+    setTarget(r, s.cx * 1.3, s.cz * 1.3); run(r, 8); expect(Math.hypot(r.x - s.cx, r.z - s.cz)).toBeGreaterThan(s.R); expect(r.mode).toBe('ride');
+    setTarget(r, s.cx, s.cz); run(r, 8); expect(['dismount', 'walk', 'nook']).toContain(r.mode); // and riding back in gets off again
+  });
   it('My Library: no door before stage 2 (the rider rides through), a door from stage 2 (walks to it, doorDone)', () => {
     const a = createRide(0, 20, Math.PI); setTarget(a, 0, 0); run(a, 10, 1); expect(['ride']).toContain(a.mode); expect(a.doorDone).toBe(false);
     const b = createRide(0, 20, Math.PI); setTarget(b, 0, 0); run(b, 14, 2); expect(b.mode).toBe('door'); expect(b.doorDone).toBe(true);

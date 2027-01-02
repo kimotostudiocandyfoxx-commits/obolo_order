@@ -66,6 +66,12 @@
    "plutoZ3",
    "plutoZ4",
    "plutoZ5"
+  ],
+  [
+   "plutoC1",
+   "plutoC2",
+   "plutoC3",
+   "plutoS2"
   ]
  ],
  "jobs": [
@@ -814,6 +820,72 @@
     "scripts/profileart/pluto-refs/views/penguin-back.jpg"
    ],
    "note": "GATED Tripo: the penguin Bati body (views from Z6 in scripts/profileart/pluto-refs/views/penguin); glasses are mounted by the engine."
+  },
+  {
+   "id": "plutoC1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw one clean sheet in a 4 by 2 grid of eight separate cut-out pieces, each centred in its own equal cell with a little empty margin, standing upright and filling about 85 percent of the cell height, all on a plain flat cream background, no ground shadow, no scenery, nothing overlapping: eight SNOW-COVERED TREES for a storybook snowfall world, soft fluffy painted pines heavy with thick white snow, varied shapes (tall slim, round and plump, two-trunk, small young, lilac-tinted, pale-green-tinted, one big plump snowy bush-tree, one tiny fir), bottoms at the same baseline, exactly like the forest trees in the reference painting. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "@plutoW3",
+    "@plutoW1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.9,
+   "note": "Painted tree cards (RemBG cut, 4x2 atlas -> public/pluto/trees.webp; the engine already loads it and replaces the procedural pines).",
+   "cut": true
+  },
+  {
+   "id": "plutoC2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw one clean sheet in a 4 by 2 grid of eight separate cut-out pieces, each centred in its own equal cell with a little empty margin, standing upright and filling about 85 percent of the cell height, all on a plain flat cream background, no ground shadow, no scenery, nothing overlapping: eight small PROPS for a snowy book village: (1) a wooden lantern post with a warm lamp and a snow cap, (2) a short wooden fence piece with snow on top, (3) a round snowy bush with pink winter berries, (4) a round snowy bush with lilac flowers, (5) a neat stack of four colourful books with a little snow, (6) a wooden signpost with a blank ribbon, (7) a soft rounded snow mound, (8) a tiny snow-covered bench. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "@plutoW3",
+    "@plutoW1"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.9,
+   "note": "Painted prop cards (cut): lamps, fences, bushes, book stack, sign, mound, bench.",
+   "cut": true
+  },
+  {
+   "id": "plutoC3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw one clean sheet in a 4 by 2 grid of eight separate cut-out pieces, each centred in its own equal cell with a little empty margin, standing upright and filling about 85 percent of the cell height, all on a plain flat cream background, no ground shadow, no scenery, nothing overlapping: eight FLOATING BOOKS seen from slightly above and the front, each a different soft pastel colour (periwinkle, blush pink, lilac, butter yellow, mint, peach, sky blue, cream), four open with visible cream pages and blank lines, four closed with a ribbon bookmark and a tiny blank emblem, each tilted a little as if drifting, like the floating books in the reference painting. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "@plutoW3"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.9,
+   "note": "Painted floating-book cards (cut).",
+   "cut": true
+  },
+  {
+   "id": "plutoS2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour washes on cream paper with visible paper grain, calm matte snowy dusk light, soft rounded forms under thick soft snow, delicate thin warm plum-brown pencil lines (NO black outlines, no true black anywhere). Palette: snow white, cream, pale periwinkle blue, soft lilac, blush pink, a touch of pale gold and warm lamp-yellow for small lanterns and window panes only, plum brown for wood and small details. Snow falls gently as small soft flat white dots. Draw ONE very wide seamless panoramic sky strip, about four times wider than tall, that wraps left to right with no seam: a soft periwinkle to lilac to blush-pink dusk sky full of small soft flat white snowflake dots, big pink and cream cloud banks, and along the bottom edge a continuous far range of pale lilac snowy mountains with a thin far line of snowy pine trees in front of them, exactly like the horizon of the reference painting W3. Nothing in the middle, no buildings, no moon. Use the reference picture(s) only for style and colours (ignore any text, labels, panels and little people in them). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces and NO eyes on any building or object (windows are plain round or arched panes spaced far apart, never arranged like a face), nothing moon-like (no big pale sphere, no crescent shapes, no craters), no dark navy or black sky (keep the sky light lilac, pink and periwinkle), never a photograph.",
+   "refs": [
+    "@plutoW3",
+    "scripts/profileart/pluto-refs/snowTower.jpg"
+   ],
+   "size": [
+    1536,
+    512
+   ],
+   "estYen": 8.6,
+   "note": "Panoramic sky strip (1536x512 is the largest wide size; the engine mirrors it round, or tile it with saturn-tile.mjs sky --wrap)."
   }
  ]
 }
