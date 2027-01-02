@@ -112,10 +112,10 @@ jobs:
         with:
           name: profileart-par-${{ github.event.inputs.task }}-${{ matrix.chunk.key }}
           path: |
-            design/concepts/moon/profile-art/*.webp
+            design/concepts/moon/profile-art/${{ github.event.inputs.task }}-*.webp
             design/concepts/moon/profile-art/log-par-*.md
-            design/concepts/moon/profile-art/spent-*-job-*.json
-            design/concepts/moon/profile-art/spent-*-model-*.json
+            design/concepts/moon/profile-art/spent-${{ github.event.inputs.task }}-job-*.json
+            design/concepts/moon/profile-art/spent-${{ github.event.inputs.task }}-model-*.json
           if-no-files-found: ignore
       - name: Save to the branch (own files only; serialised by git, retried, never forced)
         if: always() && github.event.inputs.dry != '1'
@@ -125,7 +125,8 @@ jobs:
           D=design/concepts/moon/profile-art
           node scripts/profileart/par-lib.mjs settle "$TASK" "$D"
           git restore --worktree "$D/log.md" 2>/dev/null || true
-          git add -f "$D"/*.webp "$D"/log-par-*.md "$D"/spent-"$TASK"-job-*.json "$D"/spent-"$TASK"-model-*.json 2>/dev/null || true
+          # one git add per pattern: a single add with an unmatched glob (e.g. no model json for an image-only task like neptune) fails as a whole and added NOTHING (bug found 2027-01-02)
+          for pat in "$D/$TASK-"*.webp "$D"/log-par-*.md "$D/spent-$TASK-job-"*.json "$D/spent-$TASK-model-"*.json; do [ -e "$pat" ] && git add -f -- "$pat"; done
           git add -u -- "$D" 2>/dev/null || true   # picks up the deleted (settled) reservation files
           git diff --cached --quiet && { echo "nothing to save"; exit 0; }
           git commit -m "Profile art lab: $TASK ${{ matrix.chunk.key }} pictures and logs [skip ci]"
