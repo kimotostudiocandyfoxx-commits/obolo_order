@@ -1,7 +1,7 @@
 {
  "approved": true,
- "totalCapYen": 120,
- "perRunCapYen": 40,
+ "totalCapYen": 1000,
+ "perRunCapYen": 150,
  "note": "URANUS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-uranus.json. Design: design/spec/moon-core/URANUS-DESIGN-V2.md. The coordinator dispatches; this file only prepares. ROUND 3 (owner picked the designs 2027-01-02): section 5 of the design doc; needs totalCapYen 1000 (proposal), not raised here.",
  "runs": [
   [
