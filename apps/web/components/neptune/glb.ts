@@ -9,7 +9,7 @@ import type { NeptuneGenreId } from '@/lib/neptune/config';
  * see-through glass): base, door, stairs, rails, lamps, flag and the furnishings inside. The pearly bubble skins are translucent spheres added in code (world.ts, `SHELLS`). `loadNeptuneGlb` returns the geometry + texture normalised for the
  * world: origin at the ground centre of the footprint, +z = the front (the door), size in world units. Materials are unlit (the painted look, like the painted ground). Also resolves null when the file is missing (the procedural stand-in stays).
  */
-export type GlbKind = 'bubble' | `oshi-${'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h'}`;
+export type GlbKind = 'bubble' | 'coral' | 'lamp' | `oshi-${'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h'}`;
 /** the 8 oshi buildings in genre order: which sheet building stands for which game genre (owner 2027-01-02, design section 5b) */
 export const OSHI_BUILDING: Record<NeptuneGenreId, { kind: GlbKind; name: string }> = {
   action: { kind: 'oshi-a', name: 'jellyfish house' }, puzzle: { kind: 'oshi-b', name: 'scallop shell' }, race: { kind: 'oshi-c', name: 'pearl clam' }, rhythm: { kind: 'oshi-d', name: 'carousel' },
@@ -20,6 +20,7 @@ const H = 5.2, Y = -Math.PI / 2; // measured on the turntable (scripts/neptunepl
 /** `height` = the target height of the model; `span` (oshi) = the target horizontal extent instead (the models are about as wide as tall, so the footprint in the 9 u hollow is what matters) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number; span?: number }> = {
   bubble: { url: '/neptune/bubble.glb', height: 12.8, yaw: Y },
+  coral: { url: '/neptune/coral.glb', height: 2.8, yaw: Y }, lamp: { url: '/neptune/lamp.glb', height: 3.4, yaw: Y },
   'oshi-a': { url: '/neptune/oshi-a.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-b': { url: '/neptune/oshi-b.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-c': { url: '/neptune/oshi-c.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-d': { url: '/neptune/oshi-d.glb', height: H, yaw: Y, span: 7.5 },
   'oshi-e': { url: '/neptune/oshi-e.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-f': { url: '/neptune/oshi-f.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-g': { url: '/neptune/oshi-g.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-h': { url: '/neptune/oshi-h.glb', height: H, yaw: Y, span: 7.5 },
 };

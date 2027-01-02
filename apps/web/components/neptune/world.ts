@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bend, BEND } from '@/components/meadow/look';
 import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, ROOMS, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
-import { ATLAS, GLB_FROM, LOD_NEAR, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
+import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import type { Floating } from '@/lib/neptune/around';
 import { particleAt } from '@/lib/neptune/sea';
@@ -207,6 +207,22 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const sky = skyDome(); scene.add(sky); const wall = waterWall(); scene.add(wall); const paths = pathsMesh(); scene.add(paths); const ground = groundMesh(S.groundStep, 170); scene.add(ground);
   const oshi = buildOshi(); const oi = new THREE.Mesh(oshi.inner, lambert('sea-oshi')); oi.name = 'oshiBubbles'; scene.add(oi); const os = new THREE.Mesh(oshi.shell, shellMat('sea-oshi-shell')); os.name = 'oshiShells'; os.renderOrder = 2; scene.add(os);
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
+  // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
+  if (glbOn() && typeof window !== 'undefined' && S.cards > 0) {
+    const props: [GlbKind, number, number][] = [['coral', Math.round(S.cards / 28), 31], ['lamp', Math.round(S.cards / 50), 37]];
+    for (const [kind, n, sd] of props) void loadNeptuneGlb(kind).then((g) => {
+      if (!g || n <= 0) return; const im = new THREE.InstancedMesh(simplifiedGeometry(g.geometry, kind === 'lamp' ? 1800 : 1200), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
+      const put = (x: number, z: number, sc: number) => { if (k >= n) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m); };
+      for (let i = 0, t = 0; i < n && t < n * 40; t++) {
+        let x: number, z: number;
+        if (kind === 'lamp' && i < n * 0.5) { z = 14 + ((i % 6) + 1) * 4.6 - 2; x = (i % 2 ? 1 : -1) * 4.9; } // a row of lamps down the start lane, both sides
+        else { const st = OSHI_SITES[Math.floor(r() * 8)], len = Math.hypot(st.cx, st.cz), dx = st.cx / len, dz = st.cz / len, d = 11 + r() * (len - 19), off = (r() < 0.5 ? -1 : 1) * (kind === 'lamp' ? 4.9 : 4.6 + r() * 4); x = dx * d - dz * off; z = dz * d + dx * off; }
+        if (ALL_SITES.some((s2) => Math.hypot(x - s2.cx, z - s2.cz) < (s2.kind === 'my' ? 8 : 5))) continue;
+        put(x, z, kind === 'lamp' ? 1 : 0.9 + r() * 0.7); i++;
+      }
+      im.count = k; im.instanceMatrix.needsUpdate = true; scene.add(im);
+    });
+  }
   // the procedural kelp / coral / flowers stay only while the painted dressing atlas is missing (a tiny probe decides, see `cardsOn`)
   const kelp = cardsOn() ? null : scatter(S.kelp, 'kelp', 7); if (kelp) scene.add(kelp); const coral = cardsOn() ? null : scatter(S.coral, 'coral', 11); if (coral) scene.add(coral); const flowers = cardsOn() ? null : scatter(Math.round(S.coral * 1.3), 'flower', 19); if (flowers) scene.add(flowers);
 
