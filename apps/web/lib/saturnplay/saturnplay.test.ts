@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge, BRIDGES, ALL_PLATES as _AP, PLATE_TOP, cameraCeiling, deckYAt, halfWAt, doorRoute } from './config';
+import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge, BRIDGES, ALL_PLATES as _AP, PLATE_TOP, bridgeAt, cameraCeiling, deckYAt, halfWAt, doorRoute } from './config';
 import { voiceText } from './voiceText';
 import { RIBBONS, footOf, pathDist } from './paths';
 import { createDrive, cruiseAt, driveTo, driveToDoor, driveToHouse, exitClear, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
@@ -330,6 +330,11 @@ describe('the race on a favourite record: the row of 3 is IN THE PICTURE (owner 
 });
 describe('the door view: the cottage and the rider are in the picture, for all eight', () => {
   it('standing at the door the camera looks at the cottage from the door side', () => { for (const p of OSHI_PLATES) { const cam = createCamera(); let o = stepCamera(cam, { dt: 1 / 60, onPlate: false, door: p, plate: null, reduced: false, trike: { x: p.cx, z: p.cz + 5, heading: Math.PI, yawRate: 0, r: 0, lateral: 0 } }); for (let i = 0; i < 300; i++) o = stepCamera(cam, { dt: 1 / 60, onPlate: false, door: p, plate: null, reduced: false, trike: { x: p.cx, z: p.cz + 5, heading: Math.PI, yawRate: 0, r: 0, lateral: 0 } }); expect(o.pos.z).toBeGreaterThan(p.cz + 12); expect(o.look.x).toBeCloseTo(p.cx, 1); expect(Math.hypot(o.pos.x, o.pos.z)).toBeGreaterThan(5); } });
+});
+describe('from the race to the door of the same record', () => {
+  it('wherever the trike leaves the rim, it rides round the record to the foot: never across the record, its cottage or the ramp', () => {
+    for (const p of ALL_PLATES) for (let k = 0; k < 6; k++) { const s = createDrive(START_POS); driveTo(s, p); for (let i = 0; i < 3600 && s.mode !== 'plate'; i++) updateDrive(s, 1 / 60, ALL_PLATES); run(s, 5 + k * 2.7); driveToDoor(s, p); let wrong = 0; for (let i = 0; i < 6000 && !s.at; i++) { updateDrive(s, 1 / 60, ALL_PLATES); if (s.mode === 'roam' && (s.route?.length ?? 0) > 1 && (bridgeAt(s.x, s.z, 0) || Math.hypot(s.x - p.cx, s.z - p.cz) < p.R)) wrong++; } expect(s.at).toBe(p.id === 'my' ? 'house' : p.id); expect(wrong).toBe(0); }
+  });
 });
 describe('the paths between the records', () => {
   it('the ring road touches the foot of My Record\'s bridge, every favourite record\'s foot has a path, and no path lies on a record', () => { for (const p of ALL_PLATES) expect(pathDist(footOf(p.id).x, footOf(p.id).z + 1)).toBeLessThan(0.9); for (const r of RIBBONS) for (const q of r.pts) for (const p of ALL_PLATES) expect(Math.hypot(q.x - p.cx, q.z - p.cz)).toBeGreaterThan(p.R + r.half); });

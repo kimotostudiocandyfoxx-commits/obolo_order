@@ -45,7 +45,10 @@ export function buildDoorRoute(from: { x: number; z: number }, plateId: string):
   if (plateId === 'seat') return [...routeAround(from, SEAT_ROUTE[0]), ...SEAT_ROUTE]; /* the listening seat (Showtime): at = 'seat' on arrival */
   const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId], dr = doorRoute(plateId); const near = from.z - p.cz > b.zFoot + 3 && Math.abs(from.x - p.cx) < halfWAt(b, b.zFoot) + 2;
   if (near) return [dr[0], dr[1]]; const far = { x: p.cx, z: p.cz + b.zFoot + 9 }; /* the two records behind My Record: their bridges end on the ring road, a point further out would lie on My Record */ const out = p.id === 'my' || Math.hypot(far.x, far.z) > RING_R;
-  return [...routeAround(from, out ? far : dr[0]), ...(out ? [dr[0]] : []), dr[1]];
+  /* just off this record's own rim (or beside its ramp): round the rim on the side you are on to a point beside the foot, never across the record, its cottage or the ramp */
+  const lx = from.x - p.cx, lz = from.z - p.cz; let pre: { x: number; z: number }[] = []; if (Math.hypot(lx, lz) < b.zFoot + 2 && lz < b.zFoot + 1) { const sd = lx >= 0 ? 1 : -1, rr = p.id === 'my' ? RING_R : p.R + 3.6, a0 = Math.atan2(lz, lx), side = { x: p.cx + sd * (halfWAt(b, b.zFoot) + 3.6), z: p.cz + b.zFoot + 3.5 }, a1 = Math.atan2(b.zFoot - 5, sd * 7), da = wrapPi(a1 - a0), n = Math.ceil(Math.abs(da) / 0.45); if (Math.abs(da) > 0.3) for (let i = 1; i <= n; i++) { const a = a0 + (da * i) / n; pre.push({ x: p.cx + Math.cos(a) * rr, z: p.cz + Math.sin(a) * rr }); } pre = [...pre, side]; }
+  const line = out ? { x: p.cx, z: p.cz + b.zFoot + (pre.length ? 6.5 : 9) } : { x: p.cx, z: p.cz + b.zFoot + 4.8 }; /* onto the centre line well before the foot */
+  return [...pre, ...(pre.length ? [line] : routeAround(from, line)), dr[0], dr[1]];
 }
 export function driveToDoor(s: DriveState, p: Plate = MY_PLATE) {
   s.at = null; s.goalPlate = null; s.goal = null; s.routeTag = p.id; s.leaveReq = false;
@@ -114,7 +117,8 @@ export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[],
   } else if (s.mode === 'roam') {
     let tx = s.x, tz = s.z; let arrived = false;
     const gp = byId(s.goalPlate); const rt = s.route && s.route.length ? s.route[0] : null; const lastLeg = !!rt && s.route!.length === 1;
-    if (rt) { tx = rt.x; tz = rt.z; arrived = Math.hypot(tx - s.x, tz - s.z) < (lastLeg ? 0.32 : 2.4); if (arrived) { s.route!.shift(); if (s.route!.length) arrived = false; } }
+    if (rt) { tx = rt.x; tz = rt.z; arrived = Math.hypot(tx - s.x, tz - s.z) < (lastLeg ? 0.32 : 2.4); if (arrived) { s.route!.shift(); if (s.route!.length) arrived = false; }
+      else if (lastLeg && s.routeTag && byId(s.routeTag) && s.z > tz + 3) { tz = s.z - 3; /* up the bridge: steer to the centre line 3 u ahead, so the trike is on it before the rails begin */ } }
     else if (gp) { // a straight run at the record's centre side: radial entry at the nearest rim point
       const d = distTo(s, gp); const k = d < 1e-3 ? 0 : 1 / d; const rr = Math.max(0, laneRadius(gp, -1));
       tx = gp.cx + (s.x - gp.cx) * k * rr; tz = gp.cz + (s.z - gp.cz) * k * rr;
