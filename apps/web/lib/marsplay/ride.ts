@@ -28,7 +28,7 @@ export function stepRide(r: Ride, dt: number, o: { stage: number; reduced?: bool
     r.rideK = Math.min(1, r.rideK + dt / MOVE.standSec);
     if (r.target) {
       const s = siteAt(r.target.x, r.target.z); const g = s ? goalOf(s, o.stage) : null;
-      if (s && g && Math.hypot(r.x - s.cx, r.z - s.cz) < s.R) { r.mode = 'dismount'; r.site = s.id; r.t = 0; r.target = null; return; }
+      if (s && g && (Math.hypot(r.x - s.cx, r.z - s.cz) < s.R || Math.hypot(g.x - r.x, g.z - r.z) < MOVE.arrive + 0.4)) { r.mode = 'dismount'; r.site = s.id; r.t = 0; r.target = null; return; }
       const tx = g ? g.x : r.target.x, tz = g ? g.z : r.target.z, d = Math.hypot(tx - r.x, tz - r.z);
       if (d < MOVE.arrive || (s && !g && Math.hypot(r.x - s.cx, r.z - s.cz) < s.solid + 1)) r.target = null;
       else { const diff = wrap(steer(r.x, r.z, tx, tz) - r.heading), m = MOVE.turnRate * dt, turn = Math.max(-m, Math.min(m, diff)); r.heading = wrap(r.heading + turn); r.yawRate = turn / Math.max(dt, 1e-6); const want = MOVE.cruise * Math.max(0.3, 1 - Math.abs(diff) / 1.5) * Math.min(1, 0.35 + d / 4); r.speed += Math.max(-MOVE.brake * dt, Math.min(MOVE.accel * dt, want - r.speed)); }
