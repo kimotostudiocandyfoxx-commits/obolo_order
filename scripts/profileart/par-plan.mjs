@@ -1,7 +1,7 @@
 // Plan step of profileart-par.yml: validates the dispatch and prints the matrix (one chunk of ids per runner). No network, no spending.
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 const { TASK, IDS = '', PERJOB = '1', MAXY = '60', DRY = '0' } = process.env;
-if (!['saturn', 'venus', 'pluto', 'a3d'].includes(TASK)) throw new Error(`task must be saturn|venus|pluto|a3d, got "${TASK}"`);
+if (!['saturn', 'venus', 'pluto', 'neptune', 'a3d'].includes(TASK)) throw new Error(`task must be saturn|venus|pluto|neptune|a3d, got "${TASK}"`);
 const cfg = JSON.parse(readFileSync(`scripts/profileart/${TASK}-jobs.json`, 'utf8'));
 const ids = IDS.split(',').map((s) => s.trim()).filter(Boolean);
 if (DRY !== '1' && !ids.length) throw new Error('a paid run needs an explicit ids list');
