@@ -10,6 +10,7 @@ import { PUBLIC_GENRES, SKY, type SkyCourse } from '@/lib/saturnplay/explore/sky
 import { createSky, updateSky } from './world';
 import { ribbon, colorGeo, plain, type Prof } from './ribbonGeo';
 import { deckGeometries } from './deckWorld';
+import { loadKit } from './kitLoad';
 import { eggHill, puffCluster, seaTexture, treeGeo } from './cloudWorld';
 import { ROAD_TINT, TREE_OF, TREE_TINT, roadTintOf, treePlan } from '@/lib/saturnplay/course/style';
 import { islandLife, RISE_LEAD, RISE_S, SINK_S } from '@/lib/sky/rise';
@@ -79,6 +80,8 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
   const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), sc = new THREE.Vector3(), cc = new THREE.Color(); const cell = 44; const hh = (a: number, b: number, s: number) => { let h = (Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ s) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   // the props round the courses (the XC2 sheet): candy sandstone rocks and pastel striped egg hills standing in the clouds, 2 per chunk on the side away from the course; 2 instanced draws
   const rockG = (() => { const g = new THREE.CylinderGeometry(0.62, 1, 1, 6, 1); g.translate(0, 0.5, 0); return g; })(), rockM = bend(new THREE.MeshLambertMaterial({ color: 0xffffff }), 'skyrock'); const rocks = new THREE.InstancedMesh(rockG, rockM, 14); rocks.frustumCulled = false; rocks.name = 'skyRocks'; scene.add(rocks); own.push(rockG, rockM);
+  // the painted mesa cluster (saturnXKTrocks, low-poly LOD) replaces the drawn cones once loaded: at most 5 stand at a time, uniform scale
+  let rockKit: { size: THREE.Vector3 } | null = null; void loadKit('rocks-lo').then((k) => { if (!k) return; (rocks as unknown as THREE.InstancedMesh<THREE.BufferGeometry>).geometry = k.geo; rockM.map = k.map; rockM.needsUpdate = true; rockKit = k; });
   const eggG = eggHill(), eggM = bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'skyegg'); const eggs = new THREE.InstancedMesh(eggG, eggM, 10); eggs.frustumCulled = false; eggs.name = 'skyEggs'; scene.add(eggs); own.push(eggG, eggM);
   // the backdrop is read through a virtual camera tilted UP by SKY_LIFT: the real camera looks steeply down (to read the courses), but the painted sky (rings, clouds) lives higher up
   const skyCam = new THREE.PerspectiveCamera(60, 0.46, 1, 100); const lift = new THREE.Quaternion(); const rightAx = new THREE.Vector3(); let live = 0;
@@ -93,7 +96,7 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
       for (const [id, l] of lives) { if (!liveIds.has(id)) { if (l.out < 0) l.out = 0; l.out += dt / SINK_S; if (l.out >= 1) lives.delete(id); } else if (l.k < 1) l.k += dt / RISE_S; }
       const items = [...o.courses.map((c) => lives.get(c.id)!), ...[...lives.values()].filter((l) => l.out >= 0)].slice(0, SKY.cap);
       // puffs: the cloud sea (a window of cells round the flier) + a ring of clouds curling round the base of every course (they swell while it rises)
-      let pn = 0; const MAXP = 32; const ccx = Math.round(o.fx / cell), ccz = Math.round(o.fz / cell);
+      let pn = 0; const MAXP = 26; const ccx = Math.round(o.fx / cell), ccz = Math.round(o.fz / cell);
       for (let i = -6; i <= 5 && pn < 18; i++) for (let j = -8; j <= 4 && pn < 18; j++) { const cx = ccx + i, cz = ccz + j; if (hh(cx, cz, 1) > 0.5) continue; const k = 2.5 + hh(cx, cz, 2) * 3.5; pos.set(cx * cell + (hh(cx, cz, 3) - 0.5) * cell * 0.8, SKY.seaY + 0.5 + hh(cx, cz, 4) * 2.5 + Math.sin(o.time * 0.3 + cx) * 0.4, cz * cell + (hh(cx, cz, 5) - 0.5) * cell * 0.8); sc.set(k * 0.95, k * 0.7, k * 0.95); mm.compose(pos, q, sc); puffs.setMatrixAt(pn++, mm); }
       live = 0; let pc = 0; pool.forEach((m) => { m.visible = false; });
       items.forEach((l, i) => { const c = l.c, life = islandLife({ k: l.k, out: l.out, leaving: l.out >= 0 }, o.calm); if (life.s <= 0.01) return; const m = pool[i], awake = o.awake(c.genre), tier = o.tier ?? 'mid';
@@ -104,7 +107,7 @@ export function createSkyWorld(tx: SaturnTextures | null): SkyWorld {
       // the props: 2 per chunk in a 7 x 7 window, away from the chunk's course (rocks up to 22, eggs up to 10)
       let rn = 0, en = 0; const rockCols = ['#ecc3a0', '#f0cdb0', '#e8bb98'];
       for (let i = -3; i <= 3; i++) for (let j = -3; j <= 3; j++) { const cx = Math.round(o.fx / SKY.chunk) + i, cz = Math.round(o.fz / SKY.chunk) + j; for (let p = 0; p < 2; p++) { const a = hh(cx, cz, 20 + p) * Math.PI * 2, r = SKY.chunk * 0.42 + hh(cx, cz, 30 + p) * 6, x = cx * SKY.chunk + Math.cos(a) * r, z = cz * SKY.chunk + Math.sin(a) * r; if (Math.hypot(x - o.fx, z - o.fz) > SKY.range * 1.25) continue;
-        if (hh(cx, cz, 40 + p) < 0.5) { if (rn >= 14 || (o.tier ?? 'mid') === 'low') continue; const h = 5 + hh(cx, cz, 50 + p) * 8, w = 3.5 + hh(cx, cz, 60 + p) * 3.5; pos.set(x, SKY.seaY - 4, z); sc.set(w, h + 4, w); mm.compose(pos, q, sc); rocks.setMatrixAt(rn, mm); cc.set(rockCols[(cx + cz + p + 9) % 3]); rocks.setColorAt(rn, cc); rn++; }
+        if (hh(cx, cz, 40 + p) < 0.5) { if (rn >= (rockKit ? 5 : 14) || (o.tier ?? 'mid') === 'low') continue; const h = 5 + hh(cx, cz, 50 + p) * 8, w = 3.5 + hh(cx, cz, 60 + p) * 3.5; pos.set(x, SKY.seaY - (rockKit ? 1.5 : 4), z); if (rockKit) { const k = (h + 3) / rockKit.size.y; sc.set(k, k, k); } else sc.set(w, h + 4, w); mm.compose(pos, q, sc); rocks.setMatrixAt(rn, mm); cc.set(rockKit ? '#ffffff' : rockCols[(cx + cz + p + 9) % 3]); rocks.setColorAt(rn, cc); rn++; }
         else { if (en >= 10 || (o.tier ?? 'mid') === 'low') continue; const w = 4 + hh(cx, cz, 70 + p) * 4; pos.set(x, SKY.seaY - 1, z); sc.set(w, w * 1.1, w); mm.compose(pos, q, sc); eggs.setMatrixAt(en++, mm); } } }
       rocks.count = rn; eggs.count = en; rocks.instanceMatrix.needsUpdate = eggs.instanceMatrix.needsUpdate = true; if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
     },
