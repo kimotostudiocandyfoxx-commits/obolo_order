@@ -1,0 +1,3 @@
+- 2027-01-02T01:55 saturn: 1 job(s) to make: saturnXKtexRoad; estimate ¥12.0; run cap ¥175; ledger ¥1731.34 (incl. in-flight); total cap ¥2000
+- 2027-01-02T01:56 saturn: saturnXKtexRoad: image ok ¥10.14 (cost field 0.065429) 1024x1024, 164864 bytes (ledger ¥10.14)
+- 2027-01-02T01:56 saturn: run done: ¥10.1; ledger ¥10.14 of ¥2000
