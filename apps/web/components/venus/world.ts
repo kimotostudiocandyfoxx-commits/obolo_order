@@ -19,6 +19,41 @@ const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParam
  */
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const C = { cream: new THREE.Color('#fbeedb'), apricot: new THREE.Color('#f7cfa6'), peach: new THREE.Color('#f6c6b2'), rose: new THREE.Color('#f3b0a6'), shade: new THREE.Color('#efc6b4'), cotton: new THREE.Color('#fde2e6') };
+/**
+ * The Venus globe bend (owner 2027-01-01: the ground must READ as a small planet): the drop is flat inside a core of radius R0 round the focus (the rider) so the bowls, the house terrace and the halls the rider is in stay exactly as designed,
+ * and beyond it the ground falls away quadratically: drop = K * max(0, |xz - focus| - R0)^2. Own uniforms (Saturn and the meadow keep their shared BEND). The horizon, for an eye 8 above the ground, is about 46 units away: the halls (r 52) show their tops, the sweets buildings beyond them and everything further sink under the curve.
+ * Inside a hall the focus is the hall's centre (blended in over 12 units, `bendFocus`), so a whole bowl sits in the flat core and stays as designed.
+ */
+export const VBEND = { k: { value: 0.0045 }, r0: { value: 18 }, focus: { value: new THREE.Vector2() } };
+/** the bend focus: the rider, pulled to the centre of the hall it is in (or approaching) so the bowl is never bent */
+export function bendFocus(x: number, z: number, halls: readonly { cx: number; cz: number; R: number }[]): { x: number; z: number } {
+  let best = halls[0], bd = Infinity; for (const h of halls) { const d = Math.hypot(x - h.cx, z - h.cz); if (d < bd) { bd = d; best = h; } }
+  const t = Math.max(0, Math.min(1, 1 - (bd - best.R) / 12)); const w = t * t * (3 - 2 * t); return { x: x + (best.cx - x) * w, z: z + (best.cz - z) * w };
+}
+export const venusBendY = (x: number, z: number): number => { const d = Math.max(0, Math.hypot(x - VBEND.focus.value.x, z - VBEND.focus.value.y) - VBEND.r0.value); return -VBEND.k.value * d * d; };
+function vbend<M extends THREE.Material>(m: M, key: string): M {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r); sh.uniforms.uVK = VBEND.k; sh.uniforms.uVR0 = VBEND.r0; sh.uniforms.uVF = VBEND.focus;
+    sh.vertexShader = 'uniform float uVK;\nuniform float uVR0;\nuniform vec2 uVF;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+vec4 bw = modelMatrix * mvPosition;
+float bdl = max(0.0, length(bw.xz - uVF) - uVR0);
+bw.y -= uVK * bdl * bdl;
+mvPosition = viewMatrix * bw;
+gl_Position = projectionMatrix * mvPosition;`);
+  };
+  m.customProgramCacheKey = () => 'vbend' + key; return m;
+}
+/** bend every static world material under `root` (ground, puffs, buildings, booths, poles, flags ...): not the sky, not skinned meshes (riders / animals), not shader materials; a unique program key per material so the custom shaders never share a program */
+export function bendScene(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh || m.name === 'sky' || (m as THREE.SkinnedMesh).isSkinnedMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material];
+    for (const mt of mats) { if ((mt as THREE.ShaderMaterial).isShaderMaterial || mt.userData.bent) continue; vbend(mt, m.uuid); mt.userData.bent = true; mt.needsUpdate = true; }
+  });
+}
 export type VenusWorld = {
   scene: THREE.Scene; fog: THREE.Fog; sky: THREE.Mesh; booth: Booth | null; house: House | null; stage: number; tier: QualityTier;
   setStage(n: number): void; update(t: number, camera: THREE.Camera): void; tris(): number; dispose(): void;
@@ -42,12 +77,12 @@ function skyDome(): { mesh: THREE.Mesh; load(): void } {
   for (let i = 0; i < n; i++) { const y = pos.getY(i) / 900; if (y > 0.25) c.copy(mid).lerp(top, Math.min(1, (y - 0.25) / 0.7)); else c.copy(hor).lerp(mid, Math.max(0, y) / 0.25); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }); const mesh = new THREE.Mesh(g, m); mesh.name = 'sky'; mesh.renderOrder = -1; mesh.frustumCulled = false;
   // the painted sky panel (venusS1: lilac at the top, apricot at the bottom): u = around the horizon (mirrored, no seam), v = the elevation (horizon at the bottom of the painting, zenith at the top)
-  const uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const y = pos.getY(i); uv[i * 2] = g.attributes.uv.getX(i) * 6; /* the sphere's own u runs 0..1 round with a duplicated seam column; x6 is an even count of mirrored tiles so the seam closes (atan2 per vertex tore a streaked column at the azimuth north) */ uv[i * 2 + 1] = Math.max(0, Math.asin(Math.max(-1, Math.min(1, y / 900))) / (Math.PI / 2)) * 0.96 + 0.02; }
+  const uv = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const y = pos.getY(i); uv[i * 2] = g.attributes.uv.getX(i) * 6; /* the sphere's own u runs 0..1 round with a duplicated seam column; x6 is an even count of mirrored tiles so the seam closes (atan2 per vertex tore a streaked column at the azimuth north) */ uv[i * 2 + 1] = Math.max(0, (Math.asin(Math.max(-1, Math.min(1, y / 900))) + 0.3) / (Math.PI / 2 + 0.3)) * 0.96 + 0.02; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   // the painted panel pinches into vertical streaks at the zenith (all the azimuths meet there): fade to the painted zenith tone above 0.72 of the elevation
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyY = normalize(position).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.34, 0.44), smoothstep(0.72, 0.93, vSkyY));\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.34, 0.44), smoothstep(0.72, 0.93, vSkyY));\n diffuseColor.rgb = mix(vec3(0.96, 0.72, 0.52), diffuseColor.rgb, smoothstep(-0.03, 0.07, vSkyY)); /* under the horizon (the bent ground now drops below it) the sky is the plain horizon glow */\n#endif');
   };
   return { mesh, load() { loadArt(ART.sky, THREE.MirroredRepeatWrapping, (t) => { m.vertexColors = false; m.map = t; m.needsUpdate = true; }); } };
 }
@@ -164,7 +199,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const rand = mul(20261230);
   const skyD = skyDome(); const sky = skyD.mesh; scene.add(sky);
   const hemi = new THREE.HemisphereLight('#fff3e6', '#d7a891', 1.25); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff0e4', 0.95)); const sun = new THREE.DirectionalLight('#fff0d4', 3.3); sun.position.set(-70, 22, 40); scene.add(sun);
-  const outer = new THREE.Mesh(new THREE.RingGeometry(70, 1300, 72, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f6d8bd' })); outer.position.y = -0.06; outer.name = 'outer'; scene.add(outer);
+  const outer = new THREE.Mesh(new THREE.RingGeometry(70, 520, 72, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#f6d8bd' })); outer.position.y = -0.06; outer.name = 'outer'; scene.add(outer);
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);
@@ -183,7 +218,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
       if (useGlb && glbHouse && st >= GLB_FROM.house) { w.house = glbShell<House>(glbHouse, HOUSE.x, HOUSE.z, st, 0.4 + 0.6 * (st - GLB_FROM.house) / (8 - GLB_FROM.house)); } else { w.house = buildHouse(st); w.house.group.position.set(HOUSE.x, groundHeight(HOUSE.x, HOUSE.z), HOUSE.z); }
       scene.add(w.house.group);
       if (useGlb && glbBooth && st >= GLB_FROM.booth) { w.booth = glbShell<Booth>(glbBooth, MY_HALL.cx, MY_HALL.cz, st); } else { w.booth = buildBooth(st); w.booth.group.position.set(MY_HALL.cx, groundHeight(MY_HALL.cx, MY_HALL.cz), MY_HALL.cz); }
-      scene.add(w.booth.group);
+      scene.add(w.booth.group); bendScene(w.house.group); bendScene(w.booth.group);
     },
     update(_t, camera) { sky.position.copy(camera.position); pfield?.update(camera); sweets?.update(camera); },
     tris() { let n = 0; scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh && m.visible) { const g = m.geometry; n += (g.index ? g.index.count : g.attributes.position.count) / 3 * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1); } }); return Math.round(n); },
@@ -192,12 +227,13 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
       scene.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); const mt = m.material; if (Array.isArray(mt)) mt.forEach((q) => q.dispose()); else mt.dispose(); } });
     },
   };
+  bendScene(scene); // the static world (the booth / house are bent again on every stage change)
   w.setStage(o.stage ?? 8);
   if (useGlb) {
     loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     loadVenusGlb('booth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */
-      scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); sweets = sw; scene.add(sw.group);
+      scene.remove(smalls.mesh); smalls.dispose(); flags.mesh.position.set(-2.55, 7.6, 0); sweets = sw; scene.add(sw.group); bendScene(sw.group);
     }).catch(() => undefined);
   }
   return w;

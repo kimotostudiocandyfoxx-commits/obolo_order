@@ -22,6 +22,7 @@ import { createWorld } from './world';
 import { loadCloudBoard } from './board';
 import { createOrbField } from './orbField';
 import { createCrowdField } from './crowdField';
+import { VBEND, bendFocus, bendScene } from './world';
 
 export type VenusPlayProps = {
   source: VenusSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; /** My Hall growth stage 0..8 */ stage?: number;
@@ -48,6 +49,7 @@ export function VenusPlay(p: VenusPlayProps) {
     const fig = createAnimalFig({ animal: p.avatar.animal, colour: p.avatar.colour, look: p.avatar.look ?? 'normal' }); const holder = new THREE.Group(); holder.rotation.order = 'YXZ'; world.scene.add(holder);
     if (fig) { fig.root.scale.setScalar(RIDER_H / HERO_FIG_H); fig.root.position.y = -0.5 * RIDER_H; holder.add(fig.root); fig.root.visible = false; }
     const furn = mountPlanetFurniture({ scene: world.scene, planet: 'venus', released: () => true, material: () => new THREE.MeshLambertMaterial({ vertexColors: true }) }); furn.group.scale.setScalar(RIDER_H / 2.9); furn.group.position.set(-5.5 + 5 * (RIDER_H / 2.9), groundHeight(-5.5, 24.5), 24.5 - 5 * (RIDER_H / 2.9));
+    bendScene(world.scene);
     const orbs = createOrbField(Math.min(tierS.orbs, 9)); world.scene.add(orbs.group);
     const crowd = createCrowdField(Math.min(tierS.crowd, 12)); world.scene.add(crowd.group); void p.source.next(null, 24).then((os) => { crowd.set(createCrowd(os, tierS.crowd)); }).catch(() => undefined);
     const show = createShowtime(); const plan = createOrbPlan(tierS.orbs); const ride = createRide(START.x, START.z, START.heading); const look = createLook();
@@ -63,7 +65,7 @@ export function VenusPlay(p: VenusPlayProps) {
     let lastHall: string | null = null;
     const v3 = new THREE.Vector3();
     const tick = (dt: number) => {
-      G.time += dt; const wasMode = ride.mode; stepRide(ride, dt, { reduced: G.reduced }); const gy = groundHeight(ride.x, ride.z) + houseLift(ride.x, ride.z);
+      G.time += dt; const wasMode = ride.mode; stepRide(ride, dt, { reduced: G.reduced }); { const bf = bendFocus(ride.x, ride.z, ALL_HALLS); VBEND.focus.value.set(bf.x, bf.z); } const gy = groundHeight(ride.x, ride.z) + houseLift(ride.x, ride.z);
       if (ride.hall !== lastHall) { lastHall = ride.hall; if (!ride.hall) { stopPlaying(plan); plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } else { plan.orbs.length = 0; plan.queue.length = 0; G.empty = false; } }
       if (ride.mode === 'lie' || ride.mode === 'rise') { if (!G.empty) refill(); }
       if (wasMode !== 'lie' && ride.mode === 'lie') resetLook(look);

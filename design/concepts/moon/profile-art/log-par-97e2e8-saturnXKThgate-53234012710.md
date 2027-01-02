@@ -1,0 +1,3 @@
+- 2027-01-02T02:12 saturn: 1 job(s) to make: saturnXKThgate; estimate ¥46.5; run cap ¥290; ledger ¥1963.6599999999999 (incl. in-flight); total cap ¥2000
+- 2027-01-02T02:12 saturn: saturnXKThgate: REFUSED, total cap ¥2000 would be exceeded (committed ¥1963.7 incl. in-flight, est ¥46.5)
+- 2027-01-02T02:12 saturn: run done: ¥0.0; ledger ¥0 of ¥2000

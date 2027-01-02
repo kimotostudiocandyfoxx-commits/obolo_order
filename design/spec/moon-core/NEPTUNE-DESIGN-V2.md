@@ -1,0 +1,187 @@
+# NEPTUNE-DESIGN-V2: 海王星 (games): a dreamy soft-pastel world UNDER THE SEA, My Bubble, eight oshi bubbles, a sea-going Bati
+
+Status: **DESIGN + closed lab skeleton, 2027-01-02. ¥0 spent, nothing connected to production.** Neptune is built behind switches like Venus and Pluto (registry `available: false`, server `closed`, cutover area `neptuneBubble` off and never following the master switch).
+Template: `PLUTO-DESIGN-V2.md` and `VENUS-DESIGN-V2.md` (same structure, same 8-stage growth, same 88 h rule, same lab route pattern). Companions: `PLANET-RECIPE-V2.md`, `PLANET-AUDIT-V2.md`, `PAID-ART-PARALLEL.md`.
+Replaces for structure the old Neptune notes (client 2026-12-06..08: the maker's game center `NeptuneArcade`, the ショー `NeptuneShow` with the aquarium tunnel and the submarine dive, the "bubble dome" table in `lib/planetTemplate/five.ts`); those stay as the conformance target and the source of the game maker, taste demo (`components/player/GameDemo`) and shared deep-sea art (`public/planets/neptune-show`) until the cutover.
+Paths: `W/` = `apps/web/`, `C/` = `apps/core/src/`, `T/` = `packages/core-types/src/`.
+
+## 0. Owner brief (2027-01-02, wins over everything below)
+
+Neptune is built like Venus / Pluto. **Our world: UNDER THE SEA.** In the MIDDLE of **My Neptune** stands **My Bubble (マイシャボン)**, an enterable soap-bubble house with the member's past works (games) inside. **Around it** float the bubbles of the **oshi (推しのシャボン x8)** and the **games posted in the last 88 hours** by the member themself, friends and oshi (friends and oshi only, no strangers), exactly like the Jupiter / Mercury plaza. **The content is GAMES, many different kinds** (not one type). Ground (= sea floor) is a **small-planet sphere** like every other planet. FIRST to decide: (a) the **My Neptune picture** (world composition) and (b) the **Bati form** (still Bati, shaped for the sea). Style: soft cute pastel storybook (aqua, seafoam, lilac, coral pink, pearl, tiny warm lamp yellow), no glow / bloom, no black outlines, no humans, face-free buildings and bubbles, no text, no emoji. Users are ANIMAL avatars.
+
+## 1. Theme found in the specs (and what it means for Neptune)
+
+| Finding | Source | Consequence |
+|---|---|---|
+| Kind `game` -> planet neptune, `consumedAt 'later'`, home names today マイシェル / 推しシェル, colour `ruri`, magic ゲーム魔法 | `W/lib/planet/planets.ts`, `T/planets.ts` | names become **マイシャボン / 推しシャボン** when the area opens (string change, open question Q4) |
+| Games are small sandboxed HTML games made by the maker (`packages/shared/src/craft.ts`: one srcdoc page, `sandbox="allow-scripts"` only, strict CSP); the digest shows cover + title, then the game plays its **attract demo by itself, silent and untouchable** (`GameDemo.tsx`); tap plays it | `NeptuneShow.tsx`, `neptuneArcade.ts` | the "taste" of a game = cover + title + ~3 s silent demo; keep = second tap; **play** is a separate button that opens the maker's game center |
+| Genres of the existing data: `PLANET_GAME_GENRES` = アクション パズル レース リズム シューティング クイズ; styles (tags) = ひとりで みんなで すぐ終わる じっくり レトロ ドット絵 | `packages/shared/src/planetWorks.ts` | the 8 oshi bubbles = 8 **genres** (section 4); retro / pixel / horror / together are **tags** that give a game a small icon, not places |
+| Old plan: Neptune "bubble dome" with a retro game hut; 深海の水族館 (aquarium tunnel, cabinets swim like glowing fish) and 潜水艦ダイブ | `five.ts`, `neptuneShow.ts` | kept as Showtime / later explore; the bubble is now the home |
+| Mercury (released) is already a **sunlit shallow reef**: sea ground tile, conch My Island, 8 shell islands, **foam wake ON the surface**, **jellyfish** Bati, boat | `PLANETS.mercury`, `components/planet/reef` | Neptune must feel different (section 2) |
+| Existing Neptune home art (`design/cast/home-set/neptune-p-*`, `public/ac/*/neptune*`) is the dark bioluminescent look (neon coral, purple glow) | images | **not** our storybook look, not used as style refs (the concept rounds use the Pluto / Venus storybook boards) |
+
+### Oshi model (checked against Pluto / Venus / Jupiter)
+Pluto and Venus use **8 genre places** (the words are `oshiWords`), Jupiter's oshi are person-oshi places. **Decision (recommended default): Neptune = 8 GENRE bubbles, like Pluto / Venus / Saturn** (the member's oshi PEOPLE are shown through what they post: their flying games appear in the matching genre bubble's capsule fan and as floating capsules; v1 has no per-person oshi bubble). Reason: the member asked for "many kinds of games", and one uniform rule across the new planets keeps the core simple (`GET /v1/planets/neptune/shelf?genre=`). Person-oshi bubbles are an open question (Q2).
+
+## 2. Look: how Neptune differs from Mercury's reef
+
+| | Mercury (reef) | **Neptune** |
+|---|---|---|
+| Point of view | ON the water: boat, foam wake, shells on the surface | **IN the water**: you swim low over a sandy sea floor, bubbles rise, sea-snow drifts, the surface is far above |
+| Light | bright day, sand-turquoise | **dreamy**: soft turquoise-seafoam above, deeper periwinkle-teal-lilac below (never navy, never black), flat translucent light bands (no glow) |
+| Centre | conch house | **soap-bubble house** (pearly, see-through, games and an arcade cabinet inside) |
+| Oshi places | shell islands | **small pearly bubbles** on sand clearings, each with a genre hint (race track, jigsaw, notes, star ...) |
+| Posts | none on the surface | **pearl capsules** (translucent genre-tinted bubble with a tiny cartridge) drifting slowly |
+| Vehicle | jellyfish | a **sea creature Bati** (not a jellyfish; the jelly form is shown on the sheet only for comparison) |
+| Motion | skim | **glide** at a low height over the floor with a soft bob; one thumb steers on the floor plane |
+
+Style rules for every image (already in the prompts): storybook gouache, thin plum-brown pencil line, no black, no glow / bloom / neon / bioluminescence, no people, no faces or eyes on buildings or bubbles (windows round or arched, unevenly spaced, never a mirrored pair), no text / numbers / emoji.
+
+## 3. Scene type: OWN scene (like Venus / Pluto)
+
+`components/neptune/*` with pure state in `lib/neptune/*`, mounted at `/neptune` once the area opens, at `/lab/neptune` now. Reasons as Pluto: `MeadowCanvas` is 2,178 lines of per-planet branches; the Neptune play (swim, dock at a bubble, pick a capsule, enter the house) is not a plaza walk. Followers: shared DOM layer (`PlanetFollowers scene 'neptune'`, Bati mode `mount`), Moon furniture the shared mount (`PLANET_SLOTS.neptune` provisional; the Moon piece `furn-neptune` = tiny arcade cabinet), rocket the shared landing.
+
+### 3.1 The ground is a small planet (owner requirement, all planets)
+The sea floor and everything on it roll away at the horizon like Jupiter / Saturn / Mercury. **Reuse the shared approach, do not invent one:** `bend()` of `components/meadow/look.ts` patches a material's vertex shader (`y -= uBend * |xz - uFocus|^2`, instancing aware) with the shared uniforms `BEND.uBend` / `BEND.uFocus`; Saturn calls it on every world material (`bendAll`). Neptune: `GLOBE.bend = 0.0035` (`lib/neptune/config.ts`; Mercury / meadow 0.006, Saturn sky 0.0021); the scene sets `BEND.uBend`, each frame `BEND.uFocus` = the camera target, and **restores the previous values on unmount** (the uniforms are module-global). Every Lambert / Basic world material is wrapped with `bend(material, key)` (own program key per material kind); CPU-placed things that are not vertex-shaded meshes (sea-snow and bubble Points, the Bati root, the camera target height) add `bendDrop()` (`lib/neptune/terrain.ts`, tested equal to `bendY`). The sky dome is NOT bent. A unit test pins the formula; the lab reports `bend` in `window.__neptune.state()`. (No `lib/planet/sphereGround.ts` existed on the branch when checked, 2027-01-02; if the Pluto lane adds one, Neptune switches to it: the constants are one line.)
+
+## 4. The world and its scale (proposed frozen numbers, `lib/neptune/config.ts`)
+
+Units = plaza units (the animal is drawn `RIDER_H` 2.2).
+
+| Thing | Proposed | Notes |
+|---|---|---|
+| Sea floor | sandy plain, soft ripples <= 0.3 high, ONE displaced grid (painted tile later: `neptG1`), kelp and coral mounds instanced | pale cream / aqua sand, lilac-teal shadow in hollows |
+| Water / sky | gradient dome (seafoam top, periwinkle-teal below) + fog 40..250 (denser than Pluto: it is water) ; later the painted panel `neptS1` | |
+| **My place = the HOLLOW** | round shallow sandy hollow, rim radius **22**, depth **1.6**, flat floor radius **9** | same numbers as Pluto's glade (shared tuning) |
+| **My Bubble** | in the exact centre; half-width **3.6**, about **8.5** tall at stage 8, door toward +z at (0, 3.6), dock spot (0, 6.4), tap radius 2.4 | translucent pearly shell (opacity ~0.3, no glow), solid door / stair / shelves / arcade cabinet inside |
+| **Plaza of floating games** | friends' / oshi's AND my own games posted < 88 h drift on two rings round the bubble: inner radius **12** (6, height 3.6), outer **17** (8, height 4.8), slow orbit + small bob (`lib/neptune/around.ts`; 14 at tier high / 10 mid / 6 low); mine are 1.3x bigger (later: a small ribbon) | each game = a **pearl capsule** tinted by its genre (the icon per game kind; tags retro / horror / together get a tiny mark later), newest on the inner ring; tap = taste card |
+| **Oshi bubbles x8** | hollow rim **9**, floor **4**; a small bubble + coral bench at (0, 3.8); ring of 8 at radius **58**, 45 deg steps, first straight north (-z) | not enterable in v1 |
+| Bati (swim) | cruise **5.5 u/s**, turn cap **1.5 rad/s**, brake ~0.6 s, glide height **2.4** + bob 0.18 | tune in the lab, freeze after the owner's iPad pass |
+| Dock | rim crossing (hysteresis 1.2) -> the Bati drifts by itself to the dock spot (`approach`, 3.2 u/s, no loading); `およぐ` returns (cooldown 2.2 s so the rim does not re-catch) | |
+| Moon furniture | `PLANET_SLOTS.neptune` left of the steps (provisional) | shared mount |
+
+**Eight oshi bubbles = eight game genres (fixed order, `NEPTUNE_GENRES`, equal to `PLANETS.neptune.oshiWords` by test):** アクション (coral `#f2a08f`), パズル (lilac `#a99be0`), レース (aqua `#7fd0d8`), リズム (mint `#9fdcc0`), シューティング (periwinkle `#8fa8e8`), クイズ (gold-cream `#f3d58a`), **ものがたり** (story / adventure, peach `#f0b99a`), **のんびり** (slow simulation, seafoam `#86cdb8`). The first six are `PLANET_GAME_GENRES` of the game maker today; story and simulation are the proposed two more (the maker's genre set would need them, Q1). Retro, horror, pixel-art, together are **tags** (`gameTags` moods) shown as a tiny icon on the capsule / card. Each bubble carries its genre hint inside (race track, jigsaw pieces, notes + shell drum, star bubbles + bubble cannon, bell + lamp, a little boat / lantern story scene, a cafe / fish pen), never a letter.
+
+## 5. My Bubble: the entrance building, the inside (past works), growth
+
+**Enterable** (owner rule for every planet): swim to the door (usable from stage 2), the Bati docks, a soft ripple transition, the inside. **Inside:** a round room inside the bubble whose wall is a curved shelf of game cartridges, **8 columns x 11 rows = 88 = the My-plaza cap**, newest lowest near the door (same `archive` slots as Pluto, reuse `lib/pluto/archive.ts` logic as `lib/neptune/archive.ts` when built); a small retro arcade cabinet (plays the last game), a bean-bag, a round porthole to the sea; tap a cartridge = taste card, **play** opens the game center; exit `でる`. The 88 h split comes from the server (`flying` vs `inside`), never computed by the web: my own games < 88 h FLY round the bubble with the friends' ones, games >= 88 h are inside. **Lab status: the inside is NOT built** (door docking shows a "not built" toast); concept sheets `neptI1`, `neptI2`.
+
+**Growth (additive, thresholds 1-3-6-11-20-33-55-88, `GROWTH_PIECES`, drawn by the lab, stills 06-*):** 0 seed bubble on a sand mound; 1 small bubble; 2 door + two steps (enterable); 3 round windows with warm lamps; 4 bigger bubble on a shell base (new silhouette) ; 5 balcony / outside stair; 6 (annex) a second small bubble beside it; 7 lamp posts + ribbons; 8 crown: star lantern + flag. Art: stages 0 / 4 / 8 as Tripo models of the picked bubble, the rest procedural add-ons (sheet `neptX1`). Oshi bubbles do not grow.
+
+## 6. The Bati for the sea (to be DECIDED by the sheets)
+
+Must stay recognisably Bati: **rose-pink glossy jelly body, curled tuft, big dark round eyes with highlights, rosy cheeks, tiny cat mouth, the round gold-rimmed sunglasses**, the animal seated on its back (3/4 front + side riding views), **one face only** (lesson of Venus `venusH1`: the sheets say "no second face").
+Candidate sheets (fox rider, refs `batiOriginal`, `batiJupiter`, `batiGlassesJupiterFront/Q34`, `batiSaturnTrike`, the fox): **V1 whale / sea turtle / manta ray / seahorse** (my recommended shortlist), **V2 jellyfish / octopus / pufferfish-bubblefish / nautilus-shell submarine**, **V3 four whale-family variants** (baby whale, beluga, dolphin-like, narwhal), **V4 fish school carrying a bubble seat / shell submarine / axolotl / bubble-headed goldfish**.
+**Recommendation before seeing the art:** the round chubby **whale Bati** (V1 / V3): it is the simplest jelly blob (one merged body, no tentacle rig), the seat is a broad back, it reads "sea" at once, it is not Mercury's jellyfish, and the side fins + tail are procedural flaps. Runner-up: sea turtle (shell-dome saddle). Avoid the jellyfish (Mercury has it), the octopus (eight tentacles need a rig), the fish school (five bodies).
+Code: the lab draws a procedural **stand-in Bati** (`components/neptune/bati.ts`: pink jelly blob, belly, fins, tail flukes, tuft, eyes, cheeks, mouth, round glasses; 2 draws, about 2.3k triangles) with the user's animal standing on it. After the pick: a mount form in `lib/rider` (`RideForm` + `MOUNT_TUNE` + `GLASSES_TUNE`, registry `ride` from `null` to the form, Pluto's penguin mount is the pattern: Tripo body alone from a body 4-view `neptZ3` -> `neptT3`, seat node, hand anchors, clip check for all 8 animals), a seated swim pose (legs forward / together, lean into turns <= 8 deg), and tail / fin flaps as rig-free procedural motion. Rider needs: none from the rig lane except the seated pose (exists for vehicles).
+
+## 7. Camera, tap, reduced motion
+The plaza follow camera rules (FOV 38, no shake, no FOV push, bank <= 3 deg, about 1.4 s ease), all touch targets in the lower 60 %, controls in thumb reach. Lab camera: 11 up / 22 behind the Bati, 14 % closer at a dock (a cut under reduced motion). Reduced motion (`?calm=1` / OS setting): bubbles and sea-snow keep moving slower without sideways wobble, no bob, no breathing, the camera does not ease.
+
+## 8. Content: games, taste, keep, play
+* **Work shape:** kind `game`; `title` (one line), `genre` (one of the 8 ids, reuse `works.genre`, 0023), `tags` (the maker's `gameTags` moods), a cover (own picture, or the genre cover template + title drawn in code as today, `neptuneArcade.ts` `GAME_COVER_GENRES`), the game bundle = the maker's sandboxed page (`craft.ts`), `players` solo / together.
+* **Taste** (tap a capsule, at a bubble's fan or a floating one): cover + title + author + genre for ~3 s; the real taste runs the silent attract demo (`GameDemo`) in the card; **keep = tap the same capsule again** (Saturn / Venus / Pluto rule; doing nothing keeps nothing); **あそぶ** is its own button (opens the game center over the screen, back returns to the sea).
+* **Where played:** the game center (`NeptuneArcade`), the inside arcade cabinet, Bluena's shelf (kept games). **Making games:** unchanged (ゲーム魔法 in the Moon furniture flow, post flies from the Moon furniture); the maker is a separate lane.
+* **Many kinds:** the fake feed and the tests cover all 8 genres plus tags (retro, pixel, together, horror).
+
+## 9. Friends, oshi, the 88 h rule, followers, showtime, rocket
+* **Who appears:** the member's **own** games flying (< 88 h) and **friends' / oshi's** games flying, via the shared `GET /v1/me/around?planet=neptune` + the shared flying-work query (audit P1-5). **No strangers** (uniform rule). They appear as floating capsules round My Bubble (14 / 10 / 6 by tier), as capsules in the genre bubble's fan (<= 8, newest first), and (later, optional) as small Bati crowd gliding round the hollow (baked / instanced animal on a Bati, <= 8; not a new friend kit).
+* **Followers:** Bluena floats over the shoulder, Bati is the vehicle (`mount` mode). **Showtime:** the existing deep-sea aquarium tunnel is the natural background (`'deep'`), plus a bubble-pod seat; ~8 s per game, demo playing, hands-free. **Rocket:** `destination 'never'` until landing + slot are done; landing = splashdown in front of the door (`neptL1` is the mood image; blocked on the Jupiter-only `LANDING_AT` like Venus / Pluto). **Explore (later):** submarine dive (exists as the old ショー), gate off.
+
+## 10. Server, flag, migrations (design only; nothing in `apps/core` or `packages/` changed)
+
+| Need | Design | Where | Migration |
+|---|---|---|---|
+| planet gate | `NEPTUNE_ENABLED` (default false), `FLAGGED_PLANETS` += `neptune`, `openPlanetsOf`; every Neptune route answers `PLANET_NOT_OPEN` while off; registry `server 'closed' -> 'flagged'` | `C/config.ts`, `C/planets/open.ts`, `T/planets.ts` | none |
+| kind `game` rules | `kindRules.game`: bundle = one sandboxed HTML page (`maxBytes` decided with the maker, text / html only, served in the `sandbox="allow-scripts"` frame with the strict CSP, never same-origin), optional cover image, `maxPlaySeconds` of the demo; the core validates, never executes | `T/planets.ts`, `C/works/create.ts` (`MAIN_MEDIA.game`) | none |
+| genre | reuse `works.genre` (0023): ids `action puzzle race rhythm shooting quiz story sim`, words = `PLANETS.neptune.oshiWords`; new `T/neptuneGenres.ts`, a test keeps web / planet config / core equal; `PATCH /v1/works/:id/genre` via the shared `genreIdsOf(kind)` (Venus, Pluto) | `T`, `C/works/create.ts` | none |
+| tags | `works.tags` (exists) carries the moods (retro, pixel, horror, together) | existing | none |
+| title / one line | `workTextOf(kind)` shared with Venus / Pluto | `T`, `C/works/mapping.ts` | none |
+| place shelf feed | `GET /v1/planets/neptune/shelf?genre=<id>&limit=8`: that genre among friends + oshi with a game flying (< 88 h), newest first, on the shared flying query; item `{ workId, genre, tags, title, author { userId, displayName, avatarSpec }, postedAt, cover? }` | `C/neptune/feed.ts` | none |
+| around | shared `/v1/me/around` with `mine` flag on my own flying games | existing | none |
+| keep | `POST /v1/bluena/collect` (kind `game`); explicit second tap | existing | none |
+| play count / moderation | optional `work_plays` counter and a report / hold flow for games (they run code) | `C/reports` | **0028_neptune_games.sql only if a counter or a moderation column is wanted**; otherwise Neptune needs no migration |
+
+**Release list:** the next free number is **0028** (0025 is the last on the branch; Venus proposes 0026, Pluto 0027; 0022 is still contested for avatar proposals). Tests to write with it: kindRules + genre equality, routes closed, the 87:59 / 88:00 boundary through the shared query, bundle size limit, shelf feed friends / oshi only. Web: swap `fakeSource` for a `coreSource` (same `NeptuneSource`, `lib/neptune/types.ts`).
+
+## 11. Legal and safety points (before any opening; the Venus L-V list and Pluto section 11 are the model)
+1. **Games are code from members:** only in the sandboxed frame (`allow-scripts` only, strict CSP, no network, no storage of the host), size / time limits, a report + hold path, a kill switch per work; terms say the member owns or may use everything in the game.
+2. **Copyright / trademark:** no uploaded third-party game assets, music or characters; "retro" tags must not reuse real titles or logos; covers are procedural or the member's own drawing; no real console logos in the art (the prompts forbid logos and text).
+3. **Minors and sensitive content:** horror / violent shooting tags need a word filter + report hold; sensitive genres visible to friends only if a strangers lane is ever added (age tiers deferred, owner D11).
+4. **Personal data:** games may collect nothing (no network from the frame); names in titles follow the report flow; purge on account deletion (`purgeUser`).
+5. **Motion safety:** demos and capsules obey reduced motion; no flashing (a game's attract demo is cut if it flashes more than 3 times a second: checklist item for the maker).
+6. **No generated-art claims** in UI strings; procedural covers and the member's own art.
+
+## 12. Performance budgets (target <= 36 draws / <= 60k triangles; ceiling 45 / 80k; planned ~25 draws / ~54k)
+
+| Part | Draws | Tris |
+|---|---|---|
+| sea floor (displaced grid, 9 hollows) | 1 | 25k at step 3 (tier 3 / 3.6 / 4.6) |
+| sky dome | 1 | 0.7k |
+| kelp, coral (2 instanced) | 2 | 2-4k |
+| My Bubble (inner + shell) + growth add-ons | 2-3 | 3-8k |
+| 8 oshi bubbles (ONE merged inner + ONE merged shell; later one GLB base instanced x4 hosts, tint) | 2-3 | 6k (GLB bases ~3k each, LOD 1k beyond 40 u) |
+| Moon furniture at the bubble | 1 | 0.7k |
+| Bati + animal | 3 | 2.3k (stand-in) / ~4k (GLB) + 12k animal |
+| floating game capsules (2 instanced) | 2 | 1-2k |
+| bubbles + sea-snow (2 Points) | 2 | 0 |
+| FX | 1-2 | 1k |
+
+**Measured in the lab (software GL, iPhone 390x844 dsf 3, stage 8, with animal, tier mid, before the grid change): 15 draws, 63.4k triangles (rider 12.0k, Bati 2.3k); tier low, no rider 14 draws / 33.6k; tier high (step 2.4) no rider 14 draws / 74.8k, so the high grid step was raised to 3 (about -14k; to be re-measured).** Real-device frame time NOT measured. Quality tier = shared `lib/perf/qualityTier.ts`, Neptune knobs `lib/neptune/tier.ts` (bubbles / sea-snow / kelp / coral / capsules / ground step).
+
+## 13. Procedural (¥0) vs image (¥) vs Tripo (¥)
+| Piece | Class |
+|---|---|
+| hollows, sea floor, kelp, coral, bubbles, sea-snow, Bati stand-in, growth add-ons, capsules, fan / card, shelf logic | procedural / code, ¥0 (built in the lab) |
+| concept images (section 15) | image, about ¥8.6 each |
+| ground tile, path tile, water panel | image (3 jobs), then the free tiling script (`saturn-tile.mjs`) |
+| My Bubble hero, ONE oshi bubble base (x8 with tint), the sea Bati body | Tripo about ¥46.5 each, only after the owner picks and the 4-views are split + committed |
+Estimate: 21 image jobs about ¥181 + 3 gated sheets about ¥26 + 3 Tripo about ¥140 = about ¥347 of the **¥600 cap** (about ¥250 for re-rolls).
+
+## 14. Phases
+| Phase | Content | Effort | Needs |
+|---|---|---|---|
+| **P0** | this design; image rounds R1-R4; the owner picks (a) world composition, (b) Bati form, My Bubble look, oshi bubble look | S + owner (~¥112 for R1-R3) | owner picks |
+| **P1** | registry + area (**done**); `NEPTUNE_ENABLED`, `kindRules.game`, genre ids, shelf feed (core tests); migration number decided (0028 or none) | M | audit P1-5 |
+| **P2** | world shell in the lab (**built as stand-ins, with the globe**); replace stand-ins by the chosen designs; the Bati mount in `lib/rider` | L | rig lane: seated swim pose |
+| **P3** | bubble places: fan, taste with `GameDemo`, second-tap keep, play button, real source behind the flag; the 3D interior | L | P1 server |
+| **P4** | growth 8 stages in the chosen look, Moon furniture slot, followers on screen, rocket splashdown, showtime, rooms | L | audit P1-3, P1-4, P1-6, P2-2 |
+| **P5** | Tripo models after the pick, frame, conformance run, iPad check, release prep (still closed) | M + owner | owner iPad |
+
+## 15. Paid art: the prepared concept rounds (NOTHING spent; `approved: true` in the jobs file means "the coordinator may dispatch", cap ¥600, per run ¥150)
+File `scripts/profileart/neptune-jobs.json`, script `scripts/profileart/neptune.mjs` (copy of Pluto's; task `neptune` is known to `make.mjs`, `par-plan.mjs` and `profileart-par.yml`, which also sparse-checks-out `design/concepts/neptune`), ledger `design/concepts/moon/profile-art/spent-neptune.json`, refs `scripts/profileart/neptune-refs/`. Dry run: `TASK=neptune DRY=1 ANIMALS=<ids> node scripts/profileart/make.mjs <out>` (done: 25 ids, est ¥252.9 with gated). Output: `design/concepts/moon/profile-art/neptune-<id>.webp`. Images est ¥8.6 (**MAX_YEN >= 12 per image**). Dispatch: `gh workflow run profileart-par.yml --ref claude/solar-system-home-planets-ew766y -f task=neptune -f ids=<list> -f max_yen=<n> -f dry=0`.
+
+| Run | Ids | max_yen | What |
+|---|---|---|---|
+| **R1 world** | neptW1 neptW2 neptW3 neptW4 neptW5 | 60 | W1 landscape A seabed plaza; W2 landscape B open water on kelp tethers; W3 phone portrait A; W4 phone portrait B (low angle); W5 four composition thumbnails (plaza ring / coral atoll / spiral column / sea-glass globe) |
+| **R2 Bati** | neptV1 neptV2 neptV3 neptV4 | 48 | four sheets x 4 sea Batis (section 6) |
+| **R3 bubbles** | neptB1 neptB2 neptO1 neptO2 | 48 | B1 My Bubble x6 (soap bubble house, shell bubble, glass dome, jellyfish-bell house, coral cottage in a bubble, submarine bubble); B2 six more ideas; O1 eight genre bubbles; O2 one oshi base in four shapes + a fan of capsules at a bench |
+| R4 ground / sky / posts | neptG1 neptG2 neptS1 neptP1 | 48 | sea-floor tile, path tile, water panel, eight floating game-post objects |
+| R5 later | neptI1 neptI2 neptX1 neptL1 | 48 | interiors x2, growth strip 0-8, rocket splashdown |
+| gated (`hold`) | neptZ1 (bubble 4-view), neptZ2 (oshi base 4-view), neptZ3 (Bati body 4-view), then Tripo neptT1 / T2 / T3 (one per dispatch) | 12 / 50 | edit the prompt to the picked design; split `node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-<id>.webp scripts/profileart/neptune-refs/views/<bubble|oshi|bati> grid2 front,side,back,top`, commit the views, then Tripo |
+Recommended first dispatch: R1 + R2 + R3 at once (13 images, about ¥112).
+
+## 16. Registry, areas, status (built, closed)
+`W/lib/planet/registry.ts` `neptune`: `available false`, `scene 'neptune'` (`SceneType` gained it), `server 'closed'`, `coreProvider false`, `entry { route '/neptune', area 'neptuneBubble' }`, `sky null`, `rocket never`, `furnitureSlot 'provisional'` (`PLANET_SLOTS.neptune`), `followers dom/neptune` (`FollowerScene`, `SCENE_BATI` gained `neptune`), `ride null` (form not picked), `glReport true`. `newWorldAreas.neptuneBubble` (default off, never follows the master; flip condition written) + its row in the test table; registry test: neptune is never a rocket destination. `PLANETS.neptune.oshiWords` added (8 genre words; test equality with `NEPTUNE_GENRES`). Conformance: the hard `reg.*` items pass; soft WARN `plat.landing / departure / furniture / cutover` until built.
+
+## 17. Build status (2027-01-02): a closed ¥0 lab skeleton with stand-ins
+| Piece | State | Where |
+|---|---|---|
+| pure logic: frozen numbers, terrain + sites, swim state machine (swim -> approach -> dock / door -> leave + cooldown), sea-snow / rising bubbles, floating-capsule placement (own + friends), fake feed (8 genres + tags), tier | done, **13 unit tests** | `W/lib/neptune/*` |
+| scene: sandy floor with 9 hollows ON A GLOBE (shared bend), water gradient dome + fog, kelp / coral, rising bubbles, sea-snow, **My Bubble** (translucent, door, shelves, arcade cabinet, grows 0..8 by `?stage=`), **8 oshi bubbles** (one merged mesh + shells), floating capsules (2 instanced), Bati stand-in with the animal on it, capsule fan + taste card + second-tap keep at a bubble | done (procedural, closed) | `W/components/neptune/*` |
+| lab route | done | `/lab/neptune` (`?animal= &color= &look= &manual=1 &stage=0..8 &start=swim|dock|door &calm=1 &tier=low|mid|high &norider=1 &own=N &empty=1`) |
+| QA harness | done | `scripts/neptuneplay/{build.sh,entry.tsx,shots.mjs}`, `window.__neptune` (step, state, stats, go, tp, enter, leave, stage, tapGame, door) |
+| stills | iPhone 390x844 dsf 3 (swim, approach, door, dock + taste + kept, growth 0 / 2 / 5), 360x780 calm low, iPad 820x1180 | `/tmp/claude-0/neptune-media1/` |
+**Not done (next):** the real looks (image rounds); the chosen Bati form + its mount; the 3D interior; the Bati face seen from the front (stand-in shows its back from the follow camera); capsule icons per tag; the demo in the taste card; the core (flag, kind rules, genres, shelf feed); followers seen on screen; Moon furniture mount; rocket splashdown; Showtime; painted ground / sky tiles; real-device frame time.
+
+## 18. Defaults decided (stand unless the owner says otherwise)
+1. Content = games of many kinds; the 8 oshi bubbles = 8 genres (section 4), tags are icons, not places.
+2. Own works fly < 88 h round My Bubble too (marked bigger / ribbon); friends + oshi only, no strangers.
+3. Keep = tap the same capsule again; play = its own button; nothing is kept by doing nothing.
+4. Centre = soap-bubble house My Bubble (variant picked from `neptB1` / `neptB2`); composition picked from `neptW1..W5`.
+5. Vehicle = sea-creature Bati, default recommendation the round whale Bati; never a jellyfish (Mercury).
+6. Oshi bubbles are not enterable in v1 (bench + capsule fan).
+7. Neptune stays closed until the legal list (section 11) is reviewed; adults first.
+
+## Open questions (recommended answers in brackets)
+Q1 Are story (ものがたり) and slow simulation (のんびり) the right 7th / 8th genres, or should one be レトロ? [keep as written; retro stays a tag; the maker gets the two extra genre ids]. Q2 Person-oshi bubbles instead of / next to genre bubbles? [genre bubbles for v1, consistent with Pluto / Venus]. Q3 Bati form? [whale, decide after R2]. Q4 Rename home strings to マイシャボン / 推しシャボン now? [yes at opening, same commit as the area flip]. Q5 Game bundle size / demo length limits? [decide with the maker lane; proposal 256 KB page, 3 s demo]. Q6 Is a strangers lane ever wanted for games? [no].

@@ -3,11 +3,11 @@
 # unpack -> process (yaw -90) -> armfit -> mkfits -> masks + looks by transfer from the standing animal -> build -> CPU OLD/NEW sheets + stretch metric -> files for public/animal3d-next/<animal>.*  (real-stage stills: qa/apose-stage.sh)
 # CHECK before trusting: <workdir>/src/<animal>A.glb faces +z; the stretch list (no triangle > 3x at salutes); sheets.      env: M3D_TOOLS
 set -e
-A=${1:?animal}; W=${2:?workdir}; AX=${3:-0.2}; AY=${4:-0.36}; ID=${A}A; H=$(cd "$(dirname "$0")" && pwd); R=$H/..; P=$R/..
+A=${1:?animal}; W=${2:?workdir}; AX=${3:-0.2}; AY=${4:-0.33}; ID=${A}A; H=$(cd "$(dirname "$0")" && pwd); R=$H/..; P=$R/..
 mkdir -p $W/raw $W/src $W/out $W/media $W/next
 node $P/a3d-unpack.mjs $W/raw >/dev/null
 node $P/a3d-process.mjs $W/raw/${ID}tripo.raw.glb $W/src/$ID.glb --yaw -90 --tris 11000
-ARMFIT_X=$AX ARMFIT_Y=$AY node $R/armfit.mjs $W/src/$ID.glb $ID 0.165
+ARMFIT_Y=$AY node $R/armfit.mjs $W/src/$ID.glb $ID 0.165
 node $R/mkfits.mjs
 node $P/a3d-masks-xfer.mjs $A $W/src/$ID.glb $W/src $ID
 node $P/a3d-looks-xfer.mjs $A $W/src/$ID.glb $W/src $ID

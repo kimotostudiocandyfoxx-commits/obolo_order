@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { groundHeight } from '@/lib/venus/bowl';
+import { venusBendY as bendY } from './world';
 import { walkerPos, type Walker } from '@/lib/venus/crowd';
 import { RIDER_H } from '@/lib/venus/config';
 
@@ -19,7 +20,7 @@ export function createCrowdField(max: number): CrowdField {
     set(w) { walkers = w.slice(0, max); walkers.forEach((x, i) => { col.set(x.colour); rider.setColorAt(i, col); }); deck.count = rider.count = walkers.length; if (rider.instanceColor) rider.instanceColor.needsUpdate = true; },
     update(t, visible) {
       group.visible = visible && walkers.length > 0; if (!group.visible) return;
-      walkers.forEach((w, i) => { const pos = walkerPos(w, t); const y = groundHeight(pos.x, pos.z); e.set(0, pos.heading, 0); q.setFromEuler(e); p.set(pos.x, y + 0.12 * RIDER_H, pos.z); s.setScalar(RIDER_H * 0.5); m.compose(p, q, s); deck.setMatrixAt(i, m); p.y = y + 0.28 * RIDER_H; s.setScalar(1); m.compose(p, q, s); rider.setMatrixAt(i, m); });
+      walkers.forEach((w, i) => { const pos = walkerPos(w, t); const y = groundHeight(pos.x, pos.z) + bendY(pos.x, pos.z); e.set(0, pos.heading, 0); q.setFromEuler(e); p.set(pos.x, y + 0.12 * RIDER_H, pos.z); s.setScalar(RIDER_H * 0.5); m.compose(p, q, s); deck.setMatrixAt(i, m); p.y = y + 0.28 * RIDER_H; s.setScalar(1); m.compose(p, q, s); rider.setMatrixAt(i, m); });
       deck.instanceMatrix.needsUpdate = rider.instanceMatrix.needsUpdate = true;
     },
     count: () => walkers.length,

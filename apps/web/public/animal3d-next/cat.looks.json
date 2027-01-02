@@ -1,0 +1,51 @@
+{
+ "animal": "cat",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.11560346919686897,
+   0.7780891988562502
+  ],
+  [
+   0.020636652352498924,
+   0.7780891988562502
+  ]
+ ],
+ "scale": 1354.2266250338357,
+ "blushFur": {
+  "L": 0.9258,
+  "C": 0.0234,
+  "h": 18.02
+ },
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": "blush",
+   "texelsA": 10810,
+   "texelsB": 4162,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 10648,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 10895,
+   "texelsB": 1173,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

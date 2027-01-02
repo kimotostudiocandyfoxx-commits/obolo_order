@@ -1,0 +1,51 @@
+{
+ "animal": "dog",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.11112513966858388,
+   0.8249332086486013
+  ],
+  [
+   0.030631886326035727,
+   0.8244500558674335
+  ]
+ ],
+ "scale": 1365.0117067731394,
+ "blushFur": {
+  "L": 0.8618,
+  "C": 0.0665,
+  "h": 60.37
+ },
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 6092,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 4660,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": "swirl",
+   "texelsA": 4903,
+   "texelsB": 865,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

@@ -24,6 +24,8 @@ export const PLANET_SLOTS: Partial<Record<PlanetId, PlanetSlot>> = {
   venus: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
   // Pluto: PROVISIONAL (My Library's entrance is a lab scene first; components/pluto places the group left of the steps)
   pluto: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
+  // Neptune: PROVISIONAL (My Bubble's entrance is a lab scene first; components/neptune places the group left of the steps)
+  neptune: { x: -5, z: 5, yaw: faceCam(-5, 5), r: 1.5, provisional: true },
 };
 export const slotOf = (planet: string): PlanetSlot | null => PLANET_SLOTS[planet as PlanetId] ?? null;
 
