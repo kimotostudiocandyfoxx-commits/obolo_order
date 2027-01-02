@@ -9,7 +9,7 @@ import { GROWTH_THRESHOLDS } from '@/lib/planet/planets';
 export type MarsGenreId = 'anime' | 'film' | 'travel' | 'dance' | 'mv' | 'daily' | 'food' | 'comedy';
 /** the 4 painted theatre models (marsZ2-Z5), each used twice with its own cloth colour */
 export type OshiBase = 'pavilion' | 'wagon' | 'awning' | 'tipi';
-/** the 8 working words (placeholders until the owner names them): cloth colour and theatre type after marsR4. Their ORDER is their place on the ring, clockwise from just east of north: the four types take turns */
+/** the 8 words (approved by the owner 2027-01-02; this is the only place they stand): cloth colour and theatre type after marsR4. Their ORDER is their place on the ring, clockwise from just east of north: the four types take turns */
 export const MARS_GENRES: readonly { id: MarsGenreId; word: string; hex: string; base: OshiBase }[] = [
   { id: 'anime', word: 'アニメ', hex: '#c3aee0', base: 'pavilion' },
   { id: 'film', word: '短編', hex: '#d9a3c2', base: 'awning' },
@@ -47,7 +47,8 @@ export type GrowthPiece = (typeof GROWTH_PIECES)[number];
 export const hasPiece = (stage: number, p: GrowthPiece): boolean => GROWTH_PIECES.indexOf(p) <= stage && !(p === 'pavilion' && stage !== 1) && !(p === 'rug' && stage > 1);
 export const THEATRE_SCALE: readonly number[] = [0, 0, 0.62, 0.68, 0.74, 0.8, 0.87, 0.93, 1];
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);
-export const hasDoor = (stage: number): boolean => stage >= 2;
+/** where the visitor stands before going into My Theatre: at the arched door, or (stages 0 and 1, before the theatre itself stands) right in front of the rug and the small pavilion. You can go in at every stage, as on Jupiter */
+export const myStand = (stage: number): { x: number; z: number } => (stage >= 2 ? MY_SITE.stand : { x: 0, z: 7 });
 
 /** the inside: past films as framed stills on the curved wall, 22 columns x 4 rows = the 88 cap, newest beside the screen, going outward on both sides */
 export const WALL = { cols: 22, rows: 4, cap: 88 } as const;

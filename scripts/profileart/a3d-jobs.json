@@ -918,6 +918,481 @@
    "approved": true,
    "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the FOX of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. FOX: white fluffy fur, round head, two tall pointed white ears with blue insides. Keep the tall ears with their blue insides exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO blue petal mark on the forehead, NO blue spiral marks on the cheeks, NO blush. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nNO TAIL at all in this picture (the fox tail fan is a separate part). Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
    "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side. FOX: no tail in any body picture; the 3-tail fan is a separate model on the tail bone."
+  },
+  {
+   "id": "wolfNtripo3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-side.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-back.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "FOUR pictures in Tripo's multiview order front, LEFT, back, RIGHT: the right picture is the left (side) picture mirrored (the wolf faces screen-left in the side picture = we see its left side; mirrored it faces right = its right side), so the side Tripo never saw (brown smear on the right sleeve / hood band / fingers in wolfNtripo2) is now given. Tail hidden in the front."
+  },
+  {
+   "id": "dogNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/views/dog-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a DOG with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; the bushy brown tail curls up and forward behind the robe, clearly separate from it (as in the second reference). The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "dogNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/views/dog-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a DOG with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; the bushy brown tail curls up behind the robe, CENTRED on the back, clearly separate from the robe. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "dogNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/dog-front.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-side.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-back.jpg",
+    "scripts/profileart/a3d-refs/v3/dog-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "catNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/views/cat-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a CAT with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; the long slender tail with lilac-grey stripes and a cream tip hangs down behind the robe and curves out, clearly separate from it. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "catNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/views/cat-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a CAT with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; the long slender striped tail hangs straight down CENTRED behind the robe, clearly separate from it. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "catNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/cat-front.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-side.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-back.jpg",
+    "scripts/profileart/a3d-refs/v3/cat-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "rabbitNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/views/rabbit-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a RABBIT with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; a small round white pompom tail sits behind the robe at the lower back. The rabbit has two DIFFERENT ears as in the front picture: seen from this LEFT side the near ear is the BENT one, folded over and hanging out to the side of the head, the far ear stands upright behind it. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "rabbitNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/views/rabbit-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a RABBIT with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a small round white pompom tail sits CENTRED at the lower back, below the robe hem line. The rabbit keeps its two different ears: the upright ear and the bent ear on the SAME sides of the picture as in the front picture seen from behind (mirrored correctly). The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "rabbitNright",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/views/rabbit-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a RABBIT with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing RIGHT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; a small round white pompom tail sits behind the robe at the lower back. The rabbit has two DIFFERENT ears as in the front picture: seen from this RIGHT side the near ear is the UPRIGHT one, the far ear is the bent one, folded over and hanging out behind the head. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3: the rabbit's right side is NOT a mirror of its left (the bent ear is on one side only)."
+  },
+  {
+   "id": "rabbitNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/rabbit-front.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-side.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-back.jpg",
+    "scripts/profileart/a3d-refs/v3/rabbit-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Four pictures front, left, back, right (right = the rabbitNright picture); release after the pictures are checked."
+  },
+  {
+   "id": "hamsterNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a HAMSTER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; a tiny round orange-tan tail stub peeks out behind the robe at the lower back. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "hamsterNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a HAMSTER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a tiny round orange-tan tail stub peeks out CENTRED at the lower back. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "hamsterNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-side.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-back.jpg",
+    "scripts/profileart/a3d-refs/v3/hamster-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "koalaNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/koala-front.jpg",
+    "scripts/profileart/a3d-refs/views/koala-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a KOALA with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; no visible tail. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "koalaNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/koala-front.jpg",
+    "scripts/profileart/a3d-refs/views/koala-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a KOALA with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; no visible tail. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "koalaNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/koala-front.jpg",
+    "scripts/profileart/a3d-refs/v3/koala-side.jpg",
+    "scripts/profileart/a3d-refs/v3/koala-back.jpg",
+    "scripts/profileart/a3d-refs/v3/koala-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "deerNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/deer-front.jpg",
+    "scripts/profileart/a3d-refs/views/deer-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a DEER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; a small brown tail with a white underside sticks out behind the robe at the lower back. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "deerNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/deer-front.jpg",
+    "scripts/profileart/a3d-refs/views/deer-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a DEER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a small brown teardrop tail with a white underside sits CENTRED at the lower back. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "deerNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/deer-front.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-side.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-back.jpg",
+    "scripts/profileart/a3d-refs/v3/deer-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "sheepNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a SHEEP with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; a small round white wool pompom tail sits behind the robe at the lower back. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "sheepNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a SHEEP with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a small round white wool pompom tail sits CENTRED at the lower back. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "sheepNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/v3/sheep-side.jpg",
+    "scripts/profileart/a3d-refs/v3/sheep-back.jpg",
+    "scripts/profileart/a3d-refs/v3/sheep-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": false,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "foxNside",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/fox-front.jpg",
+    "scripts/profileart/a3d-refs/views/fox-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a FOX with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm comes toward the viewer and slightly down; the robe from the side with its hem band and front edge; trousers and boots in profile; NO tail at all (the fox tail fan is a separate part). The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arms stay straight, about 40 degrees out from the body, with slender straight sleeves. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 side (facing left, we see the animal's LEFT side): made from the approved bare front."
+  },
+  {
+   "id": "foxNback",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/fox-front.jpg",
+    "scripts/profileart/a3d-refs/views/fox-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a FOX with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; NO tail at all (the fox tail fan is a separate part). The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "REBUILD v3 back: made from the approved bare front."
+  },
+  {
+   "id": "foxNtripo",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/a3d-refs/v3/fox-front.jpg",
+    "scripts/profileart/a3d-refs/v3/fox-side.jpg",
+    "scripts/profileart/a3d-refs/v3/fox-back.jpg",
+    "scripts/profileart/a3d-refs/v3/fox-right.jpg"
+   ],
+   "faceLimit": 16000,
+   "estYen": 47,
+   "approved": true,
+   "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
+  },
+  {
+   "id": "hamsterNback2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/hamster-front.jpg",
+    "scripts/profileart/a3d-refs/views/hamster-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a HAMSTER with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; a tiny round orange-tan tail stub peeks out CENTRED at the lower back. FROM BEHIND the two big round ears show ONLY their plain orange-brown fur backs (NO pale, pink or yellow inner skin is visible from behind at all), and the whole back of the head is plain uniform orange-brown fur: NO pale cheek patches, NO cream muzzle patch, NO whisker tips sticking out at the sides of the head. The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "hamsterNback showed the pale ear insides, cheek patches and whisker tips from behind; this one says plain brown ear backs and head."
+  },
+  {
+   "id": "sheepNside2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/sheep-front.jpg",
+    "scripts/profileart/a3d-refs/views/sheep-side.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a SHEEP with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact SIDE view facing LEFT (90 degrees). Head in clean profile with a short soft rounded snout and NO nose dot (the muzzle tip is plain fur), clear soft border between the upper head and the cheek and muzzle as in the front; the hood folded behind the neck; the near arm HANGS STRAIGHT DOWN along the side of the body with the paw at hip height (only very slightly forward), it does NOT point or reach forward; the robe from the side with its hem band and front edge; trousers and boots in profile; a small round white wool pompom tail sits behind the robe at the lower back. The second reference shows an older side view of the same animal for the shapes only (its face, marks and robe colour are NOT to be copied). The face stays completely bare. The arm hangs down, straight, with a slender straight sleeve. Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "sheepNside had the near arm pointing forward (the only one): hang it straight down like the others."
+  },
+  {
+   "id": "koalaNback2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/koala-front.jpg",
+    "scripts/profileart/a3d-refs/views/koala-back.jpg"
+   ],
+   "prompt": "Painted in exactly the same soft pastel storybook gouache look, colours, line weight and proportions as the FIRST reference picture, which is the approved FRONT view of this character: a KOALA with bare face (no glasses, no eyes, no mouth, no nose dot, no blush, no marks), plain light grey-white hooded robe with cream and gold lattice trim, dark trousers, white boots, in an A-pose. Draw the SAME character, same pose, same height, same scale, flat orthographic elevation, no three-quarter turn, no perspective: the exact BACK view (180 degrees). Back of the head and both ears (same ear shapes and positions as the front, the ears seen from behind), the hood with its seam and the trim band, the robe back with its hem band, both sleeves and paws hanging at the sides in the A-pose, trousers and boots from behind; no visible tail. FROM BEHIND the backs of the two big ears are soft GREY fur like the head, with the pale cream fringe ONLY along the rim of each ear (no pink inner skin and no large cream area visible from behind). The second reference shows an older back view of the same animal for the shapes only (its robe colour is NOT to be copied). Plain flat white background, flat even light, no cast shadow, no text. ONE figure only, centred, filling the height with the same small margin as the first reference.",
+   "note": "koalaNback ear backs were cream; make them grey with only the rim fringe pale."
   }
  ]
 }

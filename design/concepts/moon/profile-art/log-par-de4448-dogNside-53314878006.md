@@ -1,0 +1,3 @@
+- 2027-01-02T15:06 a3d: 1 job(s) to make: dogNside; estimate ¥9.5; run cap ¥140; ledger ¥1599.3400000000001 (incl. in-flight); total cap ¥2300
+- 2027-01-02T15:07 a3d: dogNside: image ok ¥10.45 (cost field 0.067441) 1024x1536, 158628 bytes (ledger ¥10.45)
+- 2027-01-02T15:07 a3d: run done: ¥10.5; ledger ¥10.45 of ¥2300

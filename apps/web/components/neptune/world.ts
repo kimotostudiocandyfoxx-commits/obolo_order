@@ -278,9 +278,9 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   }
   const CAP = S.capsules + 8; const posts = postsMesh(CAP); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
   // the GAME SHELLS: each floating game is one CLOSED lavender clam (the Tripo console with its lid shut, closedShell.ts), ONE instanced draw, tinted by the game's genre (the maker's own games warm pearl), with the painted charm (the cover hint) as a small billboard above it
-  const SHELL_W = 3.3; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
+  const SHELL_W = 4.6, SHELL_TILT = 0.85; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
   if (glbOn() && typeof window !== 'undefined' && S.capsules > 0) void loadClosedShell(2200).then((cs) => { if (!cs) return; shellSize = cs.size; const mat = bend(new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide }), 'sea-shell'); shells = new THREE.InstancedMesh(cs.geometry, mat, Math.max(1, CAP)); shells.count = 0; shells.frustumCulled = false; shells.name = 'gameShells'; shells.setColorAt(0, new THREE.Color('#ffffff')); scene.add(shells); (posts.material as THREE.ShaderMaterial).uniforms.uSize.value = 1.05; });
-  const sq = new THREE.Quaternion(), se = new THREE.Euler(), sv = new THREE.Vector3(), ss = new THREE.Vector3();
+  const sq = new THREE.Quaternion(), se = new THREE.Euler(0, 0, 0, 'YXZ'), camP = new THREE.Vector3(0, 0, 60), sv = new THREE.Vector3(), ss = new THREE.Vector3();
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
   const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
@@ -292,14 +292,15 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       if (shells) shells.count = n;
       for (let i = 0; i < n; i++) {
         const f = items[i], mine = !!f.game.mine, k = mine ? 1.25 : 1, vis = f.game.id === hide ? 0 : appear.has(f.game.id) ? easeOut(appear.get(f.game.id)!) : 1, gy = f.y + groundHeight(f.x, f.z);
-        if (shells) { se.set(Math.sin(t * 0.6 + i) * 0.06, f.yaw + Math.sin(t * 0.35 + i * 1.7) * 0.6, Math.sin(t * 0.8 + i * 2.1) * 0.07); sq.setFromEuler(se); const sc = SHELL_W * k * vis; sv.set(f.x, gy - shellSize.y * 0.5 * SHELL_W * k, f.z); ss.set(sc, sc, sc); fm.compose(sv, sq, ss); shells.setMatrixAt(i, fm); shells.setColorAt(i, (mine ? mineTint : genreTint.get(f.game.genre) ?? mineTint)); }
-        fm.compose(new THREE.Vector3(f.x, gy + (shells ? 1.55 * k * vis : 0), f.z), fq.identity(), new THREE.Vector3(k * vis, k * vis, k * vis)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game));
+        if (shells) { se.set(SHELL_TILT + Math.sin(t * 0.6 + i) * 0.06, Math.atan2(camP.x - f.x, camP.z - f.z) + Math.sin(t * 0.35 + i * 1.7) * 0.35, Math.sin(t * 0.8 + i * 2.1) * 0.05); /* the best side (top three-quarter) always turned to the viewer */ sq.setFromEuler(se); const sc = SHELL_W * k * vis; sv.set(f.x, gy - shellSize.y * 0.35 * SHELL_W * k, f.z); ss.set(sc, sc, sc); fm.compose(sv, sq, ss); shells.setMatrixAt(i, fm); shells.setColorAt(i, (mine ? mineTint : genreTint.get(f.game.genre) ?? mineTint)); }
+        fm.compose(new THREE.Vector3(f.x, gy + (shells ? 2.5 * k * vis : 0), f.z), fq.identity(), new THREE.Vector3(k * vis, k * vis, k * vis)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game));
       }
       posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true; if (shells) { shells.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; }
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },
     glb: () => ({ ...glbInfo }),
     update(t, camera, reduced, focus) {
+      camP.copy(camera.position);
       sky.position.copy(camera.position); wall.position.x = camera.position.x; wall.position.z = camera.position.z; const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
       for (let i = 0; i < S.snow; i++) { particleAt(i + 1000, t, cx, cz, 'snow', reduced, p); snow.arr[i * 3] = p[0]; snow.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); snow.arr[i * 3 + 2] = p[2]; }

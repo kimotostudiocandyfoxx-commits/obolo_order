@@ -1,0 +1,3 @@
+- 2027-01-02T14:42 a3d: 1 job(s) to make: rabbitNfront; estimate ¥9.5; run cap ¥90; ledger ¥1514.85 (incl. in-flight); total cap ¥2300
+- 2027-01-02T14:43 a3d: rabbitNfront: image ok ¥10.56 (cost field 0.068111) 1024x1536, 155320 bytes (ledger ¥10.56)
+- 2027-01-02T14:43 a3d: run done: ¥10.6; ledger ¥10.56 of ¥2300
