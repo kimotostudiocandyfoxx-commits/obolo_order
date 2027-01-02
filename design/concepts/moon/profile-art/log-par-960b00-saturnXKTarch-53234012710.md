@@ -1,0 +1,3 @@
+- 2027-01-02T02:11 saturn: 1 job(s) to make: saturnXKTarch; estimate ¥46.5; run cap ¥290; ledger ¥1824.1599999999999 (incl. in-flight); total cap ¥2000
+- 2027-01-02T02:11 saturn: saturnXKTarch: NOT STARTED, total cap ¥2000 would be exceeded (committed ¥1963.7 incl. in-flight ¥139.5, est ¥46.5) (nothing paid)
+- 2027-01-02T02:11 saturn: run done: ¥0.0; ledger ¥0 of ¥2000
