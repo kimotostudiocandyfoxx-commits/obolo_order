@@ -7,7 +7,7 @@ import { flakeAt } from '@/lib/pluto/snow';
 import { plutoSettings, plutoTier } from '@/lib/pluto/tier';
 import { BEND, bend } from '@/components/meadow/look';
 import { PLUTO_K } from '@/lib/planet/sphereGround';
-import { GLB_FROM, glbMaterial, glbOn, loadPlutoGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
+import { GLB_FROM, glbMaterial, glbOn, LOD_NEAR, loadPlutoGlb, simplifiedGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
 import { OSHI_LOOK } from '@/lib/pluto/config';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 
@@ -20,7 +20,7 @@ const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Ma
 const C = { snow: new THREE.Color('#f7f2f8'), shade: new THREE.Color('#dccdef'), pinkSnow: new THREE.Color('#f6e3ee'), cap: new THREE.Color('#fbf8fb'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), flag: new THREE.Color('#f09ab4'), cream: new THREE.Color('#f3e6d0'), pine: new THREE.Color('#9fb7d0') };
 const BOOKS = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type PlutoWorld = { glb(): { library: boolean; bases: number }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus?: { x: number; z: number }): void; tris(): number; dispose(): void };
+export type PlutoWorld = { glb(): { library: boolean; bases: number; lod: { hi: number; lo: number; nearHosts: number }[] }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus?: { x: number; z: number }): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 /** a painted box at a place (x, y of its bottom, z), with a yaw */
@@ -84,7 +84,7 @@ function pines(count: number): THREE.InstancedMesh | null {
   const a = new THREE.ConeGeometry(1.5, 3.2, 7).toNonIndexed(); a.translate(0, 2.4, 0); paint(a, C.pine); const b = new THREE.ConeGeometry(1.0, 2.4, 7).toNonIndexed(); b.translate(0, 4.4, 0); paint(b, C.cap); const t = new THREE.CylinderGeometry(0.22, 0.28, 1, 6).toNonIndexed(); t.translate(0, 0.5, 0); paint(t, C.wood);
   const im = new THREE.InstancedMesh(merge([a, b, t]), curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'), count); const r = mul(7), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
   while (k < count && guard++ < count * 40) {
-    const ang = r() * Math.PI * 2, rad = 30 + r() * 120, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2)) continue; if (Math.abs(x) < 7 && z > 8) continue; // keep the start lane free
+    const ang = r() * Math.PI * 2, rad = 26 + r() * 90, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2)) continue; if (Math.abs(x) < 10 && z > -8) continue; // keep the start lane and the camera behind it free
     const sc = 0.8 + r() * 0.9; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m);
   }
   im.count = k; im.instanceMatrix.needsUpdate = true; im.name = 'pines'; return im;
@@ -102,14 +102,16 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const pn = pines(S.pines); if (pn) scene.add(pn);
   const mat = curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
-  const disposers: (() => void)[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
+  const disposers: (() => void)[] = []; const lods: { items: { x: number; y: number; z: number; yaw: number; tint: string | null }[]; hi: TintedSet; lo: TintedSet; key: string; tris: { hi: number; lo: number } }[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
   const syncLib = () => { const on = !!libGlb && w.stage >= GLB_FROM.library; if (libGlb) { libGlb.visible = on; libGlb.scale.setScalar(Math.min(1, 0.8 + 0.05 * (w.stage - GLB_FROM.library))); } lib.visible = !on; };
   if (glbOn() && typeof window !== 'undefined') {
     void loadPlutoGlb('library').then((g) => { if (!g) return; libGlb = new THREE.Mesh(g.geometry, curve(glbMaterial(g.map), 'glb')); libGlb.frustumCulled = false; libGlb.name = 'libraryGlb'; libGlb.position.copy(lib.position); scene.add(libGlb); glbInfo.library = true; syncLib(); });
     for (const base of ['base1', 'base2', 'base3', 'base4'] as const) {
       void loadPlutoGlb(base as GlbKind).then((g) => {
-        if (!g) return; const hosts = OSHI_SITES.filter((x) => x.genre && OSHI_LOOK[x.genre].base === base); const set: TintedSet = tintedSet(g, hosts.length, base + 'Glb'); curve(set.mesh.material as THREE.Material, 'tint');
-        set.fill(hosts.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, yaw: Math.atan2(-h.cx, -h.cz), tint: PLUTO_GENRES.find((q) => q.id === h.genre)!.hex }))); scene.add(set.mesh); disposers.push(() => set.dispose());
+        if (!g) return; const hosts = OSHI_SITES.filter((x) => x.genre && OSHI_LOOK[x.genre].base === base); const lodG = simplifiedGlb(g);
+        const items = hosts.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, yaw: Math.atan2(-h.cx, -h.cz), tint: PLUTO_GENRES.find((q) => q.id === h.genre)!.hex }));
+        const hi: TintedSet = tintedSet(g, hosts.length, base + 'Glb'), lo: TintedSet = tintedSet(lodG, hosts.length, base + 'GlbLod'); for (const t of [hi, lo]) { curve(t.mesh.material as THREE.Material, 'tint'); scene.add(t.mesh); disposers.push(() => t.dispose()); }
+        lods.push({ items, hi, lo, key: '', tris: { hi: g.tris, lo: lodG.tris } });
         baseDone.add(base); glbInfo.bases = baseDone.size; cott.geometry.dispose(); cott.geometry = buildCottages(OSHI_SITES.filter((x) => !(x.genre && baseDone.has(OSHI_LOOK[x.genre].base))));
       });
     }
@@ -127,9 +129,9 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
       fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); syncLib(); },
-    glb: () => ({ ...glbInfo }),
+    glb: () => ({ ...glbInfo, lod: lods.map((l) => ({ hi: Math.round(l.tris.hi), lo: Math.round(l.tris.lo), nearHosts: l.key.split(',').filter((x) => x === 'true').length })) }),
     update(t, camera, reduced, focus) {
-      if (focus) BEND.uFocus.value.set(focus.x, focus.z);
+      if (focus) { BEND.uFocus.value.set(focus.x, focus.z); for (const l of lods) { const near = l.items.map((it) => Math.hypot(it.x - focus.x, it.z - focus.z) < LOD_NEAR); const key = near.join(); if (key !== l.key) { l.key = key; l.hi.fill(l.items.filter((_, i) => near[i])); l.lo.fill(l.items.filter((_, i) => !near[i])); } } }
       sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0];
       for (let i = 0; i < S.flakes; i++) { flakeAt(i, t, cx, cz, reduced, p); sp[i * 3] = p[0]; sp[i * 3 + 1] = p[1] + groundHeight(p[0], p[2]) * 0; sp[i * 3 + 2] = p[2]; }
       snowG.attributes.position.needsUpdate = true;
