@@ -26,7 +26,7 @@ export const GLOBE = { bend: 0.0025 } as const;
 export type HollowSpec = { /** rim radius (the hollow ends here, slope zero) */ R: number; /** depth at the centre */ depth: number; /** flat floor radius under the building */ floorR: number };
 export const MY_HOLLOW: HollowSpec = { R: 15, depth: 1.4, floorR: 8 };
 export const OSHI_HOLLOW: HollowSpec = { R: 7, depth: 0.4, floorR: 3.6 };
-export const OSHI_RING_R = 30;
+export const OSHI_RING_R = 26;
 export type Site = HollowSpec & { id: string; kind: 'my' | 'oshi'; genre: NeptuneGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_HOLLOW };
 /** 8 oshi bubbles on a ring, 45 degrees apart, turned 22.5 degrees so there is a GATE (no bubble) straight south: the start lane from the player to My Bubble's door runs through it */
