@@ -28,9 +28,7 @@ export const GLB_FROM = { bubble: 6 } as const;
 export const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
 export type NeptuneGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
 /** translucent pearly skins per building (fractions of the model's height, relative to its footprint centre): Tripo draws no glass, so the bubbles are spheres added in code. Guessed from the sheets, tuned on the stills; a building without an entry has no skin (the jellyfish bell and the submarine hull are solid already) */
-export const SKINS: Partial<Record<GlbKind, readonly { y: number; r: number; x?: number; z?: number }[]>> = {
-  'oshi-b': [{ y: 0.55, r: 0.3 }], 'oshi-d': [{ y: 0.52, r: 0.28 }], 'oshi-f': [{ y: 0.82, r: 0.14 }], 'oshi-h': [{ y: 0.58, r: 0.34 }],
-};
+export const SKINS: Partial<Record<GlbKind, readonly { y: number; r: number; x?: number; z?: number }[]>> = {}; // the loose bubble skins were removed (owner 2027-01-02: they floated off the models); the models carry their own glass rims
 const cache = new Map<GlbKind, Promise<NeptuneGlb | null>>();
 export function loadNeptuneGlb(kind: GlbKind): Promise<NeptuneGlb | null> {
   const hit = cache.get(kind); if (hit) return hit;
