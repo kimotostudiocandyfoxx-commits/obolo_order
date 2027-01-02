@@ -31,6 +31,7 @@ import { createLanding, specMemory, type Landing } from './rocketLanding';
 import { createDeparture, type Departure } from './rocketDeparture';
 import type { Destination } from '@/lib/moon3d/destinations';
 import { arrivalArm, ARRIVE_KEY } from '@/lib/moon3d/arrival';
+import { landingKey, landsByRocket } from '@/lib/planet/plaza/rocketSite';
 import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { memberLookOf } from '@/lib/core/memberLook';
 import { avatarSpecOf } from '@/lib/avatar/spec';
@@ -1814,7 +1815,7 @@ export function MeadowCanvas({ heroSpec, st, inp, selfMini, onView, member, paus
           try {
             if ((window as unknown as { __meadowNoNav?: boolean }).__meadowNoNav) return false; // QA: the hand-over is not taken (the rocket comes back and sinks away)
             if (!arrivalSet(window.sessionStorage, d.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false;
-            if (d.id === 'moon') arrivalArm(window.sessionStorage, currentPlanet().id, Date.now(), ARRIVE_KEY, spec.animal ? { animal: spec.animal, colour: spec.colour ?? 'sakura', look: spec.look ?? null, robe: spec.robe ?? null } : null);
+            if (d.id === 'moon' || (d.id !== 'jupiter' && landsByRocket(d.id))) arrivalArm(window.sessionStorage, currentPlanet().id, Date.now(), d.id === 'moon' ? ARRIVE_KEY : landingKey(d.id), spec.animal ? { animal: spec.animal, colour: spec.colour ?? 'sakura', look: spec.look ?? null, robe: spec.robe ?? null } : null);
             const lab = window.location.pathname.startsWith('/lab/');
             const route = d.id === 'moon' && lab ? '/lab/moon3d' : d.arriveRoute ?? d.route;
             window.location.assign(route); return true;

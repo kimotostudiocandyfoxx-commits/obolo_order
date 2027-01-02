@@ -166,7 +166,9 @@ Everything that must be the same on every planet lives in `lib/planet/plaza/` (r
 
 **8. Followers:** outside `<PlanetFollowers scene="…" anchor={…} hidden={seated} />`; in every room `<PlanetFollowers scene="room" />`. Saturn: a tap on the trike calls `openBatiTalk()`.
 
-**See it work without a planet:** `/lab/plaza-kit` (card, visit, map, seats, Showtime, followers).
+**9. Rocket:** `createPlazaRocket({ planet, scene, camera, renderer, figH, site, spec, reduced, place })` (`components/planet/plaza/rocket.ts`; the lines to call are at its top), `<BrushArrival planet="…" />` on the page, and `<PlazaHud onRocket={() => open <PlanetJump rocket={{ here: planet, onGo }} />}>`. `site` = free ground in front of MY place, left of the path. Then set `rocket.landing: true` for it in `lib/planet/registry.ts`: from then on the Moon and the other planets leave the landing note. Before that: `?rocketarrive=1`.
+
+**See it work without a planet:** `/lab/plaza-kit` (card, visit, map, seats, Showtime, followers), `?room=1` (inside rules, heart) and `?mini=1` (a tiny 3D plaza: ride, taps, doors, keys, rocket). `e2e/plaza-kit.spec.ts` tests each step there, `PLAZA_PLANET=venus` in your planet's words and colours; your own test should check the same things in your scene.
 
 #### Step 5 (after 4): explore
 
