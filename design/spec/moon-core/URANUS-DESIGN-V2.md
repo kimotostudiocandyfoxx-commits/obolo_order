@@ -89,11 +89,13 @@ Wave A (images): G1 G2 Z1 Z2a Z2b Z2c Z3 V2a V2b V3. Wave B (images): P1 P2 R1 C
 Code: `lib/uranusBalloon/*` (pure, tested), `components/uranusBalloon/*`, `lib/rider/uranusBatiMount.ts`. Offline harness: `scripts/uranusplay`. Registry `uranus`: `available: false`, area `uranusBalloon` off. The older `/uranus` screens are untouched; `PLANETS.uranus.home` still says マイアトリエ because the old screens use it, the new scene uses マイバルーン / 推しのバルーン.
 
 * **Flow:** start -> ride -> door -> inside (past works on a turning table, tap = look closely and turn by finger) -> out; oshi balloons float in the sky and come down when the visitor is within about 20 units, 1st tap = the work turns in front, 2nd tap = keep.
-* **Sphere:** `URANUS_K = kFor(2.2, 1.3)`. Tall buildings use `bendRigid` (kit.ts): the foot follows the ground, the rest moves as one piece. Plain per-vertex bending sank the flag pole behind the deck.
+* **Sphere:** `PLANET` / `curve` in kit.ts, K = `kFor(2.2, 1.3)` and 2.3 times more round to the sides (`SIDE`), so the planet's edge shows beside My Balloon on a narrow phone. Taps use `rayOnPlanet`. Tall buildings use `bendRigid` (kit.ts): the foot follows the ground, the rest moves as one piece. Plain per-vertex bending sank the flag pole behind the deck.
 * **The camera never turns**, so bushes, pots, plinths, clouds and islets are painted cut-outs (`cards.webp`), one draw.
 * **Oshi:** three bodies, patch colours swapped in the shader by chroma, ring cloth by row of `bands.webp`, one 2048 atlas.
 * **Colour:** `GRADE` in kit.ts restores what image-to-3D washed out.
 * **Growth 0-8:** the balloon scales up; no door before stage 2 (its plain side faces the visitor), pots 3, plinths 5, ropes 6, deck 7, flag 8.
 * QA switches: `?bati=top|saucer ?stage= ?start=nook|door ?inside=1 ?own=N ?empty=1 ?calm=1 ?tier= ?cam=up,back,aimY,aimZ,fov ?manual=1`.
+
+* **Size:** `tier=high` and `mid`, 6 standing points each: at most 67k triangles on a phone, 76k on an iPad (limit 80k), 25 draws. Floating works share a budget of 6000 triangles (`FLY_TRIS`).
 
 Open: the owner's Bati pick, a real iPhone / iPad pass, sound, live friends, furniture, core data (`model3d` works), the legal list for 3D uploads.

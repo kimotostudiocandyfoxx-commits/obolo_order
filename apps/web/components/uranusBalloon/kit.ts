@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { BEND } from '@/components/meadow/look';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /**
@@ -37,12 +36,11 @@ export const BRASS = '#e6c084';
 export const ball = (r: number, x: number, y: number, z: number, tint = BRASS, seg = 8): THREE.BufferGeometry => { const g = new THREE.SphereGeometry(r, seg, Math.max(4, seg - 2)); g.translate(x, y, z); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, PLAIN[0], PLAIN[1]); const o = finish(g, tint), t = o.attributes.aTint, p = o.attributes.position; for (let i = 0; i < t.count; i++) { const hx = (p.getX(i) - x) / r + 0.35, hy = (p.getY(i) - y) / r - 0.55, hz = (p.getZ(i) - z) / r - 0.7, k = Math.max(0, 1 - Math.hypot(hx, hy, hz) * 1.5) * 0.5 - Math.max(0, -(p.getY(i) - y) / r) * 0.16; t.setXYZ(i, t.getX(i) * (1 + k), t.getY(i) * (1 + k), t.getZ(i) * (1 + k * 1.3)); } return o; }; // brass: a painted highlight and a darker belly
 /** a round wooden post, its foot at y */
 export const post = (r: number, h: number, x: number, y: number, z: number, seg = 8): THREE.BufferGeometry => { const g = new THREE.CylinderGeometry(r * 0.94, r, h, seg, 1); g.translate(x, y + h / 2, z); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 0.24 + 0.1, bandV(ROW.wood, 0.05 + uv.getX(i) * 0.9)); return finish(g, '#e6cdb4'); };
-/** a twisted rope along points: the painted rope strand runs along it (`perUnit` = how much of the strip one world unit takes) */
-export function rope(pts: readonly THREE.Vector3[], r: number, sides = 5, perUnit = 0.09): THREE.BufferGeometry {
-  const pos: number[] = [], uv: number[] = [], nor: number[] = [], idx: number[] = []; let L = 0; const t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3();
-  pts.forEach((p, i) => { if (i) L += p.distanceTo(pts[i - 1]); t.copy(pts[Math.min(i + 1, pts.length - 1)]).sub(pts[Math.max(0, i - 1)]).normalize(); a.set(0, 0, 1); if (Math.abs(t.z) > 0.9) a.set(1, 0, 0); b.crossVectors(t, a).normalize(); a.crossVectors(b, t).normalize(); for (let k = 0; k <= sides; k++) { const q = (k / sides) * Math.PI * 2; d.copy(a).multiplyScalar(Math.cos(q)).addScaledVector(b, Math.sin(q)); pos.push(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r); nor.push(d.x, d.y, d.z); uv.push(Math.min(0.995, L * perUnit), bandV(ROW.rope, 0.06 + Math.abs((k / sides) * 2 - 1) * 0.26)); } });
-  const n = sides + 1; for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < sides; k++) { const o = i * n + k; idx.push(o, o + 1, o + n, o + 1, o + n + 1, o + n); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return finish(g, '#fff1e2', 0, 1.3);
+/** a twisted tan rope along points: each piece shows one painted strand (the middle of a rope row, no dark gaps), the twist is as long as the rope is thick. Every piece starts at u = 0, so it also works inside an atlas */
+export function rope(pts: readonly THREE.Vector3[], r: number, sides = 5): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], nor: number[] = [], idx: number[] = []; const t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(); const ring = (i: number, u: number) => { t.copy(pts[Math.min(i + 1, pts.length - 1)]).sub(pts[Math.max(0, i - 1)]).normalize(); a.set(0, 0, 1); if (Math.abs(t.z) > 0.9) a.set(1, 0, 0); b.crossVectors(t, a).normalize(); a.crossVectors(b, t).normalize(); const p = pts[i]; for (let k = 0; k <= sides; k++) { const q = (k / sides) * Math.PI * 2; d.copy(a).multiplyScalar(Math.cos(q)).addScaledVector(b, Math.sin(q)); pos.push(p.x + d.x * r, p.y + d.y * r, p.z + d.z * r); nor.push(d.x, d.y, d.z); uv.push(u, bandV(ROW.rope, 0.5 + 0.1 * Math.sin(q))); } };
+  const n = sides + 1; for (let i = 0; i + 1 < pts.length; i++) { const o = pos.length / 3, L = pts[i].distanceTo(pts[i + 1]); ring(i, 0.01); ring(i + 1, Math.min(0.98, 0.01 + (L / (r * 2.6)) / 24)); for (let k = 0; k < sides; k++) { const j = o + k; idx.push(j, j + 1, j + n, j + 1, j + n + 1, j + n); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return finish(g, '#fbeee0', 0, 1.18);
 }
 /** points of a rope hanging between two points */
 export const sag = (a: THREE.Vector3, b: THREE.Vector3, drop: number, n = 6): THREE.Vector3[] => Array.from({ length: n + 1 }, (_, i) => { const t = i / n; return a.clone().lerp(b, t).add(new THREE.Vector3(0, -drop * 4 * t * (1 - t), 0)); });
@@ -67,16 +65,33 @@ export function paintMat(map: THREE.Texture | null, extra: { frag?: string; vert
   }; return m;
 }
 /**
+ * The round planet: y drops by K * (SIDE * dx^2 + dz^2) from the focus. SIDE > 1 rounds the ground more to the left and right, so that on a narrow phone picture the planet's edge falls away on both sides of My Balloon as in the goal painting (the camera never
+ * turns, so the planet simply looks like a ball). Same uniforms idea as components/meadow/look.ts `bend`, but this world's own (isotropic K cannot show an edge in a picture that is 15 units wide).
+ */
+export const PLANET = { k: { value: 0.0103 }, focus: { value: new THREE.Vector2() } }; export const SIDE = 2.3;
+export const planetDrop = (dx: number, dz: number): number => -PLANET.k.value * (SIDE * dx * dx + dz * dz);
+/** where a ray meets the round ground (a few fixed-point steps), null above the edge */
+export function rayOnPlanet(o: THREE.Vector3, d: THREE.Vector3): { x: number; z: number } | null { if (d.y > -1e-5) return null; const f = PLANET.focus.value; let y = 0, x = 0, z = 0, t = 0; for (let i = 0; i < 14; i++) { const n = (y - o.y) / d.y; t = i ? t + (n - t) * 0.6 : n; if (t <= 0 || t > 200) return null; x = o.x + d.x * t; z = o.z + d.z * t; y = planetDrop(x - f.x, z - f.y); } return Math.abs(o.y + d.y * t - y) < 1.5 ? { x, z } : null; }
+const HEAD = 'uniform float uBend;\nuniform vec2 uFocus;\n', DROP = (v: string) => `uBend * dot(${v} * vec2(${SIDE.toFixed(2)}, 1.0), ${v})`;
+export function curve<M extends THREE.Material>(m: M, key: string): M {
+  const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); sh.uniforms.uBend = PLANET.k; sh.uniforms.uFocus = PLANET.focus; sh.vertexShader = HEAD + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0);
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+vec4 bw = modelMatrix * mvPosition; vec2 bd = bw.xz - uFocus; bw.y -= ${DROP('bd')}; mvPosition = viewMatrix * bw; gl_Position = projectionMatrix * mvPosition;`); };
+  m.customProgramCacheKey = () => 'planet' + key; return m;
+}
+/**
  * The sphere bend for a BUILDING: its foot follows the ground vertex by vertex, from `h` world units up it moves as one piece (the drop of its own origin, `dz` in front of it). Per-vertex bending would sink the far half of a tall wide building behind its near half.
  */
 export function bendRigid<M extends THREE.Material>(m: M, key: string, h: number, dz = 0): M {
-  const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); sh.uniforms.uBend = BEND.uBend; sh.uniforms.uFocus = BEND.uFocus;
-    sh.vertexShader = 'uniform float uBend;\nuniform vec2 uFocus;\n' + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0); vec4 o0 = vec4(0.0, 0.0, 0.0, 1.0);
+  const prev = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { prev?.call(m, sh, r); sh.uniforms.uBend = PLANET.k; sh.uniforms.uFocus = PLANET.focus;
+    sh.vertexShader = HEAD + sh.vertexShader.replace('#include <project_vertex>', `vec4 mvPosition = vec4(transformed, 1.0); vec4 o0 = vec4(0.0, 0.0, 0.0, 1.0);
 #ifdef USE_INSTANCING
   mvPosition = instanceMatrix * mvPosition; o0 = instanceMatrix * o0;
 #endif
 vec4 bw = modelMatrix * mvPosition; o0 = modelMatrix * o0; vec2 bd = bw.xz - uFocus, od = o0.xz + vec2(0.0, ${dz.toFixed(2)}) - uFocus; float up = ${h > 0 ? `smoothstep(0.0, ${h.toFixed(1)} * length(modelMatrix[1].xyz), bw.y - o0.y)` : '1.0'};
-bw.y -= uBend * mix(dot(bd, bd), dot(od, od), up); mvPosition = viewMatrix * bw; gl_Position = projectionMatrix * mvPosition;`); };
+bw.y -= mix(${DROP('bd')}, ${DROP('od')}, up); mvPosition = viewMatrix * bw; gl_Position = projectionMatrix * mvPosition;`); };
   m.customProgramCacheKey = () => 'rigid' + key; return m;
 }
 export const texture = (url: string, o: { repeat?: THREE.Wrapping; flipY?: boolean; aniso?: number } = {}): THREE.Texture => { const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; t.flipY = o.flipY ?? false; if (o.repeat) t.wrapS = t.wrapT = o.repeat; t.anisotropy = o.aniso ?? 4; return t; };
