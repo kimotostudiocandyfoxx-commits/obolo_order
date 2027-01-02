@@ -1,0 +1,3 @@
+- 2027-01-02T13:41 a3d: 1 job(s) to make: wolfNtripo; estimate ¥47.0; run cap ¥60; ledger ¥1421.85 (incl. in-flight); total cap ¥1450
+- 2027-01-02T13:41 a3d: wolfNtripo: REFUSED, total cap ¥1450 would be exceeded (committed ¥1421.8 incl. in-flight, est ¥47)
+- 2027-01-02T13:41 a3d: run done: ¥0.0; ledger ¥0 of ¥1450

@@ -101,7 +101,7 @@ test('picking an orb never slows the trike; the round face + the TEXT show above
 });
 
 test('the road: いえ rides up the walled road to the door (never off the road), then the enter hook shows; back to the record works', async ({ page }) => {
-  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
+  await open(page, '&ride=1'); await step(page, 0.3); await page.getByTestId('house').click(); let maxOff = 0; for (let i = 0; i < 90; i++) { await step(page, 0.2); const s = (await st(page)) as unknown as { x: number; z: number; at: string | null; mode: string }; if (s.z < 26) maxOff = Math.max(maxOff, Math.abs(s.x)); if (s.at === 'house') break; }
   const s = (await st(page)) as unknown as { at: string | null; z: number }; expect(s.at).toBe('house'); expect(Math.abs(s.z - 5.6)).toBeLessThan(0.7); expect(maxOff).toBeLessThan(1.3); await expect(page.getByTestId('house-interior')).toBeVisible(); /* the enter hook opens the interior (the outdoor scene rests) */
   await page.getByTestId('in-exit').click(); await page.getByTestId('run').click(); for (let i = 0; i < 80 && (await st(page)).mode !== 'plate'; i++) await step(page, 0.25); expect((await st(page)).mode).toBe('plate');
 });
@@ -177,7 +177,7 @@ test('interior: tapping an orb on screen jumps to it; the empty state is calm; r
   await openIn(page, '&calm=1'); await settle(page, 3); const s0 = await inSt(page); expect(s0.s).toBeCloseTo(0, 1); await inCall(page, 'drag', -120 * 1.2); await inCall(page, 'step', 0.05); expect(Math.abs((await inSt(page)).s - 1.2)).toBeLessThan(0.05);
 });
 test('interior: riding back to the door leaves; the door button leaves; from the record the house opens it and でる returns to the road', async ({ page }) => {
-  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await open(page, '&ride=1'); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25);
   await expect(page.getByTestId('house-interior')).toBeVisible(); await page.waitForFunction(() => (window as unknown as { __saturnIn?: { state(): { ready: boolean } } }).__saturnIn?.state().ready); await settle(page, 5); expect((await inSt(page)).n).toBe(24);
   await inCall(page, 'drag', 120 * 1.6); for (let i = 0; i < 16; i++) { if (!(await inCall(page, 'step', 0.25).then(() => true, () => false))) break; } await expect(page.getByTestId('house-interior')).toHaveCount(0); await expect(page.getByTestId('run')).toBeVisible();
   await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-interior').isVisible().catch(() => false)); i++) await step(page, 0.25); await page.getByTestId('in-exit').click(); await expect(page.getByTestId('house-interior')).toHaveCount(0);
@@ -217,4 +217,9 @@ test('painted room: shelf sleeves play, the gramophone plays the newest, the she
   await page.getByTestId('room-shelf').click(); await expect(page.getByTestId('room-list')).toBeVisible(); await page.getByTestId('room-past-1').click(); expect((await rs()).playing).not.toBeNull();
   await page.getByTestId('room-list-close').click(); await expect(page.getByTestId('room-list')).toHaveCount(0);
   await expect(page.getByTestId('room-door')).toBeVisible(); await expect(page.getByTestId('room-exit')).toBeVisible();
+});
+
+test('the house opens the PAINTED room by default (the trike ride stays behind ?ride=1)', async ({ page }) => {
+  await open(page); await step(page, 0.3); await page.getByTestId('house').click(); for (let i = 0; i < 160 && !(await page.getByTestId('house-room').isVisible().catch(() => false)); i++) await step(page, 0.25);
+  await expect(page.getByTestId('house-room')).toBeVisible(); await expect(page.getByTestId('house-interior')).toHaveCount(0);
 });

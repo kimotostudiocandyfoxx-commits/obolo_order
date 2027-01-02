@@ -247,3 +247,31 @@ Cost for Uranus: about 701 yen (concepts, 21 images and 10 models).
 * **A flat rectangle above a playing video** (headless Chromium, or Chromium without GPU compositing): the software compositor hides the WebGL canvas behind the opaque video at the upside-down place. Give the video a clip: `clipPath: 'inset(0 round 2px)'` (`components/marsplay/Film.tsx`). With GPU compositing it does not happen.
 * **Shader colours are linear.** A pink stone edge written as (0.97, 0.8, 0.82) in the shader comes out nearly white; convert the picked colour first.
 
+
+## Inside rule for every planet: go in, choose, enjoy (owner 2027-01-02)
+
+Both マイ〜 and every 推しの〜 are buildings you go INTO, and inside you choose and enjoy that planet's content. "Same hands, different room": the operation is the same everywhere, the way a work is displayed and opened belongs to the planet.
+
+**Same on every planet (never varied)**
+1. Arrive, tap the door (or はいる), a short transition, you are inside. The same for マイ〜 and 推しの〜.
+2. Drag sideways to look round. Newest works nearest the door, older ones further on, at most 88. No endless feed.
+3. Tap a work: it comes to the front with title, maker and a short taste (about 3 s). One clear main button starts it. Tapping the work again keeps it in Bluena. Doing nothing keeps nothing. Tap outside: it goes back to its place.
+4. An いちらん button opens the plain list of everything, for finding one fast.
+5. でる is always at the same place on the screen, same size. Hit areas 44 px or more.
+6. マイ〜 holds my own works older than 88 h. 推しの〜 holds works of that place's genre by oshi and friends, never strangers. Works within 88 h float outside.
+7. Reduced motion: every opening act below becomes a short fade. No act takes longer than about 1 s, and a tap skips it.
+
+**Different on every planet (the display and the opening act)**
+
+| Planet | Works look like | How you choose | The act when you open one |
+|---|---|---|---|
+| Jupiter (pictures) | as built | as built | as built; do not change |
+| Mercury (songs) | as built | as built | as built; do not change |
+| Saturn (voice) | record sleeves standing on the shelf | pull a sleeve out | the record goes on the gramophone, the needle drops, the voice plays, the record turns |
+| Venus (radio) | round record cookies in the wall niches | tap a cookie, or turn the dial of the cookie radio to go to the next programme | the dial settles on the station and the programme starts |
+| Mars (video) | framed posters and film cans | tap a poster | the lights go down, the curtain opens, the film plays on the big screen |
+| Uranus (3D works) | the works themselves on a turning table | spin the table | the work comes close and you turn it with a finger from every side |
+| Neptune (games) | closed game shells on the shelves | tap a shell | the shell comes near, opens on its hinge, you play in it |
+| Pluto (books) | books on the curved shelf wall | pull a book by its spine | the cover shows, the book opens on the rug, you turn the pages |
+
+**推しの〜 inside:** smaller and simpler than マイ〜, the same kind of display. One painted room per planet, recoloured for the eight genres with one or two genre props. Not eight separate paintings.

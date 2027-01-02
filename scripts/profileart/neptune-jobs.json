@@ -69,6 +69,9 @@
    "neptQ1",
    "neptQ2",
    "neptQ3"
+  ],
+  [
+   "neptR1"
   ]
  ],
  "jobs": [
@@ -436,6 +439,22 @@
    ],
    "estYen": 8.6,
    "note": "Q3. Wide painted game backdrop with three depth layers (far reef haze, mid reef, near sand), open water in the middle for play, plain, no foreground objects."
+  },
+  {
+   "id": "neptR1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Repaint the reference interior (the INSIDE of My Bubble) as its smaller, simpler cousin: the INSIDE of an OSHI BUBBLE, a little round room inside a soap bubble on the sea floor. Keep the same painting style, the pearly bubble film as the ceiling and walls, a round wooden door with a few steps at the far left, a round porthole to the sea, a warm shell-shaped lamp, a soft round rug, a low scalloped table. The curved wall of cubby shelves is SMALLER than in the reference: a perfectly REGULAR straight-on grid of exactly 6 columns by 3 rows of equal rounded-square cream-wood cells, every cell EMPTY inside (plain soft warm cream-lilac back, nothing in them), centred in the upper middle of the picture. Colours kept pale and NEUTRAL (pearl cream, very light lilac and aqua) so the room can be tinted by genre afterwards; no strong colour accents; no arcade cabinet, no furniture on the right (leave clear floor and wall there for props that are added later). No people, no animals, no faces, no text, no glow, no black outlines. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptI1b",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R1. The small inside room of an OSHI bubble (one painting, recoloured per genre in code, plus one or two genre props drawn over it): a smaller, simpler cousin of the My Bubble room (neptI1b)."
   },
   {
    "id": "neptI2",

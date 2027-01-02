@@ -10,11 +10,11 @@ runs:
       with:
         node-version: 22
         cache: pnpm
-    # the checkout is sparse, so only the web app and what it depends on are installed and built
+    # the checkout is sparse (no design / art / docs), but every app and package is there: the web typecheck reads packages/* and their dependencies
     - shell: bash
-      run: pnpm install --frozen-lockfile --filter "@obolo/web..."
+      run: pnpm install --frozen-lockfile
     - shell: bash
-      run: pnpm --filter "@obolo/web^..." build
+      run: pnpm build:packages
     - name: Build web (demo mode)
       shell: bash
       run: pnpm --filter @obolo/web build

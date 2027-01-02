@@ -1,5 +1,5 @@
 {
- "totalCapYen": 1450,
+ "totalCapYen": 2100,
  "jobs": [
   {
    "id": "dogsheet",
@@ -766,8 +766,8 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
-   "note": "REBUILD v3 (ANIMAL-RIG.md): bare-face neutral-robe A-pose body from the approved wolfNfront/side/back (aligned by a3d-prep-v3.mjs: ear tip row 77, boot bottom row 1471, nose removed from the side, silhouette outline softened). Same settings as wolfAtripo. Set approved:true to release; the coordinator dispatches."
+   "approved": true,
+   "note": "REBUILD v3 (ANIMAL-RIG.md): bare-face neutral-robe A-pose body from the approved wolfNfront/side/back (aligned by a3d-prep-v3.mjs: ear tip row 77, boot bottom row 1471, nose removed from the side, forehead moon removed from the front (it is a face part), silhouette outline softened). Same settings as wolfAtripo. Set approved:true to release; the coordinator dispatches."
   }
  ]
 }
