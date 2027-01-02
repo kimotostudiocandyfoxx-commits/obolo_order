@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "unit": "height 1.0; ONE wing (saturnT9), spans x (pearl joint on the right in the front view); mirror it for the pair",
+ "front": "+z",
+ "size": [
+  1.487,
+  1,
+  0.973
+ ],
+ "door": {
+  "pos": [
+   0,
+   0.05,
+   0.45
+  ],
+  "width": 0.45,
+  "height": 0.6
+ },
+ "budget": {
+  "tris": 1440,
+  "draws": 1
+ }
+}
