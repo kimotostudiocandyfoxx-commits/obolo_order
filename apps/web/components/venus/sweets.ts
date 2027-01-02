@@ -34,7 +34,7 @@ export async function buildSweets(near: number): Promise<Sweets> {
     donut.fill(nearH.map((h) => ({ x: h.cx, y: groundY(h) - DONUT.sink, z: h.cz, yaw: hallPose(h).yaw, tint: null })));
     for (const b of BASES) bld[b].fill(nearH.filter((h) => OSHI_SWEETS[h.genre!].base === b).map((h) => { const pz = hallPose(h); return { x: pz.bx, y: groundHeight(pz.bx, pz.bz), z: pz.bz, yaw: pz.yaw, tint: tintOf(h) }; }));
     farH.forEach((h, i) => { const pz = hallPose(h); Q.setFromEuler(E.set(0, pz.yaw, 0)); M.compose(P.set(h.cx, groundY(h) - DONUT.sink, h.cz), Q, S); proxyD.setMatrixAt(i, M); M.compose(P.set(pz.bx, groundHeight(pz.bx, pz.bz), pz.bz), Q, S); proxyB.setMatrixAt(i, M); proxyB.setColorAt(i, C.set(hexOf(h)).lerp(new THREE.Color('#ffffff'), 0.5)); });
-    proxyD.count = proxyB.count = farH.length; proxyD.instanceMatrix.needsUpdate = proxyB.instanceMatrix.needsUpdate = true; if (proxyB.instanceColor) proxyB.instanceColor.needsUpdate = true;
+    proxyD.count = proxyB.count = farH.length; proxyD.visible = proxyB.visible = farH.length > 0; proxyD.instanceMatrix.needsUpdate = proxyB.instanceMatrix.needsUpdate = true; if (proxyB.instanceColor) proxyB.instanceColor.needsUpdate = true;
   };
   return { group, update, tris() { const c = nearCount(); return Math.round(c.d * glb[0].tris + Object.entries(bld).reduce((n, [k, v]) => n + v.mesh.count * glb[BASES.indexOf(k as never) + 1].tris, 0) + c.p * 260); }, dispose() { donut.dispose(); Object.values(bld).forEach((x) => x.dispose()); torus.dispose(); bGeo.dispose(); (proxyD.material as THREE.Material).dispose(); (proxyB.material as THREE.Material).dispose(); } };
 }

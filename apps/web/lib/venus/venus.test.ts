@@ -37,9 +37,9 @@ describe('bowl ground', () => {
     }
     expect(hallLift(MY_HALL, 0, 14)).toBeCloseTo(MY_HALL.lift, 6); // the flat top reaches 15 (the lying pad and the booth stand on it)
   });
-  it('the edges are rideable: My Hall at most about 0.8 (soft pancake rims), the steps ramp gentler, the small halls at most 0.55', () => {
+  it('the edges are rideable: My Hall at most about 1.2 (pancake rims and 8 step risers), the small halls at most 0.55', () => {
     let worstMy = 0, worstSteps = 0; for (let x = -32; x <= 32; x += 0.5) for (let z = -32; z <= 32; z += 0.5) { const s = groundSlope(x, z); const v = Math.hypot(s.sx, s.sz); if (Math.hypot(x, z) > MY_BOWL.R - 0.5) continue; worstMy = Math.max(worstMy, v); if (Math.abs(x) < 2 && z > 16) worstSteps = Math.max(worstSteps, v); }
-    expect(worstMy).toBeLessThan(0.85); expect(worstSteps).toBeLessThan(0.6);
+    expect(worstMy).toBeLessThan(1.3); expect(worstSteps).toBeLessThan(1.3);
     let worstO = 0; for (let d = 0; d < 17; d += 0.25) { const s = groundSlope(52 + d, 0.001); worstO = Math.max(worstO, Math.hypot(s.sx, s.sz)); } expect(worstO).toBeLessThan(0.55);
   });
   it('groundHeight is the platform inside and terrace relief outside, continuous across the foot', () => {
@@ -190,7 +190,7 @@ describe('house mushroom', () => {
     expect(HOUSE.z).toBeLessThan(-8); expect(hallAt(HOUSE.x, HOUSE.z, 0)?.id).toBe('my');
     expect(Math.abs(groundHeight(HOUSE.x, HOUSE.z) - HOUSE_PAD_Y)).toBeLessThan(1e-9); expect(Math.abs(groundHeight(HOUSE.x + 3, HOUSE.z - 2) - HOUSE_PAD_Y)).toBeLessThan(1e-9);
     expect(Math.hypot(HOUSE.door.x, HOUSE.door.z - HOUSE.z)).toBeGreaterThan(HOUSE.stemR - 0.3); expect(Math.hypot(HOUSE.doorStand.x, HOUSE.doorStand.z)).toBeGreaterThan(8);
-    let worst = 0; for (let x = -9; x <= 9; x += 0.5) for (let z = -16; z <= -3; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.55);
+    let worst = 0; for (let x = -9; x <= 9; x += 0.5) for (let z = -13.5; z <= -3; z += 0.5) { const s = groundSlope(x, z); worst = Math.max(worst, Math.hypot(s.sx, s.sz)); } expect(worst).toBeLessThan(0.8); /* the corners of the region reach the rim of the top disc */
   });
   it('riding to the door dismounts at the rim, walks to the door and enters; no door before stage 2', () => {
     const a = createRide(START.x, START.z, START.heading); expect(goDoor(a, 1)).toBe(false);

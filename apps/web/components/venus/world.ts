@@ -24,7 +24,7 @@ const C = { cream: new THREE.Color('#fffafa'), apricot: new THREE.Color('#fbe4ec
  * and beyond it the ground falls away quadratically: drop = K * max(0, |xz - focus| - R0)^2. Own uniforms (Saturn and the meadow keep their shared BEND). The horizon, for an eye 8 above the ground, is about 46 units away: the halls (r 52) show their tops, the sweets buildings beyond them and everything further sink under the curve.
  * Inside a hall the focus is the hall's centre (blended in over 12 units, `bendFocus`), so a whole bowl sits in the flat core and stays as designed.
  */
-export const VBEND = { k: { value: 0.0045 }, r0: { value: 18 }, focus: { value: new THREE.Vector2() } };
+export const VBEND = { k: { value: 0.008 }, r0: { value: 33 }, focus: { value: new THREE.Vector2() } };
 /** the bend focus: the rider, pulled to the centre of the hall it is in (or approaching) so the bowl is never bent */
 export function bendFocus(x: number, z: number, halls: readonly { cx: number; cz: number; R: number }[]): { x: number; z: number } {
   let best = halls[0], bd = Infinity; for (const h of halls) { const d = Math.hypot(x - h.cx, z - h.cz); if (d < bd) { bd = d; best = h; } }
@@ -94,7 +94,7 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
     let inside = 0; for (const h of ALL_HALLS) { const l = hallLift(h, x, z) / h.lift; if (l > inside) inside = l; }
     c.copy(C.cream); if (inside > 0) c.lerp(C.pancake, Math.min(1, inside * 1.4) * 0.12);
     const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.pancakeEdge : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
-    { /* the broad steps on the arrival side read as pale treads and golden risers; a cream-pink path leads from the start to them (goal R1 / R3) */ const rr = Math.hypot(x, z); if (Math.abs(x) < 9 && z > 14 && rr < 31 && rr > 15) { const u = ((31 - rr) / 16) * 4; const f = u - Math.floor(u); c.lerp(f < 0.5 ? C.tread : C.pancakeEdge, 0.38 * Math.min(1, (9 - Math.abs(x)) / 3)); } const ax = Math.abs(x); if (z > 30 && ax < 3.2) { c.lerp(ax < 2.3 ? C.path : C.pathEdge, 0.7 * Math.min(1, (z - 30) / 2)); } } // the pancake edges read golden, the cream slopes softly shaded
+    { /* the broad steps on the arrival side read as pale treads and golden risers; a cream-pink path leads from the start to them (goal R1 / R3) */ const rr = Math.hypot(x, z); const ax = Math.abs(x); if (z > 30 && ax < 3.2) { c.lerp(ax < 2.3 ? C.path : C.pathEdge, 0.7 * Math.min(1, (z - 30) / 2)); } } // the pancake edges read golden, the cream slopes softly shaded
     c.lerp(C.cotton, Math.min(1, lumpAt(x, z) * 1.6) * 0.7 * (1 - inside)); // the lump tops read cotton-candy cream-pink, the valleys stay rosy
     const fleck = Math.sin(x * 1.7) * Math.sin(z * 1.3) * 0.015; c.offsetHSL(0, 0, fleck);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; bowlA[i] = Math.max(0, Math.min(1, inside * 4));
@@ -214,7 +214,7 @@ function whippedCream(rand: () => number, peaks: number, beans: number): THREE.G
 function pancakeEdges(rand: () => number): THREE.Mesh {
   const pos: number[] = [], col: number[] = [], idx: number[] = []; let vi = 0; const syrup = new THREE.Color('#a8673f'), syrupL = new THREE.Color('#cf9258'), cream = new THREE.Color('#fff7ef'), c = new THREE.Color();
   const edges: { h: (typeof ALL_HALLS)[number]; rTop: number; len: number; n: number; rope: boolean; skipSteps: boolean }[] = [];
-  for (const h of ALL_HALLS) { if (h.layers) for (const [r] of h.layers) edges.push({ h, rTop: r - 3.2, len: 0.95, n: 88, rope: true, skipSteps: true }); else edges.push({ h, rTop: h.pedestalR, len: 0.8, n: 48, rope: false, skipSteps: false }); }
+  for (const h of ALL_HALLS) { if (h.layers) for (const [r] of h.layers) edges.push({ h, rTop: r - 2.4, len: 1.1, n: 120, rope: true, skipSteps: true }); else edges.push({ h, rTop: h.pedestalR, len: 0.9, n: 56, rope: false, skipSteps: false }); }
   for (const e of edges) {
     const { h } = e; const dth = (Math.PI * 2) / e.n;
     for (let k = 0; k < e.n; k++) {
@@ -223,11 +223,11 @@ function pancakeEdges(rand: () => number): THREE.Mesh {
       const aa = mid; const fromZ = Math.abs(Math.atan2(Math.sin(aa), Math.cos(aa))); if (e.skipSteps && h.steps && fromZ < h.steps + 0.05) continue;
       const len = e.len * (0.45 + rand() * 0.9);
       const pt = (a: number, d: number): [number, number, number] => { const x = h.cx + Math.sin(a) * d, z = h.cz + Math.cos(a) * d; return [x, groundHeight(x, z) + 0.07, z]; };
-      const t0 = pt(a0, e.rTop), t1 = pt(a1, e.rTop), b0 = pt((a0 + a1) / 2 - dth * 0.12, e.rTop + len), b1 = pt((a0 + a1) / 2 + dth * 0.12, e.rTop + len);
-      for (const [q, cc] of [[t0, syrup], [t1, syrup], [b1, syrupL], [b0, syrupL]] as const) { pos.push(q[0], q[1], q[2]); col.push(cc.r, cc.g, cc.b); }
-      idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3, vi, vi + 2, vi + 1, vi, vi + 3, vi + 2); vi += 4;
+      const ma = (a0 + a1) / 2; const t0 = pt(a0, e.rTop), t1 = pt(a1, e.rTop), m0 = pt(ma - dth * 0.5, e.rTop + len * 0.62), m1 = pt(ma + dth * 0.5, e.rTop + len * 0.62), tip = pt(ma, e.rTop + len);
+      for (const [q, cc] of [[t0, syrup], [t1, syrup], [m1, syrup], [m0, syrup], [tip, syrupL]] as const) { pos.push(q[0], q[1], q[2]); col.push(cc.r, cc.g, cc.b); }
+      idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3, vi + 3, vi + 2, vi + 4, vi, vi + 2, vi + 1, vi, vi + 3, vi + 2, vi + 3, vi + 4, vi + 2); vi += 5;
     }
-    if (e.rope) { const n = 72, tube = 0.55; for (let k = 0; k < n; k++) for (const j of [0, 1]) { const a = (k / n) * Math.PI * 2; const fz = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (h.steps && fz < h.steps + 0.05) continue; const x = h.cx + Math.sin(a) * (e.rTop - 0.2), z = h.cz + Math.cos(a) * (e.rTop - 0.2); const y = groundHeight(x, z) + tube * 0.6; const r = tube * (0.85 + ((k + j) % 3) * 0.12); /* a fluffy bead of cream every step */ const sx = Math.sin(a), sz = Math.cos(a); void sx; void sz; if (j === 1) continue; const seg = 5; const base = vi; for (let u = 0; u < seg; u++) { const ua = (u / seg) * Math.PI * 2; pos.push(x + Math.cos(ua) * r * 0.9, y + Math.sin(ua) * r * 0.8, z); col.push(cream.r, cream.g * 0.98, cream.b * 0.97); vi++; } pos.push(x, y + r * 1.1, z); col.push(1, 1, 1); vi++; for (let u = 0; u < seg; u++) idx.push(base + u, base + ((u + 1) % seg), base + seg); } }
+    if (e.rope) { const n = 72, tube = 0.55; for (let k = 0; k < n; k++) for (const j of [0, 1]) { const a = (k / n) * Math.PI * 2; const fz = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))); if (h.steps && fz < h.steps + 0.05) continue; const x = h.cx + Math.sin(a) * (e.rTop - 0.1), z = h.cz + Math.cos(a) * (e.rTop - 0.1); const y = groundHeight(x, z) + tube * 0.6; const r = tube * (0.85 + ((k + j) % 3) * 0.12); /* a fluffy bead of cream every step */ const sx = Math.sin(a), sz = Math.cos(a); void sx; void sz; if (j === 1) continue; const seg = 5; const base = vi; for (let u = 0; u < seg; u++) { const ua = (u / seg) * Math.PI * 2; pos.push(x + Math.cos(ua) * r * 0.9, y + Math.sin(ua) * r * 0.8, z); col.push(cream.r, cream.g * 0.98, cream.b * 0.97); vi++; } pos.push(x, y + r * 1.1, z); col.push(1, 1, 1); vi++; for (let u = 0; u < seg; u++) idx.push(base + u, base + ((u + 1) % seg), base + seg); } }
   }
   void c; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'pancakeEdges'; return m;
@@ -254,6 +254,19 @@ function sparkles(rand: () => number): { mesh: THREE.InstancedMesh; update(t: nu
   const seeds = Array.from({ length: N }, () => ({ a: rand() * 6.28, r: 4 + rand() * 24, h: 3 + rand() * 8, s: 0.3 + rand() * 0.4, ph: rand() * 6.28, sp: 0.04 + rand() * 0.05 }));
   const M = new THREE.Matrix4(), P = new THREE.Vector3(), S = new THREE.Vector3(), Q = new THREE.Quaternion(), E = new THREE.Euler();
   return { mesh: im, update(t, camera) { seeds.forEach((q, i) => { const a = q.a + t * q.sp; const x = Math.sin(a) * q.r, z = Math.cos(a) * q.r; const y = groundHeight(x, z) + q.h + Math.sin(t * 0.8 + q.ph) * 0.5; const sc = q.s * (0.75 + 0.25 * Math.sin(t * 1.6 + q.ph)); const yaw = Math.atan2(camera.position.x - x, camera.position.z - z); Q.setFromEuler(E.set(0, yaw, 0)); M.compose(P.set(x, y, z), Q, S.set(sc, sc, 1)); im.setMatrixAt(i, M); }); im.instanceMatrix.needsUpdate = true; } };
+}
+/** The 8 broad STEPS of My Hall (the ground under them is the same 8 treads, `hallLift`): pale treads and rose-gold risers as ONE small vertex-coloured mesh (about 330 tris), sitting 0.04 above the height field */
+function stairsMesh(): THREE.Mesh {
+  const h = MY_HALL; const n = 8, run = h.R - h.pedestalR, dr = run / n; const A = (h.steps ?? 0.6) - 0.18; const SEG = 10; const pos: number[] = [], col: number[] = [], idx: number[] = []; let vi = 0;
+  const tread = new THREE.Color('#fff7f8'), riser = new THREE.Color('#f6c0d4'), edge = new THREE.Color('#ffffff');
+  const P = (a: number, d: number, y: number) => [h.cx + Math.sin(a) * d, y, h.cz + Math.cos(a) * d] as const;
+  const quad = (a: readonly number[], b: readonly number[], c: readonly number[], e: readonly number[], color: THREE.Color) => { for (const q of [a, b, c, e]) { pos.push(q[0], q[1], q[2]); col.push(color.r, color.g, color.b); } idx.push(vi, vi + 1, vi + 2, vi, vi + 2, vi + 3); vi += 4; };
+  for (let j = 1; j <= n; j++) {
+    const dj = h.R - (j - 0.3) * dr, dn = j < n ? h.R - (j + 1 - 0.3) * dr : h.R - (n - 0.3) * dr - 0.01, yPrev = (h.lift * (j - 1)) / n + 0.04, yj = (h.lift * j) / n + 0.04;
+    for (let k = 0; k < SEG; k++) { const a0 = -A + (2 * A * k) / SEG, a1 = -A + (2 * A * (k + 1)) / SEG; quad(P(a0, dj, yPrev), P(a1, dj, yPrev), P(a1, dj, yj), P(a0, dj, yj), riser); /* riser */ if (j < n) quad(P(a0, dj, yj), P(a1, dj, yj), P(a1, dn, yj), P(a0, dn, yj), k % 2 ? tread : edge); /* tread */ }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); m.name = 'stairs'; return m;
 }
 const CANDY = ['#f7a8b8', '#b9a6dd', '#9fd6c0', '#f6cf8a', '#8ec9e8', '#f4b9a0'];
 function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
@@ -298,7 +311,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
   const hz = horizonClouds(rand); scene.add(hz.mesh);
-  scene.add(hallGarden(rand)); scene.add(pancakeEdges(rand)); scene.add(stars(rand)); scene.add(contactShadows()); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); scene.add(whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 20 : 40, tier === 'low' ? 0 : tier === 'mid' ? 50 : 80));
+  scene.add(hallGarden(rand)); scene.add(pancakeEdges(rand)); scene.add(stairsMesh()); if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); scene.add(whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 20 : 40, tier === 'low' ? 0 : tier === 'mid' ? 50 : 80));
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);
   const pp = polesAndPennants(); scene.add(pp.poles, pp.pennants, pp.poles.userData.balls as THREE.Object3D);
   const useGlb = glbOn();
