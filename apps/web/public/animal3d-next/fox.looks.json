@@ -1,0 +1,47 @@
+{
+ "animal": "fox",
+ "projection": "lenses",
+ "lensesModel": [
+  [
+   -0.07027087324559689,
+   0.7315739924401045
+  ],
+  [
+   0.0700775558501482,
+   0.7339904598832131
+  ]
+ ],
+ "scale": 1400.0869212860841,
+ "blushFur": null,
+ "looks": {
+  "soft": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 2686,
+   "texelsB": 0,
+   "fixes": {
+    "lashOff": true
+   }
+  },
+  "normal": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 0,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  },
+  "bold": {
+   "projection": "lenses",
+   "tint": null,
+   "texelsA": 537,
+   "texelsB": 0,
+   "fixes": {
+    "blushOff": true,
+    "lashOff": true
+   }
+  }
+ }
+}

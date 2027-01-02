@@ -3,7 +3,7 @@
 # poses: stand, T, salute 1.4 / 1.9 / 2.3 ; recolour: 8 colours, 5 robes, 3 looks.   env: M3D_TOOLS, PORT (default 8976)
 set -e
 A=${1:?animal}; W=${2:?}; O=${3:?}; H=$(cd "$(dirname "$0")" && pwd); R=$H/..; REPO=$(cd $R/../../.. && pwd); PORT=${PORT:-8976}; S=$W/stage; rm -rf $S; mkdir -p $S/root $O
-D=$REPO/apps/web/public/animal3d; ln -sfn $D $S/root/animal3d; ln -sfn $W/next $S/root/animal3d-next
+D=$REPO/apps/web/public/animal3d; ln -sfn $D $S/root/animal3d; mkdir -p $S/root/animal3d-next; for f in $REPO/apps/web/public/animal3d-next/* $W/next/*; do ln -sf $f $S/root/animal3d-next/$(basename $f); done # the shipped next files of ALL animals (the 'me' avatar of the scenes is another animal) + this animal's working files on top
 RIG_ZOD=$H/zod-stub.mjs $R/build-harness.sh $R/harness/stage.tsx $S/harness >/dev/null
 node $R/serve.mjs $PORT $S/root $S/harness >/dev/null 2>&1 & SP=$!
 trap "kill $SP" EXIT; sleep 1
