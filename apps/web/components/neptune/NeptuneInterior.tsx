@@ -113,7 +113,7 @@ function PaintedInside({ source, manual, onExit, avatar, site }: { site: string;
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
       {oshiSite && !play && <Heart on={pushed.has(oshiSite.genre ?? 'action')} onPush={() => { pushed.toggle(oshiSite.genre ?? 'action'); void source.push?.(oshiSite.genre ?? 'action'); }} paper="#f4fcfd" ink="#3f6f86" shade="#bfe3ea" />}
       {!play && (games?.length ?? 0) > slots.length && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 8, pointerEvents: 'none' }}>{Array.from({ length: Math.ceil((games?.length ?? 0) / slots.length) }, (_, k) => <span key={k} style={{ width: 9, height: 9, borderRadius: '50%', background: k === page ? '#f4a3bd' : 'rgba(255,255,255,0.8)' }} />)}</div>}
-      {play && <ShellConsole tint={play ? tintOfGame(play, (g) => genreOf(g)?.hex) : undefined} avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
+      {play && <ShellConsole key={play.id} tint={play ? tintOfGame(play, (g) => genreOf(g)?.hex) : undefined} avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
     </div>
   );
 }

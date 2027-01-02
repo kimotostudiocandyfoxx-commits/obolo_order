@@ -19,7 +19,7 @@ export function closedShellThumb(tint = '#ffffff', px = 160): Promise<string | n
   cache.set(key, p); return p;
 }
 /** the soft tint of a genre's shell (its hex mixed toward white), as a css colour */
-export function shellTintOf(hex: string, mix = 0.74): string { const c = new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), mix); return `#${c.getHexString()}`; }
+export function shellTintOf(hex: string, mix = 0.5): string { const c = new THREE.Color(hex).lerp(new THREE.Color('#ffffff'), mix); return `#${c.getHexString()}`; }
 
 /** the tint of a game's shell: warm pearl for the member's own, the genre's soft colour otherwise (the same as the floating shells) */
 export const tintOfGame = (g: { mine?: boolean; genre: string }, hexOf: (genre: string) => string | undefined): string => (g.mine ? '#fff1d2' : shellTintOf(hexOf(g.genre) ?? '#c9b6ea'));
