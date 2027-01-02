@@ -1144,7 +1144,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1193,7 +1193,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {
@@ -1291,7 +1291,7 @@
    ],
    "faceLimit": 16000,
    "estYen": 47,
-   "approved": false,
+   "approved": true,
    "note": "Four pictures front, left, back, right (right = the left picture mirrored); release after the pictures are checked."
   },
   {

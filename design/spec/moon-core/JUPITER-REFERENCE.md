@@ -162,7 +162,11 @@ Everything that must be the same on every planet lives in `lib/planet/plaza/` (r
 
 **6. Screen:** `<PlazaHud pouch={card.pouch} map={...} onHome={() => (v.at ? v.home() : glide to the start)} />`. Nothing else stays on the screen.
 
-**See it work without a planet:** `/lab/plaza-kit` (card, visit, map).
+**7. Showtime and seats:** `const seats = useSeats(read)`, `{seats.note}` over the scene. A tap on MY place's own seat: `seats.sit({ friends, oshi })`; on a 推しの〜's seat: `seats.sit({ oshi: itsWorks }, name)`. `null` = nothing fresh there, the calm line shows, stay standing. Otherwise sit down in your planet's way and mount `<PlazaShow show={useShow({ works, read })}>{(w, wrapped) => your big view}</PlazaShow>`; call `show.seated()` when seated, and get up when `show.state().phase` is `'exiting'`. A voice's own length: `lengthOf`. Venus lies down, Saturn sits by its record: only the way of sitting and the big view differ.
+
+**8. Followers:** outside `<PlanetFollowers scene="…" anchor={…} hidden={seated} />`; in every room `<PlanetFollowers scene="room" />`. Saturn: a tap on the trike calls `openBatiTalk()`.
+
+**See it work without a planet:** `/lab/plaza-kit` (card, visit, map, seats, Showtime, followers).
 
 #### Step 5 (after 4): explore
 
