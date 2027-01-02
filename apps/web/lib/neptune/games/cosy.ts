@@ -22,14 +22,14 @@ export class CosyTank implements MiniGame {
   get toolName(): Tool { return TANK.tools[this.tool]; }
   /** use the current tool at x: food drops from the top (if any is left), a decoration stands on the sand (if there is room) */
   use(x: number): boolean {
-    x = clamp(x, 14, LW - 14); if (this.toolName === 'food') { if (this.supply <= 0) return false; this.supply--; this.food.push({ x, y: 16 }); this.sfx.push('bubble'); return true; }
+    x = clamp(x, 14, LW - 14); if (this.toolName === 'food') { if (this.supply <= 0) return false; this.supply--; this.food.push({ x, y: 22 }); this.sfx.push('bubble'); return true; }
     if (this.deco.length >= TANK.maxDeco) { this.deco.shift(); } this.deco.push({ x, kind: this.toolName }); this.sfx.push('chip'); this.fx.sparkle(x, TANK.sand - 6); return true;
   }
   update(dt: number, c: Ctl): void {
     this.fx.update(dt); this.time += dt;
     const dir = (c.right ? 1 : 0) - (c.left ? 1 : 0); this.hand = clamp(this.hand + dir * 90 * dt, 14, LW - 14);
     if (c.hit.up) this.tool = (this.tool + TANK.tools.length - 1) % TANK.tools.length; if (c.hit.down || c.hit.b) this.tool = (this.tool + 1) % TANK.tools.length; if (c.hit.a) this.use(this.hand);
-    if (c.pointer.pressed) { const p = c.pointer; const bi = Math.floor((p.x - (LW - 16 - TANK.tools.length * 20)) / 20); if (p.y < 18 && bi >= 0 && bi < TANK.tools.length) this.tool = bi; else { this.hand = clamp(p.x, 14, LW - 14); this.use(this.hand); } }
+    if (c.pointer.pressed) { const p = c.pointer; const bi = Math.floor((p.x - (LW - 16 - TANK.tools.length * 20)) / 20); if (p.y > 17 && p.y < 38 && bi >= 0 && bi < TANK.tools.length) this.tool = bi; else { this.hand = clamp(p.x, 14, LW - 14); this.use(this.hand); } }
     this.refill += dt; if (this.refill >= TANK.foodEvery) { this.refill = 0; if (this.supply < TANK.foodMax) this.supply++; }
     for (const f of this.food) f.y = Math.min(f.y + 16 * dt, TANK.sand - 2);
     for (const f of this.fish) {
@@ -57,9 +57,9 @@ export class CosyTank implements MiniGame {
       g.fillStyle = [PAL.coral, PAL.lilac, PAL.foam, PAL.lamp][f.kind]; g.beginPath(); g.ellipse(f.x, f.y, 7, 4.6, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.moveTo(f.x - dir * 5, f.y); g.lineTo(f.x - dir * 11, f.y - 4); g.lineTo(f.x - dir * 11, f.y + 4); g.closePath(); g.fill(); g.fillStyle = '#3a3340'; g.beginPath(); g.arc(f.x + dir * 3.5, f.y - 1, 0.9, 0, Math.PI * 2); g.fill();
     }
     // the hand: where the tool will be used
-    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(this.hand, 18); g.lineTo(this.hand, TANK.sand); g.stroke(); g.setLineDash([]); this.toolIcon(g, this.toolName, this.hand, 22, 18);
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 1.5; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(this.hand, 36); g.lineTo(this.hand, TANK.sand); g.stroke(); g.setLineDash([]); this.toolIcon(g, this.toolName, this.hand, 30, 18);
     // the tool buttons (round, top right, big enough to touch) and the food left
-    TANK.tools.forEach((k, i) => { const x = LW - 16 - TANK.tools.length * 20 + i * 20 + 10; g.fillStyle = this.tool === i ? '#fdf6d8' : 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(x, 9, 8.5, 0, Math.PI * 2); g.fill(); if (this.tool === i) { g.strokeStyle = PAL.coral; g.lineWidth = 1.5; g.stroke(); } this.toolIcon(g, k, x, 9, 13); });
+    TANK.tools.forEach((k, i) => { const x = LW - 16 - TANK.tools.length * 20 + i * 20 + 10; g.fillStyle = this.tool === i ? '#fdf6d8' : 'rgba(255,255,255,0.6)'; g.beginPath(); g.arc(x, 27, 8.5, 0, Math.PI * 2); g.fill(); if (this.tool === i) { g.strokeStyle = PAL.coral; g.lineWidth = 1.5; g.stroke(); } this.toolIcon(g, k, x, 27, 13); });
     for (let i = 0; i < TANK.foodMax; i++) pearl(g, 24 + i * 7, LH - 9, 2.4, i < this.supply ? PAL.lamp : 'rgba(255,255,255,0.3)');
     this.fx.draw(g);
   }

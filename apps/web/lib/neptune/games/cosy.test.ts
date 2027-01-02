@@ -15,7 +15,7 @@ describe('CosyTank', () => {
   });
   it('at most six decorations: the oldest makes room for a new one', () => { const g = new CosyTank(); g.init(1); g.tool = 1; for (let i = 0; i < 9; i++) g.use(20 + i * 20); expect(g.deco).toHaveLength(TANK.maxDeco); expect(g.deco[g.deco.length - 1].x).toBe(180); });
   it('touching a tool button picks it, touching the water uses the tool there', () => {
-    const g = new CosyTank(); g.init(1); const x = LW - 16 - TANK.tools.length * 20 + 3 * 20 + 10; const c = emptyCtl(); c.pointer = { x, y: 9, down: true, pressed: true, released: false }; g.update(1 / 60, c); expect(g.toolName).toBe('house');
+    const g = new CosyTank(); g.init(1); const x = LW - 16 - TANK.tools.length * 20 + 3 * 20 + 10; const c = emptyCtl(); c.pointer = { x, y: 27, down: true, pressed: true, released: false }; g.update(1 / 60, c); expect(g.toolName).toBe('house');
     const w = emptyCtl(); w.pointer = { x: 100, y: 60, down: true, pressed: true, released: false }; g.update(1 / 60, w); expect(g.deco).toHaveLength(1); expect(g.hand).toBe(100);
   });
   it('fish that linger near a decoration add cosy points, and nothing can go wrong (never done by itself)', () => {
