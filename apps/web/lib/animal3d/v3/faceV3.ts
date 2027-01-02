@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { AvatarModel } from '@/lib/avatar/load';
 import { FACE_TABLE, type FaceSpec, type V3AnimalId } from './animalFace';
 import G from './glasses.json';
+import { bridgePlane, lensPlane } from './glassesFrame';
 
 export type V3Look = 'normal' | 'bold' | 'soft';
 export type V3Opts = { /** test bench only: a flat clean fur / skin fill drawn under the marks to hide the face baked into the current body texture */ bench?: boolean; look?: V3Look; tint?: string; glasses?: boolean; marks?: boolean; /** base url of the extracted marks (public/animal3d-v3/marks) */ marksBase?: string; /** 'art' (default): glasses / marks keep the ORIGINAL art size (head width of the art / art scale), 'mesh': scale with the head width measured on the mesh */ size?: 'art' | 'mesh' };
@@ -55,35 +56,28 @@ export function buildFaceV3(model: AvatarModel, animal: V3AnimalId, o: V3Opts = 
   const front = (u: number, dy: number) => surf.front(Xv(u), Y(dy));
 
   if (o.glasses !== false) {
-    // shared glasses design (glasses.json, sampled from the original): rose-brown gold band with a light upper edge + thin dark edge line, soft charcoal lens with a cloud of light at the upper left, thick arched bridge with flared ends, short thick temple stubs with a step and a round end cap, arms back along the head
+    // shared glasses design (glasses.json, sampled from the original): per eye one painted plane (soft mottled charcoal lens + rose-gold rim band with dark orange-brown edge lines on both sides), one painted plane for the arched bridge with flared ends, thick short temple stubs with a step and a round end cap that touch the rim, arms that run back into the fur
     const L = S.lens, B = S.bridge, TP = S.temple; const c3 = (a: number[]) => new THREE.Color(a[0] / 255, a[1] / 255, a[2] / 255).convertSRGBToLinear();
-    const goldMat = new THREE.MeshBasicMaterial({ vertexColors: true }); const edgeMat = new THREE.MeshBasicMaterial({ color: c3(G.ring.edge) }); const capMat = new THREE.MeshBasicMaterial({ color: c3(G.temple.cap.color) }); const goldFlat = new THREE.MeshBasicMaterial({ color: c3(G.ring.mid) }); disposables.push(goldMat, goldFlat, edgeMat, capMat);
-    const lensTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 256; const c = cv.getContext('2d')!; const q = (a: number[], al = 1) => `rgba(${a[0]},${a[1]},${a[2]},${al})`; c.fillStyle = q(G.lens.base); c.fillRect(0, 0, 256, 256); const cl = c.createRadialGradient(128 + G.lens.cloudAt[0] * 128, 128 + G.lens.cloudAt[1] * 128, 0, 128 + G.lens.cloudAt[0] * 128, 128 + G.lens.cloudAt[1] * 128, G.lens.cloudR * 128); cl.addColorStop(0, q(G.lens.cloud, G.lens.cloudA)); cl.addColorStop(1, q(G.lens.cloud, 0)); c.fillStyle = cl; c.fillRect(0, 0, 256, 256); const vg = c.createRadialGradient(128, 128, 90, 128, 128, 128); vg.addColorStop(0, q(G.lens.edge, 0)); vg.addColorStop(1, q(G.lens.edge, 0.7)); c.fillStyle = vg; c.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })(); disposables.push(lensTex);
-    const lensMs = [0, 1].map(() => new THREE.MeshBasicMaterial({ map: lensTex })); lensMs.forEach((m) => disposables.push(m));
-    // vertex gradient top -> bottom on a geometry whose local y is the up axis of the part
-    const paint = (g: THREE.BufferGeometry, yr: number) => { const p = g.getAttribute('position'); const col = new Float32Array(p.count * 3); const top = c3(G.ring.top), mid = c3(G.ring.mid), bot = c3(G.ring.bot); const t = new THREE.Color(); for (let i = 0; i < p.count; i++) { const v = Math.max(0, Math.min(1, 0.5 - p.getY(i) / (2 * yr))); if (v < 0.45) t.copy(top).lerp(mid, v / 0.45); else t.copy(mid).lerp(bot, (v - 0.45) / 0.55); col[i * 3] = t.r; col[i * 3 + 1] = t.g; col[i * 3 + 2] = t.b; } g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; };
-    // lens plane: least-squares plane z = a + b x + c y through the face surface under each lens (median-based), lifted above the 85th percentile of the residuals; the lens turns with the slope (yaw `wrap` + measured pitch)
+    const goldFlat = new THREE.MeshBasicMaterial({ color: c3(G.ring.mid) }); const capMat = new THREE.MeshBasicMaterial({ color: c3(G.temple.cap.color) }); const edgeMat = new THREE.MeshBasicMaterial({ color: c3(G.ring.edge) }); disposables.push(goldFlat, capMat, edgeMat);
+    const planeMat = (t: THREE.Texture) => { const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.04, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); disposables.push(m, t); return m; };
     const planeZ: number[] = [], pitch: number[] = [];
     for (const s of [-1, 1]) { const cu = s * L.du; const P: { x: number; y: number; z: number }[] = []; for (let a = -1; a <= 1.001; a += 0.25) for (let b = -1; b <= 1.001; b += 0.25) { if (a * a + b * b > 1.1) continue; const h = front(cu + a * L.rim, L.dy + b * L.rim); if (h) P.push({ x: a * L.rim * hw, y: -b * L.rim * hw, z: h.z }); }
       let sz = 0, sy = 0, syy = 0, szy = 0; for (const p of P) { sz += p.z; sy += p.y; syy += p.y * p.y; szy += p.z * p.y; } const n = P.length || 1; const mz = sz / n, my = sy / n; const c = (szy - n * mz * my) / ((syy - n * my * my) || 1); const res = P.map((p) => p.z - (mz + c * (p.y - my))).sort((u, v) => u - v); const lift = res.length ? res[res.length - 1] : 0; // above EVERY sample: the lens never sinks into the fur / muzzle
       planeZ.push(mz + c * (0 - my) + Math.max(0, lift) + L.gap * hw); pitch.push(Math.atan(Math.max(-0.6, Math.min(0.6, c)))); }
-    const zP = Math.max(planeZ[0], planeZ[1]); const tube = L.wire * hw;
+    const zP = Math.max(planeZ[0], planeZ[1]); const rw = G.rimWidth, e = G.edgeW; const tube = TP.thick * hw / 2;
     [-1, 1].forEach((s, k) => {
       const g = new THREE.Group(); g.position.set(Xv(s * L.du), Y(L.dy), zP); g.rotation.order = 'YXZ'; g.rotation.y = s * L.wrap; g.rotation.x = pitch[k] * 0.5; group.add(g);
-      g.add(new THREE.Mesh(new THREE.CircleGeometry(L.r * hw, 64), lensMs[k]));
-      const rc = (L.rim - L.wire) * hw; const rim = new THREE.Mesh(paint(new THREE.TorusGeometry(rc, tube, 12, 80), rc + tube), goldMat); rim.position.z = 0.0008; g.add(rim);
-      const rimO = new THREE.Mesh(new THREE.TorusGeometry(rc, tube + G.outlineW * hw, 8, 80), edgeMat); rimO.position.z = -tube * 0.9; g.add(rimO);
-      // temple stub at the rim's outer side (short, thick, with a step and a round end cap), then the arm back along the head
-      const y0 = Y(L.dy + TP.dy); const ax = Xv(s * (L.du + Math.sqrt(Math.max(0, L.rim * L.rim - TP.dy * TP.dy)))); const len = TP.len * hw, th = TP.thick * hw;
-      const stub = new THREE.Mesh(paint(new THREE.CylinderGeometry(th / 2, th / 2, len, 14), len / 2), goldMat); stub.rotation.z = Math.PI / 2; stub.position.set(ax + s * len / 2, y0, zP - 0.0006); group.add(stub);
-      const step = new THREE.Mesh(new THREE.CylinderGeometry(TP.stepThick * hw / 2, TP.stepThick * hw / 2, th * 0.55, 14), goldFlat); step.rotation.z = Math.PI / 2; step.position.set(ax + s * len * TP.stepAt, y0, zP - 0.0006); group.add(step);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(th / 2 + TP.capExtra * hw, 14, 10), capMat); cap.position.set(ax + s * len, y0, zP - 0.0006); cap.scale.set(0.7, 1, 1); group.add(cap);
-      const endX = ax + s * len; const pts = [new THREE.Vector3(endX, y0, zP - 0.0006)]; for (let i = 1; i <= 6; i++) { const z = zP - 0.004 * hw - (i / 6) * TP.arm * hw; let x = surf.side(s, y0, z); if (x === null) x = endX; const xo = x + s * 0.010 * hw; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, endX) : Math.min(xo, endX), y0, z)); }
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, th * TP.armThick, 8), goldFlat));
+      const lp = lensPlane(L.rx, L.ry, 3 + k); const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * lp.halfW * hw, 2 * lp.halfH * hw), planeMat(lp.texture)); m.renderOrder = 3; g.add(m);
+      // temple stub: starts INSIDE the rim band at its outer side (touches), short and thick, with a step and a round cap; then the arm runs back and into the fur
+      const y0 = Y(L.dy + TP.dy); const rimOutX = L.rx + rw + e; const ax = Xv(s * (L.du + rimOutX * Math.sqrt(Math.max(0.2, 1 - (TP.dy / (L.ry + rw + e)) ** 2)) - rw * 0.6)); const len = TP.len * hw + rw * 0.6 * hw, th = TP.thick * hw;
+      const stub = new THREE.Mesh(new THREE.CylinderGeometry(th / 2, th / 2, len, 14), goldFlat); stub.rotation.z = Math.PI / 2; stub.position.set(ax + s * len / 2, y0, zP - 0.0004); group.add(stub);
+      const step = new THREE.Mesh(new THREE.CylinderGeometry(TP.stepThick * hw / 2, TP.stepThick * hw / 2, th * 0.55, 14), goldFlat); step.rotation.z = Math.PI / 2; step.position.set(ax + s * len * TP.stepAt, y0, zP - 0.0004); group.add(step);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(th / 2 + TP.capExtra * hw, 14, 10), capMat); cap.position.set(ax + s * len, y0, zP - 0.0004); cap.scale.set(0.7, 1, 1); group.add(cap);
+      const endX = ax + s * len; const pts = [new THREE.Vector3(endX, y0, zP - 0.0004)]; const nArm = 8; for (let i = 1; i <= nArm; i++) { const z = zP - 0.004 * hw - (i / nArm) * TP.arm * hw; let x = surf.side(s, y0, z); if (x === null) x = endX; const sink = i >= nArm - 2 ? 0.03 * hw : -0.006 * hw; const xo = x - s * sink; pts.push(new THREE.Vector3(s > 0 ? Math.max(xo, endX - 0.0) : Math.min(xo, endX + 0.0), y0, z)); }
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, tube * TP.armThick / 0.5 * 0.5 + 0.0002, 8), goldFlat)); void edgeMat;
     });
-    // bridge: thick arch, flared ends, sitting above the lens middle
-    const bx = L.du - L.rim + L.wire * 0.3; const yE = Y(B.endDy), yP = Y(B.peakDy); const yC = 2 * yP - yE; const br = new THREE.QuadraticBezierCurve3(new THREE.Vector3(Xv(-bx), yE, zP), new THREE.Vector3(Xv(0), yC, zP + 0.003), new THREE.Vector3(Xv(bx), yE, zP));
-    group.add(new THREE.Mesh(new THREE.TubeGeometry(br, 24, (B.thick * hw) / 2, 10), goldFlat)); for (const s of [-1, 1]) { const f = new THREE.Mesh(new THREE.SphereGeometry((B.thick * B.flare * hw) / 2, 12, 10), goldFlat); f.position.set(Xv(s * bx), yE, zP); group.add(f); }
+    // bridge: one painted plane, arch above the lens middle, flared ends that sit on the rims
+    const span = 2 * (L.du - (L.rx + rw * 0.5)) ; const bp = bridgePlane(span); const bm = new THREE.Mesh(new THREE.PlaneGeometry(bp.w * hw, bp.h * hw), planeMat(bp.texture)); const yEndPlane = (bp.h - (G.bridge.thick * G.bridge.flare) / 2 - 0.02); bm.position.set(Xv(0), Y(B.endDy) + (bp.h / 2 - yEndPlane) * hw, zP + 0.0012); bm.renderOrder = 4; group.add(bm);
     info.glassesZ = zP;
   }
 
