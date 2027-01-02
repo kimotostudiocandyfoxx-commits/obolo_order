@@ -83,7 +83,7 @@ function skyDome(): { mesh: THREE.Mesh; load(): void } {
   // the painted panel pinches into vertical streaks at the zenith (all the azimuths meet there): fade to the painted zenith tone above 0.72 of the elevation
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSkyY = normalize(position).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n /* the painted sky is the owner pick (venusR6 bottom-left: mint / turquoise to soft lavender, white-pink and lilac clouds), used as painted */\n diffuseColor.rgb = mix(vec3(0.80, 0.66, 0.92), diffuseColor.rgb, smoothstep(-0.42, -0.34, vSkyY)); /* under the horizon (the bent ground now drops below it) the sky is the plain horizon glow */\n#endif');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSkyY;').replace('#include <map_fragment>', '#include <map_fragment>\n#ifdef USE_MAP\n /* the painted sky is the owner pick (venusR6 bottom-left: mint / turquoise to soft lavender, white-pink and lilac clouds), used as painted */\n diffuseColor.rgb = mix(vec3(0.88, 0.80, 0.96), diffuseColor.rgb, smoothstep(-0.7, -0.4, vSkyY)); /* under the horizon (the bent ground now drops below it) the sky is the plain horizon glow */\n#endif');
   };
   return { mesh, load() { loadArt(ART.sky, THREE.MirroredRepeatWrapping, (t) => { m.vertexColors = false; m.map = t; m.needsUpdate = true; }); } };
 }
@@ -94,7 +94,7 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
     const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y);
     let inside = 0; for (const h of ALL_HALLS) { const l = hallLift(h, x, z) / h.lift; if (l > inside) inside = l; }
     c.copy(C.cream); if (inside > 0) c.lerp(C.pancake, Math.min(1, inside * 1.4) * 0.12);
-    const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.pancakeEdge : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
+    const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.cream : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
     { /* the broad steps on the arrival side read as pale treads and golden risers; a cream-pink path leads from the start to them (goal R1 / R3) */ const rr = Math.hypot(x, z); const ax = Math.abs(x); if (z > 30 && ax < 3.2) { c.lerp(ax < 2.3 ? C.path : C.pathEdge, 0.7 * Math.min(1, (z - 30) / 2)); } } // the pancake edges read golden, the cream slopes softly shaded
     c.lerp(C.cotton, Math.min(1, lumpAt(x, z) * 1.6) * 0.7 * (1 - inside)); // the lump tops read cotton-candy cream-pink, the valleys stay rosy
     const fleck = Math.sin(x * 1.7) * Math.sin(z * 1.3) * 0.015; c.offsetHSL(0, 0, fleck);
@@ -108,7 +108,7 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aBowl;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBowl = aBowl;\nvWUv = position.xz;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.9); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.5); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.9);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG1;\nuniform sampler2D uG2;\nuniform vec3 uM1;\nuniform vec3 uM2;\nvarying float vBowl;\nvarying vec2 vWUv;').replace('#include <color_fragment>', '#include <color_fragment>\nvec3 t1 = texture2D(uG1, vWUv / 21.0, 2.5).rgb / uM1;\nvec3 t2 = texture2D(uG2, vWUv / 12.0 + vec2(0.37, 0.11)).rgb / uM2;\nt1 = mix(vec3(dot(t1, vec3(0.3, 0.59, 0.11))), t1, 0.9); t2 = mix(vec3(dot(t2, vec3(0.3, 0.59, 0.11))), t2, 0.5); /* whipped cream: the painted tiles give the swirl structure, not their orange-peach hue */\ndiffuseColor.rgb *= mix(vec3(1.0), clamp(mix(t1, t2, vBowl), vec3(0.55), vec3(1.7)), 0.6);');
   };
   const mesh = new THREE.Mesh(g, mat); mesh.name = 'ground';
   return { mesh, load() {
@@ -316,7 +316,7 @@ function cloudWall(rand: () => number): THREE.InstancedMesh {
  * It is the procedural stand-in for the Tripo platform (venusT13); it follows the same tier profile as `hallLift` (without the steps: the stair wedge is left open for `stairsMesh`).
  */
 function pancakeSkin(): THREE.Mesh {
-  const h = MY_HALL; const layers = h.layers!; const SEG = 56; const ds: number[] = []; for (let d = h.R; d > 0.01; d -= 0.42) ds.push(d); ds.push(0); const ND = ds.length;
+  const h = MY_HALL; const layers = h.layers!; const SEG = 96; const ds: number[] = []; const nearEdge = (d: number) => layers.some(([r]) => d > r - 2.6 && d < r + 0.3); for (let d = h.R; d > 0.01; d -= nearEdge(d) ? 0.2 : 1.6) ds.push(d); ds.push(0); const ND = ds.length;
   const sm = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x * x * (3 - 2 * x); };
   const prof = (d: number) => { let y = 0, prev = 0; for (const [r, hh] of layers) { y += (hh - prev) * sm((r - d) / 2.4); prev = hh; } return y; };
   const cream = new THREE.Color('#fff4ea'), choc = new THREE.Color('#7a4429'), chocL = new THREE.Color('#9a5a36'), gold = new THREE.Color('#e9ab57'), goldL = new THREE.Color('#f3c77e'), c = new THREE.Color();
@@ -324,7 +324,7 @@ function pancakeSkin(): THREE.Mesh {
   for (let k = 0; k <= SEG; k++) {
     const a = (k / SEG) * Math.PI * 2; const sx = Math.sin(a), cz = Math.cos(a);
     for (let j = 0; j < ND; j++) {
-      const d = ds[j]; const x = h.cx + sx * d, z = h.cz + cz * d; pos.push(x, prof(d) + 0.05, z);
+      const d = ds[j]; const x = h.cx + sx * d, z = h.cz + cz * d; pos.push(x, prof(d) + 0.3, z);
       let done = false; c.copy(cream);
       for (let i = 0; i < layers.length; i++) { const r = layers[i][0]; if (d >= r - 2.4 && d <= r + 0.01) { const sT = (d - (r - 2.4)) / 2.4; const drip = 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(a * 9 + i * 2.3 + Math.sin(a * 3 + i) * 1.1), 1.6); if (sT < 0.13) c.copy(cream); else if (sT < drip) c.copy(choc).lerp(chocL, sm((sT - 0.13) / 0.4)); else c.copy(gold).lerp(goldL, sm(1 - sT)); const edge = 0.06; if (Math.abs(sT - drip) < edge && sT > 0.13) c.lerp(gold, 0.35); done = true; break; } }
       if (!done) c.copy(cream);
@@ -349,7 +349,7 @@ function picnicRug(): THREE.Mesh {
 const CANDY = ['#f7a8b8', '#b9a6dd', '#9fd6c0', '#f6cf8a', '#8ec9e8', '#f4b9a0'];
 function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
   const N = 14, R = 8.3, H = 2.7; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 4.6 && -Math.cos(a) * R < 0) && Math.hypot(Math.sin(a) * R - HOUSE.x, -Math.cos(a) * R - HOUSE.z) > 3.6 && Math.hypot(Math.sin(a) * R - BOOTH.x, -Math.cos(a) * R - BOOTH.z) > 3.2; }; // on the edge of the top tier; clear of the steps (+z), the tower and the booth // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
-  const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = new THREE.CylinderGeometry(0.17, 0.2, H, 8, 8); { const pc = new Float32Array(poleGeo.attributes.position.count * 3); const c1 = new THREE.Color('#f59bb8'), c2 = new THREE.Color('#fff5f8'); for (let i = 0; i < poleGeo.attributes.position.count; i++) { const band = Math.floor(((poleGeo.attributes.position.getY(i) + H / 2) / H) * 8 - 0.001); const cc = band % 2 ? c1 : c2; pc.set([cc.r, cc.g, cc.b], i * 3); } poleGeo.setAttribute('color', new THREE.BufferAttribute(pc, 3)); } const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true }); /* candy-striped posts */ const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
+  const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = (() => { const pts = [[0.001, 0], [0.5, 0], [0.52, 0.09], [0.4, 0.24], [0.26, 0.42], [0.22, 0.56]].map(([r, y]) => new THREE.Vector2(r, y)); for (let k = 1; k <= 24; k++) pts.push(new THREE.Vector2(0.2, 0.56 + ((H - 0.56) * k) / 24)); const lg = new THREE.LatheGeometry(pts, 14); lg.translate(0, -H / 2, 0); const pc = new Float32Array(lg.attributes.position.count * 3); const c1 = new THREE.Color('#f6aac2'), c2 = new THREE.Color('#fff3ee'), br = new THREE.Color('#d9a94f'), cc = new THREE.Color(); for (let i = 0; i < lg.attributes.position.count; i++) { const y = lg.attributes.position.getY(i) + H / 2; if (y < 0.6) cc.copy(br); else cc.copy(c1).lerp(c2, Math.min(1, Math.max(0, 0.5 + 0.9 * Math.sin(y * 7.5)))); pc.set([cc.r, cc.g, cc.b], i * 3); } lg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); return lg; })(); /* brass-footed post, soft hand-painted candy stripe */ const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true }); /* candy-striped posts */ const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
   const tops: THREE.Vector3[] = []; let pi = 0;
   for (const i of kept) { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = groundHeight(x, z); m.makeTranslation(x, y + H / 2, z); poles.setMatrixAt(pi++, m); tops.push(new THREE.Vector3(x, y + H - 0.2, z)); }
   const ballGeo = new THREE.SphereGeometry(0.42, 10, 8); const balls = new THREE.InstancedMesh(ballGeo, new THREE.MeshLambertMaterial({ color: '#f59bb8' }), kept.length); balls.name = 'poleBalls'; kept.forEach((i, k) => { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; m.makeTranslation(x, groundHeight(x, z) + H + 0.1, z); balls.setMatrixAt(k, m); }); poles.userData.balls = balls;
@@ -384,7 +384,7 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const tier = o.tier ?? venusTier(); const S = venusSettings(tier); const scene = new THREE.Scene(); const fog = new THREE.Fog('#e6dcf4', 70, 300); scene.fog = fog;
   const rand = mul(20261230);
   const skyD = skyDome(); const sky = skyD.mesh; scene.add(sky);
-  const hemi = new THREE.HemisphereLight('#f2fffc', '#c9b8ea', 1.3); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff6fb', 0.95)); const sun = new THREE.DirectionalLight('#fff7f0', 3.1); sun.position.set(-70, 22, 40); scene.add(sun);
+  const hemi = new THREE.HemisphereLight('#fff6ee', '#e3cdee', 1.15); scene.add(hemi); scene.add(new THREE.AmbientLight('#fff1e8', 1.05)); const sun = new THREE.DirectionalLight('#ffe9d2', 1.9); sun.position.set(-70, 22, 40); scene.add(sun);
   const outer = new THREE.Mesh(new THREE.RingGeometry(70, 520, 72, 16).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: '#efe4fb' })); outer.position.y = -0.06; outer.name = 'outer'; /* the outer ring is gone: the bent ground sinks into the painted cloud sea of the sky */ outer.visible = false;
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
