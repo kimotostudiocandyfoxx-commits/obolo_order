@@ -519,7 +519,7 @@ Everything below is pushed on `claude/solar-system-home-planets-ew766y`. Venus i
 
 ### Open
 Start picture against the goal picture (`scripts/profileart/venus-refs/owner-goal.jpg`), what still differs:
-1. The cloud plain is a flat painted tile with cloud cards on it; in the goal it is heaped cotton clouds and swirls everywhere. More relief costs triangles (start 79.2-79.5k of 80k on mid).
+1. The cloud plain is a flat painted tile with cloud cards on it; in the goal it is heaped cotton clouds and swirls everywhere. More relief costs triangles (start 79.4k of 80k on mid with the rebuilt animals, which are about 5.7k heavier; at a hall 58k).
 2. The goal is wide: both outer oshi halls and the side speakers are in frame. On a phone in portrait the ring's halls are outside the picture at the start (they must not be moved).
 3. The platform's texture (image-to-3D, 1024 px) is softer than the painting when the rider is close, and its cream is greyer.
 4. The sky is full of pink and lilac cloud banks; the goal has more open blue-lilac between them.
@@ -531,7 +531,7 @@ Other open points:
 7. Sounds of the scene are not made (only the shared UI sounds).
 8. No e2e test of the scene itself; `e2e/plaza-kit.spec.ts` passes 4 of 4 with `PLAZA_PLANET=venus` in the harness.
 9. Explore (step 5) is not started: `EDGE` in `config.ts` is where the plaza ends.
-10. 39-40 draws on mid at the start (the old goal was 25).
+10. 42 draws on mid at the start with followers and crowd (the old goal was 25).
 
 ### File map
 - Scene: `apps/web/components/venus/world.ts` (ground, sky, props, oshi signs, path stones, deco posts, cloud cards, cookies), `sweets.ts` (halls, buildings, stage sets), `glb.ts` (GLB loader + tint shaders), `VenusPlay.tsx` (ride, camera, taps, seats, doors, rocket), `cookieField.ts` (all record cookies, one draw), `crowdField.ts` (friends riding round, one draw), `VenusShow.tsx` (Showtime), `ui.tsx` (colours, the cookie), `VenusLab.tsx` (lab page, visit, rooms, followers), `VenusInteriorPainted.tsx` (My Hall inside), `VenusOshiRoom.tsx` (oshi room), `RadioPlayer.tsx`.
