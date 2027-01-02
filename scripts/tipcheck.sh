@@ -1,21 +1,39 @@
 #!/usr/bin/env bash
-# One command, a reliable green / red verdict for the tip of a branch (default: the current branch's remote head):
+# One command, a reliable verdict for the tip of a branch (default: the current branch's remote head):
 #   scripts/tipcheck.sh [branch]        needs the GitHub CLI (`gh`), logged in
-# It dispatches CI (install, build, every test, typecheck, web build: .github/workflows/ci.yml) and Visual (the screen tests: visual.yml) on that branch and waits for both. A dispatched run
-# is never cancelled by a newer push (ci.yml has no concurrency group; visual.yml cancels only pull-request runs). Exit 0 = both green, 1 = red (the failing run's URL is printed), 2 = no answer.
-# Core CI (apps/core) runs by itself on every push that touches the core and needs no dispatch.
+# It runs CI (install, build, every test, typecheck, web build: ci.yml) and Visual (screens, 6 behaviour shards, playthrough, one verdict job: visual.yml) on the tip and waits.
+# A run for the SAME sha (a push run or an earlier dispatch) is reused, never started twice. Dispatched runs are not cancelled by newer pushes.
+# Per workflow: GREEN (success) / RED (a job failed: its name and the failed step are printed) / NO VERDICT (cancelled, timed out or never finished: nothing failed, nothing is proven).
+# Exit 0 = both green, 1 = at least one RED, 2 = no red but at least one NO VERDICT. Core CI (apps/core) runs by itself on every push that touches the core.
 set -euo pipefail
 REPO="${REPO:-kimotostudiocandyfoxx-commits/obolo_order}"
 BR="${1:-$(git rev-parse --abbrev-ref HEAD)}"
 SHA="$(gh api "repos/$REPO/commits/$BR" --jq .sha)"
 echo "tip of $BR: ${SHA:0:8}"
-for wf in ci.yml visual.yml; do gh workflow run "$wf" --repo "$REPO" --ref "$BR" >/dev/null; done
-sleep 15
-red=0
+find_run() { # newest run of $1 on this sha that is not cancelled/skipped
+  gh api "repos/$REPO/actions/workflows/$1/runs?head_sha=$SHA&per_page=20" \
+    --jq '[.workflow_runs[] | select(.conclusion != "cancelled" and .conclusion != "skipped")] | sort_by(.created_at) | reverse | .[0].id // empty'
+}
 for wf in ci.yml visual.yml; do
-  id="$(gh api "repos/$REPO/actions/workflows/$wf/runs?event=workflow_dispatch&branch=$BR&per_page=1" --jq '.workflow_runs[0].id')"
-  [ -n "$id" ] || { echo "$wf: no run found"; exit 2; }
-  echo "$wf: https://github.com/$REPO/actions/runs/$id"
-  gh run watch "$id" --repo "$REPO" --exit-status >/dev/null 2>&1 && echo "$wf: GREEN" || { echo "$wf: RED"; red=1; }
+  [ -n "$(find_run "$wf")" ] || gh workflow run "$wf" --repo "$REPO" --ref "$BR" >/dev/null
 done
-exit $red
+sleep 15
+red=0; none=0
+for wf in ci.yml visual.yml; do
+  id=""; for _ in 1 2 3 4 5 6; do id="$(find_run "$wf")"; [ -n "$id" ] && break; sleep 10; done
+  [ -n "$id" ] || { echo "$wf: NO VERDICT (no run found)"; none=1; continue; }
+  echo "$wf: https://github.com/$REPO/actions/runs/$id"
+  gh run watch "$id" --repo "$REPO" >/dev/null 2>&1 || true
+  concl="$(gh api "repos/$REPO/actions/runs/$id" --jq '.conclusion // "none"')"
+  case "$concl" in
+    success) echo "$wf: GREEN" ;;
+    failure)
+      echo "$wf: RED"; red=1
+      gh api "repos/$REPO/actions/runs/$id/jobs?per_page=100" \
+        --jq '.jobs[] | select(.conclusion=="failure") | "  job: \(.name)  failed step: \([.steps[]|select(.conclusion=="failure")|.name]|join(", "))"' ;;
+    *) echo "$wf: NO VERDICT ($concl: cancelled / timed out, no test failed)"; none=1 ;;
+  esac
+done
+[ $red -eq 1 ] && exit 1
+[ $none -eq 1 ] && exit 2
+exit 0
