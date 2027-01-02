@@ -27,7 +27,12 @@
     0.6,
     5.7
    ],
-   "file": "fox-swirlL.png"
+   "file": "fox-swirlL.png",
+   "bgRgb": [
+    254,
+    247,
+    237
+   ]
   },
   {
    "name": "swirlR",
@@ -52,7 +57,12 @@
     1.7,
     5.6
    ],
-   "file": "fox-swirlR.png"
+   "file": "fox-swirlR.png",
+   "bgRgb": [
+    253,
+    243,
+    234
+   ]
   },
   {
    "name": "petals",
@@ -77,7 +87,12 @@
     -1.4,
     4.8
    ],
-   "file": "fox-petals.png"
+   "file": "fox-petals.png",
+   "bgRgb": [
+    253,
+    253,
+    243
+   ]
   },
   {
    "name": "mouth",
@@ -102,7 +117,12 @@
     -1.4,
     6
    ],
-   "file": "fox-mouth.png"
+   "file": "fox-mouth.png",
+   "bgRgb": [
+    255,
+    253,
+    241
+   ]
   }
  ],
  "lens": [

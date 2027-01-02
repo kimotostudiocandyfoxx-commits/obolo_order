@@ -13,7 +13,7 @@ F = json.load(open(H + '/measured/frame.json'))
 # read on 12x crops of the originals (gl/bridges.png, gl/stubs.png), in head widths: bridge peak / end dy relative to the lens centre, outer thickness; stub dy, outer thickness, length from the rim centre line
 B = {'wolf': (-.0334, -.0135, .0172), 'dog': (-.0362, -.0163, .0180), 'cat': (-.0273, -.0030, .0195), 'rabbit': (-.0256, -.0078, .0200), 'hamster': (-.0266, -.0037, .0172), 'koala': (-.0310, -.0043, .0188), 'deer': (-.0334, -.0112, .0166), 'sheep': (-.0350, -.0180, .0198), 'fox': (-.0214, -.0026, .0198)}
 S = {'wolf': (-.0226, .0240, .0375), 'dog': (-.0200, .0315, .0545), 'cat': (-.0108, .0300, .0443), 'rabbit': (-.0160, .0305, .0462), 'hamster': (-.0160, .0280, .0433), 'koala': (-.0090, .0280, .0420), 'deer': (-.0274, .0275, .0415), 'sheep': (-.0134, .0290, .0510), 'fox': (-.0174, .0310, .0478)}
-JOINT = {'dog': .0215, 'cat': .024, 'rabbit': .0215, 'hamster': .0215, 'koala': .0225, 'deer': .0215, 'wolf': .0185, 'sheep': .0198, 'fox': .0225}
+JOINT = {'dog': .0215, 'cat': .024, 'rabbit': .0215, 'hamster': .0215, 'koala': .0225, 'deer': .0215, 'wolf': .0205, 'sheep': .0198, 'fox': .0225}
 def oned(st, edge):
     # every column: gold between its own two dark lines -> rows 0..31; mean over the columns; the two dark lines at the margins in the animal's own line colour
     L = st @ [.3, .59, .11]; n = len(L); out = []
@@ -28,7 +28,7 @@ for a in m.A:
     for e in E:
         u = np.linspace(-1, 1, 320); X, Y = np.meshgrid(u, u); k = 3.6; L = np.stack([map_coordinates(I[..., c], [e['cy'] + Y * (e['ry'] - k), e['cx'] + X * (e['rx'] - k)], order=1) for c in range(3)], -1)
         r = np.hypot(X, Y); w = np.repeat((r < .93)[..., None], 3, 2).astype(float); L2 = np.stack([median_filter(L[..., c], 21) for c in range(3)], -1); nb = np.stack([gaussian_filter(L2[..., c] * w[..., c], 9) for c in range(3)], -1) / np.maximum(1e-3, np.stack([gaussian_filter(w[..., c], 9) for c in range(3)], -1)); ls.append(nb)
-    L = np.mean(ls, 0); r = np.hypot(X, Y); rim = np.clip((r - .9) / .12, 0, 1)[..., None]; L = L * (1 - .35 * rim); atlas[:320, :320] = L
+    L = np.mean(ls, 0); r = np.hypot(X, Y); rim = np.clip((r - .91) / .08, 0, 1)[..., None]; L = L * (1 - .55 * rim); atlas[:320, :320] = L
     # rim: align every column to its own gold band, then smooth along the angle
     cols = []; golds = []
     for e in E:
@@ -61,6 +61,6 @@ for a in m.A:
         atlas[y0 - 4:y0] = atlas[y0]; atlas[y1:y1 + 4] = atlas[y1 - 1]
     atlas[448:] = edge
     Image.fromarray(np.clip(atlas, 0, 255).astype('uint8')).save(f'{OUT}{a}.jpg', quality=93, subsampling=0)
-    frame[a] = dict(cu=round((mid - M['cx']) / HW, 5), cdy=round((cy - M['eyeY']) / HW, 5), du=round(du, 5), rx=round(rx, 5), ry=round(ry, 5), tube=round(wt, 5), bridge=dict(peak=pk, end=en, thick=th, joint=JOINT[a]), stub=dict(dy=sy, thick=sth, len=sl_), edge=[int(x) for x in edge])
+    frame[a] = dict(cu=round((mid - M['cx']) / HW, 5), cdy=round((cy - M['eyeY']) / HW, 5), du=round(du, 5), rx=round(rx, 5), ry=round(ry, 5), tube=round(wt, 5), bridge=dict(peak=pk, end=en, thick=th, joint=JOINT[a], block=.0175 if a in ('sheep', 'fox') else .019), stub=dict(dy=sy, thick=sth, len=sl_, **({'cap': .024} if a == 'wolf' else {})), edge=[int(x) for x in edge])
     print(a, frame[a])
 json.dump(frame, open(WEB + 'lib/animal3d/v3/frame.json', 'w'), indent=1)

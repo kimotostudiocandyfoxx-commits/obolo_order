@@ -7,9 +7,11 @@ import { isLookId, type LookId } from '@/lib/profile/looksOverlay';
 import { fakeSource } from '@/lib/neptune/fakeFeed';
 import { NeptunePlay } from './NeptunePlay';
 import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
+import { usePlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
+import { PlazaVisitLayer } from '@/components/planet/plaza/PlazaHud';
 
 export default function NeptuneLab({ followers }: { followers?: (anchor: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>) => React.ReactNode }) {
-  usePlazaPlanet('neptune');
+  usePlazaPlanet('neptune'); const visit = usePlazaVisit('neptune');
   const q = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const animal = (PROFILE_ANIMAL_IDS as readonly string[]).includes(q.get('animal') ?? '') ? (q.get('animal') as ProfileAnimalId) : 'dog';
   const colour: MemberColorId = isMemberColorId(q.get('color')) ? (q.get('color') as MemberColorId) : 'sakura';
@@ -19,8 +21,9 @@ export default function NeptuneLab({ followers }: { followers?: (anchor: Mutable
   const start = q.get('start') === 'dock' || q.get('start') === 'door' ? (q.get('start') as 'dock' | 'door') : 'swim';
   return (
     <div style={{ position: 'fixed', inset: 0 }}>
-      <NeptunePlay source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={q.get('stage') === null ? 8 : Number(q.get('stage'))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
+      <NeptunePlay key={visit.at ?? 'me'} visit={visit} source={source} avatar={{ animal, colour, look }} manual={q.get('manual') === '1'} stage={visit.at ? visit.stage ?? 0 : q.get('stage') === null ? 8 : Number(q.get('stage'))} start={start} reducedMotion={q.get('calm') === '1'} noRider={q.get('norider') === '1'} anchorRef={anchor} />
       {followers?.(anchor)}
+      <PlazaVisitLayer planet="neptune" v={visit} />
     </div>
   );
 }

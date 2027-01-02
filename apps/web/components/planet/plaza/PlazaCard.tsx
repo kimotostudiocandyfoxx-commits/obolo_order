@@ -45,8 +45,8 @@ export function PlazaCard<W>({ planet, card, read, children, visit, face, paper 
           {c.wrapped ? <span data-testid="plaza-sale" style={{ position: 'absolute', right: 12, top: 10, width: 34, height: 34, borderRadius: 99, display: 'grid', placeItems: 'center', background: '#fff3d2', border: '2.5px solid #d9a94b', color: '#8a5a24', fontWeight: 800, fontSize: 19 }}>8</span> : null}
           <div style={{ fontWeight: 800, fontSize: 15, padding: '4px 4px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.title}</div>
           {!visit || mine ? <div style={{ fontSize: 12, opacity: 0.8 }}>{r.authorName}</div> : null}
-                  </div>
-      </div> : null}
+        </div>
+      </div> : /* the card's place stays empty, so the maker does not move while they linger */ <div aria-hidden style={{ minWidth: 0, flex: '0 1 300px' }} />}
     </div>
   );
 }

@@ -17,6 +17,9 @@ const segD = (x: number, z: number, a: P2, b: P2) => { const dx = b[0] - a[0], d
 /** distance to the edge of the nearest stone (negative = on the stones) */
 export function stoneDist(x: number, z: number): number { let d = Infinity; for (const p of PATHS) for (let i = 0; i + 1 < p.pts.length; i++) d = Math.min(d, segD(x, z, p.pts[i], p.pts[i + 1]) - p.w / 2); for (const p of PADS) d = Math.min(d, Math.hypot(x - p.x, z - p.z) - p.r); return d; }
 
+/** the seats (a plump patchwork cushion the Bati settles on): two in front of My Balloon, one in the shade under every oshi balloon, clear of its stair and door */
+export const SEAT_R = 1.5;
+export const SEATS: readonly { id: string; site: string; x: number; z: number }[] = [{ id: 'seat-my-l', site: 'my', x: -5.2, z: 13.4 }, { id: 'seat-my-r', site: 'my', x: 5.2, z: 13.4 }, ...OSHI_SITES.map((s) => ({ id: `seat-${s.id}`, site: s.id, x: s.cx - 0.9, z: s.cz + 0.9 }))];
 export type CardKind = 'cloudWide' | 'cloudTall' | 'cloudPuff' | 'cloudFlat' | 'islet' | 'plinth' | 'pots' | 'bush';
 export type Card = { kind: CardKind; x: number; z: number; w: number; /** sink into the ground (fraction of the height) */ sink?: number; flip?: boolean };
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -35,7 +38,7 @@ export function cards(o: { bushes: number; clouds: number }): Card[] {
   const free = (x: number, z: number, m: number) => stoneDist(x, z) > m && Math.hypot(x, z) > MY.body + 3 && !OSHI_SITES.some((s) => Math.abs(x - s.cx) < 5.5 && z > s.cz + 3.6 && z < s.cz + 18) && !c.some((q) => Math.hypot(q.x - x, q.z - z) < 2.3);
   let n = 0; for (let g = 0; n < o.bushes && g < o.bushes * 40; g++) { const a = r() * Math.PI * 2, d = 12 + r() * 40, x = Math.sin(a) * d, z = Math.cos(a) * d, w = edge(x, z) ? 1.2 + r() * 0.9 : 2.8 + r() * 2.8; if (!free(x, z, w * 0.42 + 0.1)) continue; c.push({ kind: r() < 0.84 ? 'bush' : r() < 0.5 ? 'pots' : 'plinth', x, z, w: w * (r() < 0.2 ? 1.25 : 1), sink: 0.06, flip: r() < 0.5 }); n++; }
   n = 0; for (let g = 0; n < o.clouds && g < o.clouds * 40; g++) { const a = r() * Math.PI * 2, d = 32 + Math.sqrt(r()) * 44, x = Math.sin(a) * d, z = Math.cos(a) * d, w = 6 + r() * 7; if (!free(x, z, w * 0.42)) continue; if (edge(x, z) || (Math.abs(x) < 8 && z > 24)) continue; c.push({ kind: (['cloudWide', 'cloudPuff', 'cloudTall'] as const)[Math.floor(r() * 3)], x, z, w, sink: 0.22, flip: r() < 0.5 }); n++; }
-  return c;
+  return c.filter((k) => !SEATS.some((s) => Math.abs(k.x - s.x) < SEAT_R + k.w * 0.35 && k.z > s.z - 0.8 && k.z < s.z + 2.6)); // nothing stands on or right before a seat
 }
 /** rope fences along the start path and behind the northern landing places (in the south they would stand between the camera and the balloon): runs of posts (a rope hangs between neighbours of one run) */
 export const FENCES: readonly (readonly P2[])[] = [
@@ -44,7 +47,7 @@ export const FENCES: readonly (readonly P2[])[] = [
 ];
 /** mooring ropes of My Balloon: azimuth (0 = the door side), height on the body as a fraction of the full height, the stake's radius */
 export const MOORINGS: readonly { az: number; y: number; r: number }[] = [{ az: 0.86, y: 0.16, r: 9.9 }, { az: 1.22, y: 0.4, r: 11.2 }, { az: 2.3, y: 0.38, r: 12 }, { az: -0.86, y: 0.16, r: 9.9 }, { az: -1.22, y: 0.4, r: 11.2 }, { az: -2.3, y: 0.38, r: 12 }];
-/** where the works of the last 88 h float round the oshi balloon that is being visited (from the landing place: x, height over the ground, z): beside the house and the balloon, never in front of the door, the shelf or the stair */
-export const FLOATS: readonly (readonly [number, number, number])[] = [[-3.4, 6, 0.9], [3.7, 7.2, 1.2], [-3.1, 12.6, 0], [3.9, 12.9, 0]];
+/** where the works of the last 88 h float round the oshi balloon that is being visited (from the landing place: x, height over the ground, z): beside the house and the balloon, never in front of the door, the shelf or the stair, and clear of the pouch and the map in the upper corners */
+export const FLOATS: readonly (readonly [number, number, number])[] = [[-3.4, 6, 0.9], [3.7, 7.2, 1.2], [-2.9, 9.8, 2]];
 /** the part of an oshi house nobody may cover: half width and top of the door wall over the ground */
 export const DOOR_KEEP = { half: 2.4, top: 6.6 } as const;
