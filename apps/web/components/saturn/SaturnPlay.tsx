@@ -2,6 +2,7 @@
 // My Saturn v1 (SATURN-DESIGN b1-b8, d5): the round My Record world, the user's animal on the Bati-trike, the sky <-> race camera, rows of 3 ボイス玉 along the groove lanes, the voice card (plays at once, a second tap
 // stores it in Bluena, no tap = it fades away), the 推し (favourite genre) records. Behind the closed flag (SATURN_ENABLED / ?saturn=1); the lab (/lab/saturn) runs it on the FAKE feed.
 // One WebGL canvas + a thin DOM overlay. The game state is pure (lib/saturnplay/*) and advanced by `tick(dt)`; ?manual=1 hands the clock to window.__saturn.step (deterministic e2e / videos).
+import { houseStage } from '@/lib/saturnplay/houseGrowth';
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
@@ -57,7 +58,7 @@ export function SaturnPlay(p: SaturnPlayProps) {
     const el = host.current!; let disposed = false; let raf = 0;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); const dpr = Math.min(window.devicePixelRatio || 1, p.maxDpr ?? 2); renderer.setPixelRatio(dpr); renderer.outputColorSpace = THREE.SRGBColorSpace; el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const tier = pickTier(); const tx = createSaturnTextures(tier, { maxAnisotropy: renderer.capabilities.getMaxAnisotropy() }); const skyTex: THREE.Texture | null = null; /* Tier A art through the shared module (saturnTextures.ts); p.skyUrl / the old saturn-sky.webp are no longer used */
-    const world = createWorld(skyTex, tx); if (p.mood === 'evening') world.setMood('evening'); void world.useGlb();
+    const world = createWorld(skyTex, tx); if (p.mood === 'evening') world.setMood('evening'); void world.useGlb(); { const q = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '').get('stage'); if (q !== null && p.manual) world.setHouseStage(Number(q)); else void p.source.ownVoices().then((v) => { if (!disposed) world.setHouseStage(houseStage(v.length)); }).catch(() => undefined); } /* the garden grows with the member's own works (?stage=n overrides in the manual lab) */
     // the member's Moon furniture linked to Saturn stands left of My Record's entrance (decoration only; follows the Moon's layout). The slot is in plaza units (hero 2.9): drawn at 1.7/2.9 here.
     const furn = mountPlanetFurniture({ scene: world.scene, planet: 'saturn', released: () => true, material: () => bend(new THREE.MeshLambertMaterial({ vertexColors: true }), 'furn') }); furn.group.scale.setScalar(TRIKE_LEN / 2.9); furn.group.position.set(FURN_SHIFT.x, 0, FURN_SHIFT.z); // PLANET_SLOTS.saturn stays (-5, 5) (its own rules keep slots near the origin); this scene shifts the whole group so the piece stands left of the entrance road, just outside the record's rim
     const camera = new THREE.PerspectiveCamera(CAM.sky.fov, 0.46, 0.3, 1600); const orbs = createOrbField(); world.scene.add(orbs.group);
