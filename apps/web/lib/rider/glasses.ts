@@ -12,6 +12,8 @@ export const GLASSES_TUNE: Record<string, GlassesTune> = {
   /** Saturn trike Bati (the Tripo scooter body, public/saturn/trike-body.glb; the box = the BODY only, see the `only` argument of attachGlasses) */
   /** Venus cloud Bati (venusCloudMount.ts): the sculpted eyes sit low on the cloud's front; tuned on the turntable stills */
   venuscloud: { ex: 0.145, ey: 0.57, er: 0.05, off: 0.01, tilt: 0, push: 0.3, scale: 1.05 },
+  /** Pluto penguin Bati (plutoPenguinMount.ts): the eyes sit on the front of the round body; lenses er 0.13 x scale 1.1 cover the eye discs (r 0.05 of the width) with a rim of margin so the eyes are fully covered; tune on the turntable stills */
+  penguin: { ex: 0.17, ey: 0.49, er: 0.11, off: 0.01, tilt: 0, push: 0.3, scale: 1.1 },
   trike: { ex: 0.21, ey: 0.5, er: 0.125, off: 0.02, tilt: 0.45, push: 0.22 },
 };
 /** `?glasses=1` = the real asset (Tripo model, public/lab/rider/bati-glasses.glb) with the procedural pair as the fallback while it loads / if it fails; `?glasses=proc` = procedural only */
