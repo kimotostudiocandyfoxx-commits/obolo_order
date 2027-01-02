@@ -12,6 +12,8 @@ type S = { mode: string; camT: number; phase: string; orb: string | null; canCol
 const st = (p: Page) => p.evaluate(() => (window as unknown as { __saturn: { state(): unknown } }).__saturn.state()) as Promise<S>;
 const call = (p: Page, fn: string, ...a: unknown[]) => p.evaluate(([f, args]) => (window as unknown as Record<string, Record<string, (...x: unknown[]) => unknown>>).__saturn[f as string](...(args as unknown[])), [fn, a] as const);
 const step = (p: Page, sec: number) => call(p, 'step', sec);
+/** advance without drawing: for long rides, so a slow runner does not time out */
+const skim = (p: Page, sec: number, hz = 60) => call(p, 'step', sec, hz, true);
 const open = async (p: Page, q = '') => { await p.goto(`${LAB}${LAB.includes('?') ? '&' : '?'}manual=1&norider=1${q}`); await p.waitForFunction(() => (window as unknown as { __saturn?: unknown }).__saturn, null, { timeout: 90_000 }); };
 const log = (p: Page) => call(p, 'log') as Promise<{ seen: { id: string; action: string }[]; collected: string[] }>;
 /** drive onto the record and until a card opens (picking the lane the trike is in) */
@@ -130,8 +132,8 @@ test('air orbs: a few orbs float in the air and are picked only by a jump (the r
   let tried = false, gotAir = false;
   let prev = await st(page);
   for (let i = 0; i < 60 * 70 && !gotAir; i++) {
-    // one second a step, but a tenth of it while an air orb is on its way: a whole second can carry it past the 1.2..2.6 window where the jump is tried, and then the test never jumped (timed out on a slow runner)
-    await call(page, 'step', 1 / 30, prev.air && prev.air.d < 9 ? 3 : 30); const s = await st(page); prev = s;
+    // no drawing; a quarter second a step, but a single 1/30 s tick while an air orb is near: a longer one can carry it past the 1.2..2.6 window where the jump is tried
+    await skim(page, prev.air && prev.air.d < 9 ? 1 / 30 : prev.air ? 0.2 : 0.25, 30); const s = await st(page); prev = s;
     if (s.phase !== 'closed') { if (s.pickedAir) gotAir = true; else { await call(page, 'skip'); } continue; }
     if (s.air && !tried) { await call(page, 'setLaneTo', s.air.lane); if (s.air.d < 2.6 && s.air.d > 1.2) { await call(page, 'jump'); tried = true; } }
     if (!s.air) tried = false;
@@ -151,10 +153,10 @@ test('the bridge: the race passes UNDER it every lap and never ends; the いえ 
 test('all eight oshi records: the door route ends at the door, the cottage and the rider are in the picture, then its room opens by itself and でる leaves', async ({ page }) => {
   test.setTimeout(240_000); await open(page); await step(page, 0.3);
   for (const [i, g] of ['food', 'pet', 'vent', 'retire', 'fan', 'game', 'murmur', 'voiceplay'].entries()) {
-    await call(page, 'door', g); let top = 0; for (let k = 0; k < 400; k++) { await step(page, 0.1); const s = (await st(page)) as unknown as { at: string | null; ty: number }; top = Math.max(top, s.ty); if (s.at) break; }
+    await call(page, 'door', g); let top = 0; for (let k = 0; k < 400; k++) { await skim(page, 0.1); const s = (await st(page)) as unknown as { at: string | null; ty: number }; top = Math.max(top, s.ty); if (s.at) break; }
     const s = (await st(page)) as unknown as { at: string; x: number; z: number; doorView: number }; expect(s.at).toBe('oshi-' + g); expect(top).toBeGreaterThan(1.2); expect(s.doorView).toBeGreaterThan(0.95); const vp = page.viewportSize()!, c = at(i);
     for (const pt of [await onScreen(page, c.x, 2.4, c.z + 2), await onScreen(page, c.x, 6.6, c.z), await onScreen(page, s.x, 3.4, s.z), await onScreen(page, c.x - 2.2, 3, c.z), await onScreen(page, c.x + 2.2, 3, c.z)]) { expect(pt.x).toBeGreaterThan(8); expect(pt.x).toBeLessThan(vp.width - 8); expect(pt.y).toBeGreaterThan(60); expect(pt.y).toBeLessThan(vp.height - 60); }
-    await step(page, 1); await expect(page.getByTestId('house-room')).toHaveAttribute('data-oshi', g); await page.getByTestId('room-exit').click(); await expect(page.getByTestId('house-room')).toHaveCount(0);
+    await skim(page, 1); await expect(page.getByTestId('house-room')).toHaveAttribute('data-oshi', g); await page.getByTestId('room-exit').click(); await expect(page.getByTestId('house-room')).toHaveCount(0);
   }
 });
 
