@@ -41,7 +41,7 @@ export type NeptunePlayProps = {
 };
 type Ui = { mode: string; site: string | null; door: boolean; ready: boolean; reduced: boolean };
 export type NeptuneApi = {
-  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; sit(): boolean; fly(d: Destination): boolean | void; rocketState(): unknown; inside(id?: string): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
+  step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; buildingAt(): number[] | null; sit(): boolean; fly(d: Destination): boolean | void; rocketState(): unknown; inside(id?: string): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
   tapGame(i: number): string; openShell(): boolean; flush(): Promise<void>;
 };
 const T = { enter: 'はいる', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', shellKept: 'ブルーナに入れた', inside: 'なかは まだ つくってないよ' };
@@ -80,11 +80,11 @@ export function NeptunePlay(p: NeptunePlayProps) {
     el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block';
     const world = createWorld({ stage: p.stage ?? 8 }); const camera = new THREE.PerspectiveCamera(38, 0.46, 0.3, 1800);
     const bati = loadWhaleBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(bati.root);
-    // the rocket lands on free sea floor left of the path and leaves from where the visitor swims (the shared play, in this planet's size)
-    const rocket = createPlazaRocket({ planet: 'neptune', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: -8.6, z: 18.6 }, spec: p.avatar, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, stay: !!p.manual, place: (x, z) => { swim.x = x; swim.z = z; swim.target = null; swim.speed = 0; G.cx = x; G.cz = z; } });
     let around: NeptuneGame[] = []; void p.source.around(tierS.capsules).then((g) => { around = g; }).catch(() => undefined);
     const swim = createSwim(START.x, START.z, START.heading);
     const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, orbit: 0, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
+    // the rocket lands on free sea floor left of the path and leaves from where the visitor swims (the shared play, in this planet's size)
+    const rocket = createPlazaRocket({ planet: 'neptune', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: -8.6, z: 18.6 }, spec: p.avatar, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, stay: !!p.manual, place: (x, z) => { swim.x = x; swim.z = z; swim.target = null; swim.speed = 0; G.cx = x; G.cz = z; } });
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { swim.x = 0; swim.z = 20; swim.heading = Math.PI; setTarget(swim, 0, 0); for (let i = 0; i < 60 * 14 && swim.mode !== 'door'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); swim.doorDone = false; G.houseFired = true; }
     if (p.start === 'dock') { const s = ALL_SITES[Math.min(ALL_SITES.length - 1, Math.max(1, Number(new URLSearchParams(window.location.search).get('dock') ?? 1) || 1))]; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; setTarget(swim, s.cx, s.cz); for (let i = 0; i < 60 * 20 && swim.mode !== 'dock'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); }
@@ -146,6 +146,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       stats: () => ({ capsules: Math.min(tierS.capsules, 99), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, maxCalls: stats.maxCalls, maxTris: stats.maxTris, world: world.tris(), bati: bati.tris(), tier: world.tier }),
       go: (x, z) => setTarget(swim, x, z), tp: (x, z, h) => { swim.x = x; swim.z = z; if (h !== undefined) swim.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; swim.mode = 'swim'; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; swim.target = null; swim.cool = 0; G.cx = swim.x; G.cz = swim.z; setTarget(swim, s.cx, s.cz); },
+      buildingAt: () => { const dk = swim.mode === 'dock' ? siteById(swim.site) : null; if (!dk) return null; const r = rect(), v = new THREE.Vector3(dk.cx, groundHeight(dk.cx, dk.cz) + 3, dk.cz).project(camera); return [(v.x * 0.5 + 0.5) * r.width + r.left, (-v.y * 0.5 + 0.5) * r.height + r.top]; },
       sit: () => sitRef.current(), fly: (d: Destination) => { if (swim.mode !== 'swim') { leave(swim); G.houseFired = false; } rocket.depart(d, { x: swim.x, z: swim.z }); },
       rocketState: () => rocket.state(),
       inside: (id) => { const st = id ? siteById(id) : MY_SITE; if (!st) return; setInsideId(st.id); setInside(true); },
