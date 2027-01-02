@@ -1,25 +1,28 @@
-// ANIMAL V3 test bench: the CURRENT mesh + v3 parts (code glasses, shrink-wrapped face decals). ?animal=wolf&view=front|side|back|q34&v3=1&bench=1&look=bold&w=1024&h=1536  (orthographic, art scale 1394 px/unit like a3d-refs)
+// ANIMAL V3 bench. ?animal=wolf&body=raw&glb=/src/wolf.glb&rot=0 (unrigged body) or body=rig (the loader, ?animalv3=1 in the query); look=''|soft|normal|bold, color=source|<member colour>, robe=classic.., view=front|side|back (orthographic at ART scale of that animal:
+// the picture lies on profile-default/<a>.webp pixel for pixel) or yaw=35&zoom=head|body|lens (perspective); pose=... via rig; w,h,dsf
 import * as THREE from 'three';
-import { loadAnimal3d } from '@/lib/animal3d/loadAnimal';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { attachFaceV3 } from '@/lib/animal3d/v3/faceV3';
+import { loadAvatarModel } from '@/lib/avatar/load';
+import { attachFaceV3, type V3Face } from '@/lib/animal3d/v3/faceV3';
 import { FACE_TABLE } from '@/lib/animal3d/v3/animalFace';
-const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 1024), H = +(q.get('h') ?? 1536); const animal = (q.get('animal') ?? 'wolf') as never; const view = q.get('view') ?? 'front'; const look = (q.get('look') ?? 'bold') as never;
-document.body.style.margin = '0'; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(1); r.setSize(W, H); document.body.appendChild(r.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#ffffff'); scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a9c8, 1.9)); const dl = new THREE.DirectionalLight(0xffffff, 1.0); dl.position.set(1, 3, 4); scene.add(dl);
-(window as any).__ready = false;
+import { statsOf } from '@/lib/profile/recolourAnimal';
+const q = new URLSearchParams(location.search); const W = +(q.get('w') ?? 1024), H = +(q.get('h') ?? 1536), DSF = +(q.get('dsf') ?? 1); const animal = (q.get('animal') ?? 'wolf') as never; const view = q.get('view'); const look = (q.get('look') || null) as never; const colour = q.get('color') ?? 'source';
+document.body.style.margin = '0'; const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(DSF); r.setSize(W, H); document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') ?? '#ffffff'); const g = window as unknown as Record<string, unknown>; g.__ready = false;
 (async () => {
-  // body=raw: the Tripo v3 body alone (static mesh, no rig): rotated to face +z, scaled to 1.0 tall, feet on y = 0, like the art views
-  let a: any; if (q.get('body') === 'raw') { const g = await new GLTFLoader().loadAsync(q.get('glb') ?? '/wolfN.raw.glb'); const root = g.scene; root.rotation.y = -Math.PI / 2; const holder = new THREE.Group(); holder.add(root); scene.add(holder); holder.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(root); const s = 1 / (bb.max.y - bb.min.y); root.scale.setScalar(s); root.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(root); root.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2); holder.updateMatrixWorld(true); let mesh: THREE.Mesh | null = null; root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !mesh) mesh = m; if (m.isMesh) { const mt = m.material as THREE.MeshStandardMaterial; if (q.get('lit') !== '1' && mt.map) { const mb = new THREE.MeshBasicMaterial({ map: mt.map }); mb.map!.colorSpace = THREE.SRGBColorSpace; m.material = mb; } } }); a = { root: holder, mesh, attach: (o: THREE.Object3D) => holder.add(o), update: () => undefined }; }
-  else { a = await loadAnimal3d(animal); await a.setStyle((q.get('color') ?? 'sakura') as never, (q.get('baked') ?? 'normal') as never); scene.add(a.root); a.update?.(0.016); }
-  let info: Record<string, number> = {}; let f: ReturnType<typeof attachFaceV3> | null = null;
-  if (q.get('v3') !== '0') { f = attachFaceV3(a, animal, { bench: q.get('body') === 'raw' ? false : q.get('bench') !== '0', size: (q.get('size') as never) ?? 'art', look, glasses: q.get('glasses') !== '0', marks: q.get('marks') !== '0' }); info = f.info; await f.ready; a.update?.(0.016); }
-  scene.updateMatrixWorld(true); const S = FACE_TABLE[animal as keyof typeof FACE_TABLE].art; const ppu = S.pxPerUnit; const cy = (S.feetY - H / 2) / ppu; // model y at the image centre (art feet row -> y 0)
-  let cam: THREE.Camera;
-  if (view.startsWith('q34')) { const pc = new THREE.PerspectiveCamera(q.get('zoom') === 'head' ? 14 : 30, W / H, 0.05, 50); const d = q.get('zoom') === 'head' ? 4.2 : 3.4; const yaw = (view === 'q34l' ? -35 : 35) * Math.PI / 180; const cyy = q.get('zoom') === 'head' ? info.eyeY - 0.02 : 0.5; pc.position.set(Math.sin(yaw) * d, cyy + 0.08, Math.cos(yaw) * d); pc.lookAt(0, cyy, 0); cam = pc; }
-  else { const oc = new THREE.OrthographicCamera(-W / 2 / ppu, W / 2 / ppu, H / 2 / ppu, -H / 2 / ppu, 0.01, 50); const sx = +(q.get('cx') ?? S.cx), lensPx = +(q.get('lens') ?? 265); const yaw = view === 'side' ? Math.PI / 2 : view === 'back' ? Math.PI : 0;
-    // art pixel -> model: y = (feetY - py) / ppu; front x = (px - cx) / ppu; back x = -(px - cx) / ppu; side: the lens centre sits at px `lens` (z = glasses z), screen right = -z
-    const fc = info.cx ?? 0; const ctr = view === 'side' ? new THREE.Vector3(0, cy, (info.glassesZ ?? 0.3) - (W / 2 - lensPx) / ppu) : new THREE.Vector3(view === 'back' ? fc + (sx - W / 2) / ppu : fc + (W / 2 - sx) / ppu, cy, 0);
-    oc.position.set(ctr.x + Math.sin(yaw) * 10, ctr.y, ctr.z + Math.cos(yaw) * 10); oc.lookAt(ctr); cam = oc; }
-  r.render(scene, cam); (window as any).__info = info; (window as any).__ready = true; void f;
-})().catch((e) => { console.error('ERR', e?.message ?? e); (window as any).__ready = 'err'; });
+  let face: V3Face | null = null; let root: THREE.Object3D; let gz = 0.2;
+  if (q.get('body') === 'raw') {
+    const gl = await new GLTFLoader().loadAsync(q.get('glb')!); const o = gl.scene; o.rotation.y = (+(q.get('rot') ?? 0) * Math.PI) / 180; const holder = new THREE.Group(); holder.add(o); scene.add(holder); let mesh: THREE.Mesh | null = null; o.traverse((m) => { const k = m as THREE.Mesh; if (k.isMesh) { mesh ??= k; const t = (k.material as THREE.MeshStandardMaterial).map!; t.colorSpace = THREE.SRGBColorSpace; k.material = new THREE.MeshBasicMaterial({ map: t }); } });
+    const bb = new THREE.Box3().setFromObject(holder); const s = 1 / (bb.max.y - bb.min.y); o.scale.setScalar(s); holder.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(holder); o.position.set(-(b2.min.x + b2.max.x) / 2, -b2.min.y, -(b2.min.z + b2.max.z) / 2); holder.updateMatrixWorld(true); root = holder;
+    if (q.get('v3') !== '0') { face = await attachFaceV3({ root: holder, mesh, attach: (x: THREE.Object3D) => holder.add(x) } as never, animal); await face.setLook(look, colour === 'source' ? null : (colour as never)); }
+  } else {
+    const a = await loadAvatarModel(animal, { style: { colour: (colour === 'source' ? 'sakura' : colour) as never, look, robe: q.get('robe') } }); root = a.root; scene.add(root); face = (a as unknown as { v3?: V3Face }).v3 ?? null;
+    if (colour === 'source') { a.material.setTints(statsOf(animal)); await face?.setLook(look, null); } // the painting's own colours, for the comparison with the original
+    if (q.get('move')) { a.setMoveSpeed(+q.get('move')!); for (let i = 0; i < +(q.get('steps') ?? 40); i++) a.update(1 / 30); } else a.update(0.016);
+    if (q.get('arm')) { const k = +q.get('arm')!; for (const s of ['L', 'R']) { const b = root.getObjectByName('upperArm' + s); if (b) b.rotation[(q.get('axis') ?? 'z') as 'z'] += (q.get('axis') === 'x' ? -1 : s === 'L' ? 1 : -1) * k; } }
+  }
+  const info = face?.info ?? {}; gz = info.glassesZ ?? gz; scene.updateMatrixWorld(true); const S = FACE_TABLE[animal as keyof typeof FACE_TABLE].art, ppu = S.pxPerUnit; let cam: THREE.Camera;
+  if (view) { const k = +(q.get('k') ?? 1); const cy = (S.feetY - (+(q.get('py') ?? H / 2))) / ppu, fx = (info.cx ?? 0) + (+(q.get('px') ?? W / 2) - S.cx) / ppu; const yaw = view === 'side' ? Math.PI / 2 : view === 'back' ? Math.PI : 0; const o = new THREE.OrthographicCamera(-W / 2 / ppu / k, W / 2 / ppu / k, H / 2 / ppu / k, -H / 2 / ppu / k, 0.01, 50); const c = new THREE.Vector3(view === 'front' ? fx : 0, cy, view === 'side' ? +(q.get('cz') ?? 0) : 0); o.position.set(c.x + Math.sin(yaw) * 10, c.y, c.z + Math.cos(yaw) * 10); o.lookAt(c); cam = o; }
+  else { const yaw = (+(q.get('yaw') ?? 0) * Math.PI) / 180, pit = (+(q.get('pitch') ?? 4) * Math.PI) / 180; const z = q.get('zoom') ?? 'body'; const ey = info.eyeY ?? 0.77; const t = z === 'lens' ? new THREE.Vector3(0, ey - 0.02, 0.1) : z === 'head' ? new THREE.Vector3(0, ey, 0) : new THREE.Vector3(0, 0.5, 0); const d = +(q.get('dist') ?? (z === 'lens' ? 1.5 : z === 'head' ? 2.2 : 3.4)); const pc = new THREE.PerspectiveCamera(z === 'body' ? 22 : 17, W / H, 0.05, 50); pc.position.set(t.x + Math.sin(yaw) * Math.cos(pit) * d, t.y + Math.sin(pit) * d, t.z + Math.cos(yaw) * Math.cos(pit) * d); pc.lookAt(t); cam = pc; }
+  r.render(scene, cam); g.__info = { ...info, calls: r.info.render.calls, tris: r.info.render.triangles }; g.__ready = true;
+})().catch((e) => { console.error('ERR', (e as Error)?.stack ?? e); g.__ready = 'err'; });

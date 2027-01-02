@@ -50,7 +50,12 @@
     4.5,
     14.2
    ],
-   "file": "sheep-blushL.png"
+   "file": "sheep-blushL.png",
+   "bgRgb": [
+    251,
+    228,
+    205
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     6.1,
     15.4
    ],
-   "file": "sheep-blushR.png"
+   "file": "sheep-blushR.png",
+   "bgRgb": [
+    251,
+    223,
+    198
+   ]
   },
   {
    "name": "spiral",
@@ -123,7 +133,12 @@
     2.5,
     9.2
    ],
-   "file": "sheep-spiral.png"
+   "file": "sheep-spiral.png",
+   "bgRgb": [
+    254,
+    239,
+    224
+   ]
   },
   {
    "name": "mouth",
@@ -148,7 +163,12 @@
     13.1,
     17.7
    ],
-   "file": "sheep-mouth.png"
+   "file": "sheep-mouth.png",
+   "bgRgb": [
+    181,
+    139,
+    117
+   ]
   }
  ],
  "lens": [

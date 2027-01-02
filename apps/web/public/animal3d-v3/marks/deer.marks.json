@@ -50,7 +50,12 @@
     5.1,
     14.4
    ],
-   "file": "deer-blushL.png"
+   "file": "deer-blushL.png",
+   "bgRgb": [
+    249,
+    224,
+    201
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     5.4,
     15.5
    ],
-   "file": "deer-blushR.png"
+   "file": "deer-blushR.png",
+   "bgRgb": [
+    248,
+    221,
+    197
+   ]
   },
   {
    "strokes": [
@@ -263,7 +273,12 @@
     19.2,
     33.1
    ],
-   "file": "deer-lashL.png"
+   "file": "deer-lashL.png",
+   "bgRgb": [
+    241,
+    174,
+    129
+   ]
   },
   {
    "strokes": [
@@ -428,7 +443,12 @@
     19.3,
     32
    ],
-   "file": "deer-lashR.png"
+   "file": "deer-lashR.png",
+   "bgRgb": [
+    239,
+    172,
+    129
+   ]
   },
   {
    "name": "mouth",
@@ -453,7 +473,12 @@
     2.5,
     11.7
    ],
-   "file": "deer-mouth.png"
+   "file": "deer-mouth.png",
+   "bgRgb": [
+    253,
+    236,
+    216
+   ]
   }
  ],
  "lens": [

@@ -50,7 +50,12 @@
     1,
     13.1
    ],
-   "file": "hamster-blushL.png"
+   "file": "hamster-blushL.png",
+   "bgRgb": [
+    252,
+    238,
+    214
+   ]
   },
   {
    "ellipse": {
@@ -98,7 +103,12 @@
     1,
     14.3
    ],
-   "file": "hamster-blushR.png"
+   "file": "hamster-blushR.png",
+   "bgRgb": [
+    252,
+    237,
+    211
+   ]
   },
   {
    "name": "mouth",
@@ -123,7 +133,12 @@
     0.2,
     9.2
    ],
-   "file": "hamster-mouth.png"
+   "file": "hamster-mouth.png",
+   "bgRgb": [
+    254,
+    245,
+    228
+   ]
   },
   {
    "name": "whiskersL",
@@ -225,6 +240,11 @@
      ],
      "len": 0.2
     }
+   ],
+   "bgRgb": [
+    0,
+    0,
+    0
    ]
   },
   {
@@ -327,6 +347,11 @@
      ],
      "len": 0.2
     }
+   ],
+   "bgRgb": [
+    0,
+    0,
+    0
    ]
   }
  ],
