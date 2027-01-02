@@ -47,7 +47,7 @@ export function loadVenusGlb(kind: GlbKind): Promise<VenusGlb> {
   });
   cache.set(kind, p); return p;
 }
-export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map });
+export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map, color: 0xeadfd6 }) /* a touch of warm grey so the painted whites are not blown out */;
 
 /** an InstancedMesh of one GLB whose pale pixels (low saturation, high luma: icing, cream, macaron filling) take a per-instance tint; `fill` packs the given instances at the front and sets `count` (so only the near ones are drawn) */
 export type TintedSet = { mesh: THREE.InstancedMesh; fill(items: readonly { x: number; y: number; z: number; yaw: number; tint: string | null; scale?: number }[]): void; dispose(): void };

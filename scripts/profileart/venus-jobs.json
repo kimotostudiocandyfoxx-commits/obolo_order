@@ -1590,6 +1590,19 @@
     "scripts/profileart/venus-refs/views/cakestand-back.jpg"
    ],
    "note": "OPTIONAL cupcake stands (the P1 cupcake sprite can replace it). Views = split of venusQ5 (prefix cakestand). HOLD."
+  },
+  {
+   "id": "venusT18",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 700,
+   "images": [
+    "scripts/profileart/venus-refs/views/swirl-front.jpg",
+    "scripts/profileart/venus-refs/views/swirl-side.jpg",
+    "scripts/profileart/venus-refs/views/swirl-back.jpg"
+   ],
+   "note": "LOW-POLY swirl (700 faces) for 20-40 instances (venusT14 is 2.9k faces, only 2-4 instances fit the 80k budget). Same views as T14 (prefix swirl)."
   }
  ]
 }
