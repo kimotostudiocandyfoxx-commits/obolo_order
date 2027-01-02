@@ -15,8 +15,9 @@ import type { QualityTier } from '@/lib/perf/qualityTier';
  * The ground is a small SPHERE-style planet: every world material is patched with the SHARED globe bend (components/meadow/look.ts `bend`), the scene sets BEND.uBend / uFocus. STAND-INS ONLY: the real look comes from the concept rounds.
  * No glow, no post-process, no textures except two tiny canvas dots.
  */
+const PINK = new THREE.Color('#f7dce3');
 const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const C = { floor: new THREE.Color('#f4ece0'), sand: new THREE.Color('#f1e5cc'), shade: new THREE.Color('#b7cbe0'), mint: new THREE.Color('#cdeee4'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), cream: new THREE.Color('#fbf5ea'), flag: new THREE.Color('#f09ab4'), shell: new THREE.Color('#f6dcd8'), coral: new THREE.Color('#f2a08f'), kelp: new THREE.Color('#7fc9b0'), screen: new THREE.Color('#9fd8f0') };
+const C = { floor: new THREE.Color('#f4ece0'), sand: new THREE.Color('#f8edd6'), shade: new THREE.Color('#c6dcec'), mint: new THREE.Color('#d2f1e8'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), cream: new THREE.Color('#fbf5ea'), flag: new THREE.Color('#f09ab4'), shell: new THREE.Color('#f6dcd8'), coral: new THREE.Color('#f2a08f'), kelp: new THREE.Color('#7fc9b0'), screen: new THREE.Color('#9fd8f0') };
 const CART = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
 export type NeptuneWorld = { glb(): { bubble: boolean; oshi: number }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus: { x: number; z: number }): void; tris(): number; dispose(): void };
@@ -78,7 +79,7 @@ function shellsOf(sites: readonly Site[], extra: readonly THREE.BufferGeometry[]
 }
 function skyDome(): THREE.Mesh {
   const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count, a = new Float32Array(n * 3);
-  const top = new THREE.Color('#c9efe8'), mid = new THREE.Color('#8fc6e4'), low = new THREE.Color('#8f9bd6'); const c = new THREE.Color();
+  const top = new THREE.Color('#d9f5ef'), mid = new THREE.Color('#a9dcec'), low = new THREE.Color('#a3aee0'); const c = new THREE.Color();
   for (let i = 0; i < n; i++) { const y = pos.getY(i) / 900; if (y > 0) c.copy(mid).lerp(top, Math.min(1, y / 0.8)); else c.copy(mid).lerp(low, Math.min(1, -y / 0.5)); a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false })); m.name = 'sky'; m.renderOrder = -10; return m;
 }
@@ -86,31 +87,41 @@ function groundMesh(step: number, half: number): THREE.Mesh {
   const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2); const pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y); const s = siteAt(x, z); let dip = 0; if (s) dip = -dipOf(s, Math.hypot(x - s.cx, z - s.cz)) / s.depth;
-    c.copy(C.sand).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.7)) * 0.5).lerp(C.mint, 0.15 + 0.12 * Math.sin(x * 0.05 + z * 0.04)); if (s && s.kind === 'my') c.lerp(C.cream, dip * 0.4);
+    c.copy(C.sand).lerp(C.shade, Math.max(0, Math.min(1, (0.2 - y) * 0.7)) * 0.4).lerp(C.mint, 0.12 + 0.1 * Math.sin(x * 0.05 + z * 0.04)).lerp(PINK, Math.max(0, Math.sin(x * 0.09 + 1.3) * Math.cos(z * 0.07)) * 0.28); if (s && s.kind === 'my') c.lerp(C.cream, dip * 0.4);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals(); const m = new THREE.Mesh(g, lambert('sea-ground')); m.name = 'ground'; return m;
 }
-/** scattered kelp stalks (leaning) and coral mounds as two instanced meshes, kept out of every hollow and the start lane */
-function scatter(count: number, kind: 'kelp' | 'coral', seed: number): THREE.InstancedMesh | null {
+/** kelp clumps, coral clumps and sea flowers as three instanced meshes, in CLUSTERS (a few stalks / heads together, like the paintings), kept out of every hollow and the start lane; coral and flowers take a per-instance pastel colour */
+const CORALS = ['#f2a08f', '#f4b3c6', '#c9b6ea', '#f6c9a8', '#9fdcc0'].map((c) => new THREE.Color(c)), FLOWERS = ['#f7b6cc', '#fdf3e8', '#c4b3ea', '#f9d6a0'].map((c) => new THREE.Color(c));
+function scatter(count: number, kind: 'kelp' | 'coral' | 'flower', seed: number): THREE.InstancedMesh | null {
   if (count <= 0) return null;
-  const geo = kind === 'kelp' ? merge([paint(new THREE.CylinderGeometry(0.08, 0.2, 5, 6).toNonIndexed().translate(0, 2.5, 0), C.kelp), paint(new THREE.SphereGeometry(0.45, 8, 6).toNonIndexed().translate(0, 5.1, 0), new THREE.Color('#a9e0c8'))]) : merge([paint(new THREE.SphereGeometry(1.2, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), C.coral), paint(new THREE.SphereGeometry(0.7, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(1.0, 0, 0.3), new THREE.Color('#c9b6ea'))]);
+  const W = new THREE.Color('#ffffff');
+  const geo = kind === 'kelp' ? merge([paint(new THREE.CylinderGeometry(0.08, 0.2, 5, 5).toNonIndexed().translate(0, 2.5, 0), C.kelp), paint(new THREE.SphereGeometry(0.45, 6, 4).toNonIndexed().translate(0, 5.1, 0), new THREE.Color('#a9e0c8'))])
+    : kind === 'coral' ? merge([paint(new THREE.SphereGeometry(1.2, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed(), W), paint(new THREE.SphereGeometry(0.7, 8, 6, 0, Math.PI * 2, 0, Math.PI / 2).toNonIndexed().translate(1.0, 0, 0.3), W), paint(new THREE.ConeGeometry(0.3, 1.8, 6).toNonIndexed().translate(-0.9, 0.9, 0.2), W)])
+    : merge([paint(new THREE.CylinderGeometry(0.05, 0.08, 1.4, 5).toNonIndexed().translate(0, 0.7, 0), C.kelp), paint(new THREE.SphereGeometry(0.55, 8, 6).toNonIndexed().scale(1, 0.4, 1).translate(0, 1.45, 0), W), paint(new THREE.SphereGeometry(0.2, 6, 5).toNonIndexed().translate(0, 1.6, 0), C.lamp)]);
   const im = new THREE.InstancedMesh(geo, lambert('sea-' + kind), count); const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0, guard = 0;
-  while (k < count && guard++ < count * 40) {
-    const ang = r() * Math.PI * 2, rad = 26 + r() * 120, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 2)) continue; if (Math.abs(x) < 7 && z > 8) continue;
-    const sc = 0.7 + r() * 0.9; e.set(kind === 'kelp' ? (r() - 0.5) * 0.3 : 0, r() * 6.28, kind === 'kelp' ? (r() - 0.5) * 0.3 : 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m);
+  const per = kind === 'kelp' ? 4 : kind === 'coral' ? 3 : 5; const centres: { x: number; z: number }[] = [];
+  while (centres.length < Math.ceil(count / per) && guard++ < count * 60) { const ang = r() * Math.PI * 2, rad = r() < 0.5 ? 24 + r() * 32 : 24 + r() * 115, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 3)) continue; if (Math.abs(x) < 8 && z > 8) continue; centres.push({ x, z }); }
+  guard = 0;
+  while (k < count && guard++ < count * 40 && centres.length) {
+    const c0 = centres[Math.floor(r() * centres.length)], x = c0.x + (r() - 0.5) * 5, z = c0.z + (r() - 0.5) * 5; if (ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < s.R + 1)) continue;
+    const sc = (kind === 'flower' ? 0.9 : 0.7) + r() * 0.9; e.set(kind === 'kelp' ? (r() - 0.5) * 0.3 : 0, r() * 6.28, kind === 'kelp' ? (r() - 0.5) * 0.3 : 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.1, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k, m);
+    if (kind !== 'kelp') im.setColorAt(k, (kind === 'coral' ? CORALS : FLOWERS)[Math.floor(r() * (kind === 'coral' ? CORALS.length : FLOWERS.length))]); k++;
   }
-  im.count = k; im.instanceMatrix.needsUpdate = true; im.name = kind; return im;
+  im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; im.name = kind; return im;
 }
 function dotTexture(ring: boolean): THREE.Texture { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d')!; if (ring) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.beginPath(); g.arc(16, 16, 12, 0, Math.PI * 2); g.stroke(); } else { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(16, 16, 13, 0, Math.PI * 2); g.fill(); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
 export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWorld {
-  const tier = o.tier ?? neptuneTier(); const S = neptuneSettings(tier); const scene = new THREE.Scene(); scene.background = new THREE.Color('#8fc6e4');
-  const fog = new THREE.Fog('#8dc3e3', 40, 250); scene.fog = fog;
-  scene.add(new THREE.HemisphereLight('#e6fbff', '#8f9bd8', 1.0)); scene.add(new THREE.AmbientLight('#dff4f8', 0.5)); const sun = new THREE.DirectionalLight('#fffbe8', 1.3); sun.position.set(-30, 80, 40); scene.add(sun);
+  const tier = o.tier ?? neptuneTier(); const S = neptuneSettings(tier); const scene = new THREE.Scene(); scene.background = new THREE.Color('#a9dcec');
+  const fog = new THREE.Fog('#a8d9e8', 55, 300); scene.fog = fog;
+  scene.add(new THREE.HemisphereLight('#f2fcff', '#f0dfc8', 1.15)); scene.add(new THREE.AmbientLight('#f3fbf8', 0.55)); const sun = new THREE.DirectionalLight('#fffbe8', 1.3); sun.position.set(-30, 80, 40); scene.add(sun);
   const sky = skyDome(); scene.add(sky); const ground = groundMesh(S.groundStep, 170); scene.add(ground);
   const oshi = buildOshi(); const oi = new THREE.Mesh(oshi.inner, lambert('sea-oshi')); oi.name = 'oshiBubbles'; scene.add(oi); const os = new THREE.Mesh(oshi.shell, shellMat('sea-oshi-shell')); os.name = 'oshiShells'; os.renderOrder = 2; scene.add(os);
-  const kelp = scatter(S.kelp, 'kelp', 7); if (kelp) scene.add(kelp); const coral = scatter(S.coral, 'coral', 11); if (coral) scene.add(coral);
+  const kelp = scatter(S.kelp, 'kelp', 7); if (kelp) scene.add(kelp); const coral = scatter(S.coral, 'coral', 11); if (coral) scene.add(coral); const flowers = scatter(Math.round(S.coral * 1.3), 'flower', 19); if (flowers) scene.add(flowers);
+  // flat translucent light bands from the surface (painted look, no glow): six tall thin quads far behind, they follow the camera
+  const rays = new THREE.Group(); rays.name = 'rays'; for (let i = 0; i < 6; i++) { const g = new THREE.PlaneGeometry(14 + (i % 3) * 6, 240); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: '#f4fdf8', transparent: true, opacity: 0.09 + (i % 2) * 0.03, depthWrite: false, fog: false, side: THREE.DoubleSide })); m.position.set((i - 2.5) * 55, 110, -420); m.rotation.z = 0.32; m.renderOrder = -5; rays.add(m); } scene.add(rays);
   const my = buildBubble(o.stage); const bi = new THREE.Mesh(my.inner, lambert('sea-my')); bi.name = 'myBubble'; const bs = new THREE.Mesh(my.shell, shellMat('sea-my-shell')); bs.name = 'myBubbleShell'; bs.renderOrder = 2;
   const y0 = groundHeight(MY_SITE.cx, MY_SITE.cz); bi.position.set(MY_SITE.cx, y0, MY_SITE.cz); bs.position.copy(bi.position); scene.add(bi); scene.add(bs);
   // ---- the Tripo GLBs (public/neptune/*.glb) when they exist: My Bubble's whole tower from stage GLB_FROM.bubble, each oshi building in its place (the genre -> building table OSHI_BUILDING); the procedural stand-ins stay for whatever did not load
@@ -160,7 +171,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },
     glb: () => ({ ...glbInfo }),
     update(t, camera, reduced, focus) {
-      sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
+      sky.position.copy(camera.position); rays.position.set(camera.position.x, 0, camera.position.z); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
       for (let i = 0; i < S.snow; i++) { particleAt(i + 1000, t, cx, cz, 'snow', reduced, p); snow.arr[i * 3] = p[0]; snow.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); snow.arr[i * 3 + 2] = p[2]; }
       G0.fx = focus.x; G0.fz = focus.z; glbRebuild?.(focus.x, focus.z);
