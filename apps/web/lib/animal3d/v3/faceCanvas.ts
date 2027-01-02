@@ -11,7 +11,7 @@ import { oklabToRgb, recolourAnimalPixels, regionTarget, rgbToOklab, statsOf, ti
 import type { FaceSpec, V3AnimalId } from './animalFace';
 
 export type Ellipse = { u: number; dy: number; rx: number; ry: number; peak: number[]; profile: number[] };
-export type MarkInfo = { name: string; kind: string; u: number; dy: number; w: number; h: number; file: string; colour?: number[]; bgRgb?: number[]; strokes?: { pts: { u: number; dy: number; w: number }[] }[]; ellipse?: Ellipse };
+export type MarkInfo = { name: string; kind: string; u: number; dy: number; w: number; h: number; file?: string; colour?: number[]; bgRgb?: number[]; strokes?: { pts: { u: number; dy: number; w: number }[] }[]; ellipse?: Ellipse };
 export type Marks = { list: MarkInfo[]; img: Map<string, HTMLImageElement> };
 export const V3_BASE = '/animal3d-v3', SPRITES = '/profile-default/looks';
 export const loadImage = (url: string) => new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(url)); i.src = url; });
