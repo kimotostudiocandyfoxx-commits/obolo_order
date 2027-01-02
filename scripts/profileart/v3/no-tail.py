@@ -12,7 +12,7 @@ def fill(a, m, src=None):
     im_, sx, sy, sw, sh = src; gr = im_[sy:sy + sh, sx:sx + sw]; gr = np.pad(gr, ((0, max(0, y1 - y0 - sh)), (0, max(0, x1 - x0 - sw)), (0, 0)), mode='reflect')[:y1 - y0, :x1 - x0]
     d = gr - np.stack([gaussian_filter(gr[..., c], 5) for c in range(3)], -1); b[k] += np.clip(d, -12, 12)[k]; o[y0:y1, x0:x1][k0] = b[k0]; return o
 # dog back: everything furry on the robe back
-a = L('dog-back'); z = np.zeros(a.shape[:2], bool); z[705:1050, 432:660] = 1; m = z & ((a[..., 0] - a[..., 2] > 18) | (a.mean(2) < 165)); lb, n = label(binary_dilation(m, iterations=3)); k = 1 + np.argmax(np.bincount(lb.ravel())[1:]); m = binary_fill_holes(binary_dilation(lb == k, iterations=4)); m[:708] = 0; a = fill(a, m, (L('fox-back'), 420, 800, 190, 300)); xs = np.arange(474, 552)
+a = L('dog-back'); z = np.zeros(a.shape[:2], bool); z[705:1050, 432:660] = 1; m = z & ((a[..., 0] - a[..., 2] > 18) | (a.mean(2) < 165)); lb, n = label(binary_dilation(m, iterations=3)); k = 1 + np.argmax(np.bincount(lb.ravel())[1:]); m = binary_fill_holes(binary_dilation(lb == k, iterations=16)); m[:708] = 0; m[708:745, :440] = 0; m[708:745, 640:] = 0; a = fill(a, m, (L('fox-back'), 420, 800, 190, 300)); xs = np.arange(474, 552)
 for x in xs: y = 722 - 16.5 * ((x - 512) / 37) ** 2; Y = np.arange(int(y) - 4, int(y) + 6); k = np.clip(2 - np.abs(Y - y), 0, 1)[:, None] * .9; a[Y, x] = a[Y, x] * (1 - k) + np.array([105, 92, 88.]) * k
 S(a, 'dog-back-nt')
 INK = np.array([92, 66, 54.])
@@ -30,4 +30,4 @@ S(a, 'cat-side-nt'); ImageOps.mirror(Image.open(V + 'cat-side-nt.jpg')).save(V +
 a = L('cat-back'); f = np.roll(L('fox-back'), -14, axis=0); W = np.zeros(a.shape[:2]); W[985:1268, 452:576] = 1; W = gaussian_filter(W, 2.5)[..., None]
 off = (a[1000:1130, 420:445].mean((0, 1)) - f[1000:1130, 420:445].mean((0, 1))); f2 = f.copy(); f2[:1176] += off; a = a * (1 - W) + f2 * W; a[1268:1446, 452:574] = 255; line(a, np.arange(1268, 1440), np.full(172, 451.5), .6); line(a, np.arange(1268, 1440), np.full(172, 574.5), .6); S(a, 'cat-back-nt')
 # rabbit right: the pink inside of the upright ear becomes fur
-a = L('rabbit-right'); z = np.zeros(a.shape[:2], bool); z[95:350, 540:635] = 1; m = z & (a[..., 0] - a[..., 1] > 28) & (a[..., 0] > 165); dk = (a.mean(2) < 165) & (a[..., 0] < 165); lb, n = label(dk, np.ones((3, 3))); big = np.bincount(lb.ravel()) > 400; big[0] = False; m |= z & dk & ~big[lb]; m = binary_dilation(m, iterations=5) & z & ~binary_dilation(big[lb], iterations=3); S(fill(a, m, (a, 530, 400, 110, 130)), 'rabbit-right')
+a = L('rabbit-right'); z = np.zeros(a.shape[:2], bool); z[95:350, 540:635] = 1; m = z & (a[..., 0] - a[..., 1] > 28) & (a[..., 0] > 165); dk = (a.mean(2) < 165) & (a[..., 0] < 165); lb, n = label(dk, np.ones((3, 3))); big = np.bincount(lb.ravel()) > 70; big[0] = False; m |= z & dk & ~big[lb]; m = binary_dilation(m, iterations=5) & z & ~binary_dilation(big[lb], iterations=3); S(fill(a, m, (a, 530, 400, 110, 130)), 'rabbit-right')
