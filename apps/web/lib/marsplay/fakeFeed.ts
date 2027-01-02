@@ -1,0 +1,23 @@
+import { MARS_GENRES, WALL, type MarsGenreId } from './config';
+import type { MarsFilm, MarsSource } from './types';
+
+const TITLES: Record<MarsGenreId, string[]> = {
+  anime: ['さくらの砂の道', 'ちいさな映写技師', 'テントのねこ'], film: ['夕やけの座席', 'ひみつのフィルム', '風のてがみ'], travel: ['岩山をこえて', '砂漠の一日', 'ランタンの町'], dance: ['砂のワルツ', 'ポップコーンステップ', 'くるくるリボン'],
+  mv: ['ももいろの空', 'ランプのうた', '花びらパレード'], daily: ['朝のテント', 'クッションの午後', 'おさんぽ日記'], food: ['ポップコーンの作りかた', '砂漠のおべんとう', 'いちごの日'], comedy: ['なくしたリール', '三つめの椅子', 'まちがえた上映'],
+};
+const NAMES = ['もも', 'ゆず', 'そら', 'りん', 'はる', 'みお'];
+const HOUR = 3_600_000;
+export const POSTERS = 8, CLIPS = 3, WINDOW_H = 88;
+const film = (i: number, genre: MarsGenreId, own: boolean, now: number): MarsFilm => { const g = MARS_GENRES.findIndex((x) => x.id === genre); const k = (i * 3 + g) % POSTERS; return { id: `${own ? 'own' : 'oshi'}-${genre}-${i}`, title: TITLES[genre][i % 3], genre, author: { userId: own ? 'me' : `u${i % 6}`, displayName: own ? 'わたし' : NAMES[i % NAMES.length] }, poster: `/mars/poster-${k}.webp`, src: `/mars/clip-${k % CLIPS}.mp4`, seconds: 8, postedAt: now - (own ? (i + 1) * 48 * HOUR : i * 6 * HOUR) }; };
+export const fakePast = (n: number, now = Date.UTC(2027, 0, 2)): MarsFilm[] => Array.from({ length: Math.max(0, Math.min(n, WALL.cap)) }, (_, i) => film(i, MARS_GENRES[i % 8].id, true, now));
+/** friends / oshi only while the film flies: posted less than 88 hours ago */
+export const flying = (f: MarsFilm, now: number): boolean => now - f.postedAt < WINDOW_H * HOUR && now >= f.postedAt;
+export function fakeSource(o: { past?: number; empty?: boolean; now?: number } = {}): MarsSource & { kept: string[] } {
+  const kept: string[] = []; const now = o.now ?? Date.UTC(2027, 0, 2); const many = (n: number, g: (i: number) => MarsGenreId) => Array.from({ length: n }, (_, i) => film(i, g(i), false, now)).filter((f) => flying(f, now));
+  return {
+    kept, ownPast: async () => (o.empty ? [] : fakePast(o.past ?? 24, now)),
+    shelf: async (g, limit) => (o.empty ? [] : many(8, () => g).slice(0, limit)),
+    around: async (limit) => (o.empty ? [] : many(14, (i) => MARS_GENRES[i % 8].id).slice(0, limit)),
+    keep: async (id) => { if (!kept.includes(id)) kept.push(id); },
+  };
+}
