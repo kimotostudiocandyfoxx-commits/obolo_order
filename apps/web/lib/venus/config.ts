@@ -29,7 +29,7 @@ export const MY_BOWL: BowlSpec = { R: 13.6, depth: 0, pedestalR: 8.0, lift: 5.29
 export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;
 /** the donut ring (world units): outer radius, the gate (stair) on the side facing My Hall, and the ring where the rider walks round outside it */
-export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 6.0 } as const;
+export const DONUT = { outerR: 12, gateR: 11.4, walkR: 12.5, innerR: 4.6, sink: 4.4 } as const;
 /** the 8 sweets buildings that stand beside the donut halls (sweets direction section 31): 4 Tripo bases x2, the second of each base retinted (null = its own colours) */
 export const OSHI_SWEETS: Record<string, { base: 'shop' | 'puff' | 'macaron' | 'crepe'; tint: string | null }> = {
   fan: { base: 'shop', tint: null }, sleep: { base: 'shop', tint: '#b9a6dd' }, love: { base: 'puff', tint: null }, late: { base: 'puff', tint: '#7c86c8' },
@@ -40,9 +40,11 @@ export const SWEETS_OUT = 20;
 
 export type Hall = BowlSpec & { id: string; kind: HallKind; genre: VenusGenreId | null; cx: number; cz: number };
 export const MY_HALL: Hall = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_BOWL };
-/** 8 small halls on a ring, 45 degrees apart, the first one straight ahead (north, -z) of My Hall */
+/** the ring is turned by 15 degrees so that one hall (and its sweets building) stands beside the platform in the start view instead of hiding behind it */
+export const OSHI_RING_ROT = 0.26;
+/** 8 small halls on a ring, 45 degrees apart, the first one 15 degrees east of straight ahead (north, -z) of My Hall */
 export const OSHI_HALLS: readonly Hall[] = VENUS_GENRES.map((g, i) => {
-  const a = (i * Math.PI) / 4;
+  const a = (i * Math.PI) / 4 + OSHI_RING_ROT;
   return { id: `oshi-${g.id}`, kind: 'oshi' as const, genre: g.id, cx: Math.sin(a) * OSHI_RING_R, cz: -Math.cos(a) * OSHI_RING_R, ...OSHI_BOWL };
 });
 export const ALL_HALLS: readonly Hall[] = [MY_HALL, ...OSHI_HALLS];

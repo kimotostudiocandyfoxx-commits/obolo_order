@@ -224,3 +224,8 @@ Q1 Are story (ものがたり) and slow simulation (のんびり) the right 7th 
 - **Props from Tripo:** `coral.glb` (neptT5, mounds, ~1200 tris simplified, cards/28 instances) and `lamp.glb` (neptT6, ~1800 tris, cards/50 instances, half of them in a row down the start lane), each ONE instanced draw.
 - **Tower** 12.8 high (was 10.7), `BUBBLE` halfW 4.7, door z 4.3, doorStand z 7.2; START z 31; whale mount length 1.15, sink .03 so the whole rider shows.
 - **Inside of My Bubble:** the painting `inside.webp` (neptI1) as a drag-scroll panorama with tap areas: door = exit, arcade cabinet = shell console on the newest work, shelf = strip of past works (painted game-object chips, newest first). The past works are also shown ON the painted shelf as covers in an 8x4 grid (`PSHELF` in `NeptuneInterior.tsx`, percent of the picture; newest lowest-left, filling upwards). **Pending job `neptI1b`**: the repaint without the fox and with EMPTY regular cells; once it lands, copy it to `public/neptune/inside.webp` and tune `PSHELF` (x, y, w, h) to the grid. The 3D stand-in room stays behind `?inside3d=1`.
+
+## 20. Density pass (media10)
+- **Reef ring:** `public/neptune/reef.webp` (the S2 reef band with a soft top) on an open cylinder r 100, h 46 round the focus (`reefRing()`), foot follows the globe drop; the horizon is a reef, not a blue wall.
+- **Lane:** free only within 4.4 u of the centre line; both sides filled in layers (small near the tower, big soft corals at the camera) plus 12 big foreground corals in the lower corners. Dress atlas cells fade at their borders. Cards 300 / 620 / 900 (low / mid / high).
+- **Oshi:** ring radius 26 (was 30), model span 9.2, LOD_NEAR 32; coral mounds 5 and lamps 4 on mid. Mid-tier start view 74k triangles (limit 75k).

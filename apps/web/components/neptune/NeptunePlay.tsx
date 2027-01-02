@@ -11,7 +11,7 @@ import { ALL_SITES, GLOBE, NEPTUNE_GENRES, MOVE, MY_SITE, RIDER_H, START, genreO
 import { groundHeight } from '@/lib/neptune/terrain';
 import { bendDrop } from '@/lib/neptune/terrain';
 import { createSwim, goalOf, leave, setTarget, stepSwim } from '@/lib/neptune/ride';
-import { placeAround } from '@/lib/neptune/around';
+import { coverCell, placeAround } from '@/lib/neptune/around';
 import type { NeptuneGame, NeptuneSource } from '@/lib/neptune/types';
 import { neptuneTierSettings } from '@/lib/neptune/tier';
 import { reportGlOk } from '@/lib/gl/report';
@@ -54,10 +54,10 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const bati = loadWhaleBati(p.avatar.animal, p.avatar.colour, p.avatar.look ?? null, !!p.noRider); world.scene.add(bati.root);
     let around: NeptuneGame[] = []; void p.source.around(tierS.capsules).then((g) => { around = g; }).catch(() => undefined);
     const swim = createSwim(START.x, START.z, START.heading);
-    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
+    const G = { time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cx: START.x as number, cy: 0, cz: START.z as number, orbit: 0, uiAt: 0, lastKey: '', houseFired: false, fanFor: null as string | null, stage: p.stage ?? 8 };
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') { swim.x = 0; swim.z = 20; swim.heading = Math.PI; setTarget(swim, 0, 0); for (let i = 0; i < 60 * 14 && swim.mode !== 'door'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); swim.doorDone = false; G.houseFired = true; }
-    if (p.start === 'dock') { const s = ALL_SITES[1]; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; setTarget(swim, s.cx, s.cz); for (let i = 0; i < 60 * 20 && swim.mode !== 'dock'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); }
+    if (p.start === 'dock') { const s = ALL_SITES[Math.min(ALL_SITES.length - 1, Math.max(1, Number(new URLSearchParams(window.location.search).get('dock') ?? 1) || 1))]; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; setTarget(swim, s.cx, s.cz); for (let i = 0; i < 60 * 20 && swim.mode !== 'dock'; i++) stepSwim(swim, 1 / 60, { stage: G.stage }); }
     G.cx = swim.x; G.cz = swim.z;
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
     const toastNow = (s: string) => { setToast(s); window.setTimeout(() => setToast((t) => (t === s ? null : t)), 2200); };
@@ -65,7 +65,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
     const frontQ = new URLSearchParams(window.location.search).get('view') === 'front'; // QA: the camera in front of the Bati (its face, the glasses)
     const tick = (dt: number) => {
       G.time += dt; stepSwim(swim, dt, { stage: G.stage, reduced: G.reduced });
-      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1.25 : 1.3) * zoomQ;
+      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1.25 : 1.5) * zoomQ;
       const tx = nook ? nook.cx : swim.x, tz = nook ? nook.cz + 1.5 : swim.z; G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk;
       BEND.uFocus.value.set(G.cx, G.cz); // the globe rolls away from where the camera looks
       const bob = G.reduced ? 0 : Math.sin(G.time * 1.3) * MOVE.bob; const gy = groundHeight(swim.x, swim.z); const by = gy + MOVE.height + bob + bendDrop(BEND.uBend.value, swim.x, swim.z, G.cx, G.cz);
@@ -73,7 +73,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       G.cy += (by - G.cy) * kk;
       world.setFloating(placeAround(around, G.time, tierS.capsules, G.reduced));
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); setInside(true); }
-      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { camera.position.set(G.cx, G.cy + 13 * pull, G.cz + 22 * pull); camera.lookAt(G.cx, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - 12); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { const orbT = nook ? (nook.cx >= 0 ? 1 : -1) * (nook.cz < 8 ? 1.15 : 0.7) : 0; G.orbit += (orbT - G.orbit) * kk; const so = Math.sin(G.orbit), co = Math.cos(G.orbit); camera.position.set(G.cx + so * 22 * pull, G.cy + 13 * pull, G.cz + co * 22 * pull); camera.lookAt(G.cx - so * 12, G.cy + (swim.mode === 'dock' ? 0.5 : 3.5), G.cz - co * 12); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
@@ -127,7 +127,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       {!shell && word && ui.mode !== 'swim' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.9)', color: '#3f6f86', borderRadius: 999, padding: '4px 16px', fontWeight: 700 }}>{word}</div></div>}
       {!shell && ui.mode === 'dock' && fan && (
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(92px, calc(env(safe-area-inset-bottom) + 80px))', display: 'flex', justifyContent: 'center', gap: 6, padding: '0 10px', pointerEvents: 'none' }}>
-          {fan.games.length === 0 ? <div style={{ ...btn, pointerEvents: 'none' }}>{T.empty}</div> : fan.games.map((g, i) => { const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8; return <button key={g.id} data-ui data-testid={`game-${i}`} onClick={() => api.current?.tapGame(i)} aria-label={g.title} style={{ pointerEvents: 'auto', width: 42, height: 42, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.95)', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)', transform: `translateY(${Math.abs(i - 3.5) * 5}px)` }} />; })}
+          {fan.games.length === 0 ? <div style={{ ...btn, pointerEvents: 'none' }}>{T.empty}</div> : fan.games.map((g, i) => { const cell = coverCell(g); return <button key={g.id} data-ui data-testid={`game-${i}`} onClick={() => api.current?.tapGame(i)} aria-label={g.title} style={{ pointerEvents: 'auto', width: 42, height: 42, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.95)', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)', transform: `translateY(${Math.abs(i - 3.5) * 5}px)` }} />; })}
           </div>
       )}
       {!shell && card && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(190px, calc(env(safe-area-inset-bottom) + 178px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#35617a', borderRadius: 18, padding: '10px 18px', minWidth: 200, boxShadow: '0 8px 22px rgba(50,110,140,0.22)' }}><div style={{ width: 48, height: 48, borderRadius: 12, background: `linear-gradient(135deg, #ffffff, ${genreOf(card.game.genre)?.hex ?? '#cdeee4'})`, float: 'left', marginRight: 12 }} /><div style={{ fontWeight: 800 }}>{card.game.title}</div><div style={{ fontSize: 13, opacity: 0.8 }}>{card.game.author.displayName}・{genreOf(card.game.genre)?.word}</div><div style={{ fontSize: 12, opacity: 0.7, clear: 'both', paddingTop: 4 }}>{card.kept ? T.kept : T.keepHint}</div><button data-ui data-testid="play" onClick={() => setShell(card.game)} style={{ ...btn, pointerEvents: 'auto', marginTop: 6, padding: '6px 18px', fontSize: 14 }}>{T.play}</button></div></div>}

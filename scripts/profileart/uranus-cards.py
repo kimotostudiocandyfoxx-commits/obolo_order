@@ -19,7 +19,7 @@ def cells(im):  # the four objects by connected mass in each quadrant
 clouds = Image.open(D % 'C1').convert('RGBA'); ca = np.asarray(clouds).astype(np.int16); clouds = bleed(ca[..., :3], nd.binary_erosion(ca[..., 3] > 200))
 cl = cells(clouds); pr = cells(cut(Image.open(D % 'P1')))
 # the islet's own cloud is almost the paper colour and cuts badly: its rocks stand behind the painted wide cloud instead
-ro = pr[0].crop((round(pr[0].width * .24), 0, round(pr[0].width * .74), round(pr[0].height * .58))); w2 = round(ro.width * 1.75); c0 = cl[0].resize((w2, round(w2 / cl[0].width * cl[0].height)), Image.LANCZOS); isl = Image.new('RGBA', (w2, round(ro.height * .62) + c0.height), (238, 232, 246, 0))
+ro = pr[0].crop((round(pr[0].width * .27), 0, round(pr[0].width * .705), round(pr[0].height * .58))); w2 = round(ro.width * 2); c0 = cl[0].resize((w2, round(w2 / cl[0].width * cl[0].height)), Image.LANCZOS); isl = Image.new('RGBA', (w2, round(ro.height * .62) + c0.height), (238, 232, 246, 0))
 isl.alpha_composite(ro, ((w2 - ro.width) // 2, 0)); isl.alpha_composite(c0, (0, round(ro.height * .62))); pr[0] = isl
 names = ['cloudWide', 'cloudTall', 'cloudPuff', 'cloudFlat', 'islet', 'plinth', 'pots', 'bush']; W, H, G = 1024, 1024, 4; cw = W // 2; ch = H // 4
 at = Image.new('RGBA', (W, H), (238, 232, 246, 0)); rect = {}

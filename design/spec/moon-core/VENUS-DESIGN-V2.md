@@ -29,6 +29,27 @@ Status: **DESIGN ONLY, 2026-12-30. No code, ¥0, no paid generation, nothing con
 Companions: `PLANET-RECIPE-V2.md` (how a planet is built, three layers), `PLANET-AUDIT-V2.md`, `SATURN-DESIGN.md` (the sibling), `RIDER.md` (rider pose lab).
 Paths: `W/` = `apps/web/`, `C/` = `apps/core/src/`, `T/` = `packages/core-types/src/`.
 
+## STATE OF VENUS (2027-01-03, goal-picture round) - short list
+
+**Works (lab, manual clock, iPhone and iPad stills checked):**
+- My Hall on the Tripo pancake platform (T19, walk height baked from the mesh in `lib/venus/platformField.ts`): ride up the stairs, dismount, lie on the rug, look up at the radio orbs; cone tower with the door; booth, speakers (pink and mint), cake stand, rug and cushions as painted GLBs; posts and bunting on two tiers; whipped-cream swirls with pearls (full model for the two near ones, simplified 730-tri model scattered), pearl orbs with brass rings.
+- Painted world: sky panorama + overhead sky (venusV1 / V2, one shader, no sprites), 3 rings of cloud-bank cards (V3), cloud-sea ground tile (V4), bent sphere ground, warm matte light. Budget: about 77k triangles, 13 draws at the start view.
+- 8 oshi halls as donut rings with sweets buildings (near = full GLB, far = about 1k-tri LOD), lying inside a donut, the ring turned 15 degrees (`OSHI_RING_ROT`).
+- Painted interior (venusIN1): drag-scroll room, door, cookie-radio, 27 painted record cookies on the shelf wall (genre sprite from venusCK1), list of all programmes up to the 88 cap, player opens from any cookie. Player = painted cookie radio (venusRP1) with the dial, -15 / play / +15 / speed on its panel. The 3D spiral stays behind `?inside3d=1`.
+- Cloud Bati (animal on a cloud, glasses tuned), growth stages, rocket landing data, the member's own Moon furniture beside the start.
+
+**Sample data (not real):**
+- The radio feed (`fakeFeed`, `source.ownPast()`, friends and oshi halls' flying works) is fake; the 88 h rule, followers and crowd are computed from it, not from the server.
+- The player engine is the fake clock engine (`createFakeEngine`); no audio is played. Resume points use local storage only.
+- Genre of each hall, work titles and durations are made up; the record cookies show the genre only (no per-work art).
+
+**Needed before members can use it:**
+1. Server: one flying-works query for Venus (own + friends + oshi, 88 h, genre), own past programmes (up to 88), growth stage count, reports hold; release and registry table entry (Venus is not released anywhere yet; only the lab route mounts it).
+2. Real audio engine behind `RadioEngine` (stream URL, background playback, resume sync, speed), with the Bluena rules.
+3. Real-device checks: iPhone (low tier and the newest), iPad, and an older Android: frame rate, memory with all GLBs loaded (about 12 MB of GLB and WebP), thermal behaviour in a 10 minute session, safe-area of the UI, the drag-scroll interior, audio interruptions.
+4. Rocket and explore-mode connection (destination list, landing from config), the owner's iPad approval for the animal avatar alignment.
+5. Decide the leftover art: the low-poly far hall texture is softer than the near one; the oshi halls use one donut model with tints; the Moon furniture radio at the start is the member's own design.
+
 ## 0. The vision in plain words (owner, 2026-12-30)
 
 * Theme: **clouds made into a DJ booth / FM / radio station.** The planet's Bati is a cloud.

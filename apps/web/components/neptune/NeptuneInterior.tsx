@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { SHELF, genreOf, NEPTUNE_GENRES } from '@/lib/neptune/config';
+import { coverCell } from '@/lib/neptune/around';
 import type { NeptuneGame, NeptuneSource } from '@/lib/neptune/types';
 import { ShellConsole } from './ShellConsole';
 
@@ -76,11 +77,13 @@ export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boo
   return <PaintedInside {...p} />;
 }
 /** where the 8 x 4 shelf cells of the painted room sit, in percent of the picture (tuned on the repaint neptI1b); newest work lowest-left, filling upwards */
-const PSHELF = { x: 33, y: 9, w: 40, h: 40, cols: 8, rows: 4 } as const;
+const PSHELF = { x: 39.8, y: 24, w: 46.2, h: 37.6, cols: 8, rows: 4 } as const;
+/** the cells the painted arcade cabinet stands in front of (last column, the two lowest rows) stay empty */
+const PSHELF_SLOTS: readonly { col: number; row: number }[] = Array.from({ length: PSHELF.cols * PSHELF.rows }, (_, i) => ({ col: i % PSHELF.cols, row: PSHELF.rows - 1 - Math.floor(i / PSHELF.cols) })).filter((c) => !(c.col === PSHELF.cols - 1 && c.row >= 2));
 function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
   const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
   useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
-  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.55; }, [games]);
+  useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.66; }, [games]);
   useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, list, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showList: () => setList(true) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, list]);
   const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
   const hot = (l: number, t: number, w: number, h: number, id: string, onClick: () => void) => <button key={id} data-ui data-testid={id} aria-label={id} onClick={onClick} style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, border: 'none', background: 'transparent', borderRadius: 24 }} />;
@@ -88,11 +91,13 @@ function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manu
     <div data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#cfe9ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
       <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/neptune/inside.webp)', backgroundSize: '100% 100%' }}>
-          {hot(10, 40, 14, 42, 'inside-door', onExit)}
-          {hot(71, 38, 18, 42, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
-          {(games ?? []).slice(0, PSHELF.cols * PSHELF.rows).map((g, i) => { const col = i % PSHELF.cols, row = PSHELF.rows - 1 - Math.floor(i / PSHELF.cols), cw = PSHELF.w / PSHELF.cols, chh = PSHELF.h / PSHELF.rows; const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8;
-            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${PSHELF.x + col * cw + cw / 2}%`, top: `${PSHELF.y + row * chh + chh / 2}%`, transform: 'translate(-50%,-50%)', height: `${chh * 0.78}%`, aspectRatio: '1', border: 'none', padding: 0, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.35)', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 2px 5px rgba(80,110,130,0.3)' }} />; })}
-          {hot(PSHELF.x, PSHELF.y - 2, PSHELF.w, 2, 'inside-shelf', () => setList(true))}
+          {hot(9, 38, 11, 42, 'inside-door', onExit)}
+          {hot(77, 44, 15, 44, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
+          {hot(PSHELF.x, PSHELF.y, PSHELF.w, PSHELF.h, 'inside-shelf', () => setList(true))}
+          {(games ?? []).slice(0, PSHELF_SLOTS.length).map((g, i) => { const { col, row } = PSHELF_SLOTS[i], cw = PSHELF.w / PSHELF.cols, chh = PSHELF.h / PSHELF.rows; const cell = coverCell(g);
+            const hex = NEPTUNE_GENRES.find((x) => x.id === g.genre)?.hex ?? '#c9b6ea';
+            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${PSHELF.x + col * cw + cw / 2}%`, top: `${PSHELF.y + row * chh + chh / 2}%`, transform: 'translate(-50%,-50%)', height: `${chh * 0.8}%`, aspectRatio: '1', padding: 0, borderRadius: '22%', border: '2px solid rgba(255,255,255,0.92)', background: `linear-gradient(160deg, #fffaf0, ${hex}66)`, boxShadow: '0 3px 6px rgba(90,80,70,0.35), inset 0 -4px 0 rgba(0,0,0,0.05)' }}><span style={{ position: 'absolute', inset: '14% 10% 12%', borderRadius: '16%', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%` }} /></button>; })}
+          
         </div>
       </div>
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
@@ -100,7 +105,7 @@ function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manu
         <div data-testid="inside-list" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 10px max(18px, env(safe-area-inset-bottom))', background: 'rgba(244,252,253,0.96)', borderRadius: '22px 22px 0 0', boxShadow: '0 -8px 24px rgba(50,110,140,0.25)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', color: '#3f6f86', fontWeight: 800, padding: '0 6px 8px' }}><span>{games?.length ? `${games.length}` : T.empty}</span><button data-ui style={{ ...btn, padding: '2px 14px', fontSize: 14 }} onClick={() => setList(false)}>×</button></div>
           <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 6 }}>
-            {(games ?? []).map((g, i) => { const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8; return <button key={g.id} data-ui data-testid={`past-${i}`} onClick={() => setPlay(g)} style={{ flex: '0 0 auto', width: 72, border: 'none', background: 'transparent', color: '#3f6f86', fontSize: 11, fontWeight: 700, textAlign: 'center' }}><div style={{ width: 64, height: 64, margin: '0 auto 4px', borderRadius: '50%', border: '2px solid #fff', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)' }} />{g.title}</button>; })}
+            {(games ?? []).map((g, i) => { const cell = coverCell(g); return <button key={g.id} data-ui data-testid={`past-${i}`} onClick={() => setPlay(g)} style={{ flex: '0 0 auto', width: 72, border: 'none', background: 'transparent', color: '#3f6f86', fontSize: 11, fontWeight: 700, textAlign: 'center' }}><div style={{ width: 64, height: 64, margin: '0 auto 4px', borderRadius: '50%', border: '2px solid #fff', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)' }} />{g.title}</button>; })}
           </div>
         </div>
       )}
