@@ -18,7 +18,7 @@ export function lanesFor(n: number, rowNo: number): Lane[] {
   const base: Lane[][] = [[-1, 0, 1], [0, 1, -1], [1, -1, 0]];
   return base[rowNo % 3].slice(0, n);
 }
-export type PlanIn = { /** the trike's jump height above the road (0 on the ground) */ jy?: number; dt: number; plate: Plate | null; onPlate: boolean; theta: number; laneCur: number; paused: boolean; /** card open or confirm showing */ };
+export type PlanIn = { /** the trike's jump height above the road (0 on the ground) */ jy?: number; dt: number; plate: Plate | null; onPlate: boolean; theta: number; laneCur: number; /** a voice is PLAYING: no new row, no pick. While it only waits to be kept (the 3 s after its end) the next row already rolls in */ paused: boolean; /** more voices of this record are on their way: wait for a full row of 3 */ more?: boolean };
 /** how many queued orbs a record can use: My Record any, a favourite record only its genre */
 export const queuedFor = (p: OrbPlan, genre: string | null) => p.queue.reduce((n, r) => n + r.orbs.filter((o) => !genre || o.genre === genre).length, 0);
 /** take the next row for a record: My Record = the next row as it came; a favourite record = up to 3 orbs of its genre from anywhere in the queue (the others stay) */
@@ -45,9 +45,10 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   if (!p.plate) { ev.dry = false; return ev; }
   const plate = p.plate; p.cooldown = Math.max(0, p.cooldown - dt);
   // spawn
-  const circ = Math.PI * 2 * plate.rMid; const ahead = Math.min(PLAY.spawnAhead, circ * 0.4); const arc = ahead / plate.rMid; const gap = Math.min(PLAY.rowGap, circ * 0.5) / plate.rMid; const maxRows = plate.kind === 'oshi' || circ < 100 ? 1 : PLAY.maxRows; // a short lap shows ONE row at a time (a second row would sit on the far side of the circle)
+  const circ = Math.PI * 2 * plate.rMid; const ahead = Math.min(PLAY.spawnAhead, circ * 0.4); const arc = plate.kind === 'oshi' ? PLAY.oshiArc : ahead / plate.rMid; const gap = Math.min(PLAY.rowGap, circ * 0.5) / plate.rMid; const maxRows = plate.kind === 'oshi' || circ < 100 ? 1 : PLAY.maxRows; // a short lap shows ONE row at a time (a second row would sit on the far side of the circle)
   const live = p.rows.filter((r) => r.orbs.some((o) => o.state === 'idle'));
-  if (!i.paused && p.cooldown <= 0 && !p.picked && live.length < maxRows && queuedFor(p, plate.genre) > 0) {
+  const have = queuedFor(p, plate.genre);
+  if (!i.paused && p.cooldown <= 0 && !p.picked && live.length < maxRows && have >= (i.more && plate.genre ? 3 : 1)) {
     const far = live.reduce((m, r) => Math.max(m, wrapPi(r.alpha - i.theta)), -1e9);
     const alpha = live.length ? wrap2Pi(i.theta + Math.max(arc, far + gap)) : wrap2Pi(i.theta + arc);
     const row = takeRow(p, plate.genre)!; const lanes = lanesFor(row.orbs.length, p.rowNo++);
@@ -57,7 +58,7 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   // appear (fade in over the last 20 u of visibility) and pick
   for (const r of live) {
     const dA = wrapPi(r.alpha - i.theta); const dU = dA * plate.rMid; // arc length ahead (negative = passed)
-    for (const o of r.orbs) o.appear = o.state === 'idle' ? Math.max(0, Math.min(1, (PLAY.spawnAhead + 2 - dU) / 8)) : o.appear;
+    for (const o of r.orbs) if (o.state === 'idle') { o.t += dt; /* age: a row that appears inside the picture fades in */ o.appear = Math.max(0, Math.min(1, (PLAY.spawnAhead + 2 - dU) / 8, o.t / 0.5)); }
     if (!p.picked && !i.paused && dU <= PLAY.pickArc && dU > -6) {
       const jy = i.jy ?? 0; const best = r.orbs.filter((o) => o.state === 'idle' && (o.air ? jy >= PLAY.airMin : jy < PLAY.groundMax)).sort((a, b) => Math.abs(a.lane - i.laneCur) - Math.abs(b.lane - i.laneCur))[0];
       if (best) {
@@ -72,9 +73,11 @@ export function updatePlan(p: OrbPlan, i: PlanIn): PlanEvents {
   return ev;
 }
 /** a card closed: the next row waits ~2 s */
-export const afterCard = (p: OrbPlan) => { p.cooldown = PLAY.nextRowDelay; p.picked = null; };
+export const afterCard = (p: OrbPlan) => { if (!p.rows.some((r) => r.orbs.some((o) => o.state === 'idle'))) p.cooldown = PLAY.nextRowDelay; p.picked = null; };
 /** the orb returned (audio failed): back to the queue front */
 export const returnOrb = (p: OrbPlan, orb: Orb) => { p.queue.unshift({ rowId: 'ret-' + orb.workId, orbs: [orb] }); p.picked = null; p.cooldown = 1.2; };
+/** a voice has ended and waits to be kept: the next row may roll in */
+export const voiceEnded = (p: OrbPlan) => { p.picked = null; p.cooldown = Math.max(p.cooldown, 0.4); };
 
 /** world position of a placed orb (floating centre) */
 export function orbWorld(p: OrbPlan, r: AliveRow, o: PlacedOrb, time: number): { x: number; y: number; z: number; scale: number; alpha: number } {

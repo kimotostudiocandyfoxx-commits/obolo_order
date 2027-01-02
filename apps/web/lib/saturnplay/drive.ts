@@ -1,6 +1,7 @@
 // The Bati-trike's rails controller (SATURN-DESIGN b1/b2/b8, Drive.ts): parked on the sand -> drive onto a record (radius test with 0.5 u hysteresis) -> auto-run round its groove lanes (3 lanes, eased lane change) -> leave over the rim.
 // Pure and deterministic: update(dt) only. Position is world x/z, heading is a yaw with forward = (sin h, cos h). No three.js.
 import { ALL_PLATES, MY_PLATE, PLAY, SEAT_ROUTE, bridgeAt, bridgeZoneOf, doorRoute, halfWAt, BRIDGES, inZoneOf, type Plate } from './config';
+import { RING_R } from './paths';
 import { clampLane, headingOf, laneRadius, polar, wrap2Pi, wrapPi, type Lane } from './lanes';
 
 export type DriveMode = 'parked' | 'roam' | 'plate';
@@ -32,10 +33,10 @@ const distTo = (s: DriveState, p: Plate) => Math.hypot(s.x - p.cx, s.z - p.cz);
 /** waypoints from (x, z) to `to`, going round every record's rim (+ a margin) that the straight line would cut over (up to a few detours) */
 export function routeAround(from: { x: number; z: number }, to: { x: number; z: number }, plates: readonly Plate[] = ALL_PLATES, extra = 4, depth = 0): { x: number; z: number }[] {
   const dx = to.x - from.x, dz = to.z - from.z, L2 = dx * dx + dz * dz; let hit: { p: Plate; t: number } | null = null;
-  if (L2 > 1e-6 && depth < 4) for (const p of plates) { const rad = p.R + extra; const t = Math.max(0, Math.min(1, ((p.cx - from.x) * dx + (p.cz - from.z) * dz) / L2)); if (Math.hypot(from.x + dx * t - p.cx, from.z + dz * t - p.cz) < rad && Math.hypot(from.x - p.cx, from.z - p.cz) > rad - 0.5 && Math.hypot(to.x - p.cx, to.z - p.cz) > rad - 0.5 && (!hit || t < hit.t)) hit = { p, t }; }
+  if (L2 > 1e-6 && depth < 4) for (const p of plates) { const rad = p.id === 'my' ? RING_R - 3 : p.R + extra; const t = Math.max(0, Math.min(1, ((p.cx - from.x) * dx + (p.cz - from.z) * dz) / L2)); if (Math.hypot(from.x + dx * t - p.cx, from.z + dz * t - p.cz) < rad && Math.hypot(from.x - p.cx, from.z - p.cz) > rad - 0.5 && Math.hypot(to.x - p.cx, to.z - p.cz) > rad - 0.5 && (!hit || t < hit.t)) hit = { p, t }; }
   if (!hit) return [to];
-  const c = hit.p, rad = c.R + extra + 1, a1 = Math.atan2(from.z - c.cz, from.x - c.cx), a2 = Math.atan2(to.z - c.cz, to.x - c.cx), da = wrapPi(a2 - a1); const w: { x: number; z: number }[] = [];
-  for (const k of [0.33, 0.67]) w.push({ x: c.cx + Math.cos(a1 + da * k) * rad, z: c.cz + Math.sin(a1 + da * k) * rad });
+  const c = hit.p, my = c.id === 'my', rad = my ? RING_R : c.R + extra + 1, a1 = Math.atan2(from.z - c.cz, from.x - c.cx), a2 = Math.atan2(to.z - c.cz, to.x - c.cx), da = wrapPi(a2 - a1); const w: { x: number; z: number }[] = [];
+  const n = my ? Math.max(2, Math.ceil(Math.abs(da) / 0.3)) : 3; /* round My Record = along the ring road */ for (let i = 1; i < n; i++) { const k = i / n; w.push({ x: c.cx + Math.cos(a1 + da * k) * rad, z: c.cz + Math.sin(a1 + da * k) * rad }); }
   const out: { x: number; z: number }[] = []; let prev = from; for (const q of [...w, to]) { out.push(...routeAround(prev, q, plates.filter((x) => x !== c), extra, depth + 1)); prev = q; } return out;
 }
 /** go in through a record's front door (My Record's house, or a favourite record's cottage): leave the record if on it, round the rims to the ramp foot, then straight up the bridge to the door (the route is followed exactly) */
@@ -43,7 +44,8 @@ export function routeAround(from: { x: number; z: number }, to: { x: number; z: 
 export function buildDoorRoute(from: { x: number; z: number }, plateId: string): { x: number; z: number }[] {
   if (plateId === 'seat') return [...routeAround(from, SEAT_ROUTE[0]), ...SEAT_ROUTE]; /* the listening seat (Showtime): at = 'seat' on arrival */
   const p = ALL_PLATES.find((q) => q.id === plateId)!, b = BRIDGES[plateId], dr = doorRoute(plateId); const near = from.z - p.cz > b.zFoot + 3 && Math.abs(from.x - p.cx) < halfWAt(b, b.zFoot) + 2;
-  return near ? [dr[0], dr[1]] : [...routeAround(from, { x: p.cx, z: p.cz + b.zFoot + 9 }), dr[0], dr[1]];
+  if (near) return [dr[0], dr[1]]; const far = { x: p.cx, z: p.cz + b.zFoot + 9 }; /* the two records behind My Record: their bridges end on the ring road, a point further out would lie on My Record */ const out = p.id === 'my' || Math.hypot(far.x, far.z) > RING_R;
+  return [...routeAround(from, out ? far : dr[0]), ...(out ? [dr[0]] : []), dr[1]];
 }
 export function driveToDoor(s: DriveState, p: Plate = MY_PLATE) {
   s.at = null; s.goalPlate = null; s.goal = null; s.routeTag = p.id; s.leaveReq = false;
@@ -51,6 +53,11 @@ export function driveToDoor(s: DriveState, p: Plate = MY_PLATE) {
   s.mode = 'roam'; s.route = buildDoorRoute({ x: s.x, z: s.z }, p.id);
 }
 export const driveToHouse = (s: DriveState) => driveToDoor(s, MY_PLATE);
+/** dash to a voice that drifts round a favourite record: to the sand beside its bridge (at = 'orb' on arrival) */
+export function driveBeside(s: DriveState, p: Plate) {
+  if (s.mode === 'plate') return; const sd = s.x >= p.cx ? 1 : -1, to = { x: p.cx + sd * 5.4, z: p.cz + p.R + 4.6 }; const on = bridgeAt(s.x, s.z, 0.3);
+  s.at = null; s.goalPlate = null; s.goal = null; s.leaveReq = false; s.routeTag = 'orb'; s.mode = 'roam'; const pre = on ? [{ x: on.b.plate.cx, z: on.b.plate.cz + on.b.zFoot + 2.2 }] : []; s.route = [...pre, ...routeAround(pre[0] ?? { x: s.x, z: s.z }, to)];
+}
 /** ride to the listening seat on the sand at the right of the bridge foot and park there (at = 'seat') */
 export function driveToSeat(s: DriveState) {
   s.at = null; s.goalPlate = null; s.goal = null; s.routeTag = 'seat'; s.leaveReq = false;
@@ -58,10 +65,15 @@ export function driveToSeat(s: DriveState) {
   s.mode = 'roam'; s.route = buildDoorRoute({ x: s.x, z: s.z }, 'seat');
 }
 /** ask the trike to drive onto a record (the "はしる" button, or tapping a favourite record) */
-export function driveTo(s: DriveState, p: Plate) { if (s.plateId === p.id && !s.leaving) return; s.route = null; s.routeTag = null; s.at = null; s.leaveReq = false; s.goalPlate = p.id; s.goal = null; if (s.mode === 'parked') s.mode = 'roam'; if (s.mode === 'plate') s.leaveReq = true
-  else { // coming in from the sand: never up the bridge's ramp: enter the lanes beside it (any record)
-    const a = Math.atan2(s.z - p.cz, s.x - p.cx), zn = bridgeZoneOf(p.id); if (inZoneOf(p.id, a, 0.3)) { const sd = s.x >= p.cx ? -1 : 1, ea = zn.center + sd * (zn.half + 0.55), b = BRIDGES[p.id]; s.route = [...(s.z - p.cz > b.zRampTop - 1 && Math.abs(s.x - p.cx) < halfWAt(b, s.z - p.cz) + 1.5 ? [{ x: p.cx - sd * (halfWAt(b, s.z - p.cz) + 4), z: s.z }] : []), { x: p.cx + Math.cos(ea) * (p.R + 5), z: p.cz + Math.sin(ea) * (p.R + 5) }]; }
-  } }
+export function driveTo(s: DriveState, p: Plate) { if (s.plateId === p.id && !s.leaving) return; s.route = null; s.routeTag = null; s.at = null; s.leaveReq = false; s.goalPlate = p.id; s.goal = null; if (s.mode === 'parked') s.mode = 'roam'; if (s.mode === 'plate') s.leaveReq = true; else s.route = routeOnto(s, p); }
+/** the way onto a record's lanes from where the trike stands: off a bridge first (never over its rails), round the other records, then in beside this record's own ramp. null = a straight run */
+export function routeOnto(s: { x: number; z: number }, p: Plate): { x: number; z: number }[] | null {
+  const on = bridgeAt(s.x, s.z, 0.3); const pre = on ? [{ x: on.b.plate.cx, z: on.b.plate.cz + on.b.zFoot + 2.2 }] : []; const from = pre[0] ?? { x: s.x, z: s.z }; const b = BRIDGES[p.id], zn = bridgeZoneOf(p.id); let a = Math.atan2(from.z - p.cz, from.x - p.cx);
+  const inZone = inZoneOf(p.id, a, 0.3); let aside: { x: number; z: number }[] = [];
+  if (inZone) { const back = p.cz < -25 && from.z > p.cz + p.R; /* behind My Record: in on the outer side, so the ring road never has to cross this record's own ramp */ const sd = back ? (p.cx < 0 ? 1 : -1) : from.x >= p.cx ? -1 : 1; a = zn.center + sd * (zn.half + 0.55); if (from.z - p.cz > b.zRampTop - 1 && Math.abs(from.x - p.cx) < halfWAt(b, from.z - p.cz) + 1.5) aside = [{ x: p.cx - sd * (halfWAt(b, from.z - p.cz) + 4), z: from.z }]; }
+  const entry = { x: p.cx + Math.cos(a) * (p.R + 5), z: p.cz + Math.sin(a) * (p.R + 5) }; const way = p.id === 'my' ? [entry] : routeAround(aside[0] ?? from, entry, ALL_PLATES.filter((q) => q.id !== p.id));
+  return pre.length || inZone || way.length > 1 ? [...pre, ...aside, ...way] : null;
+}
 /** leave the record you are on (the "おりる" button): out over the rim, then park */
 export function leave(s: DriveState) { s.route = null; s.routeTag = null; if (s.mode === 'plate') { s.leaveReq = true; s.goalPlate = null; } else { s.goalPlate = null; s.goal = { x: s.x, z: s.z }; } }
 /** swipe up: a fixed auto-landing arc (only while running on a record; never on the road, never twice at once). The speed is not touched. */
@@ -94,7 +106,8 @@ export function updateDrive(s: DriveState, dt: number, plates: readonly Plate[],
     if (Math.hypot(s.x - p.cx, s.z - p.cz) > p.R + PLAY.hysteresis && s.leaving) { // crossed the rim: off the record
       s.mode = 'roam'; s.plateId = null; s.leaving = false; s.lane = -1; s.laneCur = 0;
       if (s.routeTag) s.route = buildDoorRoute({ x: s.x, z: s.z }, s.routeTag);
-      else if (!s.goalPlate) { const a = Math.atan2(s.z - p.cz, s.x - p.cx); s.goal = { x: p.cx + Math.cos(a + 0.35) * (p.R + 12), z: p.cz + Math.sin(a + 0.35) * (p.R + 12) }; }
+      else if (s.goalPlate) { const g = byId(s.goalPlate); s.route = g ? routeOnto(s, g) : null; }
+      else { const a = Math.atan2(s.z - p.cz, s.x - p.cx); s.goal = { x: p.cx + Math.cos(a + 0.35) * (p.R + 12), z: p.cz + Math.sin(a + 0.35) * (p.R + 12) }; }
     }
   } else if (s.mode === 'roam') {
     let tx = s.x, tz = s.z; let arrived = false;

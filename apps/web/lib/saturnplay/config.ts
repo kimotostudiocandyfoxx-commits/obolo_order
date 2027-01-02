@@ -27,11 +27,11 @@ export const PLAY = {
   /** lane change eases over ~0.35 s: critically damped omega = 4.6 / 0.35 */ laneOmega: 13, laneOmegaReduced: 7,
   /** slower radial ease right after entering */ enterOmega: 2.2,
   hysteresis: 0.5,
-  /** orb rows: spawn this far ahead along the arc, rows this far apart (b8: ~45 u) */ spawnAhead: 36, rowGap: 33, maxRows: 2,
+  /** orb rows: spawn this far ahead along the arc, rows this far apart (b8: ~45 u) */ spawnAhead: 36, /** on a favourite record (a small circle) the row appears this far ahead (rad): inside the picture, ~4 s before the pick */ oshiArc: 1.6, rowGap: 33, maxRows: 2,
   /** magnet radius in lane units (b2) */ magnetLanes: 0.6, pickArc: 0.8,
   /** wait after a card closes before the next row appears */ nextRowDelay: 2,
   driftSecs: 1.3, pickSecs: 0.4,
-  /** Mario-Kart-item style (owner): the voice plays at once on pick; a tap on the card stores it in Bluena (while playing or in this window after the end); no tap = it fades away by itself */ collectWindow: 5,
+  /** Mario-Kart-item style (owner): the voice plays at once on pick; a tap on the card stores it in Bluena (while playing or in this window after the end); 2027-01-02, as Jupiter: 3 s after the voice ends it is kept by itself, a swipe throws it away */ keepAfter: 3,
   confirmSecs: 1.8,
   /** jump (owner 2026-12-29: swipe up): a fixed auto-landing arc, no fail, the speed is unchanged; reduced motion = shorter and softer */ jump: { secs: 0.95, height: 2.3, secsReduced: 0.6, heightReduced: 1.2 },
   /** an air orb floats this high above the lane; it can only be picked while the trike is in the air (jump height >= airMin), a ground orb only while it is not (< groundMax) */ airOrbY: 2.4, airMin: 1.0, groundMax: 0.8,
@@ -51,6 +51,12 @@ export const CAM = {
   fog: { skyNear: 170, skyFar: 520, chaseNear: 60, chaseFar: 330 },
   /** the spherical ground (Jupiter's bend: y -= k * dist^2 from the look-at): k in the sky view and in race mode */
   bend: { sky: 0.0030, chase: 0.004 },
+  /** the race on a favourite record: the circle is small, so the camera looks along the chord to the lane ahead (turned `inward` rad from the heading) from behind and above the rider: the row of 3 stands right above the rider's head, the cottage at the inner side */
+  oshiChase: { behind: 6.4, height: 4.1, inward: 0.6, ahead: 6.5, lookY: 0.9 },
+  /** arriving at a favourite record's door: the cottage whole, its door to the camera, the rider on the bridge in front of it; seen a little from the right so the rider never covers the door */
+  door: { x: 6.4, y: 7.4, z: 16.5, lookY: 4.1, lookZ: 1.2, fov: 50, secs: 0.55 },
+  /** behind My Record the follow camera would stand inside the gramophone: it rises over the house */
+  over: { near: 12, far: 25, lift: 21 },
 } as const;
 
 export const TRIKE_LEN = 1.7; // the trike is 1.0 long in its own frame; drawn this many world units long

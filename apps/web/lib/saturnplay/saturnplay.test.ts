@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ALL_PLATES, BRIDGE, CAM, MY_PLATE, OSHI_PLATES, PLAY, ROAD, SATURN_GENRES_LOCAL, START_POS, BRIDGE_ZONE, deckHalfW, deckY, inBridgeZone, onBridge, BRIDGES, ALL_PLATES as _AP, PLATE_TOP, cameraCeiling, deckYAt, halfWAt, doorRoute } from './config';
 import { voiceText } from './voiceText';
+import { RIBBONS, footOf, pathDist } from './paths';
 import { createDrive, cruiseAt, driveTo, driveToDoor, driveToHouse, exitClear, jump, leave, nudgeLane, plateAt, routeAround, updateDrive } from './drive';
 import { createCamera, stepCamera, type CamIn } from './cameraDirector';
 import { createPlan, lanesFor, orbWorld, pushRows, updatePlan, afterCard, returnOrb, queuedFor, takeRow } from './orbPlan';
-import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
+import { audioPlaying, canCollect, cardAlpha, closeVoice, collectResult, createVoice, endVoice, failVoice, finishVoice, openVoice, skipVoice, takeFx, tapCollect, tickVoice } from './voiceFlow';
 import { fakeOrb, fakeSource } from './fakeFeed';
 import { mapFeed, seenBody, seenRequest } from './coreSource';
 import { laneRadius, swipeJump, swipeLaneStep, tapLaneStep, wrapPi } from './lanes';
@@ -241,12 +242,18 @@ describe('orb plan', () => {
   it('the calm end: dry when queue and rows are empty', () => { const p = createPlan(); const ev = updatePlan(p, { dt: 0.016, plate: MY_PLATE, onPlate: true, theta: 0, laneCur: 0, paused: false }); expect(ev.dry).toBe(true); });
 });
 
-describe('voice flow (Mario-Kart-item style: plays at once, second tap stores, no tap = it fades away)', () => {
+describe('voice flow (Mario-Kart-item style: plays at once; kept by itself 3 s after the end, as on Jupiter; a tap keeps at once, a swipe throws away)', () => {
   const orb = fakeOrb(3, 1);
-  it('pick plays at once (picked + play effects), ends -> finished, the card stays ~5 s, no tap = closes, nothing collected', () => {
+  it('pick plays at once (picked + play effects), ends -> finished, 3 s later it is kept by itself, once, and the confirm closes the card', () => {
     const v = createVoice(); openVoice(v, orb); expect(takeFx(v).map((f) => f.kind)).toEqual(['seen-picked', 'play']); audioPlaying(v);
     for (let t = 0; t < 30 && v.phase === 'playing'; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); expect(takeFx(v).map((f) => f.kind)).toEqual(['stop', 'seen-finished']);
-    for (let t = 0; t < PLAY.collectWindow - 0.2; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); for (let t = 0; t < 0.5; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('closed'); expect(takeFx(v).map((f) => f.kind)).toEqual(['closed']);
+    for (let t = 0; t < PLAY.keepAfter - 0.2; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('ended'); expect(takeFx(v)).toEqual([]); for (let t = 0; t < 0.5; t += 0.1) tickVoice(v, 0.1); expect(takeFx(v).map((f) => f.kind)).toEqual(['collect']); collectResult(v, { ok: true, collected: true }); expect(v.phase).toBe('confirm');
+    for (let t = 0; t < PLAY.confirmSecs + 0.2; t += 0.1) tickVoice(v, 0.1); expect(v.phase).toBe('closed'); expect(takeFx(v).map((f) => f.kind)).toEqual(['closed']);
+  });
+  it('a swipe in the 3 s after the end throws the voice away: it is never kept; picking the next voice keeps the waiting one at once', () => {
+    const v = createVoice(); openVoice(v, orb); endVoice(v); takeFx(v); tickVoice(v, 1); skipVoice(v); for (let t = 0; t < 6; t += 0.1) tickVoice(v, 0.1); expect(takeFx(v).map((f) => f.kind)).toEqual(['closed']);
+    openVoice(v, orb); endVoice(v); takeFx(v); finishVoice(v); expect(takeFx(v).map((f) => f.kind)).toEqual(['collect', 'closed']); expect(v.phase).toBe('closed');
+    openVoice(v, orb); takeFx(v); finishVoice(v); expect(v.phase).toBe('loading'); // a playing voice is not cut
   });
   it('a tap while it is still playing stores it (collect effect once) and playback goes on', () => {
     const v = createVoice(); openVoice(v, orb); takeFx(v); tickVoice(v, 0.5); expect(canCollect(v)).toBe(true); expect(tapCollect(v)).toBe(true); expect(tapCollect(v)).toBe(false); expect(takeFx(v).map((f) => f.kind)).toEqual(['collect']);
@@ -264,7 +271,7 @@ describe('voice flow (Mario-Kart-item style: plays at once, second tap stores, n
   it('uses the real audio clock when given and caps at 60 s', () => {
     const long = { ...orb, durationSec: 90 }; const v = createVoice(); openVoice(v, long); expect(v.duration).toBe(60); takeFx(v); tickVoice(v, 0.1, 0, 3.0); expect(v.phase).toBe('loading'); audioPlaying(v); tickVoice(v, 0.1, 1.5, 3.0); expect(v.duration).toBe(3); tickVoice(v, 0.1, 3.0, 3.0); expect(v.phase).toBe('ended');
   });
-  it('the card fades over the last 1.2 s of the end window, eased', () => { const v = createVoice(); openVoice(v, orb); endVoice(v); expect(cardAlpha(v)).toBe(1); v.left = 0.6; expect(cardAlpha(v)).toBeCloseTo(0.5, 5); v.left = 0.1; expect(cardAlpha(v)).toBeLessThan(0.1); });
+  it('the card stays full until the voice is kept, then fades over the last 1.2 s of the confirm, eased', () => { const v = createVoice(); openVoice(v, orb); endVoice(v); v.left = 0.1; expect(cardAlpha(v)).toBe(1); v.phase = 'confirm'; v.left = 0.6; expect(cardAlpha(v)).toBeCloseTo(0.5, 5); v.left = 0.1; expect(cardAlpha(v)).toBeLessThan(0.1); });
   it('closeVoice is idempotent', () => { const v = createVoice(); openVoice(v, orb); takeFx(v); closeVoice(v); closeVoice(v); expect(takeFx(v)).toHaveLength(1); });
 });
 
@@ -308,3 +315,22 @@ describe('favourite records: the race starts from the door too (owner 2026-12-30
 
 describe('owner rule: the 8 oshi places stand evenly round My Record', () => { it('OSHI_PLATES are an even ring (45 degrees, one radius, a gap to the south)', () => { expect(isEvenOshiRing(OSHI_PLATES)).toBe(true); }); });
 
+
+describe('the race on a favourite record: the row of 3 is IN THE PICTURE (owner 2027-01-02: the lanes looked empty)', () => {
+  /** is a world point inside the portrait phone's frame of a camera pose? */
+  const inFrame = (o: ReturnType<typeof stepCamera>, q: { x: number; y: number; z: number }, aspect = 390 / 844) => { const f = { x: o.look.x - o.pos.x, y: o.look.y - o.pos.y, z: o.look.z - o.pos.z }, l = Math.hypot(f.x, f.y, f.z); f.x /= l; f.y /= l; f.z /= l; const rl = Math.hypot(f.x, f.z), r = { x: -f.z / rl, z: f.x / rl }, u = { x: -r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y }; const d = { x: q.x - o.pos.x, y: q.y - o.pos.y, z: q.z - o.pos.z }; const z = d.x * f.x + d.y * f.y + d.z * f.z; if (z <= 0) return false; const t = Math.tan((o.fov * Math.PI) / 360); return Math.abs(d.x * r.x + d.z * r.z) / z < t * aspect && Math.abs(d.x * u.x + d.y * u.y + d.z * u.z) / z < t; };
+  it('for each of the 8: rows of 3 of ITS genre, all three orbs in the frame for at least 2 s before the pick, on a whole lap', () => {
+    for (const p of OSHI_PLATES) {
+      const s = createDrive(START_POS); driveTo(s, p); for (let i = 0; i < 60 * 40 && s.mode !== 'plate'; i++) updateDrive(s, 1 / 60, ALL_PLATES); expect(s.mode).toBe('plate');
+      const cam = createCamera(), plan = createPlan(); pushRows(plan, Array.from({ length: 4 }, (_, n) => ({ rowId: 'r' + n, orbs: [0, 1, 2].map((k) => ({ ...fakeOrb(n + 50, k), genre: p.genre! })) }))); let seen = 0, best = 0, picks = 0;
+      for (let i = 0; i < 60 * 30; i++) { updateDrive(s, 1 / 60, ALL_PLATES); const o = stepCamera(cam, { dt: 1 / 60, onPlate: true, plate: p, reduced: false, trike: { x: s.x, z: s.z, heading: s.heading, yawRate: s.yawRate, r: s.r, lateral: s.r - p.rMid } }); const ev = updatePlan(plan, { dt: 1 / 60, plate: p, onPlate: true, theta: s.theta, laneCur: s.laneCur, paused: false }); if (ev.picked) { picks++; expect(ev.picked.orb.genre).toBe(p.genre); best = Math.max(best, seen); seen = 0; plan.cooldown = 0.5; } const row = plan.rows.find((r) => r.orbs.every((x) => x.state === 'idle')); if (row) { expect(row.orbs).toHaveLength(3); if (row.orbs.every((x) => inFrame(o, orbWorld(plan, row, x, 0)))) seen += 1 / 60; } }
+      expect(picks).toBeGreaterThanOrEqual(3); expect(best).toBeGreaterThan(2);
+    }
+  });
+});
+describe('the door view: the cottage and the rider are in the picture, for all eight', () => {
+  it('standing at the door the camera looks at the cottage from the door side', () => { for (const p of OSHI_PLATES) { const cam = createCamera(); let o = stepCamera(cam, { dt: 1 / 60, onPlate: false, door: p, plate: null, reduced: false, trike: { x: p.cx, z: p.cz + 5, heading: Math.PI, yawRate: 0, r: 0, lateral: 0 } }); for (let i = 0; i < 300; i++) o = stepCamera(cam, { dt: 1 / 60, onPlate: false, door: p, plate: null, reduced: false, trike: { x: p.cx, z: p.cz + 5, heading: Math.PI, yawRate: 0, r: 0, lateral: 0 } }); expect(o.pos.z).toBeGreaterThan(p.cz + 12); expect(o.look.x).toBeCloseTo(p.cx, 1); expect(Math.hypot(o.pos.x, o.pos.z)).toBeGreaterThan(5); } });
+});
+describe('the paths between the records', () => {
+  it('the ring road touches the foot of My Record\'s bridge, every favourite record\'s foot has a path, and no path lies on a record', () => { for (const p of ALL_PLATES) expect(pathDist(footOf(p.id).x, footOf(p.id).z + 1)).toBeLessThan(0.9); for (const r of RIBBONS) for (const q of r.pts) for (const p of ALL_PLATES) expect(Math.hypot(q.x - p.cx, q.z - p.cz)).toBeGreaterThan(p.R + r.half); });
+});

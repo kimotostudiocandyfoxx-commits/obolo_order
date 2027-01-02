@@ -58,7 +58,7 @@ export function fakeExploreRows(a: ExploreArgs, pages = 6): OrbPage {
 }
 export type FakeLog = { seen: { id: string; action: SeenAction }[]; collected: string[] };
 /** the lab's source: `pages` pages of 3 rows, then the calm end (cursor null). `bagFull` simulates a full bag on collect. */
-export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean; /** how many own voices the house interior shows (0 = the empty state) */ own?: number } = {}): SaturnSource & { log: FakeLog } {
+export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: number; bagFull?: boolean; /** how many own voices the house interior shows (0 = the empty state) */ own?: number; /** how many works each 推しの〜 holds inside */ inside?: number } = {}): SaturnSource & { log: FakeLog } {
   const pages = opts.pages ?? 5; let oshi: GenreId[] = [...(opts.oshi ?? [])]; const log: FakeLog = { seen: [], collected: [] };
   const wait = () => (opts.delayMs ? new Promise<void>((r) => setTimeout(r, opts.delayMs)) : Promise.resolve());
   return {
@@ -68,11 +68,12 @@ export function fakeSource(opts: { pages?: number; oshi?: GenreId[]; delayMs?: n
       const out: OrbRow[] = []; for (let i = 0; i < Math.min(rows, 3); i++) out.push({ rowId: `fr-${n}-${i}`, orbs: [0, 1, 2].map((k) => fakeOrb(n * 10 + i, k, oshi)) });
       return { rows: out, cursor: n + 1 >= pages ? null : 'p' + (n + 1) };
     },
-    async exploreRows(a: ExploreArgs): Promise<OrbPage> { await wait(); if (a.genre && FAKE_SLEEPING.includes(a.genre)) return { rows: [], cursor: null }; return fakeExploreRows(a, opts.pages ?? 6); },
+    async exploreRows(a: ExploreArgs): Promise<OrbPage> { await wait(); if (a.genre && FAKE_SLEEPING.includes(a.genre) && !a.course.startsWith('place-')) return { rows: [], cursor: null }; return fakeExploreRows(a, opts.pages ?? 6); },
     async exploreCourses(): Promise<CourseAwake[]> { await wait(); return SATURN_GENRES_LOCAL.filter((g) => g.id !== 'vent').map((g) => ({ genre: g.id as GenreId, awake: !FAKE_SLEEPING.includes(g.id as GenreId), stage: FAKE_STAGE[g.id] ?? 0 })); },
     async seen(id, action) { log.seen.push({ id, action }); },
     async collect(id): Promise<HeardResult> { if (opts.bagFull) return { collected: false, already: false, reason: 'BAG_FULL' }; const already = log.collected.includes(id); if (!already) log.collected.push(id); return { collected: !already, already }; },
     async ownVoices() { await wait(); return fakeOwnVoices(opts.own ?? 24); },
+    async oshiWorks(genre) { await wait(); const seed = gHash('inside|' + genre) % 90000; return Array.from({ length: opts.inside ?? 40 }, (_, i) => { const o = fakeOrb(seed + i, i % 3); return { ...o, workId: uuid(seed + i, 7), genre, source: 'oshi' as const, text: LINES[genre][i % LINES[genre].length], postedAt: FAKE_NOW - (90 + i * 13) * 3600e3, keeps: (i * 37) % 50 }; }); },
     async getOshi() { return [...oshi]; },
     async putOshi(ids) { const set = new Set(ids); oshi = SATURN_GENRES_LOCAL.map((g) => g.id).filter((g) => set.has(g)) as GenreId[]; return [...oshi]; },
   };

@@ -15,7 +15,7 @@ const CELL = 128, GRID = 4, MAXO = 16;
 export type OrbItem = { orb: Orb; lane: number; state: string; w: { x: number; y: number; z: number; scale: number; alpha: number } };
 export type OrbField = { group: THREE.Group; update(plan: OrbPlan, time: number): void; /** the course race feeds its own placed orbs (world positions from lib/saturnplay/course/orbPlan) */ updateItems(items: OrbItem[]): void; /** screen-space hit: nearest orb (workId) within px of (sx, sy) */ pick(cam: THREE.Camera, sx: number, sy: number, w: number, h: number, px: number): { workId: string; lane: number } | null; iconOf(orb: Orb): HTMLCanvasElement; stats(): { visible: number; baked: number; pending: number }; dispose(): void };
 
-export function createOrbField(): OrbField {
+export function createOrbField(o: { /** false = orbs in the air (no brass stand, no shadow on the record) */ stands?: boolean } = {}): OrbField {
   const group = new THREE.Group(); group.name = 'orbField';
   // atlas
   const atlas = document.createElement('canvas'); atlas.width = atlas.height = CELL * GRID; const ag = atlas.getContext('2d')!;
@@ -72,7 +72,7 @@ export function createOrbField(): OrbField {
       if (it.state === 'idle') hits.push({ workId: it.orb.workId, lane: it.lane, x: w.x, y: w.y + bendY(w.x, w.z), z: w.z });
       n++;
     }
-    shells.count = icon.count = stands.count = blobs.count = bubbles.count = n; bubbles.instanceMatrix.needsUpdate = true; bCell.needsUpdate = bAlpha.needsUpdate = true;
+    shells.count = icon.count = bubbles.count = n; stands.count = blobs.count = o.stands === false ? 0 : n; bubbles.instanceMatrix.needsUpdate = true; bCell.needsUpdate = bAlpha.needsUpdate = true;
     shells.instanceMatrix.needsUpdate = icon.instanceMatrix.needsUpdate = stands.instanceMatrix.needsUpdate = blobs.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; aCell.needsUpdate = aAlpha.needsUpdate = true;
   };
   return {
