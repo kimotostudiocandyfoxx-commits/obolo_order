@@ -15,8 +15,8 @@ export function hallLift(h: BowlSpec & { cx: number; cz: number }, x: number, z:
   let layered = 0;
   if (h.layers) { let prev = 0; for (const [r, hh] of h.layers) { layered += (hh - prev) * smooth((r - d) / 2.4); prev = hh; } } else layered = h.lift * smooth((h.R - d) / (h.R - h.pedestalR));
   if (!h.steps) return layered;
-  // the broad STEPS (+z side): 8 real treads over the run from the foot to the flat top, risers smoothed over 0.6 units; the wedge is exactly the steps inside +-(steps - 0.18) rad and blends to the layered edge over the last 0.18 rad
-  const ang = Math.abs(Math.atan2(dx, dz)); const w = smooth((h.steps - ang) / 0.18); if (w <= 0) return layered;
+  // the broad STEPS (+z side): 8 real treads over the run from the foot to the flat top, risers smoothed over 0.6 units; the wedge is exactly the steps inside +-(steps - 0.18) rad and blends to the layered edge over the last 0.1 rad
+  const ang = Math.abs(Math.atan2(dx, dz)); const w = smooth((h.steps - ang) / 0.1); if (w <= 0) return layered;
   const n = 8, run = h.R - h.pedestalR; const u = Math.max(0, Math.min(n, ((h.R - d) / run) * n)); const f = Math.floor(Math.min(u, n - 1e-9)); const tread = h.lift * (f / n); const next = h.lift * Math.min(1, (f + 1) / n); const fr = u - f; const ramp = tread + (next - tread) * smooth((fr - (1 - 0.6 / (run / n))) / (0.6 / (run / n)));
   return layered + (ramp - layered) * w;
 }
@@ -65,7 +65,7 @@ export function hallAt(x: number, z: number, grow = 0): Hall | null {
 export function lieSpotOf(h: Hall, from: { x: number; z: number }, frac: number): { x: number; z: number; bodyYaw: number } {
   const a = Math.atan2(from.x - h.cx, from.z - h.cz); // angle from the centre toward the rider (0 = +z)
   // the 推しホール are DONUTS: the hole is only about 4 wide, so visitors lie on the pedestal inside it, not up the slope (My Hall keeps the wide bowl)
-  const r = h.kind === 'oshi' ? 2.2 * (0.3 + 0.7 * frac) : 7.5 + 3.5 * frac; // on the flat top: the donuts' hole / My Hall's lying pad between the booth and the house
+  const r = h.kind === 'oshi' ? 2.2 * (0.3 + 0.7 * frac) : 5.2 + 2.2 * frac; // on the flat top: the donuts' hole / My Hall's lying pad between the booth and the house
   const x = h.cx + Math.sin(a) * r, z = h.cz + Math.cos(a) * r;
   // the body lies along the slope with the HEAD uphill (toward the rim): the head points away from the centre
   return { x, z, bodyYaw: Math.atan2(Math.sin(a), Math.cos(a)) };
