@@ -2,7 +2,7 @@
  "approved": true,
  "totalCapYen": 120,
  "perRunCapYen": 40,
- "note": "URANUS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-uranus.json. Design: design/spec/moon-core/URANUS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
+ "note": "URANUS concept art (first round: composition, Bati, My place). Images est 8.6 yen (MAX_YEN >= 12 per image; whole dispatch of 3 ids = 30). Ledger design/concepts/moon/profile-art/spent-uranus.json. Design: design/spec/moon-core/URANUS-DESIGN-V2.md. The coordinator dispatches; this file only prepares. ROUND 3 (owner picked the designs 2027-01-02): section 5 of the design doc; needs totalCapYen 1000 (proposal), not raised here.",
  "runs": [
   [
    "uranusW1",
@@ -12,6 +12,50 @@
   [
    "uranusW2",
    "uranusB2"
+  ],
+  [
+   "uranusG1",
+   "uranusG2",
+   "uranusZ1",
+   "uranusZ2a",
+   "uranusZ2b",
+   "uranusZ2c",
+   "uranusZ3",
+   "uranusV2a",
+   "uranusV2b",
+   "uranusV3"
+  ],
+  [
+   "uranusP1",
+   "uranusP2",
+   "uranusR1",
+   "uranusC1",
+   "uranusK1",
+   "uranusK2",
+   "uranusK3",
+   "uranusK4",
+   "uranusI1",
+   "uranusI2",
+   "uranusI3",
+   "uranusX1"
+  ],
+  [
+   "uranusT1",
+   "uranusT2a",
+   "uranusT2b",
+   "uranusT2c",
+   "uranusT3",
+   "uranusTB1",
+   "uranusTB2"
+  ],
+  [
+   "uranusT4",
+   "uranusT5",
+   "uranusT6",
+   "uranusT7",
+   "uranusT8",
+   "uranusT9",
+   "uranusT10"
   ]
  ],
  "jobs": [
@@ -98,6 +142,530 @@
    ],
    "estYen": 8.6,
    "note": "R2: My building, hot-air-balloon shapes."
+  },
+  {
+   "id": "uranusG1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE single full-bleed landscape painting, no border, no panels: the world of MY URANUS, a lively sky planet of handmade 3D works. The ground is a small SPHERE like the smallPlanet reference: a clearly curved round horizon falling away on both sides, soft pale blue and mint moss with patches of white and lilac cloud, cream stone paths, low flowering bushes, rope fences on wooden posts. Pale blue and lilac cloud sky with two or three thin flat pastel planet rings and small cloud-top rock islets floating in the distance. In the centre, the biggest building: MY BALLOON, copied exactly from the first reference: a very plump stitched PATCHWORK balloon (powder blue, lilac, cream, pink panels, big cream stitches) sitting on the ground as a building, cream arch with an arched plank door and three cream steps, lantern left of the door, one round window high on the right, shelf of little animal figures, white-flower pots, and on top a round wooden railed deck with brass telescope and a pink flag, moored by four twisted ropes to wooden stakes. Around it EIGHT smaller OSHI BALLOON, copied from the second reference: a plump stitched PATCHWORK balloon with a wide flat tilted planet RING round its middle, brass balls and ropes down to a small round cream house with an arched plank door, a shelf of little figures, trailing flower vines and a wooden spiral stair; the eight hover just above the ground in a clear even ring round the centre, each with its own patch colours and ring colour but always this same design. Little figures, small dioramas and toy vehicles stand on wooden plinths between them. Seen from a raised three-quarter viewpoint so that the whole ring and the curve of the planet read at once. Ignore the striped, flowered, checked and heart balloons of the smallPlanet reference: every balloon here is stitched patchwork. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg",
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg",
+    "scripts/profileart/uranus-refs/smallPlanet.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. GOAL painting of the whole world (landscape). Stills are judged against this."
+  },
+  {
+   "id": "uranusG2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE single full-bleed PORTRAIT painting for a phone, no border, no panels: the world of MY URANUS, a lively sky planet of handmade 3D works. The ground is a small SPHERE like the smallPlanet reference: a clearly curved round horizon falling away on both sides, soft pale blue and mint moss with patches of white and lilac cloud, cream stone paths, low flowering bushes, rope fences on wooden posts. Pale blue and lilac cloud sky with two or three thin flat pastel planet rings and small cloud-top rock islets floating in the distance. This is the first view of a visitor standing on the planet: eye height about the height of the door lintel and a little above, looking along an empty wide cream stone path in the lower third straight to the door. In the middle of the picture, filling most of the width, MY BALLOON, copied exactly from the first reference: a very plump stitched PATCHWORK balloon (powder blue, lilac, cream, pink panels, big cream stitches) sitting on the ground as a building, cream arch with an arched plank door and three cream steps, lantern left of the door, one round window high on the right, shelf of little animal figures, white-flower pots, and on top a round wooden railed deck with brass telescope and a pink flag, moored by twisted ropes to wooden stakes. At the left and right edges and behind it, smaller and partly cropped, four or five hovering OSHI BALLOON, copied from the second reference: a plump stitched PATCHWORK balloon with a wide flat tilted planet RING round its middle, brass balls and ropes down to a small round cream house with an arched plank door, a shelf of little figures, trailing flower vines and a wooden spiral stair, each in its own patch and ring colours. Small figures on wooden plinths, flower pots and cloud puffs beside the path. The upper third is sky. Ignore the striped and heart balloons of the smallPlanet reference: every balloon is stitched patchwork. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg",
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg",
+    "scripts/profileart/uranus-refs/smallPlanet.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. GOAL painting, iPhone portrait, start camera."
+  },
+  {
+   "id": "uranusZ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. MY BALLOON, copied exactly from the myBalloon reference: a very plump round balloon made of big stitched PATCHWORK fabric panels (powder blue, lilac, cream, blush pink) with big cream hand stitches along every seam, sitting directly on the ground as a building; in its front a plastered cream arch with an arched plank door and round brass knob, three curved cream stone steps, one brass lantern left of the door, one round wooden window with a cross bar HIGH on the right side only, a small wooden shelf of little animal figures right of the door, white-flower pots; on top a round wooden deck with a chunky railing, a brass telescope, a picture frame, a flower pot and a flag pole with a pink flag. IMPORTANT changes for modelling: NO ropes, NO stakes, NO flag cloth (pole only), the deck railing has few thick posts and one thick rail, leaves are solid rounded clumps, the steps and the two pots stand close against the balloon. The back is plain patchwork with one more round window placed off-centre. Exactly FOUR drawings of the SAME object in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred in their cell, nothing touching or cropped, flat even light, no cast shadow, no clouds, no bushes, no ground scene, no sky, no extra drawings.  NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. My Balloon 4-view. Ropes, stakes, flag cloth are added in code. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusZ1.webp scripts/profileart/uranus-refs/views/my grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusZ2a",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. The BODY of an OSHI BALLOON, copied from the oshiBalloon reference: a plump round stitched PATCHWORK balloon (blue, cream, pink, mint, lilac panels, cream hand stitches, brass knob on top) with a wide flat tilted planet RING of cream, lilac and blue bands round its middle, brass balls and twisted ropes from the ring down to a small round cream plaster house with an arched plank door, a built-in wooden shelf of little animal figures, a lantern, trailing white-flower vines and a wooden spiral stair on the right. IMPORTANT: draw it WITHOUT the planet ring, WITHOUT any ropes or brass balls, WITHOUT the spiral stair (they are modelled separately). What stays: the plump round patchwork balloon with its brass top knob, resting on a short thick cream collar with stubby wooden blocks directly on the round cream house, the door on the left of the front, the built-in figure shelf on the right of the front, lantern, vine as solid rounded leaf clumps, wooden floor rim with a rounded bottom. The house back is plain plaster with one small round window off-centre. Exactly FOUR drawings of the SAME object in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred in their cell, nothing touching or cropped, flat even light, no cast shadow, no clouds, no bushes, no ground scene, no sky, no extra drawings.  NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Oshi base A = the owner's exact design, body only. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusZ2a.webp scripts/profileart/uranus-refs/views/oshi-a grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusZ2b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. A sister design in the same family as the OSHI BALLOON, copied from the oshiBalloon reference: a plump round stitched PATCHWORK balloon (blue, cream, pink, mint, lilac panels, cream hand stitches, brass knob on top) with a wide flat tilted planet RING of cream, lilac and blue bands round its middle, brass balls and twisted ropes from the ring down to a small round cream plaster house with an arched plank door, a built-in wooden shelf of little animal figures, a lantern, trailing white-flower vines and a wooden spiral stair on the right: same materials, same patchwork and stitches, same cream house and plank door, but the balloon is a WIDER, flatter plump bun shape, and the round house is lower and wider with the arched door on the RIGHT of the front and a wide open wooden workshop counter with a patchwork cloth awning on the LEFT, showing little houses and a toy car. IMPORTANT: WITHOUT the planet ring, WITHOUT ropes or brass balls, WITHOUT any stair (modelled separately). Balloon on a short thick cream collar with stubby wooden blocks directly on the house, brass top knob, lantern, solid rounded leaf clumps, wooden floor rim with a rounded bottom, plain back with one small round window off-centre. Exactly FOUR drawings of the SAME object in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred in their cell, nothing touching or cropped, flat even light, no cast shadow, no clouds, no bushes, no ground scene, no sky, no extra drawings.  NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Oshi base B (wide balloon, workshop counter), body only. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusZ2b.webp scripts/profileart/uranus-refs/views/oshi-b grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusZ2c",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. A sister design in the same family as the OSHI BALLOON, copied from the oshiBalloon reference: a plump round stitched PATCHWORK balloon (blue, cream, pink, mint, lilac panels, cream hand stitches, brass knob on top) with a wide flat tilted planet RING of cream, lilac and blue bands round its middle, brass balls and twisted ropes from the ring down to a small round cream plaster house with an arched plank door, a built-in wooden shelf of little animal figures, a lantern, trailing white-flower vines and a wooden spiral stair on the right: same materials, same patchwork and stitches, same cream house and plank door, but the balloon is a TALLER plump egg shape (wide end up), and the round house is taller with two levels: the arched door in the middle below, one round wooden window low on the left, and above right a small wooden balcony with thick posts and a shelf of little figures. IMPORTANT: WITHOUT the planet ring, WITHOUT ropes or brass balls, WITHOUT any stair (modelled separately). Balloon on a short thick cream collar with stubby wooden blocks directly on the house, brass top knob, lantern, solid rounded leaf clumps, wooden floor rim with a rounded bottom, plain back with one small round window off-centre. Exactly FOUR drawings of the SAME object in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred in their cell, nothing touching or cropped, flat even light, no cast shadow, no clouds, no bushes, no ground scene, no sky, no extra drawings.  NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Oshi base C (tall balloon, balcony), body only. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusZ2c.webp scripts/profileart/uranus-refs/views/oshi-c grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusZ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. The wooden SPIRAL STAIR of the oshiBalloon reference alone, without balloon and house: one full turn of eight thick chunky wedge-shaped honey-brown wooden treads round one thick central wooden pole, one thick smooth cream curved handrail on few thick short posts, a small round landing board at the top and one at the bottom. Every part thick and solid enough to carve from wood. Exactly FOUR drawings of the SAME object in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred in their cell, nothing touching or cropped, flat even light, no cast shadow, no clouds, no bushes, no ground scene, no sky, no extra drawings.  NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Spiral stair alone 4-view (one shared model for all 8). Fallback if it fails in 3D: code stair with the painted wood band of uranusR1. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusZ3.webp scripts/profileart/uranus-refs/views/stair grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean sheet for a 3D modeller on a plain flat pale-cream background: exactly FOUR different separate objects in a strict 2 by 2 grid with wide empty gaps, each seen in the same slightly raised three-quarter front view, centred in its cell, complete, not touching or cropped, flat even light, no cast shadow, no sky, no scene. Use the references for style, materials and colours. (1) top-left: a small floating CLOUD ISLET: a plump white and lilac cloud cushion carrying a cluster of five rounded blue-grey and sand-coloured rock towers, as in the background of the reference; (2) top-right: a round wooden DISPLAY PLINTH with a brass rim, carrying a little plush-like cream bear figure, a small blue cat figure and a small stacked pastel vase; (3) bottom-left: a group of three terracotta FLOWER POTS of different height with solid rounded leaf clumps and big white five-petal flowers; (4) bottom-right: a low wide FLOWERING BUSH CLUMP of solid rounded sage-green leaf masses with a few white and lilac flowers. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg",
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. World props. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusP1.webp scripts/profileart/uranus-refs/views/prop grid2 islet,plinth,pots,bush ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusP2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean sheet for a 3D modeller on a plain flat pale-cream background: exactly FOUR different separate objects in a strict 2 by 2 grid with wide empty gaps, each seen in the same slightly raised three-quarter front view, centred in its cell, complete, not touching or cropped, flat even light, no cast shadow, no sky, no scene. Use the references for style, materials and colours. (1) top-left: a free-standing EMPTY honey-brown wooden DISPLAY SHELF, three wide boards, rounded top with a leaf carving, open front, closed back; (2) top-right: a round wooden potter's TURNTABLE on a short thick turned leg with a cream fabric cushion top and a brass rim, empty; (3) bottom-left: one handmade FIGURE: a chubby cream bear in a patchwork scarf holding a tiny patchwork balloon on a thick stick, on a round wooden base; (4) bottom-right: one handmade DIORAMA on an oval wooden base: a tiny cream cottage with a blue roof, a thick round tree, a little pond and a small stone bridge. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg",
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Interior furniture and two sample past works. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusP2.webp scripts/profileart/uranus-refs/views/prop grid2 shelf,turntable,bear,diorama ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusR1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE flat texture sheet for a 3D modeller: exactly SIX straight horizontal bands stacked from top to bottom, each band one sixth of the picture height and running perfectly straight from the left edge to the right edge, no gaps, no curves, no perspective, no shading from one side, each band the same from left to right so it repeats. Bands from the top: (1) quilted fabric ring stripes: lilac edge, wide cream middle, powder-blue edge, with thin stitched seams; (2) the same with pink edge, cream middle, lilac edge; (3) the same with mint edge, cream middle, butter-yellow edge; (4) the same with powder-blue edge, cream middle, pink edge; (5) honey-brown wooden planks with soft grain running left to right; (6) twisted tan rope strands running left to right, filling the whole band. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Painted bands for the code meshes: 4 ring colourways, wood, rope."
+  },
+  {
+   "id": "uranusC1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw exactly FOUR separate plump painted CLOUDS in a strict 2 by 2 grid on a plain flat mid-blue background (nothing else), wide empty gaps, none cropped: white tops, soft lilac and blush-pink undersides, rounded cauliflower puffs with crisp soft edges as in the reference. (1) wide low cloud bank, (2) tall heaped cloud, (3) small round puff, (4) long thin flat cloud. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Cloud cards (cut out), for the ground rim and the sky.",
+   "cut": true
+  },
+  {
+   "id": "uranusK1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE full-bleed landscape SKY panorama, nothing but sky, that repeats sideways: the left and right edges match. Pale powder blue at the top melting through soft lilac to pale pink-cream at the bottom; large plump painted lilac-white clouds mostly in the lower half, small soft white dots like the reference, two thin flat pastel planet rings (pink, cream, lilac) as wide gentle arcs in the upper half. No ground, no horizon line, no rocks, no balloons, no buildings. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/oshiBalloon.jpg",
+    "scripts/profileart/uranus-refs/smallPlanet.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Sky panorama."
+  },
+  {
+   "id": "uranusK2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE SEAMLESS square ground texture seen from directly above, filling the whole picture edge to edge, even in tone everywhere so that it repeats without visible seams: no border, no horizon, no shadows from one side, no single big feature, no objects, no buildings. The subject: a soft cloud floor, rounded white puffs with pale lilac and pale blue hollows, low contrast. Use the reference only for its colours and brush style. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Ground tile: cloud floor."
+  },
+  {
+   "id": "uranusK3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE SEAMLESS square ground texture seen from directly above, filling the whole picture edge to edge, even in tone everywhere so that it repeats without visible seams: no border, no horizon, no shadows from one side, no single big feature, no objects, no buildings. The subject: short soft moss in pale blue and pale mint watercolour blotches with a few tiny white and lilac flowers spread evenly, low contrast. Use the reference only for its colours and brush style. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/smallPlanet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Ground tile: blue-mint moss."
+  },
+  {
+   "id": "uranusK4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE SEAMLESS square ground texture seen from directly above, filling the whole picture edge to edge, even in tone everywhere so that it repeats without visible seams: no border, no horizon, no shadows from one side, no single big feature, no objects, no buildings. The subject: a path of rounded irregular cream and pale-pink flat stones fitted closely, thin moss-blue gaps, low contrast. Use the reference only for its colours and brush style. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Ground tile: cream stone path."
+  },
+  {
+   "id": "uranusI1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE single full-bleed landscape painting, no border: the INSIDE of MY BALLOON of the reference, one round cosy room under a high dome. The dome is the inside of the stitched patchwork balloon, soft light coming through the blue, pink, cream and lilac cloth; curved honey-wood shelves follow the round wall in three levels, full of many different handmade works: animal figures, tiny houses, dioramas, toy vehicles, little robots, ceramic pots; in the middle a round wooden turntable table with one bear figure; plank floor with a round patchwork rug, a workbench with brushes and clay, one round wooden window with sky, hanging brass lanterns, plants. Seen from just inside the door. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. GOAL painting of the interior."
+  },
+  {
+   "id": "uranusI2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE flat, straight-on WALL texture, full-bleed landscape, no perspective, that repeats sideways (left and right edges match): the upper half is the inside of a stitched PATCHWORK balloon, large curved fabric panels in powder blue, cream, blush pink and lilac with big cream stitches; the lower half is cream plaster with honey-wood wainscot boards at the very bottom; between them one long straight honey-wood moulding with a small garland of leaves and white flowers. No shelves, no windows, no door, no furniture, no floor, even light. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Interior wall wrap."
+  },
+  {
+   "id": "uranusI3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE flat top-down picture of a ROUND ROOM FLOOR as one perfect circle touching all four edges: honey-wood planks around, and in the middle a large round stitched patchwork rug in powder blue, cream, blush pink and lilac wedges with a cream fringe. Seen from exactly above, no furniture, no walls, no shadows, plain cream outside the circle. NO mushrooms, no glow, no text, letters, numbers or watermark, no people, no black, no navy, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Interior floor disc."
+  },
+  {
+   "id": "uranusX1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in exactly the style of the reference pictures: gentle gouache and watercolour storybook painting, soft fabric and wood texture, soft rounded chubby toy-like forms, thin warm brown pencil lines (NO black outlines), calm matte daylight. Palette: powder blue, soft lilac, cream, blush pink, pale mint, honey-brown wood, small brass parts, warm lamp-yellow in windows only. Draw ONE clean sheet on plain pale cream: NINE growth stages of the same building in a strict 3 by 3 grid, same scale and same front view in every cell, growing bigger from top-left to bottom-right. The last one is MY BALLOON, copied exactly from the myBalloon reference: a very plump round balloon made of big stitched PATCHWORK fabric panels (powder blue, lilac, cream, blush pink) with big cream hand stitches along every seam, sitting directly on the ground as a building; in its front a plastered cream arch with an arched plank door and round brass knob, three curved cream stone steps, one brass lantern left of the door, one round wooden window with a cross bar HIGH on the right side only, a small wooden shelf of little animal figures right of the door, white-flower pots; on top a round wooden deck with a chunky railing, a brass telescope, a picture frame, a flower pot and a flag pole with a pink flag. Stages: (0) a folded bundle of patchwork cloth and a coil of rope on a tiny cloud; (1) a small half-filled patchwork balloon; (2) a small round patchwork balloon with a little arched door; (3) with one round window and a lantern; (4) clearly bigger, with cream stone steps; (5) with flower pots and the figure shelf; (6) biggest size with mooring ropes and stakes; (7) with the round wooden deck on top; (8) complete with telescope, flowers and the pink flag. NO mushrooms, no mushroom-cap roofs, no spotted caps. NO glow, NO bloom, NO lens flare, no neon, no readable text, letters, numbers, labels, logos or watermark, no user-interface elements, NO people, no faces or eyes on any building, never a mirrored pair of windows beside a centred door, no crescents, no craters, no dark navy or black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/myBalloon.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave B. Growth strip 0-8 (concept only, built by scale and added parts).",
+   "hold": true
+  },
+  {
+   "id": "uranusT1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/my-front.jpg",
+    "scripts/profileart/uranus-refs/views/my-side.jpg",
+    "scripts/profileart/uranus-refs/views/my-back.jpg"
+   ],
+   "faceLimit": 8000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: My Balloon (uranusZ1).",
+   "hold": true
+  },
+  {
+   "id": "uranusT2a",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/oshi-a-front.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-a-side.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-a-back.jpg"
+   ],
+   "faceLimit": 3500,
+   "estYen": 46.5,
+   "note": "GATED Tripo: oshi base A body (uranusZ2a), used 3 times.",
+   "hold": true
+  },
+  {
+   "id": "uranusT2b",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/oshi-b-front.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-b-side.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-b-back.jpg"
+   ],
+   "faceLimit": 3500,
+   "estYen": 46.5,
+   "note": "GATED Tripo: oshi base B body (uranusZ2b), used 3 times.",
+   "hold": true
+  },
+  {
+   "id": "uranusT2c",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/oshi-c-front.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-c-side.jpg",
+    "scripts/profileart/uranus-refs/views/oshi-c-back.jpg"
+   ],
+   "faceLimit": 3500,
+   "estYen": 46.5,
+   "note": "GATED Tripo: oshi base C body (uranusZ2c), used twice.",
+   "hold": true
+  },
+  {
+   "id": "uranusT3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/stair-front.jpg",
+    "scripts/profileart/uranus-refs/views/stair-side.jpg",
+    "scripts/profileart/uranus-refs/views/stair-back.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "GATED Tripo: spiral stair (uranusZ3), one model for all 8.",
+   "hold": true
+  },
+  {
+   "id": "uranusT4",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-islet.jpg"
+   ],
+   "faceLimit": 1000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: cloud islet with rock towers (uranusP1 cell 1).",
+   "hold": true
+  },
+  {
+   "id": "uranusT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-plinth.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "GATED Tripo: display plinth with figures (uranusP1 cell 2).",
+   "hold": true
+  },
+  {
+   "id": "uranusT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-pots.jpg"
+   ],
+   "faceLimit": 1000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: flower pot group (uranusP1 cell 3).",
+   "hold": true
+  },
+  {
+   "id": "uranusT7",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-bush.jpg"
+   ],
+   "faceLimit": 600,
+   "estYen": 46.5,
+   "note": "GATED Tripo: flowering bush clump (uranusP1 cell 4).",
+   "hold": true
+  },
+  {
+   "id": "uranusT8",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-shelf.jpg"
+   ],
+   "faceLimit": 1000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: display shelf, interior (uranusP2 cell 1).",
+   "hold": true
+  },
+  {
+   "id": "uranusT9",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-bear.jpg"
+   ],
+   "faceLimit": 4000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: sample past work: bear figure (uranusP2 cell 3).",
+   "hold": true
+  },
+  {
+   "id": "uranusT10",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/prop-diorama.jpg"
+   ],
+   "faceLimit": 4000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: sample past work: diorama (uranusP2 cell 4).",
+   "hold": true
+  },
+  {
+   "id": "uranusV2a",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in the style of the reference pictures: soft gouache and watercolour storybook painting, thin warm brown pencil lines (no black outlines). Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. The BODY ALONE of the SPINNING-TOP BATI of the first reference: a tall plump round jelly dome whose lower half narrows in a smooth rounded cone to one small turned BRASS TIP at the very bottom, like a toy spinning top; soft ROSE-PINK glossy jelly with gentle highlights, a curled soft-serve TUFT at the front of the top of the head, and on the front the Bati face: two big round dark-brown eyes with white highlights set wide apart, rosy cheeks, a tiny w-shaped cat mouth; one short chubby scalloped pink jelly WING on each side, above the middle; behind the tuft, on top of the back, a shallow flat SEAT HOLLOW for a rider. The planet ring of the reference is left out (it is a separate part): where it sat, the body is smooth and round. The last reference shows the Bati eyes and jelly. Exactly FOUR drawings of the SAME body in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred, nothing touching or cropped, flat even light, no extra drawings.  NO fox, NO rider, NO animal, NO scarf, NO SUNGLASSES and no glasses of any kind (the eyes are fully visible), NO ring, no collar, no stand, no ground, no shadow, no planet, no blocks. Only ONE face: the side, back and top views show no second face. NO glow, no text, letters, numbers or watermark, no pure black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/batiTop.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Bati candidate TOP, body alone (owner wants both in 3D). The ring is a separate code mesh painted with uranusV3. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusV2a.webp scripts/profileart/uranus-refs/views/bati-top grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusV2b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in the style of the reference pictures: soft gouache and watercolour storybook painting, thin warm brown pencil lines (no black outlines). Draw ONE clean reference sheet for a 3D modeller on a plain flat pale-cream background. The BODY ALONE of the SAUCER BATI of the first reference: a low wide plump jelly dome above and a shallow rounded bowl-shaped jelly BELLY below, together a soft flattened bun, with one tiny flat brass button at the very bottom; soft ROSE-PINK glossy jelly with gentle highlights, a curled soft-serve TUFT at the front of the top of the head, and on the front the Bati face: two big round dark-brown eyes with white highlights set wide apart, rosy cheeks, a tiny w-shaped cat mouth; one short chubby scalloped pink jelly WING on each side, low on the dome; behind the tuft, on top of the back, a shallow flat SEAT HOLLOW for a rider. The wide planet ring of the reference is left out (it is a separate part): where it sat, the body is smooth and round. The last reference shows the Bati eyes and jelly. Exactly FOUR drawings of the SAME body in a strict 2 by 2 grid with wide empty gaps: top-left = straight FRONT view, top-right = straight RIGHT SIDE view (turned 90 degrees), bottom-left = straight BACK view, bottom-right = TOP-DOWN view from directly above. All four the same size and scale, level orthographic-style camera, centred, nothing touching or cropped, flat even light, no extra drawings.  NO fox, NO rider, NO animal, NO scarf, NO SUNGLASSES and no glasses of any kind (the eyes are fully visible), NO ring, no collar, no stand, no ground, no shadow, no planet, no blocks. Only ONE face: the side, back and top views show no second face. NO glow, no text, letters, numbers or watermark, no pure black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/batiSaucer.jpg",
+    "scripts/profileart/neptune-refs/batiOriginal.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Bati candidate SAUCER, body alone. The ring is a separate code mesh painted with uranusV3. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/uranus-uranusV2b.webp scripts/profileart/uranus-refs/views/bati-saucer grid2 front,side,back,top ; commit the views, then Tripo."
+  },
+  {
+   "id": "uranusV3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Paint in the style of the reference pictures: soft gouache and watercolour, thin warm brown pencil lines (no black outlines). Draw ONE flat texture sheet on a plain flat pale-cream background: exactly TWO flat circular RINGS side by side, each seen from EXACTLY above as a perfect circle with a perfect round empty hole in its middle, same outer diameter, not touching, not cropped, even light, no perspective, no thickness. LEFT ring (from the first reference, narrow: the hole is two thirds of the diameter): cream with a thin brass edge outside and inside, a thin lilac line, and twelve small rounded stars evenly spaced, alternating lilac and gold. RIGHT ring (from the second reference, wide: the hole is half of the diameter): inner half soft lilac with fine radial pleats, then a cream band, a thin lilac band, a cream edge, and sixteen small round gold studs evenly spaced near the edge. No pearl, no creature, no eyes, no text, letters, numbers or watermark, no glow, no black, never a photograph.",
+   "refs": [
+    "scripts/profileart/uranus-refs/batiTop.jpg",
+    "scripts/profileart/uranus-refs/batiSaucer.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "Wave A. Painted top faces of the two Bati rings (thin discs in code, so the ring can spin slowly while the face stays forward; the pearl is a code sphere)."
+  },
+  {
+   "id": "uranusTB1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/bati-top-front.jpg",
+    "scripts/profileart/uranus-refs/views/bati-top-side.jpg",
+    "scripts/profileart/uranus-refs/views/bati-top-back.jpg"
+   ],
+   "faceLimit": 4000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: Bati candidate TOP body (uranusV2a). Ring, pearl and glasses are added in code.",
+   "hold": true
+  },
+  {
+   "id": "uranusTB2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/uranus-refs/views/bati-saucer-front.jpg",
+    "scripts/profileart/uranus-refs/views/bati-saucer-side.jpg",
+    "scripts/profileart/uranus-refs/views/bati-saucer-back.jpg"
+   ],
+   "faceLimit": 4000,
+   "estYen": 46.5,
+   "note": "GATED Tripo: Bati candidate SAUCER body (uranusV2b). Ring, pearl and glasses are added in code.",
+   "hold": true
   }
  ]
 }

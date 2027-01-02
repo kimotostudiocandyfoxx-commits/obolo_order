@@ -47,3 +47,39 @@ Sky / ground tile / oshi-place set / interior / growth strip jobs are added to t
 ## Owner feedback 2027-01-02
 
 Buildings should be hot-air-balloon shaped. Round 2 sheets: `uranusW2` (4 compositions), `uranusB2` (6 My-place buildings).
+
+## 5. CHOSEN design (owner 2027-01-02, replaces sections 1-4 where they differ)
+
+* Source picture: two designs of `uranusB2`, kept as `scripts/profileart/uranus-refs/ownerPick.jpg` (crops `myBalloon.jpg`, `oshiBalloon.jpg`; layout ref `smallPlanet.jpg` = `uranusW2` bottom-right).
+* **マイバルーン** (centre, enterable, past works inside): the plump stitched patchwork balloon that sits on the clouds. **推しのバルーン** (ring of 8): the patchwork balloon with the tilted planet ring, hanging a small round house.
+* Content = members' 3D works (figures, dioramas). Ground = cloud and blue-mint moss sphere. Sky = pale blue and lilac clouds with planet rings.
+* **Bati: two candidates are built in 3D** (`uranusV1` top-left = spinning top, bottom-left = saucer), the owner picks later. Lab switch `?bati=top` / `?bati=saucer`.
+
+### Which parts come from where (lesson from Venus: hero objects are painted image-to-3D, never code stand-ins)
+
+| Part | Made by |
+|---|---|
+| My Balloon body, arch, door, steps, shelf, pots, deck, telescope, flag pole | Tripo `uranusT1` from `uranusZ1` |
+| Mooring ropes, stakes, flag cloth | code meshes with the painted rope / wood bands of `uranusR1` |
+| Oshi balloon + collar + house: base A (owner's exact design), B (wide balloon, workshop counter), C (tall balloon, balcony) | Tripo `uranusT2a/b/c` from `uranusZ2a/b/c`; used 3 / 3 / 2 times |
+| Patch colours of the 8 | palette swap of the patch hues above the collar, done while the shared atlas is drawn |
+| Planet ring (4 colourways), ropes, brass balls | code meshes painted with `uranusR1`; they break in image-to-3D |
+| Spiral stair | one Tripo `uranusT3` from `uranusZ3`, shared by all 8; if it fails: code treads with the painted wood band |
+| Bati bodies | Tripo `uranusTB1/TB2` from `uranusV2a/V2b`, no glasses (`GLASSES_TUNE`), no rider |
+| Bati rings + pearl | separate code discs painted with `uranusV3`, so the ring turns slowly while the face stays forward |
+| Clouds near and far | painted cards `uranusC1`; cloud islets with rock towers Tripo `uranusT4` |
+| Growth 0-8 | the same model scaled + parts switched on (concept strip `uranusX1`, hold) |
+
+Genres: A = characters, fantasy creatures, plants and food; B = dioramas, buildings, vehicles; C = fashion, robots.
+
+### Jobs
+
+Wave A (images): G1 G2 Z1 Z2a Z2b Z2c Z3 V2a V2b V3. Wave B (images): P1 P2 R1 C1 K1 K2 K3 K4 I1 I2 I3 (X1 on hold). Wave C (Tripo, hold until the views are split): T1 T2a T2b T2c T3 TB1 TB2, then T4-T10 (props, two sample past works). All ids carry the prefix `uranus`.
+22 images = 189.2 yen, 14 Tripo = 651 yen, already spent 48.8 yen: 889 yen. `totalCapYen` stays at 120 until the coordinator raises it.
+
+### Older Uranus work (kept as it is)
+
+* `app/uranus` + `components/uranus/Atelier.tsx`: the live 2D room a member decorates; `drawer.ts` keeps books on the device. Not touched.
+* `components/lab/uranusTown/Showcase.tsx` -> `components/goods3d/GoodsViewer`: drag to turn, pinch to come closer. First candidate for "look at and turn a past work".
+* `components/lab/uranusTown/sphere/balloonHouse.ts`, `townScene.ts`, `components/lab/uranus3d`, `uranusWalk3d`: code-built balloon houses and painted-card towns from 2026-12. Not reused for the look (this is the code-stand-in style the owner rejected on Venus).
+* `public/lab/planet-mini/bati-uranus.glb` and `bati-uranus-v2.glb`: older Uranus Bati models, comparison only.
