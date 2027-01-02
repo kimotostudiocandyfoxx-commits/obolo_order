@@ -40,7 +40,7 @@ export type VenusPlayProps = {
   source: VenusSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; /** My Hall growth stage 0..8 */ stage?: number;
   /** where the visitor is: ride = the start, door = back from the tower, standing at its door; a hall id = back from that favourite's room, in front of its steps */ start?: string;
   /** through the door of a favourite's sweets building */ onOshiHouse?: (hallId: string) => void; /** through the tower's door */ onHouse?: () => void; /** the shared visit (the maker on a card = visit, おうち = home) */ visit?: PlazaVisit; /** the maker's avatar */ face: (userId: string) => AvatarSpec;
-  /** lying in Showtime: the page hides the followers */ onSeated?: (on: boolean) => void; /** the first picture of the scene is there */ onReady?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
+  /** lying down for Showtime until standing again: the page hides the followers */ onSeated?: (on: boolean) => void; /** the first picture of the scene is there */ onReady?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
   /** the rider's screen point for the follower layer */ anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 };
 export type VenusApi = {
@@ -54,11 +54,11 @@ const SAMPLE_S = 5, ENTER_S = 1.45;
 
 export function VenusPlay(p: VenusPlayProps) {
   const host = useRef<HTMLDivElement>(null), puffEl = useRef<HTMLDivElement>(null), rocketRef = useRef<PlazaRocket | null>(null), taken = useRef(new Set<string>()), onKept = useRef<((id: string) => void) | null>(null);
-  const [jump, setJump] = useState(false), [sitting, setSitting] = useState<ShowPool<RadioOrb> | null>(null), tv = useRef<Show<RadioOrb> | null>(null), seats = useSeats<RadioOrb>(readOrb), seatsRef = useRef(seats); seatsRef.current = seats;
+  const [jump, setJump] = useState(false), [down, setDown] = useState(false), [sitting, setSitting] = useState<ShowPool<RadioOrb> | null>(null), tv = useRef<Show<RadioOrb> | null>(null), seats = useSeats<RadioOrb>(readOrb), seatsRef = useRef(seats); seatsRef.current = seats;
   const keep = (o: RadioOrb) => { taken.current.add(o.workId); void p.source.keep(o.workId); onKept.current?.(o.workId); };
   const card = usePlazaCard<RadioOrb>({ planet: 'venus', read: readOrb, onKeep: keep }), ctl = useRef(card); ctl.current = card;
   const keys = useRef<SteerInput>({ hold: false, dx: 0, dz: 0, amt: 0 }), view = useRef<FocusView | null>(null), api = useRef<{ home(): void; map(): MapView; up(): void } | null>(null); useKeySteer(keys, !sitting);
-  const seatedCb = useRef(p.onSeated); seatedCb.current = p.onSeated; useEffect(() => { seatedCb.current?.(!!sitting); return () => seatedCb.current?.(false); }, [sitting]);
+  const seatedCb = useRef(p.onSeated); seatedCb.current = p.onSeated; useEffect(() => { seatedCb.current?.(down); return () => seatedCb.current?.(false); }, [down]);
   useEffect(() => {
     const el = host.current!; let dead = false, raf = 0; const tierS = venusTierSettings();
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tierS.maxDpr)); renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -71,7 +71,7 @@ export function VenusPlay(p: VenusPlayProps) {
     const ride = createRide(START.x, START.z, START.heading); if (p.start === 'door') standAtDoor(ride); else { const h = hallById(p.start ?? null); if (h) waitAt(ride, h); }
     /* the Moon's rocket lands on free ground in front of MY hall (right of the path) and takes the rider away again (shared layer, rocket.ts) */
     const rocket = createPlazaRocket({ planet: 'venus', scene: world.scene, camera, renderer, figH: RIDER_H, site: { x: 14, z: 17 }, spec: { animal: p.avatar.animal, colour: p.avatar.colour }, reduced: !!p.reducedMotion, ownCover: true, stay: p.manual, place: (x, z) => { ride.x = x; ride.z = z; } }); rocketRef.current = rocket;
-    const G = { rkHid: false, t: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cam: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: ride.x, cy: groundHeight(ride.x, ride.z), cz: ride.z, yaw: 0, steering: false, metX: 0, metZ: 0, enter: 0, into: null as Hall | null, sky: null as Seats | null, going: false };
+    const G = { down: false, rkHid: false, t: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, cam: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: ride.x, cy: groundHeight(ride.x, ride.z), cz: ride.z, yaw: 0, steering: false, metX: 0, metZ: 0, enter: 0, into: null as Hall | null, sky: null as Seats | null, going: false };
     const SZ = new THREE.Vector2(), HV = new THREE.Vector3(); const stat = { calls: 0, tris: 0 }; let ok = false, waiting: { orb: RadioOrb; who: string | null } | null = null, pool: { hall: Hall; works: ShowPool<RadioOrb> } | null = null, lying = false;
     const resize = () => { const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
 
@@ -97,7 +97,7 @@ export function VenusPlay(p: VenusPlayProps) {
       if (G.into) { G.enter = Math.min(1, G.enter + dt / (G.reduced ? 0.3 : ENTER_S)); if (G.enter >= 1 && !G.going) { G.going = true; p.onOshiHouse?.(G.into.id); } } // the scene stays covered until the room is there
       { const pf = puffEl.current, k = G.into ? Math.max(0, G.enter - 0.45) / 0.55 : ride.mode === 'enter' ? Math.min(1, ride.t / MOVE.enterSec) : 0; if (pf) { pf.style.opacity = String(Math.min(1, k * 1.8)); pf.style.transform = `scale(${G.reduced ? 1.4 : 0.25 + k * 1.3})`; } }
       // lying down is Venus's seat: the shared Showtime starts when the visitor lies
-      if (ride.mode === 'lie' && lie >= 0.98 && !lying && pool) { lying = true; const all = [...(pool.works.friends ?? []), ...(pool.works.oshi ?? [])]; G.sky = createSeats(SKY_COOKIES.length); seatMore(G.sky, all, Date.now()); setSitting(pool.works); pool = null; } if (ride.mode === 'ride' && lying) lying = false; if (lie < 0.3) G.sky = null;
+      if (ride.mode === 'lie' && lie >= 0.98 && !lying && pool) { lying = true; const all = [...(pool.works.friends ?? []), ...(pool.works.oshi ?? [])]; G.sky = createSeats(SKY_COOKIES.length); seatMore(G.sky, all, Date.now()); setSitting(pool.works); pool = null; } if (ride.mode === 'ride' && lying) lying = false; if (lie < 0.3) G.sky = null; { const d = lie > 0.15; if (d !== G.down) { G.down = d; setDown(d); } } // from lying down to standing up the screen is only the sky
 
       // board + rider (on the cloud) or the figure (on foot); the Bati waits beside a visitor on foot and keeps clear of the lying view
       const on = ride.mode === 'ride'; board.setRidden(on, ride.boardK);
@@ -181,7 +181,7 @@ export function VenusPlay(p: VenusPlayProps) {
     <div ref={host} data-testid="venus-play" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', touchAction: 'none', background: '#eedcf3', fontFamily: FONT, userSelect: 'none', WebkitUserSelect: 'none' }}>
       <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0.09, mixBlendMode: 'multiply', backgroundImage: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.55  0 0 0 0 0.45  0 0 0 0 0.6  0 0 0 0.9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")` }} />
       {p.onExit && <button data-ui style={{ position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px', border: `2px solid ${LINE}`, background: 'rgba(255,250,254,0.95)', color: INK, borderRadius: 999, fontWeight: 700, fontSize: 16 }} onClick={p.onExit} aria-label="もどる">‹</button>}
-      {sitting ? null : <PlazaHud pouch={card.pouch} onRocket={() => setJump(true)} onHome={() => (p.visit?.at ? p.visit.home() : api.current?.home())} map={() => api.current?.map() ?? null} paper="#fffaf2" ink={INK} shade="#e5d4f0" ground="#f7e3ee" outside="#e6d8f5" />}
+      {down || sitting ? null : <PlazaHud pouch={card.pouch} onRocket={() => setJump(true)} onHome={() => (p.visit?.at ? p.visit.home() : api.current?.home())} map={() => api.current?.map() ?? null} paper="#fffaf2" ink={INK} shade="#e5d4f0" ground="#f7e3ee" outside="#e6d8f5" />}
       {sitting ? null : <PlazaCard planet="venus" card={card} read={readOrb} visit={p.visit} face={(o) => p.face(o.author.userId)} paper="rgba(255,250,254,0.97)" ink={INK} edge={LINE} font={FONT}>{(o) => <div style={{ height: 92, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}><Cookie genre={o.genre} size={76} spin /><span style={{ fontSize: 12, opacity: 0.75 }}>{genreOf(o.genre)?.word ?? ''}</span></div>}</PlazaCard>}
       {sitting ? null : <MeadowFocus view={view} />}
       {seats.note}
