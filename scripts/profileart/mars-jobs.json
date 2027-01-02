@@ -61,6 +61,14 @@
   [
    "marsT12",
    "marsT13"
+  ],
+  [
+   "marsA1",
+   "marsA2",
+   "marsA3",
+   "marsA4",
+   "marsA5",
+   "marsA6"
   ]
  ],
  "jobs": [
@@ -676,6 +684,96 @@
     "scripts/profileart/mars-refs/views/awning-back.jpg"
    ],
    "note": "Views committed: Bati awning part (marsV4). Decimated in the repo afterwards for instancing."
+  },
+  {
+   "id": "marsA1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. NEAR-FUTURE CITY PLAZA in daytime: a round shiny white and sakura-pink plaza with a fountain, smooth rounded towers in pearl white, pink, mint and sky blue with glass bubbles and roof gardens, a little ring-shaped monorail gliding round, floating round screens like big soap bubbles, small hovering pods, heart- and star-shaped trees. My Theatre is a pearl-pink dome with a crown-like roof and one huge curved screen. Blue sky, big white clouds. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): near-future city plaza, day"
+  },
+  {
+   "id": "marsA2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. NEAR-FUTURE CITY PLAZA at magical dusk: pink, violet and turquoise sky with first stars, pastel towers with round lit windows, see-through walkways, a star-shaped plaza floor with soft coloured light lines, floating picture screens, a tiny sky tram, cherry trees in glass domes. My Theatre is a star-topped glass and pearl concert-cinema hall with a broad staircase. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): near-future city plaza, dusk"
+  },
+  {
+   "id": "marsA3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. MAGICAL STAR STAGE WORLD: a magical-girl and idol dream. My Theatre is a small ribbon-and-star castle theatre with a heart window, pink and lavender roofs, a big bow and a round stage in front; the eight theatres are a jewel box, a music box, a perfume bottle, a crown, a star, a heart, a shell-shaped stage and a cake-shaped stage. Sparkly star path, ribbons and light confetti in a pink, lilac and aqua sky. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): magical idol star stage"
+  },
+  {
+   "id": "marsA4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. DREAM AMUSEMENT PARK: My Theatre is a grand carousel-cinema with a striped pastel roof and a big screen; behind it a ferris wheel with heart gondolas; a small candy-coloured roller coaster curls over the planet; the eight theatres are ride pavilions: teacup, rocket, whale boat, balloon, castle, gift box, ice-cream stand, star tower. Balloons and flags, sunny turquoise and pink sky. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): dream amusement park"
+  },
+  {
+   "id": "marsA5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. KAWAII POP TOWN: a cheerful anime shopping street bent into a ring: stacked colourful little shops with giant cute objects on the roofs (strawberry, game pad, camera, teddy-shaped cushion without a face, star, crown), zigzag crossings in rainbow pastels, arcade corners, crepe stand, stickers and flowers everywhere. My Theatre is a tall toy-like cinema with a giant pink film camera on its roof. Clear bright sky. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): kawaii pop town"
+  },
+  {
+   "id": "marsA6",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "One tall phone-screen key visual for a cute Japanese anime world: bright, dreamy, hand-painted anime background art with crisp clean shapes, rich pretty colours, big friendly forms and lots of charming small details that girls and children love at first sight. It is MY MARS, the planet of videos. Seen from a slightly raised view at the start of a path: in the centre, big, stands MY THEATRE with a clear front door you can enter; EIGHT smaller theatres, each a different shape and colour with its own picture screen, stand in a ring around it on a small planet whose ground clearly curves away like a little globe. In the foreground, small and from behind, a fluffy white fox with a cream scarf rides the pink popcorn-cart creature of the first reference (keep its character design). A few other small round cute animals enjoy the place. FUTURE SKY TOWN WITH SAKURA: white and pink near-future buildings mixed with huge cherry blossom trees, waterfalls of petals, floating islands joined by clear bridges, a whale-like airship with a big screen on its side, a round station with a tiny train on a rail in the sky. My Theatre is a round white-pink hall with petal-shaped roof panels opening like a flower. Fresh blue, pink and lilac sky. Screens show only simple picture scenes (a star, a flower, a little tree). Gentle light, soft clean shading, no heavy glow or bloom, no harsh neon, no black outlines. NOT a desert, NOT tents, NOT mushrooms, not vintage, not brown. No people, no readable text, no letters, no numbers, no logos, no watermark, no faces on buildings, not a photograph, not a 3D render.",
+   "refs": [
+    "scripts/profileart/mars-refs/batiCart.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4 anime-like world patterns (owner 2027-01-02): future city and sakura sky"
   }
  ],
  "proposedTotalCapYen": 950
