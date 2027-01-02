@@ -297,12 +297,9 @@ function propSprites(rand: () => number, count: number): { mesh: THREE.Instanced
   const im = new THREE.InstancedMesh(geo, mat, count); im.name = 'propSprites'; im.frustumCulled = false; im.visible = false; loadArt('/venus/props.webp', THREE.ClampToEdgeWrapping, (t) => { mat.map = t; mat.needsUpdate = true; im.visible = true; });
   const items: { x: number; z: number; k: number; sc: number }[] = []; const add = (x: number, z: number, k: number, sc = 1) => { if (items.length < count) items.push({ x, z, k, sc }); };
   const ring = (r: number, k: number, n: number, a0: number, a1: number, sc = 1) => { for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n + (rand() - 0.5) * 0.08; add(Math.sin(a) * r, Math.cos(a) * r, k, sc * (0.85 + rand() * 0.3)); } };
-  // beside the steps: two speakers and four lanterns (the wedge is +-0.62 rad about +z)
-  for (const sd of [-1, 1]) { add(sd * 6.2, 14.6, 1, 1.15); add(sd * 5.0, 17.5, 8); add(sd * 5.6, 21.5, 8); }
-  // the top tier (r 5.5 to 13): mushrooms, cupcakes, macarons, cake slices, cushions, lollipops, spread round the booth and the house
-  const Tk = [5, 2, 3, 4, 6, 7, 5, 2, 4, 3]; let t = 0; for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + 0.2; const r = 9.5 + (i % 3) * 1.6; const x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.hypot(x - HOUSE.x, z - HOUSE.z) < 6.5 || Math.abs(x) < 4 && z > 6) continue; add(x, z, Tk[t++ % Tk.length], 0.9 + rand() * 0.3); }
-  // the second and first tiers: lollipops, mushrooms and lanterns along the rims, clear of the steps
-  ring(16.6, 7, 9, 0.95, Math.PI * 2 - 0.95, 1); ring(22.6, 5, 10, 0.85, Math.PI * 2 - 0.85, 1.25); ring(22.2, 2, 6, 0.9, Math.PI * 2 - 0.9, 1.0);
+  // only where the owner goal has them, all on the TOP tier (r < 8.6): two speakers flanking the booth side and the rug, a cupcake, a cake slice, two macarons
+  add(-6.6, 5.2, 1, 1.15); add(7.3, 5.4, 1, 1.15); add(-3.4, -5.6, 2, 0.9); add(0.2, -6.6, 4, 0.9); add(-6.4, -3.8, 3, 0.9); add(4.6, 7.0, 3, 0.8);
+  void ring;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const update = (camera: THREE.Camera): void => { items.forEach((it, i) => { const h = PROP_H[it.k] * it.sc / 0.82; const w = h * 1.5; Q.setFromAxisAngle(Y, Math.atan2(camera.position.x - it.x, camera.position.z - it.z)); M.compose(P.set(it.x, groundHeight(it.x, it.z) - 0.05, it.z), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); cells[i * 2] = (it.k % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(it.k / 3) + 1) / 3; }); im.count = items.length; im.instanceMatrix.needsUpdate = true; (geo.attributes.aCell as THREE.InstancedBufferAttribute).needsUpdate = true; };
   return { mesh: im, update };
