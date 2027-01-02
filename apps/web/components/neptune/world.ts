@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { bend, BEND } from '@/components/meadow/look';
 import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PIECES_AT, ROOMS, SEA, type GrowthPiece, type Site } from '@/lib/neptune/config';
-import { GLB_FROM, OSHI_BUILDING, glbMaterial, glbOn, loadNeptuneGlb } from './glb';
+import { ATLAS, GLB_FROM, LOD_NEAR, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import type { Floating } from '@/lib/neptune/around';
 import { particleAt } from '@/lib/neptune/sea';
@@ -69,6 +69,13 @@ export function buildOshi(sites: readonly Site[] = OSHI_SITES): { inner: THREE.B
   }
   return { inner: merge(I), shell: merge(S) };
 }
+/** the oshi skins: the stand-in sphere of every site that has no model yet + the extra skin spheres of the models */
+function shellsOf(sites: readonly Site[], extra: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const P: THREE.BufferGeometry[] = [...extra];
+  for (const s of sites) { const col = new THREE.Color(NEPTUNE_GENRES.find((g) => g.id === s.genre)!.hex).lerp(new THREE.Color('#ffffff'), 0.55); P.push(paint(new THREE.SphereGeometry(2.2, 16, 12).toNonIndexed().translate(s.cx, groundHeight(s.cx, s.cz) + 2.3, s.cz), col)); }
+  if (!P.length) { const z = new THREE.BufferGeometry(); z.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); z.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3)); return z; }
+  return mergeGeometries(P.map((g) => (g.index ? g.toNonIndexed() : g)), false)!;
+}
 function skyDome(): THREE.Mesh {
   const g = new THREE.SphereGeometry(900, 24, 14); const pos = g.attributes.position, n = pos.count, a = new Float32Array(n * 3);
   const top = new THREE.Color('#c9efe8'), mid = new THREE.Color('#8fc6e4'), low = new THREE.Color('#8f9bd6'); const c = new THREE.Color();
@@ -107,18 +114,34 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const my = buildBubble(o.stage); const bi = new THREE.Mesh(my.inner, lambert('sea-my')); bi.name = 'myBubble'; const bs = new THREE.Mesh(my.shell, shellMat('sea-my-shell')); bs.name = 'myBubbleShell'; bs.renderOrder = 2;
   const y0 = groundHeight(MY_SITE.cx, MY_SITE.cz); bi.position.set(MY_SITE.cx, y0, MY_SITE.cz); bs.position.copy(bi.position); scene.add(bi); scene.add(bs);
   // ---- the Tripo GLBs (public/neptune/*.glb) when they exist: My Bubble's whole tower from stage GLB_FROM.bubble, each oshi building in its place (the genre -> building table OSHI_BUILDING); the procedural stand-ins stay for whatever did not load
-  let towerGlb: THREE.Mesh | null = null; const oshiDone = new Set<string>(); const glbInfo = { bubble: false, oshi: 0 }; const disposers: (() => void)[] = [];
+  let towerGlb: THREE.Mesh | null = null; const oshiDone = new Set<string>(); const glbInfo = { bubble: false, oshi: 0 }; const disposers: (() => void)[] = []; const glbSkins = new Map<string, THREE.BufferGeometry[]>(); let glbRebuild: ((fx: number, fz: number) => void) | null = null; const G0 = { fx: 0, fz: 40 };
   const syncBubble = () => { const on = !!towerGlb && w.stage >= GLB_FROM.bubble; if (towerGlb) towerGlb.visible = on; bi.visible = !on; };
   if (glbOn() && typeof window !== 'undefined') {
     void loadNeptuneGlb('bubble').then((g) => { if (!g) return; towerGlb = new THREE.Mesh(g.geometry, bend(glbMaterial(g.map), 'sea-glb')); towerGlb.name = 'myBubbleGlb'; towerGlb.position.copy(bi.position); scene.add(towerGlb); glbInfo.bubble = true; syncBubble(); });
+    // the 8 oshi models: one atlas texture + two merged meshes (near = full detail, far = simplified), see glb.ts; skins (translucent pearly spheres) replace the stand-in shell of every building that loaded
+    const atlas = createAtlas(); disposers.push(() => atlas.dispose()); const batchMat = bend(new THREE.MeshBasicMaterial({ map: atlas.tex }), 'sea-glb-atlas');
+    const nearM = new THREE.Mesh(new THREE.BufferGeometry(), batchMat); nearM.name = 'oshiNear'; nearM.frustumCulled = false; const farM = new THREE.Mesh(new THREE.BufferGeometry(), batchMat); farM.name = 'oshiFar'; farM.frustumCulled = false; scene.add(nearM, farM);
+    const placed = new Map<string, { full: THREE.BufferGeometry; low: THREE.BufferGeometry; x: number; z: number }>(); let nearKey = '';
+    const rebuild = (fx: number, fz: number) => {
+      const near: THREE.BufferGeometry[] = [], far: THREE.BufferGeometry[] = []; let key = '';
+      for (const [id, v] of placed) { const isNear = Math.hypot(v.x - fx, v.z - fz) < LOD_NEAR; key += isNear ? '1' : '0'; (isNear ? near : far).push(isNear ? v.full : v.low); }
+      key += placed.size; if (key === nearKey) return; nearKey = key;
+      nearM.geometry.dispose(); farM.geometry.dispose(); nearM.geometry = near.length ? mergeGeometries(near, false)! : new THREE.BufferGeometry(); farM.geometry = far.length ? mergeGeometries(far, false)! : new THREE.BufferGeometry();
+    };
+    glbRebuild = rebuild;
+    const skinOf = (kind: keyof typeof SKINS | string, s: Site, H: number): THREE.BufferGeometry[] => (SKINS[kind as keyof typeof SKINS] ?? []).map((k) => paint(new THREE.SphereGeometry(k.r * H, 16, 12).toNonIndexed().translate(s.cx + (k.x ?? 0) * H, groundHeight(s.cx, s.cz) + k.y * H, s.cz + (k.z ?? 0) * H), new THREE.Color('#d8f0ee')));
+    let idx = 0;
     for (const s of OSHI_SITES) {
-      const b = OSHI_BUILDING[s.genre!]; void loadNeptuneGlb(b.kind).then((g) => {
-        if (!g) return; const m = new THREE.Mesh(g.geometry, bend(glbMaterial(g.map), 'sea-glb')); m.name = b.kind + 'Glb'; m.position.set(s.cx, groundHeight(s.cx, s.cz), s.cz); m.rotation.y = Math.atan2(-s.cx, -s.cz); scene.add(m); disposers.push(() => m.geometry.dispose());
-        oshiDone.add(s.id); glbInfo.oshi = oshiDone.size; const rest = buildOshi(OSHI_SITES.filter((x) => !oshiDone.has(x.id))); oi.geometry.dispose(); oi.geometry = rest.inner;
+      const b = OSHI_BUILDING[s.genre!]; const cell = idx++; void loadNeptuneGlb(b.kind).then((g) => {
+        if (!g) return; const img = (g.map as THREE.Texture & { image?: unknown }).image; if (img) atlas.put(cell, img);
+        const y0 = groundHeight(s.cx, s.cz), yaw = Math.atan2(-s.cx, -s.cz); const full = placeInAtlas(g.geometry, cell, s.cx, y0, s.cz, yaw); const low = placeInAtlas(simplifiedGeometry(g.geometry), cell, s.cx, y0, s.cz, yaw);
+        placed.set(s.id, { full, low, x: s.cx, z: s.cz }); nearKey = ''; oshiDone.add(s.id); glbInfo.oshi = oshiDone.size; glbSkins.set(s.id, skinOf(b.kind, s, g.size.y));
+        const rest = buildOshi(OSHI_SITES.filter((x) => !oshiDone.has(x.id))); oi.geometry.dispose(); oi.geometry = rest.inner;
+        os.geometry.dispose(); os.geometry = shellsOf(OSHI_SITES.filter((x) => !oshiDone.has(x.id)), [...glbSkins.values()].flat());
+        rebuild(G0.fx, G0.fz);
       });
     }
   }
-  // game capsules: pearl shells (translucent, tinted by genre) holding a small cartridge; my own flying games are a little bigger
   const capG = new THREE.SphereGeometry(0.7, 12, 8); const capM = bend(new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.4, depthWrite: false }), 'sea-cap'); const caps = new THREE.InstancedMesh(capG, capM, Math.max(1, S.capsules)); caps.count = 0; caps.frustumCulled = false; caps.name = 'capsules'; caps.renderOrder = 2; scene.add(caps);
   const cartG = new THREE.BoxGeometry(0.5, 0.62, 0.16); const carts = new THREE.InstancedMesh(cartG, bend(new THREE.MeshLambertMaterial(), 'sea-cart'), Math.max(1, S.capsules)); carts.count = 0; carts.frustumCulled = false; carts.name = 'cartridges'; scene.add(carts);
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
@@ -140,9 +163,10 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0]; const k = BEND.uBend.value, fx = BEND.uFocus.value.x, fz = BEND.uFocus.value.y;
       for (let i = 0; i < S.bubbles; i++) { particleAt(i, t, cx, cz, 'bubble', reduced, p); bub.arr[i * 3] = p[0]; bub.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); bub.arr[i * 3 + 2] = p[2]; }
       for (let i = 0; i < S.snow; i++) { particleAt(i + 1000, t, cx, cz, 'snow', reduced, p); snow.arr[i * 3] = p[0]; snow.arr[i * 3 + 1] = p[1] + bendDrop(k, p[0], p[2], fx, fz) + groundHeight(p[0], p[2]); snow.arr[i * 3 + 2] = p[2]; }
+      G0.fx = focus.x; G0.fz = focus.z; glbRebuild?.(focus.x, focus.z);
       bub.g.attributes.position.needsUpdate = true; snow.g.attributes.position.needsUpdate = true;
       // the bubbles breathe (a slow squash, none when calm)
-      const br = reduced ? 1 : 1 + Math.sin(t * 1.1) * 0.012; bs.scale.set(br, 1 / br, br); os.scale.set(1, 1, 1); void focus;
+      const br = reduced ? 1 : 1 + Math.sin(t * 1.1) * 0.012; bs.scale.set(br, 1 / br, br); os.scale.set(1, 1, 1); 
     },
     tris() { let n = 0; scene.traverse((m) => { const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g && (m as THREE.Mesh).isMesh) { const c = (g.index ? g.index.count : g.attributes.position.count) / 3; n += m instanceof THREE.InstancedMesh ? c * m.count : c; } }); return Math.round(n); },
     dispose() { disposers.forEach((d) => d()); bub.tex.dispose(); snow.tex.dispose(); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); },

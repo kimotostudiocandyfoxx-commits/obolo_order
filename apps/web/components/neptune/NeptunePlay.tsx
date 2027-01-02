@@ -59,9 +59,11 @@ export function NeptunePlay(p: NeptunePlayProps) {
     G.cx = swim.x; G.cz = swim.z;
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
     const toastNow = (s: string) => { setToast(s); window.setTimeout(() => setToast((t) => (t === s ? null : t)), 2200); };
+    const zoomQ = Math.max(0.15, Math.min(2, Number(new URLSearchParams(window.location.search).get('zoom')) || 1)); // QA: ?zoom=0.3 = camera 3x closer (glasses / model checks)
+    const frontQ = new URLSearchParams(window.location.search).get('view') === 'front'; // QA: the camera in front of the Bati (its face, the glasses)
     const tick = (dt: number) => {
       G.time += dt; stepSwim(swim, dt, { stage: G.stage, reduced: G.reduced });
-      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = swim.mode === 'swim' ? 1 : 0.86;
+      const kk = 1 - Math.exp(-dt * (G.reduced ? 40 : 4)); const nook = swim.mode === 'dock' ? siteById(swim.site) : null; const pull = (swim.mode === 'swim' ? 1 : 0.86) * zoomQ;
       const tx = nook ? nook.cx : swim.x, tz = nook ? nook.cz + 1.5 : swim.z; G.cx += (tx - G.cx) * kk; G.cz += (tz - G.cz) * kk;
       BEND.uFocus.value.set(G.cx, G.cz); // the globe rolls away from where the camera looks
       const bob = G.reduced ? 0 : Math.sin(G.time * 1.3) * MOVE.bob; const gy = groundHeight(swim.x, swim.z); const by = gy + MOVE.height + bob + bendDrop(BEND.uBend.value, swim.x, swim.z, G.cx, G.cz);
@@ -69,7 +71,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       G.cy += (by - G.cy) * kk;
       world.setFloating(placeAround(around, G.time, tierS.capsules, G.reduced));
       if (swim.doorDone && !G.houseFired) { G.houseFired = true; p.onHouse?.(); toastNow(T.inside); }
-      camera.position.set(G.cx, G.cy + 11 * pull, G.cz + 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz - 10); world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
+      if (frontQ) { camera.position.set(G.cx, G.cy + 11 * pull, G.cz - 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz + 10); } else { camera.position.set(G.cx, G.cy + 11 * pull, G.cz + 22 * pull); camera.lookAt(G.cx, G.cy + 2.5, G.cz - 10); } world.fog.near = 40; world.update(G.time, camera, G.reduced, { x: G.cx, z: G.cz });
       const want = swim.mode === 'dock' ? swim.site : null;
       if (want !== G.fanFor) { G.fanFor = want; if (!want) { setFan(null); setCard(null); } else { const genre = siteById(want)?.genre; if (genre) void p.source.shelf(genre, 8).then((games) => { if (!disposed && G.fanFor === want) setFan({ site: want, games }); }).catch(() => { if (!disposed) setFan({ site: want, games: [] }); }); } }
       const c = cardRef.current; if (c && G.time > c.until) setCard(null);
