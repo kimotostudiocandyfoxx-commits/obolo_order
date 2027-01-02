@@ -16,12 +16,12 @@ export const POST_H = 3.5;
 export const MY_POSTS: readonly (readonly [number, number])[] = [[-4.1, 7.1], [4.9, 7.3], [-7.6, 3.6], [7.8, 3.6], [-7.7, -3.6], [7.9, -3.6]];
 export const SITE_POSTS: readonly (readonly [number, number])[] = OSHI_SITES.flatMap((s) => [[s.cx - 3.8, s.cz + 0.4] as const, [s.cx + 3.8, s.cz + 0.4] as const]);
 /** the two banks of big blossom in the lower corners of the start view: x, z, height */
-export const BANKS = [{ side: -1, x: -4.5, z: 33.2, h: 4.7 }, { side: 1, x: 4.6, z: 33.4, h: 4.7 }] as const;
+export const BANKS = [{ side: -1, x: -5.3, z: 31.2, h: 5 }, { side: 1, x: 5.4, z: 31.2, h: 5 }] as const;
 
 export function cards(stage: number, scatter: number): Card[] {
   const c: Card[] = []; const a = (n: CardKind, x: number, z: number, h: number, flip = false) => c.push({ n, x, z, h, flip }); const two = (n: CardKind, x: number, z: number, h: number, dz = 0.4) => { a(n, x, z, h); a(n, -x, z + dz, h, true); };
   // ---- the lane from the lower edge up to the plaza
-  two('pillar', 2.7, 31, 2); two('pillar', 2.55, 25.4, 1.8); two('pillar', 2.5, 20.2, 1.6); two('banner', 3.9, 28.2, 1.75); two('wall', -4.1, 23.2, 1.15); two('tree', 5.9, 28.6, 4.8); two('bushTall', 4.5, 30.6, 2); two('bushWide', 4.2, 26.6, 1.5); two('tree', 6.7, 24.2, 4.4); two('bushWide', 3.4, 29.4, 1);
+  two('pillar', 2.75, 28.6, 2.9, 0.2); two('pillar', 2.6, 23.6, 2.2, 0.2); two('pillar', 2.55, 19.2, 1.8, 0.2); two('banner', 3.9, 26.4, 2); two('wall', -4.1, 23.2, 1.15); two('tree', 5.9, 28.6, 4.8); two('bushTall', 4.5, 30.6, 2); two('bushWide', 4.2, 26.6, 1.5); two('tree', 6.7, 24.2, 4.4); two('bushWide', 3.4, 29.4, 1);
   a('cart', -4.9, 20.6, 2.1); a('planter', -3.5, 19.4, 1); a('bushTall', -5.9, 21.4, 1.9); a('tree', -8.2, 19.2, 4.6); a('tree', -8.8, 14, 4.4); a('bushTall', -5.9, 17.6, 1.8, true); a('tree', 7.3, 13.2, 4); a('planter', 4.1, 15.6, 1);
   // ---- two little islands with topiary where the lane meets the plaza
   two('topiary', 3.1, 13.2, 2.5, 0.2); two('flowers', 2.5, 14, 0.75, 0.2); two('flowers', 3.9, 13.9, 0.8, 0.2); two('lamp', 2, 16.9, 2.6, 0.2); two('bushWide', 3.9, 12.6, 1);
@@ -49,7 +49,7 @@ const sag = (a: P3, b: P3, d: number, n = 8): P3[] => Array.from({ length: n + 1
 export function strings(stage: number): P3[][] {
   const out: P3[][] = []; const top = (p: readonly [number, number], k = 1): P3 => [p[0], groundHeight(p[0], p[1]) + POST_H * k, p[1]]; const by = (i: number): [P3, P3] => [top(SITE_POSTS[i * 2]), top(SITE_POSTS[i * 2 + 1])]; OSHI_SITES.forEach((_, i) => { const [a, b] = by(i); out.push(sag(a, b, 0.45)); });
   const join = (i: number, ii: 0 | 1, j: number, jj: 0 | 1, d = 0.8) => out.push(sag(by(i)[ii], by(j)[jj], d)); join(0, 1, 1, 0); join(0, 0, 7, 1); join(1, 1, 2, 1); join(7, 0, 6, 0); join(2, 1, 3, 1); join(6, 0, 5, 0); join(3, 1, 4, 1);
-  if (hasPiece(stage, 'posts')) { const P = MY_POSTS.map((p) => top(p, 1.12)); out.push(sag(P[2], P[4], 0.6)); out.push(sag(P[3], P[5], 0.6)); if (hasPiece(stage, 'strings')) { out.push(sag(P[2], P[0], 0.6)); out.push(sag(P[0], P[1], 0.9, 10)); out.push(sag(P[1], P[3], 0.6)); } out.push(sag(P[2], by(6)[1], 0.7)); out.push(sag(P[3], by(2)[0], 0.7)); }
+  if (hasPiece(stage, 'posts')) { const P = MY_POSTS.map((p) => top(p, 1.3)); out.push(sag(P[2], P[4], 0.6)); out.push(sag(P[3], P[5], 0.6)); if (hasPiece(stage, 'strings')) { out.push(sag(P[2], P[0], 0.6)); out.push(sag(P[0], P[1], 0.7, 10)); out.push(sag(P[1], P[3], 0.6)); } out.push(sag(P[2], by(6)[1], 0.7)); out.push(sag(P[3], by(2)[0], 0.7)); }
   return out;
 }
 /** lantern places along the strings, about `gap` units apart */

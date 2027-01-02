@@ -67,7 +67,7 @@ describe('planet registry', () => {
       expect(e.furnitureSlot === 'none').toBe(!PLANET_SLOTS[id]);
       expect(e.furnitureSlot === 'provisional').toBe(!!PLANET_SLOTS[id]?.provisional);
       if (e.followers.scene) expect(Object.keys(SCENE_BATI)).toContain(e.followers.scene);
-      expect(e.followers.mode === 'none').toBe(e.followers.scene === null);
+      expect((e.followers.mode as string) === 'none').toBe(e.followers.scene === null);
     }
   });
   it('Saturn\'s own web flag equals its cutover area by default and under the same env switch', () => {
