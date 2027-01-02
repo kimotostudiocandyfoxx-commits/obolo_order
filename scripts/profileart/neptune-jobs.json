@@ -522,18 +522,35 @@
    "hold": true
   },
   {
+   "id": "neptK4b",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME single seashell game console, the TOP-RIGHT design of the first reference picture (open clamshell, copy its shapes and colours exactly), shown in the SAME OPEN state in all four cells (open about 110 degrees, the lid up, the screen and the controls both visible or seen from behind; NEVER closed, exactly four cells, no big hero picture, no extra views): a lavender-and-pearl RUFFLED CLAM with a wavy pearly lip; the UPPER shell is the SCREEN: a smooth rounded glassy panel set in the shell with a soft aqua pastel game-preview look (draw it as a plain flat pale aqua panel with no picture, the picture is added later), a big round pearl on top of the upper shell; two small brass hinge barrels at the back joining the shells; the LOWER shell holds the CONTROLS on a cream shell floor: a lavender plus-shaped D-PAD on the left, a diamond of four small round pastel buttons (mint, pink, lilac, cream) in the middle and two bigger round pearl buttons on the right, no letters or symbols on any button; fine radial ridges on the outside of both shells; the closed-lid state is NOT drawn shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no rising bubbles. FOUR EQUAL CELLS IN A 2 BY 2 GRID, each the open console: cell 1 front view looking into the open shell, cell 2 right side view, cell 3 back view (the back of the open lid and the hinge barrels), cell 4 top-down view looking straight down on the open shell (the screen panel above, the controls below). No faces, no eyes, no animals, no people, no text.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptK2",
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "K4b (re-roll of K4, which drew one hero view + four CLOSED views):  the CHOSEN seashell console (owner 2027-01-02: top-right of K2, the lavender ruffled clam) 4-view OPEN. Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptK4b.webp scripts/profileart/neptune-refs/views/shell grid2 front,side,back,top ; commit, then neptT4 (hold until approved).",
+   "hold": true
+  },
+  {
    "id": "neptT4",
    "kind": "tripo",
    "model": "tripo:v3.1@0",
    "estYen": 46.5,
-   "hold": true,
+   "hold": false,
    "faceLimit": 5000,
    "images": [
     "scripts/profileart/neptune-refs/views/shell-front.jpg",
     "scripts/profileart/neptune-refs/views/shell-side.jpg",
     "scripts/profileart/neptune-refs/views/shell-back.jpg"
    ],
-   "note": "GATED Tripo: seashell console (views/shell from K4)."
+   "note": "Tripo: seashell console (views/shell from K4b; after the K4b sheet is split and committed)."
   },
   {
    "id": "neptZ1",
