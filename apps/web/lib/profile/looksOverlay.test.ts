@@ -5,6 +5,9 @@ import { LOOK_IDS, LOOK_JA, LOOK_SPRITE_NAMES, LOOK_SPRITE_PPU, anchorOf, applyL
 // @ts-expect-error plain .mjs shared with the command line tool (pure maths, no sharp)
 import * as C from '../../../../scripts/profile/looks-core.mjs';
 
+// vitest chains synchronous tests through microtasks, so a file that is busy for more than 60 s never lets the worker's timers or its RPC answers run, and the run fails with 'Timeout calling onTaskUpdate'
+// although every test passed (this file takes ~75 s on the CI runner): each heavy test first gives the event loop a turn.
+const yieldToLoop = () => new Promise<void>((r) => setTimeout(r, 0));
 const W = 1024, H = 1536;
 /** a flat cream "animal" with some texture so a composite is visible everywhere; with dark glass discs and dark "lash" strokes beside every lens so eraseLashes has work to do */
 function base() {
@@ -104,7 +107,8 @@ describe('looks overlay', () => {
     expect(anchorOf('cat').blushOffAlways).toBe(true); expect(anchorOf('cat').blushStrength ?? 1).toBeGreaterThan(1); // cat soft blush = sprite (its painted cheek is filled in every look); the painted lower stripes stay
   });
   // one test per animal (3 looks each): the whole 8 x 3 walk was one 60 s synchronous block on the CI runner, which starved the vitest worker's RPC ("Timeout calling onTaskUpdate" failed the run); the assertions are unchanged
-  for (const a of PROFILE_ANIMAL_IDS) it(`matches scripts/profile/looks-core.mjs pixel for pixel: ${a} x 3 looks (cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)`, () => {
+  for (const a of PROFILE_ANIMAL_IDS) it(`matches scripts/profile/looks-core.mjs pixel for pixel: ${a} x 3 looks (cheek clean-up, lash removal, blush-off tints, lashes, brows, swirl marks tinted by the palette)`, async () => {
+    await yieldToLoop();
     const b = base(); const sp = sprites(); const labels = cheekLabels();
     for (const look of LOOK_IDS) {
       const tints = tintsOf(a, 'sakura'); const byName: Record<string, { L: number; C: number; h: number }> = {};

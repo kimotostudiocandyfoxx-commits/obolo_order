@@ -1,0 +1,97 @@
+'use client';
+// The SEASHELL CONSOLE overlay (NEPTUNE-DESIGN-V2 section 8b), ¥0 stand-in: opens like a clamshell over the sea; the upper shell is the SCREEN (a placeholder canvas game here; the real one is the game maker's sandboxed iframe), the lower shell the KEYS
+// (starfish D-pad, pearl A / B, sea-glass keys; touch + keyboard feed one input state, lib/neptune/shellInput.ts). The shell is its own small WebGL view (top-down orthographic); the DOM canvas and the touch areas are laid over it by projecting the
+// screen corners and key centres, so any aspect works: portrait phone = screen above keys, landscape / iPad = the shell turns a quarter (screen left, keys right). ?manual=1 hands the clock to window.__neptuneShell.step.
+import { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { createShell, SHELL, type KeyPos } from './shell';
+import { emptyInput, KEY_OF_CODE, OPEN_SEC, press, shellTurn, stepOpen, type KeyId, type ShellInput } from '@/lib/neptune/shellInput';
+import type { NeptuneGame } from '@/lib/neptune/types';
+import { genreOf } from '@/lib/neptune/config';
+
+export type ShellApi = { step(sec: number, hz?: number): void; state(): Record<string, unknown>; press(k: KeyId, down: boolean): void; close(): void };
+type Rect = { x: number; y: number; w: number; h: number };
+const T = { close: 'とじる', keep: 'ブルーナ' };
+
+export function ShellConsole(p: { game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
+  const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
+  const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
+  const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>('opening');
+  const inputRef = useRef<ShellInput>(emptyInput()); const closeRef = useRef<() => void>(() => undefined);
+  useEffect(() => {
+    const el = host.current!; let raf = 0; let disposed = false;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !!p.manual }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.SRGBColorSpace;
+    el.prepend(renderer.domElement); const cv = renderer.domElement; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
+    const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#f4fdff', '#9fb4dc', 1.1)); const sun = new THREE.DirectionalLight('#fffbe8', 1.1); sun.position.set(-2, 6, 3); scene.add(sun);
+    const shell = createShell(); scene.add(shell.root); const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); cam.position.set(0, 20, 0); cam.up.set(0, 0, -1);
+    const S = { t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
+    const fit = () => {
+      const r = el.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); const turn = shellTurn(w, h); S.turn = turn;
+      shell.root.rotation.y = turn ? Math.PI / 2 : 0; shell.root.position.set(0, 0, 0); shell.root.updateMatrixWorld(true);
+      const needW = turn ? SHELL.D * 2 + 0.6 : SHELL.W + 0.5, needH = turn ? SHELL.W + 0.5 : SHELL.D * 2 + 0.6; const aspect = w / h; const halfH = Math.max(needH / 2, needW / 2 / aspect), halfW = halfH * aspect;
+      // centre on the open shell: base + lid span z in [-1.5 D, +0.5 D] (centre z = -D/2); turned a quarter about y (x' = z, z' = -x) the lid lands at -x: screen left, keys right
+      const ctr = turn ? new THREE.Vector3(-SHELL.D / 2, 0, 0) : new THREE.Vector3(0, 0, -SHELL.D / 2);
+      cam.left = -halfW; cam.right = halfW; cam.top = halfH; cam.bottom = -halfH; cam.position.set(ctr.x, 20, ctr.z); cam.lookAt(ctr.x, 0, ctr.z); cam.updateProjectionMatrix(); cam.updateMatrixWorld(true); S.laid = 0;
+      return { w, h };
+    };
+    const toPx = (v: THREE.Vector3, w: number, h: number) => { const q = v.clone().project(cam); return { x: (q.x * 0.5 + 0.5) * w, y: (-q.y * 0.5 + 0.5) * h }; };
+    let size = fit(); const ro = new ResizeObserver(() => { size = fit(); S.laid = 0; }); ro.observe(el);
+    const layoutNow = () => {
+      const c = shell.screenCorners().map((v) => toPx(v, size.w, size.h)); const x0 = Math.min(...c.map((q) => q.x)), x1 = Math.max(...c.map((q) => q.x)), y0 = Math.min(...c.map((q) => q.y)), y1 = Math.max(...c.map((q) => q.y));
+      const unit = Math.abs(toPx(new THREE.Vector3(1, 0, 0), size.w, size.h).x - toPx(new THREE.Vector3(0, 0, 0), size.w, size.h).x);
+      const keys = shell.keys().map((k: KeyPos) => { const q = toPx(k.p, size.w, size.h); return { id: k.id, x: q.x, y: q.y, s: Math.max(46, k.r * unit * 2.2) }; });
+      setLayout({ screen: { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }, keys, turn: S.turn });
+    };
+    const rnd = () => { S.seed = (S.seed * 16807) % 2147483647; return S.seed / 2147483647; };
+    // the placeholder game: a little pink jelly whale collects pearls that rise; arrows / D-pad move it (the harness contract: left right up down action)
+    const drawGame = (dt: number) => {
+      const cvs = gameCv.current; if (!cvs || S.t < 1) return; const ctx = cvs.getContext('2d'); if (!ctx) return; const W = cvs.width, H = cvs.height; const I = inputRef.current;
+      S.px = Math.max(0.06, Math.min(0.94, S.px + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * dt * (I.action || I.b ? 0.9 : 0.5))); S.py = Math.max(0.1, Math.min(0.9, S.py + ((I.down ? 1 : 0) - (I.up ? 1 : 0)) * dt * 0.5));
+      if (rnd() < dt * 2.2) S.pearls.push({ x: 0.08 + rnd() * 0.84, y: 1.05, v: 0.12 + rnd() * 0.12 });
+      for (const q of S.pearls) q.y -= q.v * dt; S.pearls = S.pearls.filter((q) => { if (Math.hypot((q.x - S.px) * W, (q.y - S.py) * H) < W * 0.08) { S.score++; return false; } return q.y > -0.05; });
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#9fdcd6'); g.addColorStop(1, '#7f95d6'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#ffffff'; for (const q of S.pearls) { ctx.globalAlpha = 0.95; ctx.beginPath(); ctx.arc(q.x * W, q.y * H, W * 0.028, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+      const px = S.px * W, py = S.py * H, r = W * 0.075; ctx.fillStyle = '#f4a3bd'; ctx.beginPath(); ctx.ellipse(px, py, r * 1.25, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(px - r * 1.1, py); ctx.lineTo(px - r * 1.9, py - r * 0.5); ctx.lineTo(px - r * 1.9, py + r * 0.5); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#3a3340'; ctx.beginPath(); ctx.arc(px + r * 0.55, py - r * 0.15, r * 0.16, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f7f2e8'; ctx.font = `bold ${Math.round(W * 0.07)}px system-ui`; ctx.textAlign = 'right'; ctx.fillText(String(S.score), W - 10, W * 0.09);
+    };
+    const tick = (dt: number) => {
+      S.time += dt; const before = S.t; S.t = stepOpen(S.t, S.opening, dt, !!p.reduced); shell.setOpen(S.t);
+      if (S.t !== before || !S.laid) { layoutNow(); S.laid = 1; }
+      if (S.t >= 1 && phaseRef.current === 'opening') { phaseRef.current = 'open'; setPhase('open'); }
+      if (S.t <= 0 && !S.opening) { disposed = true; p.onClose(); return; }
+      drawGame(dt); inputRef.current.tapped = false; renderer.render(scene, cam);
+    };
+    const phaseRef = { current: 'opening' as 'opening' | 'open' | 'closing' };
+    let prev = performance.now(); const loop = (now: number) => { raf = requestAnimationFrame(loop); const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000)); prev = now; tick(dt); };
+    if (!p.manual) raf = requestAnimationFrame(loop); else tick(1 / 60);
+    closeRef.current = () => { S.opening = false; phaseRef.current = 'closing'; setPhase('closing'); if (p.manual) return; };
+    const onKey = (e: KeyboardEvent, down: boolean) => { const k = KEY_OF_CODE[e.code]; if (k) { press(inputRef.current, k, down); e.preventDefault(); } if (down && e.code === 'Escape') closeRef.current(); };
+    const kd = (e: KeyboardEvent) => onKey(e, true), ku = (e: KeyboardEvent) => onKey(e, false); window.addEventListener('keydown', kd); window.addEventListener('keyup', ku);
+    const w = window as unknown as { __neptuneShell?: ShellApi };
+    w.__neptuneShell = { step(sec, hz = 60) { const n = Math.max(1, Math.round(sec * hz)); for (let i = 0; i < n && !disposed; i++) tick(1 / hz); }, state: () => ({ t: S.t, opening: S.opening, turn: S.turn, score: S.score, input: { ...inputRef.current }, tris: shell.tris(), openSec: OPEN_SEC }), press: (k, d) => press(inputRef.current, k, d), close: () => closeRef.current() };
+    return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); shell.dispose(); renderer.dispose(); cv.remove(); delete w.__neptuneShell; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const g = genreOf(p.game.genre);
+  const hold = (id: string, down: boolean) => { const k = id.startsWith('glass') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
+  return (
+    <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(120,170,205,0.88)', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
+      {layout && phase !== 'closing' && layout.screen.w > 0 && (
+        <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: 14, opacity: phase === 'open' ? 1 : 0, transition: 'opacity .25s' }}
+          onPointerDown={() => press(inputRef.current, 'a', true)} onPointerUp={() => press(inputRef.current, 'a', false)} />
+      )}
+      {layout && phase === 'open' && layout.keys.map((k) => (
+        <button key={k.id} data-ui data-testid={`key-${k.id}`} aria-label={k.id} onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); hold(k.id, true); }} onPointerUp={() => hold(k.id, false)} onPointerCancel={() => hold(k.id, false)}
+          style={{ position: 'absolute', left: k.x - k.s / 2, top: k.y - k.s / 2, width: k.s, height: k.s, borderRadius: '50%', border: 'none', background: 'transparent', touchAction: 'none' }} />
+      ))}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(10px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>
+        <div style={{ background: 'rgba(244,252,253,0.92)', color: '#3f6f86', borderRadius: 999, padding: '4px 14px', fontWeight: 700, fontSize: 14 }}>{p.game.title}・{g?.word}</div>
+      </div>
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10 }}>
+        <button data-ui data-testid="shell-close" onClick={() => closeRef.current()} style={{ border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px' }}>{T.close}</button>
+        {p.onKeep && <button data-ui data-testid="shell-keep" onClick={() => p.onKeep?.(p.game.id)} style={{ border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px' }}>{T.keep}</button>}
+      </div>
+    </div>
+  );
+}
