@@ -1,0 +1,3 @@
+- 2027-01-02T06:08 neptune: 1 job(s) to make: neptZ2h; estimate ¥8.6; run cap ¥48; ledger ¥172.57000000000002 (incl. in-flight); total cap ¥800
+- 2027-01-02T06:08 neptune: neptZ2h: image ok ¥11.56 (cost field 0.074578) 1536x1024, 307798 bytes (ledger ¥11.56)
+- 2027-01-02T06:08 neptune: run done: ¥11.6; ledger ¥11.56 of ¥800
