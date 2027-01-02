@@ -782,6 +782,142 @@
    "estYen": 47,
    "approved": true,
    "note": "Second try: the first body got TWO tails (the front picture showed the tail at the side, the back picture in the middle). The tail is now hidden in the front picture."
+  },
+  {
+   "id": "dogNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/dog.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the DOG of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. DOG: warm brown fur, big round head, two big floppy brown ears hanging down at the sides with pink inner skin at their top, tan-cream muzzle and cheeks with a soft lighter patch. Keep the brown fur and the floppy ears exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO pink blush patches on the cheeks. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "catNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/cat.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the CAT of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. CAT: white-cream fur, big pointed ears with lilac-purple insides and cream tufts, soft lilac-grey tabby STRIPES on the forehead (three pointed stripes) and on both cheek sides, thin whiskers. Keep the tabby stripes and the whiskers exactly as in the reference. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO lashes, NO lilac blush patches on the cheeks (the tabby stripes and the whiskers STAY, they are fur pattern). Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "rabbitNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/rabbit.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the RABBIT of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. RABBIT: white fluffy fur, round head, two long ears with pink-red insides: the LEFT ear stands up, the RIGHT ear bends over and hangs out to the side, exactly as in the reference. Keep the two different ears exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO lashes, NO pink blush patches on the cheeks. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "hamsterNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/hamster.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the HAMSTER of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. HAMSTER: golden-orange fur with a cream muzzle and cheeks, round head, two big round mouse-like ears with pale pink-yellow insides, thin dark whiskers. Keep the big round ears and the whiskers exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO yellow blush patches on the cheeks (the thin whiskers STAY). Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "koalaNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/koala.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the KOALA of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. KOALA: soft grey fur, round head, two very big round fluffy ears with long cream fur edges and pinkish-lilac insides, cream muzzle. Keep the huge fluffy ears exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO lashes, NO pink blush patches on the cheeks. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "deerNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/deer.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the DEER of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. DEER: orange-brown fur with small white-mint SPOTS on the forehead and the cheeks, two small antler stubs on top of the head, large pointed ears with mint-green insides and cream edges, cream muzzle. Keep the spots and the antler stubs exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO lashes, NO mint blush patches on the cheeks (the small white-mint SPOTS on forehead and cheeks and the antler stubs STAY, they are fur pattern). Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "sheepNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/sheep.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the SHEEP of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. SHEEP: cream curly wool on head and body, a dark brown face patch, two curled orange-tan horns, floppy brown ears with coral insides. Keep the wool, the dark face patch, the horns and the ears exactly. The paws stay clearly separated from the body and the robe (no wool growing over the hands). The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO coral blush patches on the cheeks, NO small spiral mark on the forehead wool. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nThe tail is completely hidden behind the robe: NO tail visible in this front view. Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side."
+  },
+  {
+   "id": "foxNfront",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "scripts/profileart/a3d-refs/v3/orig/fox.jpg",
+    "scripts/profileart/a3d-refs/v3/wolf-front.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 9.5,
+   "approved": true,
+   "prompt": "Painted in exactly the soft pastel storybook gouache look of the reference pictures: felt-like fluffy fur, thin warm brown ink outlines, matte colours. ONE full-body FRONT view of ONE character, perfectly frontal and symmetrical, orthographic, for 3D modelling. The character is the FOX of the FIRST reference picture: same head shape and size, same ears, same fur colours and muzzle shape, same hooded open robe with lattice trim band, pearl clasp and two tassels, dark trousers, white boots with cuffs, big head and small body in the same proportions. FOX: white fluffy fur, round head, two tall pointed white ears with blue insides. Keep the tall ears with their blue insides exactly. The SECOND reference picture is the approved result for the wolf: copy its recipe exactly (bare face, plain robe, A-pose, proportions, line weight). THREE THINGS ARE DIFFERENT from the first reference and very important:\n1) BARE FACE: NO sunglasses, NO glasses, NO frame marks, NO eyes, NO eyebrows, NO mouth, NO nose line, NO blue petal mark on the forehead, NO blue spiral marks on the cheeks, NO blush. Where they were there is only clean smooth continuous fur in its natural colours, exactly mirrored left and right. A tiny soft snout bump is allowed.\n2) The robe is plain very light warm GREY-WHITE cloth (no colour, no pattern on the cloth, only gentle folds); the trim band on hood edge, front edges, cuffs and hem stays cream and gold lattice; boot cuffs light grey-white.\n3) POSE: relaxed A-pose: both arms perfectly straight, about 40 degrees out from the body, clear white gap between arms and robe, slender straight sleeves of constant width, furry paws palm down, fully visible and apart from the body; legs straight and slightly apart, feet flat.\nNO TAIL at all in this picture (the fox tail fan is a separate part). Plain flat white background, flat even light, no cast shadow, no gradient, no text. The whole figure fills the height with a small margin, ears included.",
+   "note": "REBUILD v3 front (wolf recipe). Tail rule: hidden in the front, centred in the back, seen in the side. FOX: no tail in any body picture; the 3-tail fan is a separate model on the tail bone."
   }
  ]
 }
