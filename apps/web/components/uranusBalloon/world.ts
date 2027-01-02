@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { kFor } from '@/lib/planet/sphereGround';
 import type { QualityTier } from '@/lib/perf/qualityTier';
-import { GROWTH_SCALE, MY, OSHI_SITES, RIDER_H, hasDoor, hasPart } from '@/lib/uranusBalloon/config';
+import { GROWTH_SCALE, MY, OSHI_SITES, RIDER_H, hasPart } from '@/lib/uranusBalloon/config';
 import { FENCES, MOORINGS, PADS, cards, stoneDist, type Card, type CardKind } from '@/lib/uranusBalloon/layout';
 import { uranusKnobs, uranusTier } from '@/lib/uranusBalloon/tier';
 import { PLANET, ball, bendRigid, curve, finish, loadModel, merge, paintMat, post, rope, sag, texture, type Model } from './kit';
@@ -104,7 +104,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): UranusWor
   const w: UranusWorld = {
     scene, oshi, tier, stage: o.stage, ready: Promise.resolve(),
     setStage(n) {
-      w.stage = Math.max(0, Math.min(8, Math.round(n))); const s = GROWTH_SCALE[w.stage]; my.scale.setScalar(s); if (body) { const deck = hasPart(w.stage, 'deck'); body.geometry.setDrawRange(0, deck ? full : deckFrom); if (cap) cap.visible = !deck; if (moor) moor.visible = hasPart(w.stage, 'ropes'); } my.rotation.y = hasDoor(w.stage) ? 0 : Math.PI; // a young balloon shows its plain side: no door yet
+      w.stage = Math.max(0, Math.min(8, Math.round(n))); const s = GROWTH_SCALE[w.stage]; my.scale.setScalar(s); if (body) { const deck = hasPart(w.stage, 'deck'); body.geometry.setDrawRange(0, deck ? full : deckFrom); if (cap) cap.visible = !deck; if (moor) moor.visible = hasPart(w.stage, 'ropes'); }
        flag.visible = hasPart(w.stage, 'flag') && !!body; flag.position.copy(pole).multiplyScalar(s).add(v.set(0.12, POLE - 0.3, 0)); top.visible = flag.visible; top.position.copy(pole).multiplyScalar(s); placeCards(w.stage);
       let k = 0; const put = (x: number, z: number, r: number, rz = r) => sh.setMatrixAt(k++, M.compose(v.set(x, 0.05, z), q, sc.set(r, 1, rz))); put(0, 0.5, 10.4 * s); for (const c of all) if (vis(c, w.stage) && !c.kind.startsWith('cloud')) put(c.x, c.z + 0.1, c.w * 0.56, c.w * 0.3); base = k; sh.count = k; sh.instanceMatrix.needsUpdate = true;
     },

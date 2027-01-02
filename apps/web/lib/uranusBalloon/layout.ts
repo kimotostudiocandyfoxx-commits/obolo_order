@@ -44,3 +44,7 @@ export const FENCES: readonly (readonly P2[])[] = [
 ];
 /** mooring ropes of My Balloon: azimuth (0 = the door side), height on the body as a fraction of the full height, the stake's radius */
 export const MOORINGS: readonly { az: number; y: number; r: number }[] = [{ az: 0.86, y: 0.16, r: 9.9 }, { az: 1.22, y: 0.4, r: 11.2 }, { az: 2.3, y: 0.38, r: 12 }, { az: -0.86, y: 0.16, r: 9.9 }, { az: -1.22, y: 0.4, r: 11.2 }, { az: -2.3, y: 0.38, r: 12 }];
+/** where the works of the last 88 h float round the oshi balloon that is being visited (from the landing place: x, height over the ground, z): beside the house and the balloon, never in front of the door, the shelf or the stair */
+export const FLOATS: readonly (readonly [number, number, number])[] = [[-3.4, 6, 0.9], [3.7, 7.2, 1.2], [-3.1, 12.6, 0], [3.9, 12.9, 0]];
+/** the part of an oshi house nobody may cover: half width and top of the door wall over the ground */
+export const DOOR_KEEP = { half: 2.4, top: 6.6 } as const;

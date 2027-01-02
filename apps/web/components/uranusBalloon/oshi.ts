@@ -10,7 +10,7 @@ import { SIDE, ball, bendRigid, intoCell, loadModel, merge, paintMat, ring, rope
 const BASES: readonly OshiBase[] = ['oshi-a', 'oshi-b', 'oshi-c']; const P = '/uranus-balloon/';
 const CELL: Record<OshiBase, [number, number]> = { 'oshi-a': [0, 0], 'oshi-b': [0.5, 0], 'oshi-c': [0, 0.5] }; const STAIR: [number, number, number, number] = [0.5, 0.5, 0.25, 0.25], BANDS: [number, number, number, number] = [0.5, 0.75, 0.5, 0.25];
 /** the cloth colours as Tripo painted them (sRGB) and their linear chroma (r, g share): blue, pink, mint, lilac, cream */
-const PAINTED = ['#b7cbe6', '#ecc3c3', '#d4dccd', '#d8c8de'] as const; const CHROMA = [[0.245, 0.318], [0.43, 0.29], [0.325, 0.362], [0.335, 0.288], [0.398, 0.333]] as const;
+export const PAINTED = ['#b7cbe6', '#ecc3c3', '#d4dccd', '#d8c8de'] as const; export const CHROMA = [[0.245, 0.318], [0.43, 0.29], [0.325, 0.362], [0.335, 0.288], [0.398, 0.333]] as const;
 
 /** house radius, eave height and the floor rim (where the stair lands) as fractions of the body height (read off the turnaround sheets; the vines hide them from a measurement) */
 const HOUSE: Record<OshiBase, readonly [number, number, number]> = { 'oshi-a': [0.24, 0.3, 0.035], 'oshi-b': [0.425, 0.37, 0.075], 'oshi-c': [0.24, 0.38, 0.065] };
