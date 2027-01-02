@@ -58,7 +58,11 @@ test.describe('story', () => {
       test(name, async ({ page }) => {
         await freeze(page);
         await open(page, `${PLAY}?day=${day}${at ? `&at=${at}` : ''}&look=1`);
-        await page.clock.runFor(1500);
+        // the frozen clock moves only here. The hatch's four forms burst one by one, each step's timer set by the render of the one before: in ONE 1500 ms jump those timers are only set
+        // after the jump has ended, so how many had burst depended on the runner's speed (story-2-hatch showed 3 creatures, then 2 on CI). In slices, with a real pause, each render finishes first.
+        // (Only this story: cutting every story into slices moved others, e.g. story-1, story-11.)
+        if (at === 'hatch') for (let t = 0; t < 1500; t += 100) { await page.clock.runFor(100); await page.waitForTimeout(25); }
+        else await page.clock.runFor(1500);
         await passAudioGate(page);
         await shot(page, name);
       });
