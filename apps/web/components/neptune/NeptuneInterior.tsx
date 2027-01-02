@@ -75,6 +75,8 @@ export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boo
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') === '1') return <Interior3d {...p} />;
   return <PaintedInside {...p} />;
 }
+/** where the 8 x 4 shelf cells of the painted room sit, in percent of the picture (tuned on the repaint neptI1b); newest work lowest-left, filling upwards */
+const SHELF = { x: 33, y: 9, w: 40, h: 40, cols: 8, rows: 4 } as const;
 function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
   const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
   useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
@@ -88,7 +90,9 @@ function PaintedInside({ source, manual, onExit }: { source: NeptuneSource; manu
         <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/neptune/inside.webp)', backgroundSize: '100% 100%' }}>
           {hot(10, 40, 14, 42, 'inside-door', onExit)}
           {hot(71, 38, 18, 42, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
-          {hot(44, 6, 36, 48, 'inside-shelf', () => setList(true))}
+          {(games ?? []).slice(0, SHELF.cols * SHELF.rows).map((g, i) => { const col = i % SHELF.cols, row = SHELF.rows - 1 - Math.floor(i / SHELF.cols), cw = SHELF.w / SHELF.cols, chh = SHELF.h / SHELF.rows; const cell = Math.max(0, NEPTUNE_GENRES.findIndex((x) => x.id === g.genre)) % 8;
+            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${SHELF.x + col * cw + cw * 0.08}%`, top: `${SHELF.y + row * chh + chh * 0.08}%`, width: `${cw * 0.84}%`, height: `${chh * 0.84}%`, border: 'none', padding: 0, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.35)', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 2px 5px rgba(80,110,130,0.3)' }} />; })}
+          {hot(SHELF.x, SHELF.y - 2, SHELF.w, 2, 'inside-shelf', () => setList(true))}
         </div>
       </div>
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}

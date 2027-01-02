@@ -19,7 +19,7 @@ export const OSHI_BUILDING: Record<NeptuneGenreId, { kind: GlbKind; name: string
 const H = 5.2, Y = -Math.PI / 2; // measured on the turntable (scripts/neptuneplay/glbview.tsx): every model faces +x, so -90 degrees turns the door / face to +z
 /** `height` = the target height of the model; `span` (oshi) = the target horizontal extent instead (the models are about as wide as tall, so the footprint in the 9 u hollow is what matters) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number; span?: number }> = {
-  bubble: { url: '/neptune/bubble.glb', height: 10.7, yaw: Y },
+  bubble: { url: '/neptune/bubble.glb', height: 12.8, yaw: Y },
   'oshi-a': { url: '/neptune/oshi-a.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-b': { url: '/neptune/oshi-b.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-c': { url: '/neptune/oshi-c.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-d': { url: '/neptune/oshi-d.glb', height: H, yaw: Y, span: 7.5 },
   'oshi-e': { url: '/neptune/oshi-e.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-f': { url: '/neptune/oshi-f.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-g': { url: '/neptune/oshi-g.glb', height: H, yaw: Y, span: 7.5 }, 'oshi-h': { url: '/neptune/oshi-h.glb', height: H, yaw: Y, span: 7.5 },
 };

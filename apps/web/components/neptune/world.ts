@@ -103,19 +103,28 @@ function tileTex(url: string, mirrored = false): THREE.Texture {
   const hit = texCache.get(url); if (hit) return hit; const t = new THREE.Texture(); t.wrapS = t.wrapT = mirrored ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; texCache.set(url, t);
   const img = new Image(); img.onload = () => { t.image = img; t.needsUpdate = true; }; img.src = url; return t;
 }
+/** the pale sand path tile made in code: light sand with faint ripples, edged by a row of small pebbles and shells in pearl / pink / lilac / seafoam; the outer 4 % is transparent so the edge is soft. u across, v along (tiles) */
+function pathTexture(): THREE.CanvasTexture {
+  const w = 256, h = 256, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d')!; let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  x.clearRect(0, 0, w, h); const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#efe2cc'); gr.addColorStop(0.5, '#f8efdf'); gr.addColorStop(1, '#efe2cc'); x.fillStyle = gr; x.fillRect(w * 0.04, 0, w * 0.92, h);
+  x.strokeStyle = 'rgba(214,196,168,0.35)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { const y = rnd() * h, x0 = w * (0.2 + rnd() * 0.3); x.beginPath(); x.moveTo(x0, y); x.quadraticCurveTo(x0 + 30, y - 5, x0 + 60 + rnd() * 30, y + 1); x.stroke(); }
+  for (let i = 0; i < 60; i++) { x.fillStyle = 'rgba(210,190,160,0.35)'; x.beginPath(); x.arc(w * (0.2 + rnd() * 0.6), rnd() * h, 1 + rnd() * 1.5, 0, 6.3); x.fill(); }
+  const cols = ['#fdf6ee', '#f7c6d4', '#d6c7f0', '#bfe8d8', '#f9dcc0'];
+  for (const side of [0, 1]) for (let i = 0; i < 14; i++) { const cy = (i + 0.5 + (rnd() - 0.5) * 0.3) * (h / 14), cx = side ? w * (0.925 + (rnd() - 0.5) * 0.04) : w * (0.075 + (rnd() - 0.5) * 0.04), rr = 8 + rnd() * 6; x.fillStyle = 'rgba(190,170,150,0.4)'; x.beginPath(); x.ellipse(cx + 1.5, cy + 2.5, rr, rr * 0.8, 0, 0, 6.3); x.fill(); x.fillStyle = cols[Math.floor(rnd() * cols.length)]; x.beginPath(); x.ellipse(cx, cy, rr, rr * 0.82, 0, 0, 6.3); x.fill(); x.fillStyle = 'rgba(255,255,255,0.6)'; x.beginPath(); x.ellipse(cx - rr * 0.3, cy - rr * 0.3, rr * 0.35, rr * 0.22, 0, 0, 6.3); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.repeat.set(1, 1); return t;
+}
 /** the SAND PATHS: eight ribbons from My Bubble's hollow to each oshi bubble, textured with the painted stepping-stone tile and faded at both edges by an alpha map; ONE draw; the ribbon follows the sea floor */
 function pathsMesh(): THREE.Mesh {
   const P: number[] = [], U: number[] = [], I: number[] = []; const W = 8; let base = 0;
   for (const s of OSHI_SITES) {
     const len = Math.hypot(s.cx, s.cz), dx = s.cx / len, dz = s.cz / len, nx = -dz, nz = dx, r0 = 8, r1 = len - 4.5, n = Math.max(2, Math.round((r1 - r0) / 3));
-    for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 6.5); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    for (let i = 0; i <= n; i++) { const d = r0 + ((r1 - r0) * i) / n, cx = dx * d, cz = dz * d; for (const sd of [-1, 1]) { const x = cx + nx * sd * W / 2, z = cz + nz * sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, d / 8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     base += (n + 1) * 2;
   }
-  { const n = 12; for (let i = 0; i <= n; i++) { const z = 9 + ((44 - 9) * i) / n; for (const sd of [-1, 1]) { const x = sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, z / 10.8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } base += (n + 1) * 2; } // the start lane: from the player's start to My Bubble's door
+  { const n = 12; for (let i = 0; i <= n; i++) { const z = 9 + ((44 - 9) * i) / n; for (const sd of [-1, 1]) { const x = sd * W / 2; P.push(x, groundHeight(x, z) + 0.06, z); U.push(sd < 0 ? 0 : 1, z / 8); } if (i > 0) { const a = base + (i - 1) * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } base += (n + 1) * 2; } // the start lane: from the player's start to My Bubble's door
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
-  const c = document.createElement('canvas'); c.width = 64; c.height = 4; const cx = c.getContext('2d')!; const gr = cx.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, '#000'); gr.addColorStop(0.14, '#fff'); gr.addColorStop(0.86, '#fff'); gr.addColorStop(1, '#000'); cx.fillStyle = gr; cx.fillRect(0, 0, 64, 4); const am = new THREE.CanvasTexture(c);
-  const map = tileTex('/neptune/path.webp'); map.repeat.set(0.3, 0.6);
-  const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, color: '#f7dde4', alphaMap: am, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
+  const map = pathTexture();
+  const m = new THREE.Mesh(g, bend(new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), 'sea-path')); m.name = 'paths'; m.renderOrder = 1; return m;
 }
 /** the painted WATER COLUMN round the whole scene (surface light far above, soft reef silhouettes at the bottom): an open cylinder textured with the painted panel, mirrored so it wraps without a seam; it follows the camera */
 function waterWall(): THREE.Mesh {
@@ -130,7 +139,7 @@ function postsMesh(capacity: number): THREE.InstancedMesh {
     vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; uniform float uSize; varying vec2 vUv; varying float vCell;
       void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(0.,0.,0.,1.); float sc = length(instanceMatrix[0].xyz); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; mv.xy += position.xy * uSize * sc; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vCell;
-      void main(){ float cx = mod(vCell, 4.); float cy = floor(vCell / 4.); vec2 q = vUv; float r = length(q - .5); float a = smoothstep(.5, .3, r); vec2 c = vec2((cx + .06 + q.x * .88) / 4., 1. - (cy + .06 + (1. - q.y) * .88) / 2.); vec4 t = texture2D(map, c); gl_FragColor = vec4(t.rgb, t.a * a); if (gl_FragColor.a < .02) discard; }` });
+      void main(){ float cx = mod(vCell, 4.); float cy = floor(vCell / 4.); vec2 q = vUv; float r = length(q - .5); float a = smoothstep(.56, .46, r); vec2 c = vec2((cx + .06 + q.x * .88) / 4., 1. - (cy + .06 + (1. - q.y) * .88) / 2.); vec4 t = texture2D(map, c); gl_FragColor = vec4(t.rgb, t.a * a); if (gl_FragColor.a < .02) discard; }` });
   const im = new THREE.InstancedMesh(g, mat, Math.max(1, capacity)); im.count = 0; im.frustumCulled = false; im.name = 'gamePosts'; im.renderOrder = 3; return im;
 }
 /**
@@ -146,11 +155,11 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
     vertexShader: `attribute float cell; uniform float uBend; uniform vec2 uFocus; varying vec2 vUv; varying float vCell; varying float vDepth;
       void main(){ vUv = uv; vCell = cell; vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.); vec2 d = wp.xz - uFocus; wp.y -= uBend * dot(d, d); vec4 mv = viewMatrix * wp; vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 uFogC; uniform float uFogN; uniform float uFogF; varying vec2 vUv; varying float vCell; varying float vDepth;
-      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .5) discard; float f = smoothstep(uFogN, uFogF, vDepth); gl_FragColor = vec4(mix(t.rgb, uFogC, f * .8), 1.); }` });
+      void main(){ float cx = mod(vCell, 5.); float cy = floor(vCell / 5.); vec2 c = vec2((cx + vUv.x) / 5., 1. - (cy + (1. - vUv.y)) / 2.); vec4 t = texture2D(map, c); if (t.a < .5) discard; float f = smoothstep(uFogN, uFogF, vDepth); vec3 col = t.rgb; float lum = dot(col, vec3(.3,.59,.11)); col = mix(vec3(lum), col, .62); col.b += max(col.g - col.r, 0.) * .3 + max(col.r - col.g, 0.) * .3; col.g += max(col.r - col.g, 0.) * .12; col = col * .62 + .38; gl_FragColor = vec4(mix(col, uFogC, f * .8), 1.); }` });
   const im = new THREE.InstancedMesh(geo, mat, count); im.frustumCulled = false; im.name = 'dressing'; const r = mul(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
   const put = (x: number, z: number, h: number, ci: number) => { if (k >= count) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); const wdt = h * (0.85 + r() * 0.3); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(wdt, h, wdt)); im.setMatrixAt(k, m); cell.setX(k, ci); k++; };
   const okPlace = (x: number, z: number, clear: number) => !ALL_SITES.some((s) => Math.hypot(x - s.cx, z - s.cz) < (s.kind === 'my' ? 7.5 : 4.6)) && pathDist(x, z).lateral >= clear && !(Math.abs(x) < clear && z > 8 && z < 46);
-  const big = Math.round(count * 0.05), pathN = Math.round(count * 0.5), towerN = Math.round(count * 0.18), oshiN = Math.round(count * 0.17);
+  const big = Math.round(count * 0.05), pathN = Math.round(count * 0.5), towerN = Math.round(count * 0.14), oshiN = Math.round(count * 0.3);
   // big soft cards framing the lower corners of the start view (near the camera, left and right of the start lane)
   for (let i = 0; i < big; i++) { const sd = i % 2 ? 1 : -1, x = sd * (7 + r() * 7), z = 30 + r() * 10; put(x, z, 3.4 + r() * 1.8, Math.floor(r() * 10)); }
   // along the sand paths, both sides (and the start lane)
@@ -158,7 +167,7 @@ function dressingMesh(count: number, seed: number): THREE.InstancedMesh | null {
   for (let i = 0, g = 0; i < pathN * 0.3 && g < 600; g++) { const z = 10 + r() * 34, x = (r() < 0.5 ? -1 : 1) * (3.6 + r() * 4); if (!okPlace(x, z, 3.2)) continue; put(x, z, 1.3 + r() * 1.6, Math.floor(r() * 10)); i++; }
   // round the tower (inside its hollow, outside the footprint) and round each oshi building
   for (let i = 0, g = 0; i < towerN && g < 400; g++) { const a = r() * 6.28, d = 7 + r() * 7, x = Math.sin(a) * d, z = Math.cos(a) * d; if (pathDist(x, z).lateral < 3 || Math.abs(x) < 3.2 && z > 0) continue; put(x, z, 1.4 + r() * 2.2, Math.floor(r() * 10)); i++; }
-  for (let i = 0, g = 0; i < oshiN && g < 400; g++) { const st = OSHI_SITES[Math.floor(r() * 8)], a = r() * 6.28, d = 5.2 + r() * 3.2, x = st.cx + Math.sin(a) * d, z = st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3) continue; put(x, z, 1.3 + r() * 2.0, Math.floor(r() * 10)); i++; }
+  for (let i = 0, g = 0; i < oshiN && g < 400; g++) { const st = OSHI_SITES[Math.floor(r() * 8)], a = r() * 6.28, d = 4.6 + r() * 5.4, len = Math.hypot(st.cx, st.cz), ox = st.cx / len, oz = st.cz / len, back = r() < 0.5, x = back ? st.cx + ox * (3 + r() * 11) - oz * (r() - 0.5) * 16 : st.cx + Math.sin(a) * d, z = back ? st.cz + oz * (3 + r() * 11) + ox * (r() - 0.5) * 16 : st.cz + Math.cos(a) * d; if (pathDist(x, z).lateral < 3) continue; put(x, z, 1.5 + r() * 2.6, Math.floor(r() * 10)); i++; }
   for (let g = 0; k < count && g < count * 6; g++) { const ang = r() * 6.28, rad = 16 + r() * 60, x = Math.cos(ang) * rad, z = Math.sin(ang) * rad; if (okPlace(x, z, 3.2)) put(x, z, 1.4 + r() * 2.2, Math.floor(r() * 10)); }
   im.count = k; im.instanceMatrix.needsUpdate = true; cell.needsUpdate = true; return im;
 }

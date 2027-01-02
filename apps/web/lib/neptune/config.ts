@@ -36,12 +36,12 @@ export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) =
 
 /** the swim numbers (tune in the lab, freeze after the owner's iPad pass). The Bati glides at `height` above the sea floor (one thumb steers on the floor plane), a slow bob on top */
 export const MOVE = { cruise: 5.5, turnRate: 1.5, accel: 6, brake: 9, approach: 3.2, arrive: 0.6, rimHyst: 1.2, coolSec: 2.2, height: 2.4, bob: 0.18 } as const;
-export const START = { x: 0, z: 34, heading: Math.PI } as const;
+export const START = { x: 0, z: 31, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
 /** My Bubble: footprint and door (local units, entrance toward +z) */
-export const BUBBLE = { halfW: 3.9, door: { x: 0, z: 3.6 }, doorStand: { x: 0, z: 6.4 }, tap: 2.4, height: 10.7 } as const;
+export const BUBBLE = { halfW: 4.7, door: { x: 0, z: 4.3 }, doorStand: { x: 0, z: 7.2 }, tap: 2.8, height: 12.8 } as const;
 /** My Bubble = the STACKED BUBBLE TOWER (owner 2027-01-02, sheet neptB2 top-middle): three joined bubble rooms that appear one by one (stage 1 the lower room, 4 the middle room, 6 the top room), a spiral stair up the right side (from stage 5). Centres / radii in bubble-local units (y from the sand); the GLB carries the solid parts, these spheres are the translucent skins in both cases */
 export const ROOMS: readonly { piece: GrowthPiece; x: number; y: number; z: number; r: number }[] = [
   { piece: 'body', x: 0, y: 3.1, z: 0, r: 2.6 }, { piece: 'upper', x: 1.9, y: 6.4, z: -0.6, r: 2.0 }, { piece: 'annex', x: -0.9, y: 9.0, z: -0.8, r: 1.7 },
