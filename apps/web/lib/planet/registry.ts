@@ -87,10 +87,10 @@ export const REGISTRY = {
   },
   mars: {
     // MARS-DESIGN-V2 round 3: My Theatre (the enterable striped tent with the past films inside), 8 oshi theatres, the popcorn cart Bati, videos as the content. Own lab scene first (components/marsplay, /lab/mars), closed everywhere:
-    // not available, server closed (no MARS_ENABLED yet), area off, no sky entry, no rocket. The old /mars screens stay as they are.
+    // not available, server closed (no MARS_ENABLED yet), area off, no sky entry; the rocket lands and leaves in the lab scene, but Mars is no destination yet. The old /mars screens stay as they are.
     available: false, scene: 'mars', server: 'closed', coreProvider: false,
     entry: { route: '/mars', area: 'marsTheatre' }, sky: null,
-    rocket: { destination: 'never', landing: false, departure: false },
+    rocket: { destination: 'never', landing: true, departure: false },
     furnitureSlot: 'none', followers: { mode: 'dom', scene: 'mars' }, ride: 'popcart', glReport: true,
   },
   uranus: {

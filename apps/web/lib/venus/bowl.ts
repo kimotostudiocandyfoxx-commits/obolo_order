@@ -67,7 +67,7 @@ export function hallAt(x: number, z: number, grow = 0): Hall | null {
 export function lieSpotOf(h: Hall, from: { x: number; z: number }, frac: number): { x: number; z: number; bodyYaw: number } {
   const a = Math.atan2(from.x - h.cx, from.z - h.cz); // angle from the centre toward the rider (0 = +z)
   // the 推しホール are DONUTS: the hole is only about 4 wide, so visitors lie on the pedestal inside it, not up the slope (My Hall keeps the wide bowl)
-  const r = h.kind === 'oshi' ? 2.2 * (0.3 + 0.7 * frac) : 5.2 + 2.2 * frac; // on the flat top: the donuts' hole / My Hall's lying pad between the booth and the house
+  const r = h.kind === 'oshi' ? 2.2 * (0.3 + 0.7 * frac) : 5.7 + 2.2 * frac; // on the flat top: the donuts' hole / My Hall's lying pad between the booth and the house
   const x = h.cx + Math.sin(a) * r, z = h.cz + Math.cos(a) * r;
   // the body lies along the slope with the HEAD uphill (toward the rim): the head points away from the centre
   return { x, z, bodyYaw: Math.atan2(Math.sin(a), Math.cos(a)) };

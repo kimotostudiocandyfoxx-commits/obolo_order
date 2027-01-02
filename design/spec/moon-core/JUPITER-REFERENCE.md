@@ -215,6 +215,7 @@ Open: a tap on the trike opens the Bati talk (`openBatiTalk`); visiting (`usePla
 5. Keep: the shell console. My own fresh games are already mixed in, as the recipe wants.
 
 ### 3.7 Pluto (`components/pluto/PlutoPlay.tsx`, `PlutoInterior.tsx`)
+**Done 2027-01-02** (PLUTO-DESIGN-V2.md section 30); the list below is history.
 1. Remove: いえ, のる (128-131), ゆったり (124), the label.
 2. Change: books float beside an oshi library only after you have stopped there. Let them float there always. Tap already works: add the dash and the swipe.
 3. Change: the door works from stage 0, not 2.
