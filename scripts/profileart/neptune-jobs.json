@@ -858,6 +858,61 @@
    ],
    "estYen": 8.6,
    "note": "D1. Sea dressing props sheet: kelp clumps, coral clumps, sea flowers, shells, stone lamp posts, pearl bubbles: the look target and the Tripo source for 3-4 instanced props."
+  },
+  {
+   "id": "neptT5",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 1500,
+   "images": [
+    "scripts/profileart/neptune-refs/views/dress-kelp-front.jpg"
+   ],
+   "note": "Tripo: kelp clump (single crop of neptD1; instanced dressing)."
+  },
+  {
+   "id": "neptT6",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 1800,
+   "images": [
+    "scripts/profileart/neptune-refs/views/dress-coral-front.jpg"
+   ],
+   "note": "Tripo: tube-coral cluster (single crop of neptD1; instanced dressing)."
+  },
+  {
+   "id": "neptT7",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 1800,
+   "images": [
+    "scripts/profileart/neptune-refs/views/dress-anemone-front.jpg"
+   ],
+   "note": "Tripo: sea anemone flower (single crop of neptD1; instanced dressing)."
+  },
+  {
+   "id": "neptT8",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 1800,
+   "images": [
+    "scripts/profileart/neptune-refs/views/dress-flower-front.jpg"
+   ],
+   "note": "Tripo: pink and white sea flower cluster (single crop of neptD1; instanced dressing)."
+  },
+  {
+   "id": "neptT9",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "faceLimit": 1800,
+   "images": [
+    "scripts/profileart/neptune-refs/views/dress-lamp-front.jpg"
+   ],
+   "note": "Tripo: brass lamp post with a warm lantern (single crop of neptD1; instanced dressing)."
   }
  ]
 }
