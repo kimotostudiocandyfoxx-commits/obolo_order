@@ -6,9 +6,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
  * `loadVenusGlb` returns the mesh geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door / the mixer side),
  * size in world units. Materials are unlit (painted look) so the models match the painted ground; tints are per instance for the donut halls.
  */
-export type GlbKind = 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'swirlHi' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
+export type GlbKind = 'donutstage' | 'donutstageLo' | 'donut' | 'donutbooth' | 'cone' | 'shop' | 'puff' | 'macaron' | 'crepe' | 'platform' | 'swirl' | 'speaker' | 'speakerMint' | 'swirlHi' | 'donutLo' | 'shopLo' | 'puffLo' | 'macaronLo' | 'crepeLo' | 'rug' | 'cakestand';
 /** target sizes (world units) and the yaw that turns the model's front to +z; measured on the stills (see VENUS-DESIGN-V2.md section 28) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
+  /** the painted donut stage (venusT20): 24 wide like the old ring (outer radius 12), low plump; the Lo copy is meshopt 726 tris with a 512 px texture */
+  donutstage: { url: '/venus/donutstage.glb', height: 8.2, yaw: -0.45 }, donutstageLo: { url: '/venus/donutstageLo.glb', height: 8.2, yaw: -0.45 },
   donut: { url: '/venus/donut.glb', height: 10.8, yaw: -Math.PI / 2 },
   /** the sweets buildings (venusT7 cone tower = My Hall, T8-T11 = the 4 oshi bases): yaw / height measured on the stills */
   /** the chocolate donut DJ booth of My Hall (venusT12): height 2.8 (the ring is about 2.2 tall plus the arch and flag), the footprint about 6.6 wide like the old booth */
@@ -54,10 +56,18 @@ export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new 
 
 /** an InstancedMesh of one GLB whose pale pixels (low saturation, high luma: icing, cream, macaron filling) take a per-instance tint; `fill` packs the given instances at the front and sets `count` (so only the near ones are drawn) */
 export type TintedSet = { mesh: THREE.InstancedMesh; fill(items: readonly { x: number; y: number; z: number; yaw: number; tint: string | null; scale?: number }[]): void; dispose(): void };
-export function tintedSet(glb: VenusGlb, capacity: number, name: string): TintedSet {
+export function tintedSet(glb: VenusGlb, capacity: number, name: string, mode: 'pale' | 'glaze' = 'pale'): TintedSet {
   const mat = new THREE.MeshBasicMaterial({ map: glb.map });
   mat.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
+    if (mode === 'glaze') { /* the donut stage: only the chocolate GLAZE texels (dark, brown, saturated) take the hall's glaze colour; dough, sprinkles, cream and the cloud bed keep their painted colours; a white tint = the painted chocolate as is */
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
+      { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)); float sat = (mx - mn) / max(mx, 0.001);
+        float glaze = (1.0 - smoothstep(0.42, 0.52, lu)) * smoothstep(0.25, 0.4, sat) * step(diffuseColor.b, diffuseColor.g) * step(diffuseColor.g, diffuseColor.r);
+        float on = clamp(length(vTint - vec3(1.0)) * 4.0, 0.0, 1.0); vec3 g = vTint * clamp(0.55 + lu * 1.2, 0.8, 1.35);
+        diffuseColor.rgb = mix(diffuseColor.rgb, g, glaze * on) * vec3(0.97, 0.95, 0.94); }`);
+      return;
+    }
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
       { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
         float sat = (mx - mn) / max(mx, 0.001); float pale = smoothstep(0.5, 0.72, lu) * (1.0 - smoothstep(0.16, 0.36, sat));
