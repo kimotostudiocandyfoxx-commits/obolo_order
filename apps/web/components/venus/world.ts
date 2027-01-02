@@ -6,6 +6,7 @@ import { buildBooth, buildSmallBooths, type Booth } from './booth';
 import { buildHouse, type House } from './house';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 import { venusSettings, venusTier } from '@/lib/venus/tier';
+import { PLATFORM_SCALE } from '@/lib/venus/platformField';
 import { glbMaterial, loadVenusGlb, type VenusGlb } from './glb';
 import { buildSweets, NEAR_HALLS, type Sweets } from './sweets';
 
@@ -91,7 +92,7 @@ function groundMesh(step: number, half: number): { mesh: THREE.Mesh; load(): voi
   const n = Math.round((half * 2) / step); const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n); g.rotateX(-Math.PI / 2);
   const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const bowlA = new Float32Array(pos.count); const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z); pos.setY(i, y);
+    const x = pos.getX(i), z = pos.getZ(i), y = groundHeight(x, z) - 0.75 * Math.min(1, hallLift(MY_HALL, x, z) / 0.8); pos.setY(i, y); /* under the platform the ground sits a little low so the model's own sides are never cut by the coarse mesh */
     let inside = 0; for (const h of ALL_HALLS) { const l = hallLift(h, x, z) / h.lift; if (l > inside) inside = l; }
     c.copy(C.cream); if (inside > 0) c.lerp(C.pancake, Math.min(1, inside * 1.4) * 0.12);
     const e = 0.4, sx = (groundHeight(x + e, z) - groundHeight(x - e, z)) / (2 * e), sz = (groundHeight(x, z + e) - groundHeight(x, z - e)) / (2 * e); c.lerp(inside > 0.02 ? C.cream : C.shade, Math.min(0.95, Math.hypot(sx, sz) * 2.3));
@@ -298,7 +299,7 @@ function propSprites(rand: () => number, count: number): { mesh: THREE.Instanced
   const items: { x: number; z: number; k: number; sc: number }[] = []; const add = (x: number, z: number, k: number, sc = 1) => { if (items.length < count) items.push({ x, z, k, sc }); };
   const ring = (r: number, k: number, n: number, a0: number, a1: number, sc = 1) => { for (let i = 0; i < n; i++) { const a = a0 + ((a1 - a0) * (i + 0.5)) / n + (rand() - 0.5) * 0.08; add(Math.sin(a) * r, Math.cos(a) * r, k, sc * (0.85 + rand() * 0.3)); } };
   // only where the owner goal has them, all on the TOP tier (r < 8.6): two speakers flanking the booth side and the rug, a cupcake, a cake slice, two macarons
-  add(-6.6, 5.2, 1, 1.15); add(7.3, 5.4, 1, 1.15); add(-3.4, -5.6, 2, 0.9); add(0.2, -6.6, 4, 0.9); add(-6.4, -3.8, 3, 0.9); add(4.6, 7.0, 3, 0.8);
+  add(0.2, -6.6, 4, 0.9); add(-6.4, -3.8, 3, 0.9); add(4.6, 7.0, 3, 0.8);
   void ring;
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   const update = (camera: THREE.Camera): void => { items.forEach((it, i) => { const h = PROP_H[it.k] * it.sc / 0.82; const w = h * 1.5; Q.setFromAxisAngle(Y, Math.atan2(camera.position.x - it.x, camera.position.z - it.z)); M.compose(P.set(it.x, groundHeight(it.x, it.z) - 0.05, it.z), Q, S.set(w, h, 1)); im.setMatrixAt(i, M); cells[i * 2] = (it.k % 3) / 3; cells[i * 2 + 1] = 1 - (Math.floor(it.k / 3) + 1) / 3; }); im.count = items.length; im.instanceMatrix.needsUpdate = true; (geo.attributes.aCell as THREE.InstancedBufferAttribute).needsUpdate = true; };
@@ -348,7 +349,7 @@ function picnicRug(): THREE.Mesh {
 }
 const CANDY = ['#f7a8b8', '#b9a6dd', '#9fd6c0', '#f6cf8a', '#8ec9e8', '#f4b9a0'];
 function polesAndPennants(): { poles: THREE.InstancedMesh; pennants: THREE.Mesh } {
-  const N = 14, R = 8.3, H = 2.7; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 4.6 && -Math.cos(a) * R < 0) && Math.hypot(Math.sin(a) * R - HOUSE.x, -Math.cos(a) * R - HOUSE.z) > 3.6 && Math.hypot(Math.sin(a) * R - BOOTH.x, -Math.cos(a) * R - BOOTH.z) > 3.2; }; // on the edge of the top tier; clear of the steps (+z), the tower and the booth // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
+  const N = 14, R = 7.4, H = 2.7; const keep = (i: number) => { const a = (i / N) * Math.PI * 2; return !(Math.abs(Math.sin(a) * R) < 4.6 && -Math.cos(a) * R < 0) && Math.hypot(Math.sin(a) * R - HOUSE.x, -Math.cos(a) * R - HOUSE.z) > 3.6 && Math.hypot(Math.sin(a) * R - BOOTH.x, -Math.cos(a) * R - BOOTH.z) > 3.2; }; // on the edge of the top tier; clear of the steps (+z), the tower and the booth // the posts stand on the second pancake terrace; the broad steps (+z side) stay open
   const kept = Array.from({ length: N }, (_, i) => i).filter(keep); const poleGeo = (() => { const pts = [[0.001, 0], [0.5, 0], [0.52, 0.09], [0.4, 0.24], [0.26, 0.42], [0.22, 0.56]].map(([r, y]) => new THREE.Vector2(r, y)); for (let k = 1; k <= 24; k++) pts.push(new THREE.Vector2(0.2, 0.56 + ((H - 0.56) * k) / 24)); const lg = new THREE.LatheGeometry(pts, 14); lg.translate(0, -H / 2, 0); const pc = new Float32Array(lg.attributes.position.count * 3); const c1 = new THREE.Color('#f6aac2'), c2 = new THREE.Color('#fff3ee'), br = new THREE.Color('#d9a94f'), cc = new THREE.Color(); for (let i = 0; i < lg.attributes.position.count; i++) { const y = lg.attributes.position.getY(i) + H / 2; if (y < 0.6) cc.copy(br); else cc.copy(c1).lerp(c2, Math.min(1, Math.max(0, 0.5 + 0.9 * Math.sin(y * 7.5)))); pc.set([cc.r, cc.g, cc.b], i * 3); } lg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); return lg; })(); /* brass-footed post, soft hand-painted candy stripe */ const poleMat = new THREE.MeshLambertMaterial({ vertexColors: true }); /* candy-striped posts */ const poles = new THREE.InstancedMesh(poleGeo, poleMat, kept.length); poles.name = 'poles'; const m = new THREE.Matrix4();
   const tops: THREE.Vector3[] = []; let pi = 0;
   for (const i of kept) { const a = (i / N) * Math.PI * 2; const x = Math.sin(a) * R, z = -Math.cos(a) * R; const y = groundHeight(x, z); m.makeTranslation(x, y + H / 2, z); poles.setMatrixAt(pi++, m); tops.push(new THREE.Vector3(x, y + H - 0.2, z)); }
@@ -389,7 +390,8 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   const groundD = groundMesh(S.groundStep, OSHI_RING_R + 26); scene.add(groundD.mesh); if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('art') !== '0') { groundD.load(); skyD.load(); } // ?art=0 = the procedural look only
   const pf = puffs(tier === 'low' ? 16 : 22, rand, true); scene.add(pf); /* the far skyline puffs only; the near ones are the clusters below */
   const hz = horizonClouds(rand); scene.add(hz.mesh);
-  scene.add(bakeStatic(hallGarden(rand).children as THREE.InstancedMesh[], 'hallGarden')); scene.add(bakeStatic([pancakeSkin(), picnicRug(), stairsMesh(), cloudWall(rand)], 'pancakeStack')); if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const props = propSprites(rand, tier === 'low' ? 0 : tier === 'mid' ? 44 : 60); if (props) scene.add(props.mesh); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); { const wc = whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 12 : 30, tier === 'low' ? 0 : tier === 'mid' ? 40 : 70); if (wc.children.length) scene.add(bakeStatic(wc.children as THREE.InstancedMesh[], 'whippedCream')); }
+  let fallbackStack: THREE.Mesh | null = null;
+  void hallGarden; void picnicRug; /* the props below are the Tripo pieces (rug + cushions, speakers, cake stand) */ if (MY_HALL.layers) { fallbackStack = bakeStatic([pancakeSkin(), stairsMesh(), cloudWall(rand)], 'pancakeStack'); scene.add(fallbackStack); } /* only when My Hall is the stacked-disc stand-in; the Tripo platform needs none */ if (tier === 'high') scene.add(stars(rand)); scene.add(contactShadows()); const props = propSprites(rand, tier === 'low' ? 0 : tier === 'mid' ? 44 : 60); if (props) scene.add(props.mesh); const spark = tier === 'low' ? null : sparkles(rand); if (spark) scene.add(spark.mesh); { const wc = whippedCream(rand, tier === 'low' ? 0 : tier === 'mid' ? 12 : 30, tier === 'low' ? 0 : tier === 'mid' ? 40 : 70); if (wc.children.length) scene.add(bakeStatic(wc.children as THREE.InstancedMesh[], 'whippedCream')); }
   const pfield = puffField(PUFF_FIELD[tier], rand); if (pfield) scene.add(pfield.mesh);
   const pp = polesAndPennants(); scene.add(bakeStatic([pp.poles, pp.poles.userData.balls as THREE.InstancedMesh, pp.pennants], 'postsAndGarlands'));
   const useGlb = glbOn();
@@ -418,6 +420,9 @@ export function createWorld(o: { stage?: number; tier?: QualityTier } = {}): Ven
   bendScene(scene); // the static world (the booth / house are bent again on every stage change)
   w.setStage(o.stage ?? 8);
   if (useGlb) {
+    loadVenusGlb('platform').then((g) => { const m = new THREE.Mesh(g.geometry, glbMaterial(g.map)); m.name = 'platformGlb'; m.scale.set(PLATFORM_SCALE.xz, PLATFORM_SCALE.y, PLATFORM_SCALE.xz); m.position.set(MY_HALL.cx, 0, MY_HALL.cz); scene.add(m); bendScene(m); if (fallbackStack) { scene.remove(fallbackStack); fallbackStack.geometry.dispose(); fallbackStack = null; } }).catch(() => undefined);
+    const place = (kind: 'speaker' | 'rug' | 'cakestand' | 'swirl', x: number, z: number, yaw: number, k: number): void => { loadVenusGlb(kind).then((g) => { const m = new THREE.Mesh(g.geometry, glbMaterial(g.map)); m.name = kind + 'Glb'; m.scale.setScalar(k); m.rotation.y = yaw; m.position.set(x, groundHeight(x, z), z); scene.add(m); bendScene(m); }).catch(() => undefined); };
+    place('rug', 0, 4.9, 0, 1.7); place('speaker', -6.3, 3.9, 0.55, 1.05); place('speaker', 6.3, 3.5, -0.55, 1.05); place('cakestand', -3.0, -5.4, 0.3, 1.2); place('cakestand', 2.2, -6.4, -0.3, 1.2);
     loadVenusGlb('cone').then((g) => { glbHouse = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     loadVenusGlb('donutbooth').then((g) => { glbBooth = g; const st = w.stage; w.stage = -1; w.setStage(st); }).catch(() => undefined);
     if (tier !== 'low') buildSweets(NEAR_HALLS[tier]).then((sw) => { /* low tier keeps the cheap radio-shaped halls */

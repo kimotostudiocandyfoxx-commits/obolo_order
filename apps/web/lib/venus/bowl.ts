@@ -1,3 +1,4 @@
+import { platformLift, PLATFORM_SCALE } from './platformField';
 import { ALL_HALLS, HOUSE, type BowlSpec, type Hall } from './config';
 
 /**
@@ -12,6 +13,7 @@ const smooth = (t: number) => { const x = Math.max(0, Math.min(1, t)); return x 
  */
 export function hallLift(h: BowlSpec & { cx: number; cz: number }, x: number, z: number): number {
   const dx = x - h.cx, dz = z - h.cz, d = Math.hypot(dx, dz); if (d >= h.R) return 0;
+  if (h.field) return platformLift(dx / PLATFORM_SCALE.xz, dz / PLATFORM_SCALE.xz) * PLATFORM_SCALE.y; // the Tripo platform: walk the model's own surface
   let layered = 0;
   if (h.layers) { let prev = 0; for (const [r, hh] of h.layers) { layered += (hh - prev) * smooth((r - d) / 2.4); prev = hh; } } else layered = h.lift * smooth((h.R - d) / (h.R - h.pedestalR));
   if (!h.steps) return layered;
