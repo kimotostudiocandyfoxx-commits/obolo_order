@@ -19,6 +19,7 @@ import { createAnimalFig, HERO_FIG_H } from '@/components/moon3d/animalHero';
 import { BEND } from '@/components/meadow/look';
 import { createWorld } from './world';
 import { createBatiStandin } from './bati';
+import { ShellConsole } from './ShellConsole';
 
 export type NeptunePlayProps = {
   source: NeptuneSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; stage?: number;
@@ -29,9 +30,9 @@ export type NeptunePlayProps = {
 type Ui = { mode: string; site: string | null; door: boolean; ready: boolean; reduced: boolean };
 export type NeptuneApi = {
   step(sec: number, hz?: number): void; state(): Record<string, unknown>; stats(): Record<string, unknown>; go(x: number, z: number): void; tp(x: number, z: number, heading?: number): void; enter(id?: string): void; leave(): void; stage(n: number): void; setReduced(b: boolean): void; door(): boolean;
-  tapGame(i: number): string; flush(): Promise<void>;
+  tapGame(i: number): string; openShell(): boolean; flush(): Promise<void>;
 };
-const T = { house: 'バブルへ', swim: 'およぐ', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', inside: 'なかは まだ つくってないよ' };
+const T = { house: 'バブルへ', swim: 'およぐ', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだゲームがないよ', play: 'あそぶ', shellKept: 'ブルーナに入れた', inside: 'なかは まだ つくってないよ' };
 const BATI_S = 2.2;
 
 export function NeptunePlay(p: NeptunePlayProps) {
@@ -40,6 +41,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
   const [fan, setFan] = useState<{ site: string; games: NeptuneGame[] } | null>(null);
   const [card, setCard] = useState<{ game: NeptuneGame; kept: boolean; until: number } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [shell, setShell] = useState<NeptuneGame | null>(null); // the seashell console is open on this game
   const api = useRef<{ press: (k: string, a?: unknown) => void; tapGame: (i: number) => string } | null>(null);
   const fanRef = useRef<typeof fan>(null); fanRef.current = fan;
   const cardRef = useRef<typeof card>(null); cardRef.current = card;
@@ -110,7 +112,7 @@ export function NeptunePlay(p: NeptunePlayProps) {
       go: (x, z) => setTarget(swim, x, z), tp: (x, z, h) => { swim.x = x; swim.z = z; if (h !== undefined) swim.heading = h; G.cx = x; G.cz = z; },
       enter: (id) => { const s = id ? siteById(id) : MY_SITE; if (!s || !goalOf(s, G.stage)) return; swim.mode = 'swim'; swim.x = s.cx; swim.z = s.cz + s.R + 6; swim.heading = Math.PI; swim.target = null; swim.cool = 0; G.cx = swim.x; G.cz = swim.z; setTarget(swim, s.cx, s.cz); },
       leave: () => leave(swim), stage: (n) => { G.stage = Math.max(0, Math.min(8, Math.round(n))); world.setStage(G.stage); }, setReduced: (b) => { G.reduced = b; }, door: () => { if (!hasDoor(G.stage)) return false; setTarget(swim, MY_SITE.cx, MY_SITE.cz); return true; },
-      tapGame, flush: () => new Promise((r) => setTimeout(r, 30)),
+      tapGame, openShell: () => { const c = cardRef.current; if (!c) return false; setShell(c.game); return true; }, flush: () => new Promise((r) => setTimeout(r, 30)),
     };
     w.__neptune = api2;
     return () => { disposed = true; cancelAnimationFrame(raf); ro.disconnect(); el.removeEventListener('touchmove', noScroll); el.removeEventListener('pointerdown', onDown); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); bati.dispose(); fig?.dispose(); world.dispose(); renderer.dispose(); cv.remove(); BEND.uBend.value = prevBend.k; BEND.uFocus.value.set(prevBend.x, prevBend.y); delete w.__neptune; delete w.__neptuneScene; };
@@ -129,8 +131,9 @@ export function NeptunePlay(p: NeptunePlayProps) {
           {fan.games.length === 0 ? <div style={{ ...btn, pointerEvents: 'none' }}>{T.empty}</div> : fan.games.map((g, i) => { const c = genreOf(g.genre); return <button key={g.id} data-ui data-testid={`game-${i}`} onClick={() => api.current?.tapGame(i)} aria-label={g.title} style={{ pointerEvents: 'auto', width: 38, height: 38, borderRadius: '50%', border: '2px solid rgba(255,255,255,0.9)', background: `radial-gradient(circle at 35% 30%, #ffffff, ${c?.hex ?? '#cdeee4'})`, boxShadow: '0 4px 10px rgba(50,110,140,0.25)', transform: `translateY(${Math.abs(i - 3.5) * 5}px)` }} />; })}
         </div>
       )}
-      {card && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(190px, calc(env(safe-area-inset-bottom) + 178px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#35617a', borderRadius: 18, padding: '10px 18px', minWidth: 200, boxShadow: '0 8px 22px rgba(50,110,140,0.22)' }}><div style={{ width: 48, height: 48, borderRadius: 12, background: `linear-gradient(135deg, #ffffff, ${genreOf(card.game.genre)?.hex ?? '#cdeee4'})`, float: 'left', marginRight: 12 }} /><div style={{ fontWeight: 800 }}>{card.game.title}</div><div style={{ fontSize: 13, opacity: 0.8 }}>{card.game.author.displayName}・{genreOf(card.game.genre)?.word}</div><div style={{ fontSize: 12, opacity: 0.7, clear: 'both', paddingTop: 4 }}>{card.kept ? T.kept : T.keepHint}</div></div></div>}
+      {card && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(190px, calc(env(safe-area-inset-bottom) + 178px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#35617a', borderRadius: 18, padding: '10px 18px', minWidth: 200, boxShadow: '0 8px 22px rgba(50,110,140,0.22)' }}><div style={{ width: 48, height: 48, borderRadius: 12, background: `linear-gradient(135deg, #ffffff, ${genreOf(card.game.genre)?.hex ?? '#cdeee4'})`, float: 'left', marginRight: 12 }} /><div style={{ fontWeight: 800 }}>{card.game.title}</div><div style={{ fontSize: 13, opacity: 0.8 }}>{card.game.author.displayName}・{genreOf(card.game.genre)?.word}</div><div style={{ fontSize: 12, opacity: 0.7, clear: 'both', paddingTop: 4 }}>{card.kept ? T.kept : T.keepHint}</div><button data-ui data-testid="play" onClick={() => setShell(card.game)} style={{ ...btn, pointerEvents: 'auto', marginTop: 6, padding: '6px 18px', fontSize: 14 }}>{T.play}</button></div></div>}
       {toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(244,252,253,0.96)', color: '#3f6f86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{toast}</div></div>}
+      {shell && <ShellConsole game={shell} manual={p.manual} reduced={ui.reduced} onClose={() => setShell(null)} onKeep={(id) => { void p.source.keep(id); setToast(T.shellKept); window.setTimeout(() => setToast(null), 2000); }} />}
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>
         {ui.mode === 'swim' && ui.door && <button data-ui data-testid="house" style={btn} onClick={() => P('door')}>{T.house}</button>}
         {(ui.mode === 'dock' || ui.mode === 'door') && <button data-ui data-testid="swim" style={btn} onClick={() => P('leave')}>{T.swim}</button>}
