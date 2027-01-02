@@ -68,7 +68,8 @@ import { DomeBrowseOverlay, hintSeen, markHintSeen, type Opened } from './DomeBr
 import { SummonPicker, type LabelApi } from './SummonPicker';
 import { PlanetJump } from './PlanetJump';
 import { destinationById, type Destination } from '@/lib/moon3d/destinations';
-import { ARRIVE_JUPITER_KEY, arrivalArm } from '@/lib/moon3d/arrival';
+import { arrivalArm } from '@/lib/moon3d/arrival';
+import { landingKey, landsByRocket } from '@/lib/planet/plaza/rocketSite';
 import { jumpModeFrom, planetById } from '@/lib/moon3d/planets';
 import { arrivalSet, DEFAULT_PALETTE } from '@/lib/moon3d/brushCover';
 import { arrivalTakeOnce, arrivalWanted } from '@/lib/moon3d/arrival';
@@ -594,7 +595,7 @@ export function Moon3DLab({ defaults, onPhaseChange }: Moon3DLabProps = {}) {
         try {
           if (!arrivalSet(window.sessionStorage, dest.id, palette.length >= 5 ? palette : DEFAULT_PALETTE)) return false;
           // the landing there (Jupiter: components/meadow/rocketLanding.ts) shows the member's own animal walking out
-          if (dest.id === 'jupiter') { const sp = myLookRef.current?.spec ?? null; arrivalArm(window.sessionStorage, 'moon', Date.now(), ARRIVE_JUPITER_KEY, sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null); }
+          if (landsByRocket(dest.id)) { const sp = myLookRef.current?.spec ?? null; arrivalArm(window.sessionStorage, 'moon', Date.now(), landingKey(dest.id), sp ? { animal: sp.animal, colour: sp.colour, look: sp.look, robe: sp.robe ?? null } : null); }
           routerRef.current.push(dest.arriveRoute ?? dest.route); return true;
         } catch { return false; }
       } } : null,
