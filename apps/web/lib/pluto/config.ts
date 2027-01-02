@@ -25,7 +25,7 @@ export const MY_GLADE: GladeSpec = { R: 18, depth: 1.2, floorR: 8 };
 /** an oshi clearing: a small flat snow floor, a very soft dip */
 export const OSHI_GLADE: GladeSpec = { R: 7, depth: 0.4, floorR: 3.5 };
 /** the ring must stay on the visible ground of a Jupiter-strength sphere: at 34 units the ground has dropped about 9 (PLUTO_K), a library is 9 tall */
-export const OSHI_RING_R = 34;
+export const OSHI_RING_R = 31;
 export type Site = GladeSpec & { id: string; kind: 'my' | 'oshi'; genre: PlutoGenreId | null; cx: number; cz: number };
 export const MY_SITE: Site = { id: 'my', kind: 'my', genre: null, cx: 0, cz: 0, ...MY_GLADE };
 /** 8 places on a ring, 45 degrees apart, turned by 22.5 degrees so none stands due south on the start lane (the first is just right of north, -z) */
