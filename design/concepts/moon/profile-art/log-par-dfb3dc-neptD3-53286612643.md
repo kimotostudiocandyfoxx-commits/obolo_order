@@ -1,0 +1,3 @@
+- 2027-01-02T10:48 neptune: 1 job(s) to make: neptD3; estimate ¥8.6; run cap ¥50; ledger ¥864.0099999999999 (incl. in-flight); total cap ¥1200
+- 2027-01-02T10:49 neptune: neptD3: image ok ¥8.65 (cost field 0.055778) 1536x1024, 271912 bytes (ledger ¥8.65)
+- 2027-01-02T10:49 neptune: run done: ¥8.6; ledger ¥8.65 of ¥1200

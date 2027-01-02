@@ -1,6 +1,6 @@
 {
   "approved": true,
-  "totalCapYen": 2250,
+  "totalCapYen": 2400,
   "perRunCapYen": 150,
   "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved. | TIER B (owner approved 2026-12-30, cap 1150): ledger spent 517.86 (design/concepts/moon/profile-art/spent-saturn.json), remaining 632.14. Jobs carry tier:'B', phase 2..6 and are ordered by phase then value. estYen: images 11.0 (actual so far 7.4 to 10.95, mean 9.0: the old 8.6 made chained runs skip), Tripo 46.5 (4 of 4 so far exactly 46.5). The run cap is the env MAX_YEN: use the per-run numbers in the Tier B plan (>= 12 per image, 50 per Tripo). Tripo jobs need the 3 view jpgs (needsSplit) committed BEFORE the paid run; one Tripo job per run. approved stays false: the coordinator flips it per run.",
   "jobs": [
@@ -2100,6 +2100,51 @@
       ],
       "estYen": 10,
       "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. A perfectly seamless tileable texture, flat straight-on view, of plump candy-pastel wooden planks laid side by side (butter gold, honey, blush pink, cream), soft rounded plank edges with tiny painted nail dots, subtle wood grain, gentle matte watercolour look, uniformly lit with no shadows or perspective, no text, fills the entire square."
+    },
+    {
+      "id": "saturnG1",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "scripts/profileart/saturn-refs/r10-start.jpg",
+        "design/concepts/moon/profile-art/saturn-saturnXC2.webp"
+      ],
+      "size": [
+        1024,
+        1536
+      ],
+      "estYen": 38,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. GOAL PAINTING of a game start screen in portrait. Keep EXACTLY the camera, layout and upper half of the first reference image: the big brass horn house on its round record plate with the wooden ramp, the painted candy hills and the dusk sky behind, and the small animal riding a pink trike at the bottom centre, with no buttons and no text. Fill the empty lower half beautifully instead of bare sand: a winding path of vinyl record-groove paving leading from the bottom to the ramp, soft dunes with pastel stripes, plump candy bushes, flower clumps, tiny shells and music notes, small lantern posts at the path edges, and two small candy cottages with round doors peeking in at the far left and far right behind the record plate. Cosy, lively, cute, not crowded, ride path kept clear."
+    },
+    {
+      "id": "saturnN1",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+        "scripts/profileart/saturn-refs/refG.jpg"
+      ],
+      "size": [
+        1536,
+        1024
+      ],
+      "estYen": 14,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. ONE sheet of 9 separate clean cut-out objects on a plain flat light cream background, 3 by 3 grid with wide margins, nothing touching, each seen from the front at a slightly raised angle with a soft tiny contact shadow only: a round candy bush, a pastel flower clump, a gumdrop tree, a second smaller gumdrop tree, a brass lantern post, a little wooden signpost with a music-note emblem, a sand dune tuft of grass, a group of striped pebbles, a seashell with a music note. No text, no ground."
+    },
+    {
+      "id": "saturnN2",
+      "kind": "image",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "refs": [
+        "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+        "scripts/profileart/saturn-refs/refG.jpg"
+      ],
+      "size": [
+        1024,
+        1024
+      ],
+      "estYen": 10,
+      "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm matte light, plump rounded pastel-candy shapes. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. A perfectly seamless tileable top-down texture of soft dusk-peach sand with gentle wind ripples, sprinkled very sparsely with tiny pastel sugar sprinkles and a few tiny shells, and one meandering path of pale vinyl record-groove paving stones running through it edge to edge (path leaves and enters at matching positions on opposite edges), uniformly lit, no shadows, no perspective, no text, fills the whole square."
     }
   ]
 }
