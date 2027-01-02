@@ -1,0 +1,3 @@
+- 2027-01-02T09:50 mars: 1 job(s) to make: marsW2; estimate ¥8.6; run cap ¥25; ledger ¥31.369999999999997 (incl. in-flight); total cap ¥120
+- 2027-01-02T09:51 mars: marsW2: image ok ¥8.78 (cost field 0.056648) 1536x1024, 631564 bytes (ledger ¥8.78)
+- 2027-01-02T09:51 mars: run done: ¥8.8; ledger ¥8.78 of ¥120
