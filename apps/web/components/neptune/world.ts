@@ -5,6 +5,7 @@ import { ALL_SITES, BUBBLE, GLOBE, MY_SITE, NEPTUNE_GENRES, NOOK, OSHI_SITES, PI
 import { type GlbKind, ATLAS, GLB_FROM, LOD_NEAR, LOD_TRIS, OSHI_BUILDING, SKINS, createAtlas, glbMaterial, glbOn, loadNeptuneGlb, placeInAtlas, simplifiedGeometry } from './glb';
 import { bendDrop, dipOf, groundHeight, siteAt } from '@/lib/neptune/terrain';
 import { coverCell, type Floating } from '@/lib/neptune/around';
+import { loadClosedShell } from './closedShell';
 import { particleAt } from '@/lib/neptune/sea';
 import { neptuneSettings, neptuneTier } from '@/lib/neptune/tier';
 import type { QualityTier } from '@/lib/perf/qualityTier';
@@ -20,7 +21,7 @@ const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Ma
 const C = { floor: new THREE.Color('#f4ece0'), sand: new THREE.Color('#f8edd6'), shade: new THREE.Color('#c6dcec'), mint: new THREE.Color('#d2f1e8'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), cream: new THREE.Color('#fbf5ea'), flag: new THREE.Color('#f09ab4'), shell: new THREE.Color('#f6dcd8'), coral: new THREE.Color('#f2a08f'), kelp: new THREE.Color('#7fc9b0'), screen: new THREE.Color('#9fd8f0') };
 const CART = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type NeptuneWorld = { glb(): { bubble: boolean; oshi: number }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus: { x: number; z: number }): void; tris(): number; dispose(): void };
+export type NeptuneWorld = { glb(): { bubble: boolean; oshi: number }; setFloating(items: readonly Floating[], o?: { hide?: string | null; t?: number }): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean, focus: { x: number; z: number }): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 function box(w: number, h: number, d: number, x: number, y: number, z: number, c: THREE.Color, yaw = 0): THREE.BufferGeometry { const g = new THREE.BoxGeometry(w, h, d).toNonIndexed(); g.translate(0, h / 2, 0); g.rotateY(yaw); g.translate(x, y, z); return paint(g, c); }
@@ -138,6 +139,7 @@ function waterWall(): THREE.Mesh {
   const g = new THREE.CylinderGeometry(850, 850, 1500, 48, 1, true); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false })); m.position.y = -80; m.renderOrder = -9; m.name = 'water'; /* y -830 .. 670: the camera looks 15 degrees down, so it sees -34 .. +4 degrees: the panel's middle water fills the screen and its painted reef band (bottom 15 %) lands at the far edge of the sea floor */ return m;
 }
 /** the floating GAME POSTS as painted billboards: the 8 painted game objects of the sheet (atlas 4 x 2) cut to a soft round window, one instanced draw; which object a game shows follows its genre */
+const easeOut = (x: number): number => 1 - (1 - x) * (1 - x);
 function postsMesh(capacity: number): THREE.InstancedMesh {
   const g = new THREE.PlaneGeometry(1, 1); const cell = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, capacity)), 1); g.setAttribute('cell', cell);
   const tex = tileTex('/neptune/posts.webp'); tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -225,7 +227,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
   const dress = dressingMesh(S.cards, 23); if (dress) scene.add(dress);
   // the two painted props of the Tripo models: coral MOUNDS (neptT5) and sand LAMPS (neptT6), each ONE instanced draw (simplified to ~800 triangles), standing along the paths
   if (glbOn() && typeof window !== 'undefined' && S.cards > 0) {
-    const props: [GlbKind, number, number][] = [['coral', Math.round(Math.min(S.cards, 420) / 105), 31], ['lamp', Math.round(Math.min(S.cards, 420) / 110), 37]];
+    const props: [GlbKind, number, number][] = [['coral', Math.round(Math.min(S.cards, 420) / 140), 31], ['lamp', Math.round(Math.min(S.cards, 420) / 140), 37]];
     for (const [kind, n, sd] of props) void loadNeptuneGlb(kind).then((g) => {
       if (!g || n <= 0) return; const im = new THREE.InstancedMesh((kind === 'lamp' ? simplifiedGeometry(g.geometry, 1800) : g.geometry), bend(glbMaterial(g.map), `sea-prop-${kind}`), n); im.name = `prop-${kind}`; im.frustumCulled = false; const r = mul(sd), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(); let k = 0;
       const put = (x: number, z: number, sc: number) => { if (k >= n) return; e.set(0, r() * 6.28, 0); q.setFromEuler(e); m.compose(new THREE.Vector3(x, groundHeight(x, z) - 0.05, z), q, new THREE.Vector3(sc, sc, sc)); im.setMatrixAt(k++, m); };
@@ -274,16 +276,26 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): NeptuneWo
       });
     }
   }
-  const posts = postsMesh(S.capsules); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
+  const CAP = S.capsules + 8; const posts = postsMesh(CAP); scene.add(posts); const cellOf = (g: { id: string }) => coverCell(g);
+  // the GAME SHELLS: each floating game is one CLOSED lavender clam (the Tripo console with its lid shut, closedShell.ts), ONE instanced draw, tinted by the game's genre (the maker's own games warm pearl), with the painted charm (the cover hint) as a small billboard above it
+  const SHELL_W = 3.3; let shells: THREE.InstancedMesh | null = null; const genreTint = new Map(NEPTUNE_GENRES.map((g) => [g.id, new THREE.Color(g.hex).lerp(new THREE.Color('#ffffff'), 0.74)])); const mineTint = new THREE.Color('#fff1d2'); let shellSize = new THREE.Vector3(1, 0.49, 0.83); const appear = new Map<string, number>(); let lastHide: string | null = null, lastT = 0;
+  if (glbOn() && typeof window !== 'undefined' && S.capsules > 0) void loadClosedShell(2200).then((cs) => { if (!cs) return; shellSize = cs.size; const mat = bend(new THREE.MeshBasicMaterial({ map: cs.map, side: THREE.DoubleSide }), 'sea-shell'); shells = new THREE.InstancedMesh(cs.geometry, mat, Math.max(1, CAP)); shells.count = 0; shells.frustumCulled = false; shells.name = 'gameShells'; shells.setColorAt(0, new THREE.Color('#ffffff')); scene.add(shells); (posts.material as THREE.ShaderMaterial).uniforms.uSize.value = 1.05; });
+  const sq = new THREE.Quaternion(), se = new THREE.Euler(), sv = new THREE.Vector3(), ss = new THREE.Vector3();
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const mk = (n: number, ring: boolean, size: number, opacity: number, name: string) => { const g = new THREE.BufferGeometry(); const arr = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(arr, 3)); const tex = dotTexture(ring); const p = new THREE.Points(g, new THREE.PointsMaterial({ color: '#ffffff', size, sizeAttenuation: true, map: tex, transparent: true, opacity, alphaTest: 0.3, depthWrite: false, fog: true })); p.frustumCulled = false; p.name = name; scene.add(p); return { arr, g, tex }; };
   const bub = mk(S.bubbles, true, SEA.size * 4, 0.85, 'bubbles'), snow = mk(S.snow, false, SEA.size * 1.6, 0.7, 'seaSnow');
   const w: NeptuneWorld = {
     scene, fog, stage: o.stage, tier,
-    setFloating(items) {
-      const n = Math.min(items.length, S.capsules); posts.count = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
-      for (let i = 0; i < n; i++) { const f = items[i]; const k = f.game.mine ? 1.3 : 1; fm.compose(new THREE.Vector3(f.x, f.y + groundHeight(f.x, f.z), f.z), fq.identity(), new THREE.Vector3(k, k, k)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game)); }
-      posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true;
+    setFloating(items, o) {
+      const hide = o?.hide ?? null, t = o?.t ?? 0, dt = Math.max(0, Math.min(0.1, t - lastT)); lastT = t; if (lastHide && !hide) appear.set(lastHide, 0); lastHide = hide; for (const [id, v] of appear) { const nv = v + dt / 0.5; if (nv >= 1) appear.delete(id); else appear.set(id, nv); }
+      const n = Math.min(items.length, CAP); posts.count = n; const cell = posts.geometry.getAttribute('cell') as THREE.InstancedBufferAttribute;
+      if (shells) shells.count = n;
+      for (let i = 0; i < n; i++) {
+        const f = items[i], mine = !!f.game.mine, k = mine ? 1.25 : 1, vis = f.game.id === hide ? 0 : appear.has(f.game.id) ? easeOut(appear.get(f.game.id)!) : 1, gy = f.y + groundHeight(f.x, f.z);
+        if (shells) { se.set(Math.sin(t * 0.6 + i) * 0.06, f.yaw + Math.sin(t * 0.35 + i * 1.7) * 0.6, Math.sin(t * 0.8 + i * 2.1) * 0.07); sq.setFromEuler(se); const sc = SHELL_W * k * vis; sv.set(f.x, gy - shellSize.y * 0.5 * SHELL_W * k, f.z); ss.set(sc, sc, sc); fm.compose(sv, sq, ss); shells.setMatrixAt(i, fm); shells.setColorAt(i, (mine ? mineTint : genreTint.get(f.game.genre) ?? mineTint)); }
+        fm.compose(new THREE.Vector3(f.x, gy + (shells ? 1.55 * k * vis : 0), f.z), fq.identity(), new THREE.Vector3(k * vis, k * vis, k * vis)); posts.setMatrixAt(i, fm); cell.setX(i, cellOf(f.game));
+      }
+      posts.instanceMatrix.needsUpdate = true; cell.needsUpdate = true; if (shells) { shells.instanceMatrix.needsUpdate = true; if (shells.instanceColor) shells.instanceColor.needsUpdate = true; }
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); const b = buildBubble(w.stage); bi.geometry.dispose(); bi.geometry = b.inner; bs.geometry.dispose(); bs.geometry = b.shell; syncBubble(); },
     glb: () => ({ ...glbInfo }),
