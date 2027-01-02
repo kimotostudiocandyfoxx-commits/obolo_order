@@ -35,7 +35,7 @@ export const siteById = (id: string | null): Site | null => ALL_SITES.find((s) =
 
 /** the sled / walk numbers (tune in the lab, then freeze after the owner's iPad pass) */
 export const MOVE = { cruise: 6, turnRate: 1.5, accel: 7, brake: 10, walk: 3, dismountSec: 0.8, standSec: 0.8, arrive: 0.7, rimHyst: 1.2 } as const;
-export const START = { x: 0, z: 27, heading: Math.PI } as const;
+export const START = { x: 0, z: 25, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 
