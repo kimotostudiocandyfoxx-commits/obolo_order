@@ -3,6 +3,7 @@ import { PLANETS } from '@/lib/planet/planets';
 import { REGISTRY } from '@/lib/planet/registry';
 import { newWorldArea } from '@/lib/core/newWorldAreas';
 import { OSHI_LOOK, ALL_SITES, GROWTH_PIECES, LIBRARY, MOVE, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SHELF, SNOW, START, genreOf, hasDoor, stageOfWorks } from './config';
+import { shelfSlots, pageCount } from './shelves';
 import { isEvenOshiRing } from '@/lib/planet/oshiRing';
 import { dipOf, groundHeight, liftOf, siteAt } from './terrain';
 import { createRide, leave, setTarget, stepRide, type Ride } from './ride';
@@ -167,5 +168,12 @@ describe('pluto penguin Bati mount', () => {
     const eyes = g.children.filter((c) => Math.abs(c.position.x) > 0.15 && c.position.z > 0.4 && c.position.y > 0.45 && c.position.y < 0.6); expect(eyes.length).toBeGreaterThanOrEqual(2);
     const [x, z] = mountFaceDir([1, 0]); expect(x).toBeCloseTo(0, 9); expect(z).toBeCloseTo(1, 9); expect(PENGUIN.faceYaw).toBeCloseTo(-Math.PI / 2, 9);
     expect(GLASSES_TUNE.penguin.er).toBeGreaterThan(0.05); expect(MOUNT_TUNE.penguin.height).toBe(0.95);
+  });
+});
+
+describe('pluto shelves', () => {
+  it('works stand on measured lines in groups, clear of the painted things, with varied sizes; pages refill the shelves', () => {
+    for (const k of ['my', 'oshi'] as const) { const s = shelfSlots(k); expect(s.length).toBeGreaterThan(20); expect(new Set(s.map((q) => q.h)).size).toBeGreaterThan(5); expect(new Set(s.map((q) => q.w)).size).toBeGreaterThan(3); for (const q of s) { expect(q.x).toBeGreaterThan(0); expect(q.x).toBeLessThan(1536); expect(q.y).toBeLessThan(1024); } expect(shelfSlots(k)).toEqual(s); }
+    expect(pageCount(88, 'my', 60)).toBe(2); expect(pageCount(0, 'my', 60)).toBe(1);
   });
 });

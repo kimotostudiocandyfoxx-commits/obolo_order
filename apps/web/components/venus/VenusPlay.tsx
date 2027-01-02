@@ -7,6 +7,14 @@ import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import type { VenusGenreId } from '@/lib/venus/config';
+import { usePlazaCard } from '@/lib/planet/plaza/usePlazaCard';
+import { PlazaCard } from '@/components/planet/plaza/PlazaCard';
+import { PlazaHud } from '@/components/planet/plaza/PlazaHud';
+import type { PlazaVisit } from '@/lib/planet/plaza/usePlazaVisit';
+import type { WorkReader } from '@/lib/planet/plaza/rules';
+import { avatarSpecOf } from '@/lib/avatar/spec';
+import type { RadioOrb } from '@/lib/venus/types';
+import { VENUS_GENRES } from '@/lib/venus/config';
 import { ALL_HALLS, HOUSE, LOOK, MOVE, MY_HALL, OSHI_HALLS, RIDER_H, START, SWEETS_OUT, genreOf, hallById, houseHasDoor, type Hall } from '@/lib/venus/config';
 import { groundHeight, groundSlope, houseLift, oshiWallLift } from '@/lib/venus/bowl';
 import { createRide, goDoor, relocate, setTarget, standAtDoor, stepRide, standUp } from '@/lib/venus/ride';
@@ -27,7 +35,7 @@ import { VBEND, bendFocus, bendScene } from './world';
 
 export type VenusPlayProps = {
   source: VenusSource; avatar: { animal: ProfileAnimalId; colour: MemberColorId; look?: LookId | null }; manual?: boolean; /** My Hall growth stage 0..8 */ stage?: number;
-  /** QA start: ride (outside), bowl (just inside My Hall), lie (already lying), door (back from the house: standing at its door) */ start?: 'ride' | 'bowl' | 'lie' | 'door'; /** a tap on the door of a favourite's sweets building: go inside its painted room (genre of that hall) */ onOshiHouse?: (genre: VenusGenreId, hallId: string) => void; /** the rider went through the house door: the host shows the inside (the archive of past programmes) */ onHouse?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
+  /** QA start: ride (outside), bowl (just inside My Hall), lie (already lying), door (back from the house: standing at its door) */ start?: 'ride' | 'bowl' | 'lie' | 'door'; /** a tap on the door of a favourite's sweets building: go inside its painted room (genre of that hall) */ onOshiHouse?: (genre: VenusGenreId, hallId: string) => void; /** the shared visit (owner order: maker tap = visit, home) */ visit?: PlazaVisit; /** the rider went through the house door: the host shows the inside (the archive of past programmes) */ onHouse?: () => void; reducedMotion?: boolean; noRider?: boolean; onExit?: () => void;
   /** the rider's screen point for the follower layer */ anchorRef?: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>;
 };
 type Ui = { door: boolean; showtime: boolean; crowd: number; mode: string; hall: string | null; title: string | null; genre: string | null; phase: string; progress: number; kept: boolean; toast: string | null; reduced: boolean; ready: boolean; lieK: number; empty: boolean};
@@ -38,6 +46,9 @@ export type VenusApi = {
   tapOrb(i: number): string; tapSlope(x: number, z: number): boolean; setReduced(b: boolean): void; cam(kind: 'follow' | 'sky' | 'bowl' | 'booth'): void; tapPlaying(): string; door(): boolean; showtime(b: boolean): void; stage(n: number): void; flush(): Promise<void>;
 };
 
+/** how the shared layer reads a Venus programme */
+const readOrb: WorkReader<RadioOrb> = (o) => ({ id: o.workId, title: o.title, cover: '', postedAt: o.postedAt, authorId: o.author.userId, authorName: o.author.displayName });
+const ANIMALS = ['cat', 'dog', 'wolf', 'rabbit', 'deer', 'hamster', 'koala', 'sheep'] as const;
 export function VenusPlay(p: VenusPlayProps) {
   const host = useRef<HTMLDivElement>(null); const labels = useRef<HTMLDivElement>(null);
   const [ui, setUi] = useState<Ui>({ door: false, showtime: false, crowd: 0, mode: 'ride', hall: null, title: null, genre: null, phase: 'none', progress: 0, kept: false, toast: null, reduced: !!p.reducedMotion, ready: false, lieK: 0, empty: false });
@@ -55,11 +66,12 @@ export function VenusPlay(p: VenusPlayProps) {
     const orbs = createOrbField(Math.min(tierS.orbs, 9)); world.scene.add(orbs.group);
     const crowd = createCrowdField(Math.min(tierS.crowd, 12)); world.scene.add(crowd.group); void p.source.next(null, 24).then((os) => { crowd.set(createCrowd(os, tierS.crowd)); }).catch(() => undefined);
     const show = createShowtime(); const plan = createOrbPlan(tierS.orbs); const ride = createRide(START.x, START.z, START.heading); const look = createLook();
-    const G = { enterK: 0, enterGenre: null as VenusGenreId | null, enterHall: '', wish: null as string | null, time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, camKind: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: START.x as number, cy: 0, cz: START.z as number, feedBusy: false, feedHall: null as string | null, toast: null as null | { text: string; until: number }, uiAt: 0, lastKey: '', camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), eye: new THREE.Vector3(), bodyYaw: 0, empty: false, lastPlayId: '', houseFired: false };
+    const G = { homeWish: false, enterK: 0, enterGenre: null as VenusGenreId | null, enterHall: '', wish: null as string | null, time: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, camKind: 'follow' as 'follow' | 'sky' | 'bowl' | 'booth', cx: START.x as number, cy: 0, cz: START.z as number, feedBusy: false, feedHall: null as string | null, toast: null as null | { text: string; until: number }, uiAt: 0, lastKey: '', camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), eye: new THREE.Vector3(), bodyYaw: 0, empty: false, lastPlayId: '', houseFired: false };
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; let glOk = false;
     if (p.start === 'door') standAtDoor(ride);
     if (p.start === 'bowl' || p.start === 'lie') { ride.x = 0; ride.z = 20; ride.heading = Math.PI; setTarget(ride, 0, 8); }
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
+    removeRef.current = (id) => { const qi = plan.queue.findIndex((q) => q.workId === id); if (qi >= 0) plan.queue.splice(qi, 1); const oi = plan.orbs.findIndex((x) => x.orb.workId === id); if (oi >= 0) plan.orbs.splice(oi, 1); };
     const refill = () => {
       if (G.feedBusy || disposed) return; const hall = hallById(ride.hall); const genre = hall?.genre ?? null; if (plan.queue.length + plan.orbs.length >= plan.max + 3) return;
       G.feedBusy = true; void p.source.next(genre, 4).then((os) => { pushOrbs(plan, os); if (!os.length && !plan.orbs.length) G.empty = true; }).catch(() => { G.empty = true; }).finally(() => { G.feedBusy = false; });
@@ -110,7 +122,7 @@ export function VenusPlay(p: VenusPlayProps) {
       world.horizon.visible = G.camKind !== 'sky'; world.fog.near = 70 + 90 * lieT; world.fog.far = 300 + 200 * lieT; world.update(G.time, camera);
       // orbs
       const fade = Math.max(0, Math.min(1, (ride.lieK - 0.55) / 0.45)); const hall = hallById(ride.hall);
-      if (G.wish && plan.orbs.some((x) => x.orb.workId === G.wish)) { tapOrb(plan, G.wish); G.wish = null; } if (ride.mode === 'ride' || !hall || hall.kind !== 'oshi') G.wish = null;
+      if (ride.mode === 'ride') { const c0 = cardRef.current; if (c0.card()) c0.leave(); } mapRef.current = { x: ride.x, z: ride.z }; if (G.homeWish && ride.mode === 'ride') { G.homeWish = false; setTarget(ride, START.x, START.z); }
       if ((ride.mode === 'stand' || ride.mode === 'walk') && hall?.kind === 'oshi' && !G.empty && plan.orbs.length + plan.queue.length < 8) refill(); /* the programmes within 88 h are ready as cookies round the hall from arrival on */
       if (ride.mode === 'lie' || ride.mode === 'rise') { const need = stepOrbPlan(plan, dt).needMore; if (need > 0 && ride.mode === 'lie') refill(); }
                   if (ride.mode === 'lie') stepShowtime(plan, show, dt); else if (show.on) { show.on = false; }
@@ -143,7 +155,7 @@ export function VenusPlay(p: VenusPlayProps) {
     const oshiDoorAt = (): { x: number; y: number; z: number } | null => { const hh = hallById(ride.hall); if (!hh || hh.kind !== 'oshi') return null; const o = Math.hypot(hh.cx, hh.cz), ux = hh.cx / o, uz = hh.cz / o; const bx = hh.cx + ux * (SWEETS_OUT - 6.2), bz = hh.cz + uz * (SWEETS_OUT - 6.2); return { x: bx, y: groundHeight(bx, bz) + 1.7, z: bz }; };
     const doTap = (x: number, y: number) => {
       if (ride.mode === 'walk' || ride.mode === 'stand') { const dp = oshiDoorAt(); const hh = hallById(ride.hall); if (dp && hh?.genre && p.onOshiHouse) { const r1 = rect(); const q = new THREE.Vector3(dp.x, dp.y, dp.z).project(camera); if (q.z < 1 && Math.hypot((q.x * 0.5 + 0.5) * r1.width - (x - r1.left), (-q.y * 0.5 + 0.5) * r1.height - (y - r1.top)) < 70) { stopPlaying(plan); if (G.enterK === 0) { G.enterK = 0.001; G.enterGenre = hh.genre; G.enterHall = hh.id; } return 'door'; } } }
-      if (ride.mode === 'walk' || ride.mode === 'stand') { /* a record cookie bobbing round the hall: choose it now; it starts the moment the rider lies down (its taste card, tap again = keep) */ const r0 = rect(); const k = world.cookieHit(camera, r0.width, r0.height, x - r0.left, y - r0.top); if (k >= 0) { const wid = plan.orbs[k]?.orb.workId ?? plan.queue[k]?.workId; if (wid) { G.wish = wid; if (ride.mode === 'stand') { const h0 = hallById(ride.hall); if (h0) relocate(ride, h0.cx, h0.cz); } return 'picked'; } } }
+      if (ride.mode === 'walk' || ride.mode === 'stand') { /* a record cookie bobbing round the hall: the shared card opens at once (the sample plays, 3 s after its end it is kept) */ const r0 = rect(); const k = world.cookieHit(camera, r0.width, r0.height, x - r0.left, y - r0.top); if (k >= 0) { const o = plan.orbs[k]?.orb ?? plan.queue[k]; if (o) { const c = cardRef.current; c.open(o); c.hold('sound', true); window.setTimeout(() => cardRef.current.hold('sound', false), Math.min(8, o.durationSec) * 1000); return 'picked'; } } }
       if (ride.mode === 'stand') { const gp = groundAt(x, y); if (nearHouse(gp)) goDoor(ride, world.stage); else if (gp) relocate(ride, gp.x, gp.z); return 'none'; }
       if (ride.mode === 'lie') {
         const r = rect(); const hit = pickScreen(orbs.project(camera, r.width, r.height).map((o) => ({ id: o.id, x: o.x, y: o.y, r: o.r })), x - r.left, y - r.top, 36);
@@ -159,7 +171,7 @@ export function VenusPlay(p: VenusPlayProps) {
     const onUp = (e: PointerEvent) => { const d = down; down = null; if (!d || d.moved) return; doTap(e.clientX, e.clientY); };
     const noScroll = (e: TouchEvent) => e.preventDefault(); el.addEventListener('touchmove', noScroll, { passive: false }); el.style.overscrollBehavior = 'none';
     el.addEventListener('pointerdown', onDown); window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
-    api.current = { press: (k, a) => { if (k === 'stand') { stopPlaying(plan); show.on = false; standUp(ride); } else if (k === 'show') { show.on = !show.on; } else if (k === 'door') { goDoor(ride, world.stage); } else if (k === 'reduced') G.reduced = !!a; pushUi(); } };
+    api.current = { press: (k, a) => { if (k === 'stand') { stopPlaying(plan); show.on = false; standUp(ride); } else if (k === 'show') { show.on = !show.on; } else if (k === 'door') { goDoor(ride, world.stage); } else if (k === 'home') { if (ride.mode !== 'ride') { stopPlaying(plan); show.on = false; standUp(ride); } G.homeWish = true; } else if (k === 'reduced') G.reduced = !!a; pushUi(); } };
     if (p.anchorRef) p.anchorRef.current = () => { const r = rect(); const q = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 0.6, ride.z).project(camera); const h = new THREE.Vector3(ride.x, groundHeight(ride.x, ride.z) + RIDER_H * 1.2, ride.z).project(camera); return { x: r.left + (q.x * 0.5 + 0.5) * r.width, y: r.top + (-q.y * 0.5 + 0.5) * r.height, h: Math.abs(h.y - q.y) * 0.5 * r.height * 2 }; };
     const w = window as unknown as { __venus?: VenusApi; __venusScene?: THREE.Scene };
     if (p.manual) { w.__venusScene = world.scene; (w as unknown as { __venusCamera?: unknown }).__venusCamera = camera; (w as unknown as { __venusShot?: unknown }).__venusShot = (x: number, y: number, z: number, lx: number, ly: number, lz: number, fov: number) => { camera.position.set(x, y, z); camera.fov = fov; camera.updateProjectionMatrix(); camera.lookAt(lx, ly, lz); draw(); }; }
@@ -182,6 +194,9 @@ export function VenusPlay(p: VenusPlayProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const puffEl = useRef<HTMLDivElement>(null);
+  /* the shared card (lib/planet/plaza): a bobbing cookie opens it; the sample plays, 3 s after its end the work is kept in Bluena, a tap keeps at once, a swipe throws it away */
+  const card = usePlazaCard<RadioOrb>({ planet: 'venus', read: readOrb, onKeep: (o) => { void p.source.keep(o.workId); removeRef.current?.(o.workId); /* the kept cookie leaves the sky */ } }); const cardRef = useRef(card); cardRef.current = card;
+  const mapRef = useRef({ x: 0, z: 0 }); const removeRef = useRef<((id: string) => void) | null>(null);
   const P = (k: string, a?: unknown) => api.current?.press(k, a);
   const btn = { pointerEvents: 'auto' as const, border: '2px solid #d9c6ee', background: 'rgba(255,250,254,0.95)', color: '#6e5a86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '12px 26px', boxShadow: '0 6px 18px rgba(120,70,60,0.2)' };
   const hall = ui.hall ? hallById(ui.hall) : null; const gw = hall?.genre ? genreOf(hall.genre)?.word : null;
@@ -191,11 +206,12 @@ export function VenusPlay(p: VenusPlayProps) {
       <div ref={labels} style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>{Array.from({ length: 9 }, (_, i) => <div key={i} style={{ position: 'absolute', left: 0, top: 0, opacity: 0, whiteSpace: 'nowrap', fontSize: 13, fontWeight: 700, color: '#6a4a46', background: 'rgba(255,250,254,0.86)', borderRadius: 999, padding: '3px 10px' }} />)}</div>
       <div ref={puffEl} aria-hidden data-testid="enter-puff" style={{ position: 'absolute', left: '50%', top: '46%', width: '150vmax', height: '150vmax', marginLeft: '-75vmax', marginTop: '-75vmax', borderRadius: '50%', background: 'radial-gradient(circle, #fffaf2 0%, #fff0f4 38%, rgba(255,240,246,0.95) 62%, rgba(255,240,246,0) 72%)', opacity: 0, transform: 'scale(0.3)', pointerEvents: 'none' }} />
       {p.onExit && <button data-ui style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', padding: '6px 16px' }} onClick={p.onExit} aria-label={T.back}>‹</button>}
-      {hall && ui.mode !== 'ride' && <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(58px, calc(env(safe-area-inset-top) + 46px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.88)', color: '#6e5a86', borderRadius: 999, padding: '4px 16px', fontWeight: 700, fontSize: 14 }}>{hall.kind === 'my' ? T.myHall : gw}</div></div>}
       {ui.title && (ui.phase === 'coming' || ui.phase === 'playing' || ui.phase === 'ended') && <div data-testid="card" style={{ position: 'absolute', left: 16, right: 16, bottom: 'max(96px, calc(env(safe-area-inset-bottom) + 84px))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.94)', color: '#6a4a46', borderRadius: 22, padding: '10px 18px', textAlign: 'center', border: '2px solid #d9c6ee', minWidth: 220 }}><div style={{ fontWeight: 800, fontSize: 17 }}>{ui.title}</div><div style={{ fontSize: 12, opacity: 0.75, marginTop: 2 }}>{ui.genre}</div><div style={{ height: 4, borderRadius: 2, background: '#efd9bd', marginTop: 8 }}><div style={{ height: 4, borderRadius: 2, width: `${ui.progress * 100}%`, background: '#e98f84' }} /></div><div style={{ fontSize: 12, marginTop: 6 }}>{ui.kept ? T.kept : T.keepHint}</div></div></div>}
+      <PlazaHud pouch={card.pouch} onHome={() => { if (p.visit?.at) p.visit.home(); else P('home'); }} map={() => ({ radius: 70, me: mapRef.current, places: [{ x: 0, z: 0, colour: '#e98fa8', my: true }, ...OSHI_HALLS.map((h) => ({ x: h.cx, z: h.cz, colour: genreOf(h.genre ?? '')?.hex ?? '#ccc' }))] })} paper="#fffaf2" ink="#6e5a86" shade="#e5d4f0" ground="#f7e3ee" outside="#e6d8f5" />
+      <PlazaCard planet="venus" card={card} read={readOrb} visit={p.visit} face={(o) => avatarSpecOf({ animal: ANIMALS[(o.author.userId.length + o.author.userId.charCodeAt(o.author.userId.length - 1)) % ANIMALS.length], colour: 'sakura' })} paper="rgba(255,250,254,0.97)" ink="#6e5a86" edge="#d9c6ee" font='"Hiragino Maru Gothic ProN","Yu Gothic","IPAGothic",system-ui,sans-serif'>{(o) => { const gi = Math.max(0, VENUS_GENRES.findIndex((g) => g.id === o.genre)); return <div style={{ height: 96, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}><span style={{ width: 72, height: 72, backgroundImage: 'url(/venus/cookies.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(gi % 4) * 33.3333}% ${Math.floor(gi / 4) * 100}%`, filter: 'drop-shadow(0 3px 3px rgba(110,70,50,0.38))' }} /><span style={{ fontSize: 12, opacity: 0.75 }}>{genreOf(o.genre)?.word ?? ''}</span></div>; }}</PlazaCard>
       {ui.toast && <div style={{ position: 'absolute', left: 0, right: 0, top: '38%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.95)', color: '#6e5a86', borderRadius: 999, padding: '8px 20px', fontWeight: 700 }}>{ui.toast}</div></div>}
       {ui.empty && <div style={{ position: 'absolute', left: 0, right: 0, top: '40%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={{ background: 'rgba(255,250,254,0.92)', color: '#6e5a86', borderRadius: 999, padding: '8px 20px' }}>{T.empty}</div></div>}
-      {(ui.mode === 'lie' || ui.mode === 'stand') && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>{(ui.mode === 'lie' || ui.mode === 'stand') && ui.door && <button data-ui data-testid="house" style={{ ...btn, padding: '12px 20px' }} onClick={() => P('door')}>{T.house}</button>}{ui.mode === 'lie' && <button data-ui data-testid="show" style={{ ...btn, padding: '12px 20px', opacity: ui.showtime ? 1 : 0.82, background: ui.showtime ? 'rgba(255,232,214,0.98)' : btn.background }} onClick={() => P('show')} aria-pressed={ui.showtime}>{ui.showtime ? T.showOn : T.show}</button>}<button data-ui data-testid="stand" style={btn} onClick={() => P('stand')}>{ui.mode === 'stand' ? T.ride : T.stand}</button></div>}
+      {(ui.mode === 'lie' || ui.mode === 'stand') && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(24px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>{ui.mode === 'lie' && <button data-ui data-testid="show" style={{ ...btn, padding: '12px 20px', opacity: ui.showtime ? 1 : 0.82, background: ui.showtime ? 'rgba(255,232,214,0.98)' : btn.background }} onClick={() => P('show')} aria-pressed={ui.showtime}>{ui.showtime ? T.showOn : T.show}</button>}<button data-ui data-testid="stand" style={btn} onClick={() => P('stand')}>{ui.mode === 'stand' ? T.ride : T.stand}</button></div>}
     </div>
   );
 }

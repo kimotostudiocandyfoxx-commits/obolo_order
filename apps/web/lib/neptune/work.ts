@@ -1,6 +1,7 @@
 import { coverCell } from './around';
 import { genreOf } from './config';
 import type { NeptuneGame } from './types';
+import type { PlazaWork } from '@/lib/planet/plaza/rules';
 
 /**
  * What ONE Neptune work looks like as an object, independent of where it is shown (floating outside, on a shelf inside, in the list): a closed lavender game shell. Pure data, so a room engine can take it as its "work" without knowing anything about shells:
@@ -12,3 +13,6 @@ const mix = (hex: string, k: number): string => { const n = parseInt(hex.slice(1
 export const MINE_TINT = '#fff1d2';
 export function tintOfWork(g: { mine?: boolean; genre: string }): string { return g.mine ? MINE_TINT : mix(genreOf(g.genre)?.hex ?? '#c9b6ea', 0.74); }
 export function shellWorkOf(g: NeptuneGame): ShellWork { return { id: g.id, title: g.title, maker: g.author.displayName, mine: !!g.mine, genre: g.genre, tint: tintOfWork(g), charm: coverCell(g), memberMade: !!g.template }; }
+
+/** how the shared plaza rules read a Neptune game (id, title, when, who) */
+export const readGame = (g: NeptuneGame): PlazaWork => ({ id: g.id, title: g.title, cover: '', postedAt: g.postedAt, authorId: g.author.userId, authorName: g.author.displayName, price: null });

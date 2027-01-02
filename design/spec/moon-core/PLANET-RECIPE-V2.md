@@ -287,3 +287,27 @@ On no planet does a row, fan, strip or grid of work cards appear on the screen w
 * Works within 88 h: they float round the place as that planet's own THINGS in the 3D world (voice orb, cookie, framed film, small craft, closed shell, small book), a few at a time, never in front of the door. Tap and keep as with Jupiter's butterflies.
 * Everything else: inside, in the planet's own way (section above).
 * The taste card itself is small and sits low; it never covers the building.
+
+## Same body feel, different character (2027-01-02)
+
+Question from the owner: same ground roundness, plaza size and camera height everywhere, or a balance per planet? **What the hand and eye feel stays the same; what gives a planet its mood differs on purpose.** Targets and helpers: `apps/web/lib/planet/feel.ts`. Measuring: `scripts/planetfeel`.
+
+**Always the same:** the animal is 12 % of the phone's height (10.8-13.2), riding and standing at a place; 4.5-6 s from one oshi place to the next; turn rate 1.6 rad/s and 0.86 s to cruise speed; the ring at least 2.8 centre heights; the same flow and button places. Exceptions: on Venus the visitor lies down, so the place view may be wider; Saturn's trike turns at 3 rad/s on its route; Jupiter and Mercury ride by holding the thumb and need only 1.3-1.7 s between neighbours (references, not changed).
+
+**Differs on purpose:**
+
+| planet | mood | radius in animals | ring wrap | camera (fov / pitch / height in animals) | ground edge: sky share |
+|---|---|---|---|---|---|
+| Jupiter, Mercury | reference | 21, 23 | 0.55 | 38 / 32 / 8 | 30 % |
+| Saturn | giant, flattest, fastest | 117 | 0.16 | 50 / 15 / 3.8 | 39 % |
+| Venus | soft, lazy, big sky | 40 outside a flat core | 0.36 | 47 / 19 / 6.3 | 41 % |
+| Mars | lively town from a little above | 46 | 0.29 | 54 / 25 / 5.3 | 41 % |
+| Uranus | toy planet, look up | 23 | 0.82 | 72 / 5 / 3.1 | 66 % |
+| Neptune | floating, slow, bob | 75 | 0.24 | 38 / 18 / 7.6 | 50 % |
+| Pluto | smallest, close, short sight | 25 | 0.99 | 64 / 17 / 4.4 | 56 % |
+
+* **Never compare raw bend k.** Worlds use different units. Use the planet radius in animals `1 / (2 k a)` (a = height of the seated animal, 0.95 x `RIDER_H`) and the ring wrap `2 k R` (how far round the planet the oshi ring reaches).
+* **Jupiter really runs at k 0.011**, not 0.006: `MeadowCanvas` sets `BEND0 = QP('bend', 0.011)` every frame. `JUPITER_K` in `sphereGround.ts` holds the unused 0.006, so everything made with `kFor` is about half as round as its comment says. At the ring Jupiter's ground has fallen 0.76 tree heights, not 0.42.
+* **A lower camera needs clear sight lines.** On the way from place to place nothing tall may stand between the camera and the animal. Let it dissolve (Mars does) or keep it low. Check the "ride" picture, not only the start.
+
+Measure again after every change of camera, bend, speed or ring: `TW=<node_modules with @tailwindcss/node> node scripts/planetfeel/build.mjs <build>`, then `node scripts/planetfeel/measure.mjs <build> <out>`. It takes four pictures per planet (start, riding, at a place, from above) and prints the table. `build.mjs --patch file.json` tries other numbers without touching the planet's files.
