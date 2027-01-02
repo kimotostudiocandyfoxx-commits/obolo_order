@@ -8,11 +8,13 @@ import { fakeSource } from '@/lib/venus/fakeFeed';
 import { VenusPlay } from './VenusPlay';
 import { VenusInterior } from './VenusInterior';
 import { VenusOshiRoom } from './VenusOshiRoom';
+import { usePlazaPlanet } from '@/lib/planet/plaza/hooks';
 import { VENUS_GENRES, type VenusGenreId } from '@/lib/venus/config';
 import { RadioPlayer } from './RadioPlayer';
 import { createFakeEngine, type KV } from '@/lib/venus/radioResume';
 
 export default function VenusLab({ followers }: { followers?: (anchor: MutableRefObject<(() => { x: number; y: number; h: number } | null) | null>) => React.ReactNode }) {
+  usePlazaPlanet('venus');
   const q = useMemo(() => new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search), []);
   const animal = (PROFILE_ANIMAL_IDS as readonly string[]).includes(q.get('animal') ?? '') ? (q.get('animal') as ProfileAnimalId) : 'dog';
   const colour: MemberColorId = isMemberColorId(q.get('color')) ? (q.get('color') as MemberColorId) : 'sakura';

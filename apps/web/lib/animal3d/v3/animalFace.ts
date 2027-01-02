@@ -15,7 +15,7 @@ export type FaceSpec = {
   art: { pxPerUnit: number; feetY: number; eyeY: number; hw: number; cx: number };
   lens: { du: number; dy: number; r: number; rim: number; wire: number; /** gap in front of the face surface (HW) */ gap: number; /** outward turn of each lens (rad) */ wrap: number };
   bridge: { endDy: number; peakDy: number; thick: number; flare: number };
-  temple: { dy: number; len: number; thick: number; stepAt: number; stepThick: number; capW: number; capExtra: number; /** how far the arm runs back along the head (HW) */ arm: number };
+  temple: { dy: number; len: number; thick: number; stepAt: number; stepThick: number; capW: number; capExtra: number; /** how far the arm runs back along the head (HW) and its radius relative to the stub */ arm: number; armThick: number };
   /** the window the decal mesh covers (HW) */
   window: { u: number; top: number; bottom: number };
   /** true while the body is still the CURRENT mesh with its baked face (a flat fill hides it); false for the v3 bare-face body */ bench?: boolean;
@@ -27,8 +27,8 @@ export const GLASSES = G;
 export const GLASS_COLORS = { top: rgb(G.ring.top), mid: rgb(G.ring.mid), bot: rgb(G.ring.bot), edge: rgb(G.ring.edge), cap: rgb(G.temple.cap.color), lensBase: rgb(G.lens.base), lensEdge: rgb(G.lens.edge), lensCloud: rgb(G.lens.cloud) };
 const make = (a: V3AnimalId): FaceSpec => { const t = (T as Record<string, { art: FaceSpec['art']; lens: { du: number; dy: number; r: number } }>)[a]; return {
   art: { pxPerUnit: t.art.pxPerUnit, feetY: t.art.feetY, eyeY: t.art.eyeY, hw: t.art.hw, cx: t.art.cx },
-  lens: { du: t.lens.du, dy: t.lens.dy, r: t.lens.r, rim: t.lens.r + G.rimWidth, wire: G.rimWidth / 2, gap: 0.02, wrap: 0.25 },
-  bridge: { ...G.bridge }, temple: { dy: G.temple.dy, len: G.temple.len, thick: G.temple.thick, stepAt: G.temple.stepAt, stepThick: G.temple.stepThick, capW: G.temple.cap.w, capExtra: G.temple.cap.extra, arm: 0.17 },
+  lens: { du: t.lens.du, dy: t.lens.dy, r: t.lens.r + G.lens.grow, rim: t.lens.r + G.lens.grow + G.rimWidth, wire: G.rimWidth / 2, gap: 0.02, wrap: 0.25 },
+  bridge: { ...G.bridge }, temple: { dy: G.temple.dy, len: G.temple.len, thick: G.temple.thick, stepAt: G.temple.stepAt, stepThick: G.temple.stepThick, capW: G.temple.cap.w, capExtra: G.temple.cap.extra, arm: G.temple.arm, armThick: G.temple.armThick },
   window: { u: 0.47, top: -0.4, bottom: 0.27 }, bench: a === 'wolf', ink: '#6e3a2a', cream: '#fbefe0', fur: '#7f9ad0', measured: true }; };
 export const FACE_TABLE: Record<V3AnimalId, FaceSpec> = { wolf: make('wolf'), dog: make('dog'), cat: make('cat'), rabbit: make('rabbit'), hamster: make('hamster'), koala: make('koala'), deer: make('deer'), sheep: make('sheep'), fox: make('fox') };
 export const V3_PILOT = new Set<string>(['wolf']);

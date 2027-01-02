@@ -15,6 +15,7 @@ import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
+import { Heart } from '@/components/planet/plaza/Heart';
 import { roomFrameForm } from '@/lib/work/sale';
 import { SALE_PLATE_Y } from '@/components/interior/frameLook';
 import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/roomScene';
@@ -80,7 +81,6 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
   const [kept, setKept] = useState(0);
   const [pull, setPull] = useState(0);
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
-  const [heartPop, setHeartPop] = useState(0);
   const [stats, setStats] = useState('');
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const seenHints = useRef(true); // (the hand hints are removed: owner 2026-12-29)
@@ -271,11 +271,6 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
     onEnter: () => { const f = api.current?.front(); if (f) openCard(tiers[f.floor]?.posts[f.slot]?.id, api.current?.slotRect(f.floor, f.slot) ?? null); },
     onEsc: () => (playSe('transition'), onExit()),
   }, !card);
-  const push = () => {
-    playSe(pushed ? 'cancel' : 'confirm');
-    setHeartPop((n) => n + 1);
-    onPush();
-  };
 
   const fr = frontRect;
   const top = 'max(12px, env(safe-area-inset-top))';
@@ -301,7 +296,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
       data-layout={lay.mode}
       data-cine={cine ? '1' : undefined}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}`}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}`}</style>
       <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
       {cine && (
         <div
@@ -345,11 +340,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
           {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
       </div>
-      <button aria-label={pushed ? '推すのをやめる' : '推す'} onPointerDown={(e) => e.stopPropagation()} onClick={push} data-testid="oshi-heart" data-on={pushed ? '1' : '0'} style={{ position: 'absolute', top, right: 12, transform: `scale(${hk})`, transformOrigin: '100% 0', width: 48, height: 48, borderRadius: 99, background: PAPER, border: `2px solid ${pushed ? '#e08a74' : `${INK}22`}`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 }}>
-        <svg key={heartPop} width="28" height="28" viewBox="0 0 24 24" style={{ animation: heartPop ? 'or-pop .4s both' : 'none' }} aria-hidden>
-          <path d="M12 20.6C5.2 15.6 3 12.2 3 9.2 3 6.6 5 4.8 7.4 4.8c1.9 0 3.5 1 4.6 2.7 1.1-1.7 2.7-2.7 4.6-2.7C19 4.8 21 6.6 21 9.2c0 3-2.2 6.4-9 11.4z" fill={pushed ? '#f08a73' : '#fff6de'} stroke={pushed ? '#c4573f' : INK} strokeWidth="1.6" strokeLinejoin="round" />
-        </svg>
-      </button>
+      <Heart on={pushed} onPush={onPush} scale={hk} top={top} />
 
       {tiers.length > 1 && (
         <div style={{ position: 'absolute', right: 9, top: '50%', transform: `translateY(-50%) scale(${hk})`, transformOrigin: '100% 50%', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="oshi-floors">

@@ -24,11 +24,12 @@ export type ShellApi = { auto(v: boolean): void; fast(sec: number): void; step(s
 type Rect = { x: number; y: number; w: number; h: number };
 /** the Tripo clam is seen from the front, this many degrees above the table (the screen stays nearly face-on, the keys are seen at a slant) */
 const FRONT_ELEV = 30;
-const T = { close: 'とじる', keep: 'ブルーナ' };
+const T = { close: 'とじる' };
 /** the app's own effects, loaded the first time a game asks (silent before the first tap, when muted, or without Web Audio) */
 const playGameSound = (k: GameSound): void => { void import('@/lib/planetTemplate/sfx').then((m) => m.playSfx(k)).catch(() => undefined); };
 
-export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
+export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onPlay?: () => void }) {
+  const startedRef = useRef(false); const firePlay = () => { if (!startedRef.current) { startedRef.current = true; p.onPlay?.(); } };
   const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
   const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>('opening');
@@ -87,7 +88,7 @@ export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colo
       const cvs = gameCv.current; if (!cvs || S.t < 1) return; const ctx = cvs.getContext('2d'); if (!ctx) return; const W = cvs.width, H = cvs.height; const I = inputRef.current; const rn = runnerRef.current;
       if (rn) { // a real game: the console is open (S.t >= 1), so it runs; a closed console simply stops calling this = pause
         const P = pointerRef.current, q = rn.toLogical(P.x, P.y, W, H); const ctl: Ctl = auto && rn.phase === 'play' ? botCtl(rn.game) : { ...emptyCtl(), left: I.left, right: I.right, up: I.up, down: I.down, a: I.action, b: I.b, pointer: { x: q.x, y: q.y, down: P.down, pressed: P.pressed, released: P.released } };
-        if (auto && rn.phase !== 'play') ctl.hit.a = true; if (I.tapped) ctl.hit.a = true; rn.update(dt, ctl); P.pressed = false; P.released = false; S.score = rn.game.score(); rn.draw(ctx, W, H); for (const k of rn.sounds()) playGameSound(k); return;
+        if (auto && rn.phase !== 'play') ctl.hit.a = true; if (I.tapped) ctl.hit.a = true; rn.update(dt, ctl); if (rn.phase === 'play') firePlay(); P.pressed = false; P.released = false; S.score = rn.game.score(); rn.draw(ctx, W, H); for (const k of rn.sounds()) playGameSound(k); return;
       }
       S.px = Math.max(0.06, Math.min(0.94, S.px + ((I.right ? 1 : 0) - (I.left ? 1 : 0)) * dt * (I.action || I.b ? 0.9 : 0.5))); S.py = Math.max(0.1, Math.min(0.9, S.py + ((I.down ? 1 : 0) - (I.up ? 1 : 0)) * dt * 0.5));
       if (rnd() < dt * 2.2) S.pearls.push({ x: 0.08 + rnd() * 0.84, y: 1.05, v: 0.12 + rnd() * 0.12 });
@@ -132,7 +133,7 @@ export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colo
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, background: 'rgba(244,252,253,0.55)', color: '#3f6f86', textAlign: 'center', padding: '0 8%' }}>
               <div style={{ fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.06) }}>{p.game.title}</div>
               <div style={{ fontWeight: 700, fontSize: Math.max(12, layout.screen.w * 0.036) }}>{p.game.author.displayName}さんの ゲーム</div>
-              <button data-ui data-testid="shell-play" onClick={() => setDocPlay(true)} style={{ marginTop: 4, minHeight: 44, minWidth: 120, border: 'none', borderRadius: 999, background: '#f4a3bd', color: '#fff', fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.05) }}>あそぶ</button>
+              <button data-ui data-testid="shell-play" onClick={() => { setDocPlay(true); firePlay(); }} style={{ marginTop: 4, minHeight: 44, minWidth: 120, border: 'none', borderRadius: 999, background: '#f4a3bd', color: '#fff', fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.05) }}>あそぶ</button>
             </div>
           )}
         </div>
@@ -152,7 +153,6 @@ export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colo
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10 }}>
         <button data-ui data-testid="shell-close" onClick={() => closeRef.current()} style={{ border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px' }}>{T.close}</button>
-        {p.onKeep && <button data-ui data-testid="shell-keep" onClick={() => p.onKeep?.(p.game.id)} style={{ border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px' }}>{T.keep}</button>}
       </div>
     </div>
   );
