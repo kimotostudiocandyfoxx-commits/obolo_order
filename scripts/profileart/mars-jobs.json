@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 950,
+ "totalCapYen": 1400,
  "perRunCapYen": 150,
  "note": "MARS art. Rounds 1-2 = concepts. Round 3 (2027-01-02) = the owner's pick: the striped tent cinema (mars-refs/owner-tent.jpg). The style ref for the world is ALWAYS the owner's tent, never neptune-refs/styleStorybook (it pulls to mushroom houses). WAVE 2 jobs use @marsG1 as a ref (hold): dispatch them only after marsG1 is committed. totalCapYen is still 120 (59.8 spent): wave 1 (51.6) fits, everything after needs the coordinator to raise it (proposedTotalCapYen). Prompts must stay under 3000 characters (the script cuts there). Ledger = spent-mars*.json. Design: design/spec/moon-core/MARS-DESIGN-V2.md. The coordinator dispatches; this file only prepares.",
  "runs": [

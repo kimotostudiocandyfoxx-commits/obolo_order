@@ -68,3 +68,7 @@ New patterns (`marsA1-A6`) are being drawn. Nothing below is wired: no page, no 
 * Chosen for now: the popcorn-cart Bati, `public/mars/bati-cart.glb` (wheels are separate nodes `wheelFL/FR/RL/RR`) + `bati-awning.glb`. Mounted 2027-01-02: `lib/rider/marsCartMount.ts` (ride form `popcart`): the animal sits in the popcorn, the wheels roll with the road, `fit(rider)` stretches the awning posts to the ears, `look(camera)` each frame takes the awning away when it would hide the animal or the road. QA page: `scripts/marsplay/cart.sh <dir>`.
 * Tent look only: `public/mars/theatre.glb`, `props.webp`, `cloth.webp`, `sand.webp`, `sky.webp`, `poster-*`, `clip-*`, `ground.ts` paths and `growth` pieces in `config.ts`.
 * Not written yet: the 3D scene, the lab page, the film player, the interior.
+
+## OWNER PICK 2027-01-02: marsR4 "near-future tent city"
+
+Goal painting: `design/concepts/moon/profile-art/mars-marsR4.webp`. Tent direction kept (My Theatre in the centre, 8 oshi theatres in a ring, sphere ground, popcorn cart Bati), polished with pearl panels, bubble windows, floating screens, a small monorail, globe lamps and a pastel city on the horizon. marsR1-R3, marsA1-A6, marsW2 and marsB2 were not chosen.

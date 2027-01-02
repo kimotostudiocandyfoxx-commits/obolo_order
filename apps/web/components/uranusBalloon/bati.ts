@@ -7,7 +7,7 @@ import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import { RIDER_H } from '@/lib/uranusBalloon/config';
 
-/** The ride of My Uranus: one of the two Bati candidates (?bati=top | saucer, the owner picks) with the user's CURRENT animal on its back. On foot the Bati waits behind, a little smaller. */
+/** The ride of My Uranus: the spinning top (the owner's pick 2027-01-02; the saucer only with ?bati=saucer) with the user's CURRENT animal on its back. On foot the Bati waits behind, a little smaller. */
 type UranusMount = Awaited<ReturnType<typeof createUranusMount>>;
 export type UranusRide = { root: THREE.Group; rider: Rider | null; which: UranusBati; ready: Promise<boolean>; kind(): string; setRidden(on: boolean, k: number): void; lean(rad: number): void; update(dt: number): void; dispose(): void };
 export function loadRide(animal: ProfileAnimalId, colour: MemberColorId, look: LookId | null, noRider = false): UranusRide {
