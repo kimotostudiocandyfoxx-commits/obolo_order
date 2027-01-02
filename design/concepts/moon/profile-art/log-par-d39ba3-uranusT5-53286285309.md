@@ -1,0 +1,3 @@
+- 2027-01-02T10:45 uranus: 1 job(s) to make: uranusT5; estimate ¥46.5; run cap ¥100; ledger ¥607.7600000000001 (incl. in-flight); total cap ¥1000
+- 2027-01-02T10:46 uranus: uranusT5: tripo ok 956552 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T10:46 uranus: run done: ¥46.5; ledger ¥46.5 of ¥1000
