@@ -24,14 +24,10 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const k = (reduced: boolean, sec: number) => (reduced ? sec * 0.35 : sec);
 
 
-/** the on-foot way to the door: out to a ring round the booth (radius 6.4), round the shorter way to the north, then to the door; never through the booth */
+/** the on-foot way to the door */
 export function doorPath(x: number, z: number): { x: number; z: number }[] {
-  const RR = 6.4; const out: { x: number; z: number }[] = []; const r0 = Math.hypot(x, z); const a0 = Math.atan2(x, z); // 0 = +z (south), pi = north
-  if (r0 < RR - 0.3) out.push({ x: Math.sin(a0) * RR, z: Math.cos(a0) * RR });
-  const aT = a0 >= 0 ? Math.PI : -Math.PI; const steps = Math.max(1, Math.ceil(Math.abs(aT - a0) / (Math.PI / 4)));
-  for (let k = 1; k <= steps; k++) { const a = a0 + ((aT - a0) * k) / steps; if (r0 >= RR - 0.3 && k === 0) continue; out.push({ x: Math.sin(a) * RR, z: Math.cos(a) * RR }); }
-  for (const q of HOUSE.stair) out.push({ x: q.x, z: q.z });
-  out.push({ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }); return out;
+  // the tower is on the right of the platform top and the booth on the left: from the steps a short straight walk in front of both; one waypoint square in front of the door, then the door spot
+  void x; void z; return [{ x: HOUSE.doorStand.x, z: HOUSE.doorStand.z + 3.4 }, { x: HOUSE.doorStand.x, z: HOUSE.doorStand.z }];
 }
 /**
  * The way into a donut hall (推しホール): the ring is solid except the stair gap on the side that faces My Hall, so the rider (dismounted just outside the ring) walks round outside it the shorter way to the gate, through the gate and in to the hole.

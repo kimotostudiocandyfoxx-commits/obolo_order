@@ -24,7 +24,7 @@ export const genreOf = (id: string) => VENUS_GENRES.find((g) => g.id === id) ?? 
  * `lift` = the height of the top above the cloud plain, `layers` = optional stacked discs [radius, height] (My Hall: 3 discs and wide steps on the south side). `depth` is kept at 0 (the old bowl depth, unused).
  */
 export type BowlSpec = { R: number; depth: number; pedestalR: number; lift: number; layers?: readonly (readonly [number, number])[]; /** wide steps on the side facing +z: half angle (rad) */ steps?: number };
-export const MY_BOWL: BowlSpec = { R: 31, depth: 0, pedestalR: 15, lift: 3.8, layers: [[26, 1.3], [21, 2.6], [15, 3.8]], steps: 0.62 };
+export const MY_BOWL: BowlSpec = { R: 18, depth: 0, pedestalR: 9, lift: 4.2, layers: [[17.8, 1.4], [14.6, 2.8], [11.4, 4.2]], steps: 0.22 };
 /** the 推しホール are DONUT rings (venusT6, about 24 wide): the platform foot (R 16.5) lies outside the ring (outer radius 12, the flat top reaches 12.5) so the rider dismounts, walks round to the stair gap in the ring and lies in the hole */
 export const OSHI_BOWL: BowlSpec = { R: 16.5, depth: 0, pedestalR: 12.5, lift: 1.4 };
 export const OSHI_RING_R = 52;
@@ -52,7 +52,7 @@ export const hallById = (id: string | null): Hall | null => ALL_HALLS.find((h) =
 export const MOVE = { cruise: 7, turnRate: 1.6, accel: 9, brake: 12, walk: 3, dismountSec: 0.8, lieSec: 1.2, riseSec: 1.0, boardBackSec: 0.6, arrive: 0.7, rimHyst: 1.5 } as const;
 /** the lying place: a ring band on the slope, as a fraction of the way from the pedestal to the rim */
 export const LIE = { band: [0.35, 0.75] as const, rest: 0.55 } as const;
-export const START = { x: 0, z: 33.2, heading: Math.PI } as const;
+export const START = { x: 0, z: 25, heading: Math.PI } as const;
 /** the animal is drawn this tall (the plaza's hero is 2.9) */
 export const RIDER_H = 2.2;
 /** the lying camera (design section 5): yaw +-70 deg, pitch 15..75, never faster than 90 deg/s, FOV 60 */
@@ -71,7 +71,9 @@ export const PIECES_AT: readonly (readonly GrowthPiece[])[] = GROWTH_PIECES.map(
  * The HALL MUSHROOM HOUSE (owner 2026-12-30: the mushroom must have a door, be enterable and show the past works inside; it grows with the stages; it stands BEHIND the booth): an enterable house mushroom on a small terrace on the bowl's
  * far (north, -z) slope, its arched door facing the booth (+z). Growth is additive, one piece per stage, with the same thresholds as the booth.
  */
-export const HOUSE = { x: 0, z: -12.5, /** the flat terrace under it (world units): flat inside padR, blends to the slope over blend */ padR: 4.2, blend: 6.5, /** the stem radius where the door stands */ stemR: 2.0, door: { x: 0, z: -10.2 }, doorStand: { x: 0, z: -9.5 }, doorR: 1.6, /** chosen design (2026-12-31): a curved stair with a brass rail climbs the right (+x) side of the stem to the door; the walk goes up its foot then two treads to the door. Stand-in waypoints until the GLB (venusT4) brings the real stair; the rider's y rises 0 -> stairRise over the last 2.6 units before the door (`houseLift` in bowl.ts; the GLB door sill is about 1.4 above the terrace; the flow itself is planar) */ stair: [{ x: 2.6, z: -8.3 }, { x: 1.2, z: -8.9 }] as readonly { x: number; z: number }[], stairRise: 0.5 } as const;
+export const HOUSE = { x: 4.9, z: -1.8, /** the flat terrace under it: flat inside padR, blends to the tier over blend */ padR: 3.4, blend: 2.2, stemR: 2.0, door: { x: 4.9, z: 0.5 }, doorStand: { x: 4.9, z: 1.2 }, doorR: 1.6, stair: [] as readonly { x: number; z: number }[], stairRise: 0.5 } as const;
+/** the chocolate donut booth stands LEFT of the platform top, the cone tower RIGHT (owner goal picture 2027-01-02) */
+export const BOOTH = { x: -4.7, z: 0.6 } as const;
 export const HOUSE_PIECES = ['bud', 'cap', 'door', 'windows', 'wideCap', 'annexL', 'annexR', 'antenna', 'balcony'] as const;
 export type HousePiece = (typeof HOUSE_PIECES)[number];
 export const HOUSE_AT: readonly (readonly HousePiece[])[] = HOUSE_PIECES.map((_, i) => HOUSE_PIECES.slice(0, i + 1));
