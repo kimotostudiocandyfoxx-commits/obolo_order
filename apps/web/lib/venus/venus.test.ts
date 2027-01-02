@@ -82,6 +82,7 @@ describe('ride / walk / lie state machine', () => {
       expect(standUp(r)).toBe(true); run(r, 3, { reduced }); expect(r.mode).toBe('ride'); run(r, 8); expect(r.mode).toBe('ride'); expect(r.lock).toBeNull(); expect(Math.hypot(r.x - h.cx, r.z - h.cz)).toBeGreaterThan(h.R); expect(standUp(r)).toBe(false);
     }
   });
+  it('leaving the rug for somewhere else still goes down over the steps, never through the cake', () => { const r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'seat', hall: 'my' }); run(r, 20); standUp(r); for (let i = 0; i < 600 && r.mode !== 'ride'; i++) stepRide(r, 1 / 60); goTo(r, { kind: 'door', hall: OSHI_HALLS[1].id }); for (let i = 0; i < 1200 && Math.hypot(r.x, r.z) < MY_BOWL.R; i++) { stepRide(r, 1 / 60); expect(Math.abs(r.x)).toBeLessThan(3); } for (let i = 0; i < 1800 && !r.knock; i++) stepRide(r, 1 / 60); expect(r.knock).toBe(OSHI_HALLS[1].id); });
   it('steering or a tap elsewhere drops the goal', () => { const r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'seat', hall: 'my' }); setTarget(r, 10, 30); run(r, 12); expect(r.mode).toBe('ride'); expect(r.goal).toBeNull(); });
   it('the door of a favourite: to the front of its steps, then it knocks; from a seat it gets up first', () => {
     const h = OSHI_HALLS[5], r = createRide(START.x, START.z, START.heading); goTo(r, { kind: 'door', hall: h.id }); for (let i = 0; i < 60 * 30 && !r.knock; i++) stepRide(r, 1 / 60); expect(r.knock).toBe(h.id); expect(r.mode).toBe('ride');
@@ -91,7 +92,7 @@ describe('ride / walk / lie state machine', () => {
 describe('record cookies', () => {
   const now = Date.now(), feed = (n: number) => Array.from({ length: n }, (_, i) => fakeOrb('chat', i, now));
   it('a fixed number of places; a kept one leaves, only its place changes; stale and double programmes never enter', () => {
-    const s = createSeats(); seatMore(s, feed(11), now); expect(s.at.every(Boolean)).toBe(true); expect(s.queue).toHaveLength(3); const before = s.at.map((o) => o!.workId); seatTaken(s, before[2]); expect(s.at.map((o) => o!.workId).filter((id, i) => id !== before[i])).toHaveLength(1);
+    const s = createSeats(); seatMore(s, feed(11), now); expect(s.at.every(Boolean)).toBe(true); expect(s.queue).toHaveLength(3); const before = s.at.map((o) => o!.workId); seatTaken(s, before[2]); expect(s.at.map((o) => o?.workId ?? null)).toEqual(before.map((id, i) => (i === 2 ? null : id))); seatTaken(s, before[3]); expect(s.at.filter((o) => !o)).toHaveLength(2); seatTaken(s, before[4]); expect(s.at.every(Boolean)).toBe(true); expect(s.at[0]!.workId).toBe(before[0]);
     seatMore(s, feed(11).slice(0, 2), now); expect(new Set(seated(s).map((o) => o.workId)).size).toBe(seated(s).length); const t = createSeats(); seatMore(t, [{ ...fakeOrb('chat', 1, now), postedAt: now - 89 * 3600_000 }], now); expect(seated(t)).toHaveLength(0);
   });
   it('none hangs in front of a door, all keep apart, and the rider can reach every one from outside the platform', () => {

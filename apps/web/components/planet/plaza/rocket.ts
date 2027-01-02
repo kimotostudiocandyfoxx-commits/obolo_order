@@ -17,7 +17,7 @@ import { landingKey, landsByRocket, rocketFrame, toLocal, toWorld } from '@/lib/
 export type PlazaRocketOpts = {
   planet: string; scene: THREE.Scene; camera: THREE.PerspectiveCamera; renderer: THREE.WebGLRenderer; /** the animal's height here */ figH: number; /** free ground in front of MY place where the rocket stands */ site: { x: number; z: number };
   spec: LandingSpec | null; reduced: boolean; /** moves the (hidden) rider with the walking animal, so the camera follows */ place: (x: number, z: number) => void;
-  /** keeps a departing rocket on free ground (rim, buildings) */ clamp?: (x: number, z: number) => { x: number; z: number }; /** QA: do not leave the page */ stay?: boolean;
+  /** keeps a departing rocket on free ground (rim, buildings) */ clamp?: (x: number, z: number) => { x: number; z: number }; /** the full-screen brush cover in this planet's own wipe colours instead of the destination's */ ownCover?: boolean; /** QA: do not leave the page */ stay?: boolean;
 };
 export type PlazaRocket = { frame(dt: number): void; busy(): boolean; riderHidden(): boolean; depart(dest: Destination, from: { x: number; z: number }): boolean; state(): { landing: ReturnType<Landing['state']> | null; departure: ReturnType<Departure['state']> | null }; dispose(): void };
 export function createPlazaRocket(o: PlazaRocketOpts): PlazaRocket {
@@ -41,7 +41,7 @@ export function createPlazaRocket(o: PlazaRocketOpts): PlazaRocket {
     depart(dest, from) {
       if (landing || leaving) return false;
       leaving = createDeparture({
-        scene: host, keep, cam: o.camera, spec: o.spec, reduced: o.reduced, dest, hero: toLocal(f, from.x, from.z), place, palette: pal, clamp: o.clamp ? (x, z) => { const w = toWorld(f, x, z), c = o.clamp!(w.x, w.z); return toLocal(f, c.x, c.z); } : undefined,
+        scene: host, keep, cam: o.camera, spec: o.spec, reduced: o.reduced, dest, hero: toLocal(f, from.x, from.z), place, palette: pal, cover: o.ownCover ? pal : undefined, clamp: o.clamp ? (x, z) => { const w = toWorld(f, x, z), c = o.clamp!(w.x, w.z); return toLocal(f, c.x, c.z); } : undefined,
         navigate: (d, palette) => {
           if (o.stay) return false;
           try {

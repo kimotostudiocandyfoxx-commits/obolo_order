@@ -28,9 +28,11 @@ export function underCookie(slot: number): { x: number; z: number } { const [x, 
 export type Seats = { at: (RadioOrb | null)[]; queue: RadioOrb[] };
 export const createSeats = (n: number = COOKIES.max): Seats => ({ at: Array.from({ length: n }, () => null), queue: [] });
 /** new programmes from the feed: only fresh ones, each once; free places fill up */
-export function seatMore(s: Seats, more: readonly RadioOrb[], now: number): void { const have = new Set([...s.at, ...s.queue].map((o) => o?.workId)); for (const o of more) if (isFresh(o.postedAt, now) && !have.has(o.workId)) { have.add(o.workId); s.queue.push(o); } for (let i = 0; i < s.at.length; i++) if (!s.at[i]) s.at[i] = s.queue.shift() ?? null; }
-/** a programme was kept: its cookie leaves, the next one takes the place */
-export function seatTaken(s: Seats, id: string): void { const q = s.queue.findIndex((o) => o.workId === id); if (q >= 0) s.queue.splice(q, 1); const i = s.at.findIndex((o) => o?.workId === id); if (i >= 0) s.at[i] = s.queue.shift() ?? null; }
+export function seatMore(s: Seats, more: readonly RadioOrb[], now: number): void { const have = new Set([...s.at, ...s.queue].map((o) => o?.workId)); for (const o of more) if (isFresh(o.postedAt, now) && !have.has(o.workId)) { have.add(o.workId); s.queue.push(o); } if (s.at.every((o) => !o) || s.at.filter((o) => !o).length >= EMPTY_MAX) fill(s); }
+/** a programme was kept: its cookie leaves and the place stays empty (the sky gets emptier as on Jupiter); only when `EMPTY_MAX` places are free the next ones come */
+export const EMPTY_MAX = 3;
+export function seatTaken(s: Seats, id: string): void { const q = s.queue.findIndex((o) => o.workId === id); if (q >= 0) s.queue.splice(q, 1); const i = s.at.findIndex((o) => o?.workId === id); if (i < 0) return; s.at[i] = null; if (s.at.filter((o) => !o).length >= EMPTY_MAX) fill(s); }
+function fill(s: Seats): void { for (let i = 0; i < s.at.length; i++) if (!s.at[i]) s.at[i] = s.queue.shift() ?? null; }
 /** everything fresh round one hall (what its seat plays) */
 export const seated = (s: Seats): RadioOrb[] => [...s.at.filter((o): o is RadioOrb => !!o), ...s.queue];
 /** is the rider at this hall (the whole hall is in the picture, its cookies open at once)? */

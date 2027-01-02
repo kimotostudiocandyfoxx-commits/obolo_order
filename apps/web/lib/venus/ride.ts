@@ -84,12 +84,12 @@ export function stepRide(r: Ride, dt: number, o: { reduced?: boolean } = {}): vo
   const red = !!o.reduced; r.t += dt;
   if (r.mode === 'ride') {
     if (r.target) {
-      const dist = Math.hypot(r.target.x - r.x, r.target.z - r.z);
+      const dist = Math.hypot(r.target.x - r.x, r.target.z - r.z); // off a hall the way always leads over its steps first
       if (dist < MOVE.arrive) {
         r.target = null; r.dash = false; const g = r.goal, h = hallById(g?.hall ?? null);
         if (g && h) { if (g.kind === 'door' && h.kind === 'oshi') { r.goal = null; r.knock = h.id; } else { r.mode = 'dismount'; r.t = 0; r.hall = h.id; r.lock = null; } return; }
       } else {
-        const w = wayRound(r.x, r.z, r.target, r.lock), want = Math.atan2(w.x - r.x, w.z - r.z), dh = wrap(want - r.heading), cruise = r.dash ? MOVE.dash : MOVE.cruise, maxTurn = MOVE.turnRate * (cruise / MOVE.cruise) * dt;
+        const from = hallById(r.lock), w = from && Math.hypot(r.x - from.cx, r.z - from.cz) < from.R ? frontOf(from, 3) : wayRound(r.x, r.z, r.target, r.lock), want = Math.atan2(w.x - r.x, w.z - r.z), dh = wrap(want - r.heading), cruise = r.dash ? MOVE.dash : MOVE.cruise, maxTurn = MOVE.turnRate * (cruise / MOVE.cruise) * dt;
         const turn = Math.max(-maxTurn, Math.min(maxTurn, dh)); r.heading = wrap(r.heading + turn); r.yawRate = turn / Math.max(dt, 1e-6);
         const v = cruise * Math.min(1, dist / (r.dash ? 9 : 6)) * (1 - 0.45 * Math.min(1, Math.abs(dh) / 1.2)); r.speed += Math.max(-MOVE.brake * dt, Math.min(MOVE.accel * (r.dash ? 1.6 : 1) * dt, v - r.speed));
       }
