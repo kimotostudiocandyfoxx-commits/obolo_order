@@ -72,7 +72,7 @@ export function tintedSet(glb: PlutoGlb, capacity: number, name: string): Tinted
 }
 
 /** a LOD copy of a model (same texture) reduced to about `tris` triangles with the SimplifyModifier (position + uv kept): the far oshi bases use it (1k beyond LOD_NEAR units) */
-export const LOD_NEAR = 40, LOD_TRIS = 1000;
+export const LOD_NEAR = 30, LOD_TRIS = 1000;
 export function simplifiedGlb(glb: PlutoGlb, tris = LOD_TRIS): PlutoGlb {
   const src = glb.geometry; const have = src.index ? src.index.count / 3 : src.attributes.position.count / 3; if (have <= tris) return glb;
   const welded = mergeVertices(src.clone().deleteAttribute('normal'), 1e-4); const verts = welded.attributes.position.count; const keep = Math.max(24, Math.round(verts * (tris / have)));

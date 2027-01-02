@@ -22,7 +22,7 @@ const FALLBACK_KV = (): KV => { const m = new Map<string, string>(); return { ge
 /** the waffle-cone honeycomb of the My Hall building (the ice-cream cone tower): a tiny canvas texture, tan with darker diagonal grooves */
 function waffle(rx: number, ry: number): THREE.Texture {
   /* the painted waffle tile (venusI1, public/venus/waffle.webp); big cells, so fewer repeats than the old canvas grid */
-  const t = new THREE.TextureLoader().load('/venus/waffle.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx / 1.6, ry / 1.6); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  const t = new THREE.TextureLoader().load('/venus/waffle.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx / 0.8, ry / 0.8); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 export function VenusInterior(p: VenusInteriorProps) {
   const host = useRef<HTMLDivElement>(null); const api = useRef<{ open: (i: number) => void } | null>(null);
@@ -52,9 +52,9 @@ export function VenusInterior(p: VenusInteriorProps) {
     { const d = new THREE.Group(); const wood = new THREE.MeshLambertMaterial({ color: '#e0a96a' }); const b = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 0.2), wood); b.position.y = 1.2; const arch = new THREE.CylinderGeometry(0.9, 0.9, 0.2, 18, 1, false, Math.PI / 2, Math.PI); arch.rotateX(Math.PI / 2); const a = new THREE.Mesh(arch, wood); a.position.y = 2.4; d.add(b, a); d.position.set(0, 0, R - 0.1); d.rotation.y = Math.PI; scene.add(d); own.push({ geo: b.geometry, mat: wood }, { geo: arch, mat: wood }); }
     // the programmes: upright discs (genre colour) with a cream label disc, standing on the shelf edge facing the stem; only a window is drawn
     const MAXI = ARCHIVE.window[0] + ARCHIVE.window[1] + 4;
-    const discGeo = new THREE.CylinderGeometry(0.62, 0.62, 0.12, 18).rotateX(Math.PI / 2); const labGeo = new THREE.CylinderGeometry(0.24, 0.24, 0.14, 12).rotateX(Math.PI / 2);
+    const discGeo = new THREE.LatheGeometry([[0.0, 0.1], [0.34, 0.1], [0.5, 0.12], [0.6, 0.08], [0.64, 0.0], [0.6, -0.08], [0.5, -0.1], [0.0, -0.1]].map(([x, y]) => new THREE.Vector2(x, y)), 28).rotateX(Math.PI / 2); /* a plump record cookie: rounded rim, slightly raised centre (lit, so it reads round, not flat) */ const labGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.14, 20).rotateX(Math.PI / 2); labGeo.translate(0, 0, 0.02);
     const discs = new THREE.InstancedMesh(discGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), MAXI), labels = new THREE.InstancedMesh(labGeo, new THREE.MeshLambertMaterial({ color: '#fff4e6' }), MAXI); discs.frustumCulled = labels.frustumCulled = false; scene.add(discs, labels);
-    const camera = new THREE.PerspectiveCamera(58, 0.46, 0.2, 80); const sc = createScroller(); const G = { t: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastFront: -1, uiAt: 0 };
+    const camera = new THREE.PerspectiveCamera(78, 0.46, 0.2, 80); const sc = createScroller(); const G = { t: 0, reduced: !!p.reducedMotion || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, lastFront: -1, uiAt: 0 };
     const stats = { frames: 0, maxCalls: 0, maxTris: 0 }; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), col = new THREE.Color(); const ids: number[] = [];
     const resize = () => { const r = el.getBoundingClientRect(); const w = Math.max(1, r.width), h = Math.max(1, r.height); renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }; resize(); const ro = new ResizeObserver(resize); ro.observe(el);
     const tick = (dt: number) => {

@@ -92,7 +92,7 @@ function groundMaterial(): { mat: THREE.MeshLambertMaterial; load(): void } {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vW;\nvarying float vDist;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = position.xz; vDist = length(position.xz - uFocus);');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uG;\nuniform sampler2D uP;\nuniform sampler2D uM;\nvarying vec2 vW;\nvarying float vDist;').replace('#include <map_fragment>', `#include <map_fragment>
       { vec3 gt = texture2D(uG, vW / 15.0).rgb; vec3 pt = texture2D(uP, vW / 11.0).rgb; float pm = texture2D(uM, (vW + 130.0) / 260.0).r;
-        pm = smoothstep(0.15, 0.85, pm); float edge = pm * (1.0 - pm) * 4.0; vec3 tex = mix(gt * vec3(0.86, 0.85, 0.98), pt * vec3(1.5, 1.38, 1.18), pm); tex *= mix(vec3(1.0), vec3(0.7, 0.73, 0.94), edge * 0.7); diffuseColor.rgb *= tex * 1.1;
+        pm = smoothstep(0.15, 0.85, pm); float edge = pm * (1.0 - pm) * 4.0; vec3 gc = clamp((gt - 0.7) * 1.75 + 0.62, 0.0, 1.0); float gl = dot(gc, vec3(0.333)); gc = mix(vec3(gl), gc, 1.18) * vec3(0.92, 0.9, 1.02); float pl = dot(pt, vec3(0.333)); vec3 pc = vec3(1.0, 0.8, 0.6) * (0.55 + pl * 0.6); vec3 tex = mix(gc, pc, pm); tex *= mix(vec3(1.0), vec3(0.84, 0.82, 0.92), edge * 0.5); diffuseColor.rgb *= tex * 1.1;
         float limb = smoothstep(22.0, 84.0, vDist); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.56, 0.56, 0.9), limb * 0.68);
         diffuseColor.rgb *= 1.0 + 0.14 * (1.0 - smoothstep(0.0, 50.0, vDist)); }`);
   };

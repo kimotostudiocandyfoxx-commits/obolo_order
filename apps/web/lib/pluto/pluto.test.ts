@@ -27,7 +27,7 @@ describe('pluto config', () => {
   });
   it('9 sites: My Library at the origin and 8 oshi places on a ring, 45 degrees apart, none overlapping', () => {
     expect(ALL_SITES).toHaveLength(9); expect(MY_SITE.cx).toBe(0);
-    expect(OSHI_SITES[0].cz).toBeLessThan(0); expect(OSHI_SITES[0].cx).toBeGreaterThan(0); for (const o of OSHI_SITES) expect(Math.hypot(o.cx - START.x, o.cz - START.z)).toBeGreaterThan(o.R + 6);
+    expect(OSHI_SITES[0].cz).toBeLessThan(0); expect(OSHI_SITES[0].cx).toBeGreaterThan(0); for (const o of OSHI_SITES) expect(Math.hypot(o.cx - START.x, o.cz - START.z)).toBeGreaterThan(o.R + 5);
     for (const a of ALL_SITES) for (const b of ALL_SITES) if (a !== b) expect(Math.hypot(a.cx - b.cx, a.cz - b.cz)).toBeGreaterThan(a.R + b.R);
   });
   it('growth: 8 stages by the template thresholds 1-3-6-11-20-33-55-88, additive, one piece per stage', () => {

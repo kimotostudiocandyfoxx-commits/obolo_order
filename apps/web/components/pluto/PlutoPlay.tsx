@@ -32,7 +32,7 @@ export type PlutoApi = {
   tapBook(i: number): string; flush(): Promise<void>;
 };
 /** the follow camera: LOW and close so the limb of the sphere shows (the horizon dips to atan(2 sqrt(h k)) below level, section 22); the WIDE fov makes the limb read as an arc (it sags about sqrt(h k) tan^2(half fov) at the sides) */
-const CAM0 = { up: 14, back: 14, aimY: 0, aimZ: 2, fov: 70 };
+const CAM0 = { up: 16, back: 14, aimY: 0, aimZ: 2, fov: 80 };
 /** QA: ?cam=up,back,aimY,aimZ,fov overrides the camera (empty field keeps the default) */
 const CAM = (() => { const c = { ...CAM0 }; const q = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('cam'); if (q) { const v = q.split(','); (['up', 'back', 'aimY', 'aimZ', 'fov'] as const).forEach((k, i) => { if (v[i] !== undefined && v[i] !== '' && Number.isFinite(Number(v[i]))) c[k] = Number(v[i]); }); } return c; })();
 const T = { house: 'いえ', ride: 'のる', calm: 'ゆったり', kept: 'ブルーナに入れた', keepHint: 'もういちど タップで ブルーナへ', empty: 'まだ本がないよ' };
