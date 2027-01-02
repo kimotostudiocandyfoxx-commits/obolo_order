@@ -124,6 +124,7 @@ export function instantiateAvatar(p: AnimalProto): AvatarModel {
 /** load (or reuse) the prototype and make one avatar; optionally apply a style at once. THE entry point for every screen. */
 export async function loadAvatarModel(animal: ProfileAnimalId, o: { base?: string; style?: { colour: MemberColorId; look?: LookId | null; robe?: string | null } } = {}): Promise<AvatarModel> {
   const model = instantiateAvatar(await loadAnimalProto(animal, o.base));
+  if (/[?&]animalv3=1(&|$)/.test(typeof location === 'undefined' ? '' : location.search)) await (await import('@/lib/animal3d/v3/installV3')).installV3(model); // REBUILD v3 pilot flag (ANIMAL-RIG.md), off by default
   if (o.style) await model.setStyle(o.style.colour, o.style.look ?? null, o.style.robe ?? null);
   return model;
 }

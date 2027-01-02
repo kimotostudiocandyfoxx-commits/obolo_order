@@ -207,3 +207,20 @@ Round 19 verification (real stage 390x844 dsf3 sheets in `chat-stage-sleeve/roun
 
 ## Round 23 (experiment, not shipped): T / A-pose source body
 See `TPOSE-EXPERIMENT.md`: assessment, prepared wolf T / A jobs (approved:false, a3d cap 800 blocks them), `fit.bind` / bind matrices for the arm bones (same 27 bones / clips), `rig/qa/tpose-compare.mjs` OLD vs NEW harness. The 8 shipped GLBs are unchanged (byte identical rebuild).
+
+## Rebuild v3 (2027-01, owner): never edit the body texture after Tripo
+
+Why: glasses, blush, swirl, mouth and the coloured robe were all painted into ONE Tripo texture and then cut out, recoloured and repainted; every fix disturbed its neighbour (rounds 2-8). New principle: everything that varies or must be exact is a separate part. NINE animals: wolf, dog, cat, rabbit, hamster, koala, deer, sheep, fox (the sheep is still on the old body in the app, not in `ANIMAL3D_NEXT`).
+
+Parts
+1. **BODY** from clean pictures: bare face (no glasses / eyes / mouth / blush / swirl), robe neutral light grey-white, trim kept, A-pose; front first, then side and back made from the approved front (`a3d-refs/v3/<a>-{front,side,back}.jpg`, aligned by `a3d-prep-v3.mjs`: ear tip row 77, boot bottom row 1471; nose removed from the side; silhouette outline softened). Tripo job `<a>Ntripo`, same settings as `wolfAtripo`. The body texture is not touched afterwards.
+2. **SUNGLASSES**: one code-built 3D model (`lib/animal3d/v3/faceV3.ts`: gold wire torus rims, round matte near-black lenses with a soft highlight, arched bridge, temples back along the head side), attached to the head bone, sized / placed from the table.
+3. **FACE MARKS**: mouth, swirl / blush, (later lashes, brows, whiskers, forehead marks) as crisp decals on a grid mesh shrink-wrapped to the face (front rays onto the head triangles, 2.2 mm offset), drawn from the table, mirrored, never baked. The three looks and the chat mouth shapes only switch decals.
+4. **COLOUR**: robe, boot cuffs, tail tip and ear insides by multiply tint over the neutral cloth through masks made by geometry / UV region (painted once per animal and reviewed), not by colour guessing; the 5 robe patterns go on the cloth region only.
+5. Rig, A-pose skinning (armCoreR), seat code, clipBelow, hair / kazari stay; refit as needed.
+
+Table: `lib/animal3d/v3/animalFace.ts` (`FACE_TABLE`), head-width units, origin = face centre on the eye line, `dy` down; the numbers are MEASURED from the original art (`profile-default/<a>.webp`, fox = `a3d-refs/fox-front.jpg`) by script, never eyeballed. Flag `?animalv3=1` (`animalV3On`, `installV3.ts`, pilot = wolf only); the current animals stay default.
+
+Bench (wolf): the current mesh with its baked face hidden behind a flat fill (`bench: true`, bench only), `rig/harness/v3bench.ts` renders at art scale (1394 px per unit, same mapping as the a3d-refs views) so front / side / back can be compared pixel for pixel with the original. First result (front, look bold): lens centres within 0.6-0.7 % of head width, mouth 0.2 %, lens radius 2.5 px small (table then widened); side view lens 2.4 % (the side art sits 7-11 px lower than the front art). Acceptance: centres within 1 % of head width, sizes within 3 %, for every animal and every look; 50 % overlay + difference numbers + 3/4 + profile + small size.
+
+Head check of `wolfNfront` against the original (same body height): head 3.9 % wider at the eye row, centre +6 px, ears ~1 % outward, forehead moon ~10 px left / low; cream / blue boundary comparable. Go.
