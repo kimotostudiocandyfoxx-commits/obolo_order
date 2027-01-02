@@ -229,3 +229,24 @@ Q1 Are story (ものがたり) and slow simulation (のんびり) the right 7th 
 - **Reef ring:** `public/neptune/reef.webp` (the S2 reef band with a soft top) on an open cylinder r 100, h 46 round the focus (`reefRing()`), foot follows the globe drop; the horizon is a reef, not a blue wall.
 - **Lane:** free only within 4.4 u of the centre line; both sides filled in layers (small near the tower, big soft corals at the camera) plus 12 big foreground corals in the lower corners. Dress atlas cells fade at their borders. Cards 300 / 620 / 900 (low / mid / high).
 - **Oshi:** ring radius 26 (was 30), model span 9.2, LOD_NEAR 32; coral mounds 5 and lamps 4 on mid. Mid-tier start view 74k triangles (limit 75k).
+
+## 21. STATE OF NEPTUNE (2027-01-02) — honest list
+**Closed area, lab only** (`/lab/neptune`, registry entry closed). Nothing here is reachable by members.
+
+**What works (all in the lab, on a fake data source):**
+- The scene: painted sea with the reef ring, sphere-bent sand floor, pebble-edged lane and paths, layered reef planting, My Bubble tower (Tripo), 8 oshi buildings (Tripo), coral mounds and lamps (Tripo), whale Bati ride with the player's animal on it, 88 h floating game capsules (covers by game id), dock at an oshi building with a fan of 8 covers, door into My Bubble.
+- Inside My Bubble: the painted room (neptI1b) with a shelf of 32 cells (30 usable) holding past works as cartridges, the arcade cabinet, door; cabinet / cartridge opens the shell console; list strip of past works.
+- The shell console (Tripo clam, lid opens, touch keys over the painted pearls, painted sea behind).
+- Quality tiers; the mid tier start view is about 72k triangles.
+
+**Sample data (nothing real):** `lib/neptune/fakeFeed.ts` makes the games: 3 made-up titles per genre (24 in total), fake authors (6 names), tags; `own=N` gives N fake past works; every dock shows 8 fake games of its genre. There is no server call, no posting, no 88 h clock from real data, no friends / oshi graph, no Keep (`keep` only writes to a local array), no reports / moderation.
+
+**How many real playable mini games exist: ZERO.** Every cover, in every place, opens the SAME placeholder drawn in `ShellConsole.tsx`: a pink jelly whale that collects rising pearls (arrows / touch pad, score counter). It is one 40-line canvas demo, not a game that belongs to any cover; the titles and genres are labels only. The owner's belief that the shell console plays the games is not true yet: the console is the screen, the keys and the input contract (`left right up down action`); the games behind it do not exist.
+
+**Needed before members can use it:**
+1. The game side: the game maker's sandbox (each posted game as a sandboxed iframe / worker fed by the console input `{obolo:'input',...}` postMessage), a game format and limits, and at least a few real games (or the maker) so covers lead somewhere.
+2. Server: post a game, list own past works (up to 88 on the shelf), a flying-work query for the last 88 h (own + friends / oshi, no strangers; the same query as the other planets), Keep, report / hold rules.
+3. Real covers: a cover picture per game (now 8 painted game-object cut-outs chosen by id).
+4. Release wiring: registry open flag, rocket destination, followers, furniture slot, growth stages (8 stages 1-3-6-11-20-33-55-88) for My Bubble, sound, texts in the app's language pack.
+5. Performance and device pass: iPhone / iPad real devices (lab numbers are from a software renderer), the tris budget 75k, memory.
+6. Open visual items: dock views are good but the far left / right can still be sparse on some sites; the oshi buildings are simplified at distance (jellyfish house keeps 2400 triangles).
