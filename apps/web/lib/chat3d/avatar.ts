@@ -2,11 +2,12 @@
 // Species assets are loaded ONCE (prototype: geometry + textures) and every avatar of that species is an instance with its own material (own colour / mouth weights) that SHARES the textures,
 // so 4 dogs in a room cost one set of textures. Read-only reuse of lib/animal3d/animalMaterial (createAnimalMaterial); nothing in that file is changed. (The human 3D model was scrapped: PROFILE-HUMAN-3D.md.)
 import * as THREE from 'three';
-import { loadAnimalProto, instantiateAvatar, animalNextOn } from '@/lib/avatar/load';
+import { loadAnimalProto, newAvatar, animalNextOn } from '@/lib/avatar/load';
 import type { LookId } from '@/lib/profile/looksOverlay';
 import type { MemberColorId } from '@/lib/planet/memberColor';
 import type { ProfileAnimalId } from '@/lib/profile/defaultProfile';
-import { installMouth, MouthDriver, type MouthCalibJson, type MouthState } from './mouth';
+import { installMouth, MouthDriver, type MouthCalibJson, type MouthDecal, type MouthState } from './mouth';
+import type { V3Avatar } from '@/lib/animal3d/v3/installV3';
 import { Lipsync } from './lipsync';
 import { SNAP_POSE } from './snapshotCache';
 import { add3, emote3, idle3, talk3, type Emote, type Pose3 } from './motion3d';
@@ -76,14 +77,15 @@ export async function loadAvatar(spec: AvatarSpec, o: { animalBase?: string; mou
   const table = await loadMouthTable(o.mouthUrl); const useMouth = o.mouth !== false;
   const model = new THREE.Group();
   // the ONE loader: shared prototype, own skeleton + own material (lib/avatar/load.ts)
-  const inst = instantiateAvatar(await loadAnimalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal));
+  const proto = await loadAnimalProto(spec.kind, o.animalBase ?? CHAT3D_ASSETS.animal); const inst = await newAvatar(proto);
   await inst.setStyle(spec.color, spec.look ?? null, spec.robe ?? null);
   const rig: RigPlayer | null = inst.rig; const sm: THREE.SkinnedMesh | null = rig ? (inst.mesh as THREE.SkinnedMesh) : null; const mat = inst.material; const tri = inst.triangles; const ntex = 4;
   model.add(inst.root);
   const setCol = (c: MemberColorId) => { void inst.setStyle(c, avatarLook, avatarRobe); }; let avatarLook = spec.look ?? null; let avatarRobe = spec.robe ?? null;
   const dispose = () => { inst.dispose(); };
-  const cal = table[spec.kind]; let driver: MouthDriver | null = null; let decalRef: ReturnType<typeof installMouth> | null = null;
-  if (useMouth && cal) { const decal = installMouth(mat, cal); decalRef = decal; driver = new MouthDriver(decal); }
+  // v3 bodies: the mouth belongs to the face picture (lib/animal3d/v3/faceV3): same glyphs, same driver, its own place; the others: the calibrated decal in the body shader
+  const v3 = (inst as V3Avatar).v3; const cal = v3 ? v3.mouthCal : table[spec.kind]; let driver: MouthDriver | null = null; let decalRef: MouthDecal | null = null;
+  if (useMouth && cal) { const decal = v3 ? v3.mouth : installMouth(mat, cal); decalRef = decal; driver = new MouthDriver(decal); }
   model.position.y = -NECK_Y; const pivot = new THREE.Group(); pivot.position.y = NECK_Y; pivot.add(model); const root = new THREE.Group(); root.add(pivot);
   const lipsync = new Lipsync(); let emote: { kind: Emote; t0: number } | null = null;
   const skinned = !!rig; const boneAdd = new Map<BoneName, V3>(); const hipsRest = rig ? rig.bones.hips.position.clone() : null;

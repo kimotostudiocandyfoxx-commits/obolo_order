@@ -28,7 +28,7 @@ const T = { close: 'とじる' };
 /** the app's own effects, loaded the first time a game asks (silent before the first tap, when muted, or without Web Audio) */
 const playGameSound = (k: GameSound): void => { void import('@/lib/planetTemplate/sfx').then((m) => m.playSfx(k)).catch(() => undefined); };
 
-export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onPlay?: () => void }) {
+export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onPlay?: () => void; /** Showtime: only the open shell with its silent demo, no buttons (the shared layer owns the touches) */ show?: boolean }) {
   const startedRef = useRef(false); const firePlay = () => { if (!startedRef.current) { startedRef.current = true; p.onPlay?.(); } };
   const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
@@ -129,7 +129,7 @@ export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colo
       {docs && layout && phase !== 'closing' && layout.screen.w > 0 && (
         <div data-testid="shell-doc" style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: '13% / 26%', overflow: 'hidden', opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', background: '#9fdcd6' }}>
           <iframe key={docPlay ? 'play' : 'demo'} ref={frameRef} title={p.game.title} srcDoc={docPlay ? docs.play : docs.demo} sandbox="allow-scripts" referrerPolicy="no-referrer" allow="" tabIndex={-1} style={{ border: 0, width: 720, height: Math.round(720 * layout.screen.h / layout.screen.w), display: 'block', transformOrigin: '0 0', transform: `scale(${layout.screen.w / 720})`, pointerEvents: docPlay ? 'auto' : 'none' }} />
-          {!docPlay && (
+          {!docPlay && !p.show && (
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, background: 'rgba(244,252,253,0.55)', color: '#3f6f86', textAlign: 'center', padding: '0 8%' }}>
               <div style={{ fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.06) }}>{p.game.title}</div>
               <div style={{ fontWeight: 700, fontSize: Math.max(12, layout.screen.w * 0.036) }}>{p.game.author.displayName}さんの ゲーム</div>
@@ -151,9 +151,9 @@ export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colo
       <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(10px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', gap: 10, pointerEvents: 'none' }}>
         <div style={{ background: 'rgba(244,252,253,0.92)', color: '#3f6f86', borderRadius: 999, padding: '4px 14px', fontWeight: 700, fontSize: 14 }}>{p.game.title}・{g?.word}</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10 }}>
+      {!p.show && (<div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 10 }}>
         <button data-ui data-testid="shell-close" onClick={() => closeRef.current()} style={{ border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px' }}>{T.close}</button>
-      </div>
+      </div>)}
     </div>
   );
 }
