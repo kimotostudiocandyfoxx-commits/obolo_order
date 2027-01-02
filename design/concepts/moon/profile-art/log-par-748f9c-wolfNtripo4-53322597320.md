@@ -1,0 +1,3 @@
+- 2027-01-02T16:12 a3d: 1 job(s) to make: wolfNtripo4; estimate ¥47.0; run cap ¥60; ledger ¥2645.1400000000003 (incl. in-flight); total cap ¥2850
+- 2027-01-02T16:14 a3d: wolfNtripo4: tripo ok 1374992 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T16:14 a3d: run done: ¥46.5; ledger ¥46.5 of ¥2850
