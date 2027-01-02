@@ -8,13 +8,14 @@ const ctx = await browser.newContext({ viewport: { width: +w, height: +h }, devi
 const page = await ctx.newPage(); page.on('pageerror', (e) => console.log('PAGEERROR ' + e.message.slice(0, 400))); page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) console.log(m.type().toUpperCase() + ' ' + m.text().slice(0, 240)); });
 await page.goto(url); await page.waitForFunction((a) => window[a], API, { timeout: 90000 });
 for (const s of JSON.parse(script)) {
+  const A = s.api || API; /* api:'__neptuneShell' drives the seashell console */
   if (s.wait) await page.waitForTimeout(s.wait);
   if (s.waitRider) await page.waitForFunction(() => window.__neptune.state().riderReady, null, { timeout: 120000 }).catch(() => console.log('rider timeout'));
   if (s.waitIn) await page.waitForFunction((n) => window[n].state().ready, API, { timeout: 60000 });
   if (s.eval) console.log('eval', JSON.stringify(await page.evaluate(s.eval)));
-  if (s.step) await page.evaluate(([n, a, b]) => window[n].step(a, b), [API, s.step, s.hz ?? 60]);
-  if (s.call) await page.evaluate(([n, c, a]) => window[n][c](...(a ?? [])), [API, s.call, s.args]);
+  if (s.step) await page.evaluate(([n, a, b]) => window[n].step(a, b), [A, s.step, s.hz ?? 60]);
+  if (s.call) await page.evaluate(([n, c, a]) => window[n][c](...(a ?? [])), [A, s.call, s.args]);
   if (s.shot) await page.screenshot({ path: `${out}/${s.shot}`, ...(s.shot.endsWith('.jpg') ? { type: 'jpeg', quality: 88 } : {}) });
-  if (s.log) console.log(s.log, JSON.stringify(await page.evaluate(([n, k]) => window[n][k](), [API, s.log])));
+  if (s.log) console.log(s.log, JSON.stringify(await page.evaluate(([n, k]) => window[n][k](), [A, s.log])));
 }
 await browser.close();

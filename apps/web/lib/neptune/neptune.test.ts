@@ -63,3 +63,16 @@ describe('neptune around, sea, swim', () => {
   });
   it('the fake feed keeps a game once', async () => { const f = fakeSource(); await f.keep('a'); await f.keep('a'); expect(f.kept).toEqual(['a']); expect((await f.shelf('race', 20)).length).toBe(8); expect(await fakeSource({ empty: true }).around(5)).toEqual([]); });
 });
+
+import { emptyInput, KEY_OF_CODE, messageOf, press, shellTurn, stepOpen, ease, OPEN_SEC } from './shellInput';
+describe('neptune seashell console input and animation', () => {
+  it('keys map like the game harness (arrows / WASD / Space / Enter) and A / B press sets tapped once', () => {
+    expect(KEY_OF_CODE.ArrowLeft).toBe('left'); expect(KEY_OF_CODE.KeyD).toBe('right'); expect(KEY_OF_CODE.Space).toBe('a'); expect(KEY_OF_CODE.Enter).toBe('a');
+    const s = emptyInput(); press(s, 'left', true); press(s, 'a', true); expect(s.left && s.action && s.tapped).toBe(true); s.tapped = false; press(s, 'a', true); expect(s.tapped).toBe(false); press(s, 'a', false); press(s, 'left', false); expect(s.action || s.left).toBe(false);
+  });
+  it('the message into the sandbox carries the harness fields; B counts as action', () => { const s = emptyInput(); press(s, 'b', true); expect(messageOf(s)).toEqual({ obolo: 'input', left: false, right: false, up: false, down: false, action: true, tapped: true }); });
+  it('the shell turns a quarter on wide screens only', () => { expect(shellTurn(390, 844)).toBe(0); expect(shellTurn(820, 1180)).toBe(0); expect(shellTurn(1180, 820)).toBe(1); expect(shellTurn(844, 390)).toBe(1); });
+  it('open / close takes OPEN_SEC, is clamped, and a reduced-motion cut is instant', () => {
+    let t = 0; for (let i = 0; i < 60; i++) t = stepOpen(t, true, 1 / 60, false); expect(t).toBe(1); expect(stepOpen(0.5, false, 10, false)).toBe(0); expect(stepOpen(0, true, 0.01, true)).toBe(1); expect(ease(0)).toBe(0); expect(ease(1)).toBe(1);
+  });
+});
