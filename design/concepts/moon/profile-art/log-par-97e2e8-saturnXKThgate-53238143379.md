@@ -1,0 +1,3 @@
+- 2027-01-02T02:51 saturn: 1 job(s) to make: saturnXKThgate; estimate ¥46.5; run cap ¥100; ledger ¥1970.25 (incl. in-flight); total cap ¥2250
+- 2027-01-02T02:52 saturn: saturnXKThgate: tripo ok 959396 bytes, cost $0.3 = ¥46.5 (ledger ¥46.5)
+- 2027-01-02T02:52 saturn: run done: ¥46.5; ledger ¥46.5 of ¥2250

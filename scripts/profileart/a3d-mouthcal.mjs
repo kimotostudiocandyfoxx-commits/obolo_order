@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'; import { buildAtlas } from './a3d-atlas.mjs';
 const [old, glb, rad = '0.05'] = process.argv.slice(2); const FITS = JSON.parse(readFileSync(new URL('./rig/fits.json', import.meta.url), 'utf8')); const dx0 = (FITS[`${old}A`]?.x0 ?? 0) - (FITS[old]?.x0 ?? 0); // the old mesh was not centred on its body axis (dog x0 -0.043): move the prior by the x0 difference
  const R = +rad; const tab = JSON.parse(readFileSync(new URL('../../apps/web/public/chat3d/mouth.json', import.meta.url), 'utf8')); const c0 = (tab[old]?.centre ?? [0, 0.7, 0.2]).map((v, i) => (i === 0 ? v + dx0 : v)), hw0 = tab[old]?.hw ?? 0.022;
-const A = await buildAtlas(glb); const W = A.W; const sel = [];
+const A = await buildAtlas(glb); const W = A.W; const sel = []; if (process.env.MOUTH_PRIOR) c0.splice(0, 3, ...process.env.MOUTH_PRIOR.split(',').map(Number)); /* no old entry (the fox): a hand prior */
 // skin level near the mouth (the muzzle fur around, outside the glyph): median luma of texels 2.5..4 hw from the centre in the same plane
 const luma = (o) => 0.3 * A.TD[o * 3] + 0.59 * A.TD[o * 3 + 1] + 0.11 * A.TD[o * 3 + 2]; const ring = [];
 for (let o = 0; o < W * A.H; o++) { if (!A.cover[o]) continue; const p = [A.POS[o * 3], A.POS[o * 3 + 1], A.POS[o * 3 + 2]]; if (A.NRM[o * 3 + 2] < 0.2) continue; const d = Math.hypot(p[0] - c0[0], p[1] - c0[1], (p[2] - c0[2]) * 0.5); if (d < R) sel.push([o, p, d]); if (d > 2.5 * hw0 && d < 4.5 * hw0) ring.push(luma(o)); }
