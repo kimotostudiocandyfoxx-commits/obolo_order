@@ -12,7 +12,7 @@ import type { OshiBase } from '@/lib/pluto/config';
 export type GlbKind = 'library' | OshiBase;
 /** target heights (world units) and the yaw that turns the model's front to +z; first guesses, measure on the stills (`?glbyaw=library:1.57,base1:3.14` overrides for QA) */
 export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
-  library: { url: '/pluto/library.glb', height: 12, yaw: -Math.PI / 2 },
+  library: { url: '/pluto/library.glb', height: 15, yaw: -Math.PI / 2 },
   base1: { url: '/pluto/base1.glb', height: 5.2, yaw: -Math.PI / 2 },
   base2: { url: '/pluto/base2.glb', height: 5.2, yaw: -Math.PI / 2 },
   base3: { url: '/pluto/base3.glb', height: 5.2, yaw: -Math.PI / 2 },
