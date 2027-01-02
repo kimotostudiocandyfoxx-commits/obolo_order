@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { canSit, createShow, SHOW_MS } from './show';
+type W = { id: string; h: number; by?: string; price?: number };
+const NOW = 1_800_000_000_000, read = (w: W) => ({ id: w.id, title: w.id, cover: '', postedAt: NOW - w.h * 3600_000, authorId: w.by ?? 'u', authorName: 'u', price: w.price });
+const mk = (works: { friends?: W[]; oshi?: W[] }, more = {}) => { const kept: string[] = [], played: string[] = [], bought: string[] = []; const s = createShow<W>({ works, read, now: () => NOW, rand: () => 0.3, onKeep: (w) => kept.push(w.id), onPlay: (w) => played.push(w.id), onBuy: (w) => bought.push(w.id), ...more }); return { s, kept, played, bought }; };
+describe('showtime', () => {
+  it('plays only fresh works of others, newest first, without end', () => { const { s, played } = mk({ friends: [{ id: 'a', h: 50 }, { id: 'b', h: 2 }, { id: 'old', h: 90 }, { id: 'mine', h: 1, by: 'me' }] }); expect(s.state().phase).toBe('entering'); s.step(99999); expect(played).toEqual([]); s.seated(); s.step(SHOW_MS + 1); s.step(SHOW_MS + 1); expect(played).toEqual(['b', 'a', 'b']); });
+  it('a tap keeps and goes on, a swipe goes on without keeping, nothing is kept by itself', () => { const { s, kept } = mk({ oshi: [{ id: 'a', h: 1 }, { id: 'b', h: 2 }, { id: 'c', h: 3 }] }); s.seated(); s.tap(); expect(s.now()?.id).toBe('b'); s.skip(); s.step(SHOW_MS + 1); expect(kept).toEqual(['a']); });
+  it('a for-sale work: unwrap, then keep', () => { const { s, kept, bought } = mk({ oshi: [{ id: 'a', h: 1, price: 8 }, { id: 'b', h: 2 }] }); s.seated(); expect(s.wrapped()).toBe(true); s.tap(); expect([bought, kept, s.now()?.id, s.wrapped()]).toEqual([['a'], [], 'a', false]); s.tap(); expect(kept).toEqual(['a']); });
+  it('a voice stays for its own length; pause and a hidden tab stop the clock', () => { const { s } = mk({ oshi: [{ id: 'a', h: 1 }, { id: 'b', h: 2 }] }, { lengthOf: () => 30000 }); s.seated(); s.step(20000); expect(s.now()?.id).toBe('a'); s.pause(true); s.pause(true, 'hidden'); s.pause(false, 'hidden'); s.step(20000); expect(s.now()?.id).toBe('a'); s.pause(false); s.step(10001); expect(s.now()?.id).toBe('b'); s.stand(); expect(s.state().phase).toBe('exiting'); s.stood(); expect(s.state().phase).toBe('idle'); });
+  it('nobody sits at a place without fresh works', () => { expect(canSit({ oshi: [{ id: 'a', h: 89 }] }, read, NOW)).toBe(false); expect(canSit({ oshi: [{ id: 'a', h: 1, by: 'me' }] }, read, NOW)).toBe(false); expect(canSit({ oshi: [{ id: 'a', h: 1 }] }, read, NOW)).toBe(true); });
+});
