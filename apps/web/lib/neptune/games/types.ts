@@ -47,8 +47,12 @@ export function rng(seed: number): () => number {
 export const clamp = (v: number, a: number, b: number): number => Math.max(a, Math.min(b, v));
 /** the pastel palette every game draws with (aqua, seafoam, lilac, coral pink, pearl, warm lamp yellow) */
 export const PAL = { aqua: '#9fdcd6', deep: '#7f95d6', foam: '#bfe8d8', lilac: '#c9b6ea', pink: '#f4a3bd', coral: '#f2a08f', pearl: '#fdf6ee', lamp: '#f6dc9a', ink: '#5c6b86', sand: '#f3e9d6' } as const;
-/** a soft sea backdrop: water gradient, a few pale bubbles drifting with `t` */
+/** the painted backdrop (neptQ3, its calm middle cropped to the screen's 2:1), set once by the console when it has loaded; without it `sea` paints its own gradient */
+let BACKDROP: CanvasImageSource | null = null;
+export function setBackdrop(img: CanvasImageSource | null): void { BACKDROP = img; }
+/** a soft sea backdrop: the painted one, or a water gradient and a few pale bubbles drifting with `t` */
 export function sea(g: CanvasRenderingContext2D, t: number, top: string = PAL.aqua, bottom: string = PAL.deep): void {
+  if (BACKDROP) { g.drawImage(BACKDROP, 0, 0, LW, LH); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(0, 0, LW, LH); const sh = Math.sin(t * 0.5) * 3; g.fillStyle = 'rgba(255,255,255,0.05)'; for (let i = 0; i < 3; i++) g.fillRect(40 + i * 70 + sh, 0, 16, LH); return; }
   const gr = g.createLinearGradient(0, 0, 0, LH); gr.addColorStop(0, top); gr.addColorStop(1, bottom); g.fillStyle = gr; g.fillRect(0, 0, LW, LH);
   g.fillStyle = 'rgba(255,255,255,0.22)'; for (let i = 0; i < 9; i++) { const x = (i * 53 + 17) % LW, y = LH - ((t * (6 + (i % 4) * 3) + i * 31) % (LH + 10)); g.beginPath(); g.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2); g.fill(); }
 }

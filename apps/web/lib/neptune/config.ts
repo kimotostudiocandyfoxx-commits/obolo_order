@@ -56,7 +56,8 @@ export const GROWTH_PIECES = ['seed', 'body', 'door', 'windows', 'upper', 'balco
 export type GrowthPiece = (typeof GROWTH_PIECES)[number];
 export const PIECES_AT: readonly (readonly GrowthPiece[])[] = GROWTH_PIECES.map((_, i) => GROWTH_PIECES.slice(0, i + 1));
 export const stageOfWorks = (n: number): number => Math.min(8, GROWTH_THRESHOLDS.filter((t) => n >= t).length);
-export const hasDoor = (stage: number): boolean => stage >= 2;
+/** MY bubble's door works from the very first seed (owner / Jupiter reference 3.6) */
+export const hasDoor = (_stage: number): boolean => true;
 
 /** the inside: a round shelf wall of game cartridges, 8 columns x 11 rows = the 88 cap */
 export const SHELF = { cols: 8, rows: 11, cap: 88, view: { cols: 5, rows: 3 }, roomR: 5.2 } as const;

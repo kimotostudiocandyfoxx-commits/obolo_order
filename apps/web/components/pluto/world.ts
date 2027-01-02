@@ -213,7 +213,7 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
     props.push({ x: LIBRARY.door.x + 3.4, y: groundHeight(3.4, 3.6) - 0.05, z: LIBRARY.door.z + 0.6, h: 2.5, cell: 4 });
     for (const o of OSHI_SITES) { const L = Math.hypot(o.cx, o.cz) || 1; props.push({ x: o.cx + (o.cz / L) * 2.6 + 0.5, y: groundHeight(o.cx, o.cz) - 0.1, z: o.cz - (o.cx / L) * 2.6 + 2.2, h: 2.6, cell: 5 }); }
     void loadCards(propSheet, props, 'props').then((c) => { if (!c) return; if (lp) lp.visible = false; if (mn) mn.visible = false; scene.add(c.mesh); cardDisposers.push(c.dispose); }); }
-  void loadCards(bookSheet, [], 'books', 16).then((c) => { if (!c) return; fbCards = c; scene.add(c.mesh); cardDisposers.push(c.dispose); });
+  void loadCards(bookSheet, [], 'books', 32).then((c) => { if (!c) return; fbCards = c; scene.add(c.mesh); cardDisposers.push(c.dispose); });
  const sh = shadows([{ x: MY_SITE.cx + 0.6, z: MY_SITE.cz + 0.4, r: 7.5 }, ...OSHI_SITES.map((o) => ({ x: o.cx, z: o.cz, r: 4.6 })), ...lampSpots().slice(0, S.lamps).map(([x, z]) => ({ x, z, r: 0.9 }))]); if (sh) scene.add(sh); const mn = mounds(S.mounds); if (mn) { mn.frustumCulled = false; scene.add(mn); } const lp = lamps(S.lamps); if (lp) { lp.frustumCulled = false; scene.add(lp); }
   const mat = curve(new THREE.MeshLambertMaterial({ vertexColors: true }), 'lam'); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
   // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
@@ -240,10 +240,10 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const w: PlutoWorld = {
     scene, fog, stage: o.stage, tier,
     setFloating(items, cam) {
-      const n = Math.min(items.length, S.books);
-      if (fbCards) { fl.count = 0; fbCards.set(items.slice(0, n).map((f, i) => { const k = cam ? Math.max(0.3, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; const gi = Math.max(0, PLUTO_GENRES.findIndex((g) => g.id === f.book.genre)); return { x: f.x, y: f.y, z: f.z, h: 3.4 * k, cell: gi % 8, flip: i % 2 === 0 }; })); return; }
+      const n = Math.min(items.length, S.books + 12);
+      if (fbCards) { fl.count = 0; fbCards.set(items.slice(0, n).map((f, i) => { const k = cam ? Math.max(0.62, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; const gi = Math.max(0, PLUTO_GENRES.findIndex((g) => g.id === f.book.genre)); return { x: f.x, y: f.y, z: f.z, h: 3.4 * k, cell: gi % 8, flip: i % 2 === 0 }; })); return; }
       fl.count = n;
-      for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); const k = cam ? Math.max(0.3, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
+      for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); const k = cam ? Math.max(0.62, Math.min(1, (Math.hypot(f.x - cam.x, f.y - cam.y, f.z - cam.z) - 6) / 22)) : 1; fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(k, k, k)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
       fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
     },
     setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); syncLib(); },

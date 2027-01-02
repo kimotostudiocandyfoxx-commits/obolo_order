@@ -53,13 +53,13 @@ export class TurtleRace implements MiniGame {
     const cam = this.x - COURSE.px, sx = (x: number): number => x - cam; const L = COURSE;
     g.fillStyle = PAL.aqua; g.fillRect(0, 0, LW, LH); for (let l = 0; l < L.lanes; l++) { g.fillStyle = l % 2 ? '#a8dfd9' : '#93d2d4'; g.fillRect(0, L.y0 + l * L.laneH, LW, L.laneH); }
     g.fillStyle = PAL.sand; g.fillRect(0, L.y0 + L.lanes * L.laneH, LW, LH); g.fillStyle = 'rgba(255,255,255,0.3)'; for (let i = 0; i < 10; i++) { const x = ((i * 77 - cam * 0.8) % (LW + 40) + LW + 40) % (LW + 40) - 20; g.beginPath(); g.arc(x, 10 + (i % 3) * 2, 2 + (i % 2), 0, Math.PI * 2); g.fill(); }
-    const fx = sx(L.length); g.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) g.fillRect(fx + j * 4, L.y0 + i * 7.3, 4, 7.3); g.fillStyle = PAL.coral; g.fillRect(fx - 1, L.y0 - 6, 2, 6);
+    const fx = sx(L.length); g.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2 === 0) g.fillRect(fx + j * 4, L.y0 + i * 7.3, 4, 7.3); if (!this.art?.draw(g, 'flag', fx - 1, L.y0 + 7, 17)) { g.fillStyle = PAL.coral; g.fillRect(fx - 1, L.y0 - 6, 2, 6); }
     for (const k of this.rocks) { const x = sx(k.x); if (x < -12 || x > LW + 12) continue; if (this.art?.draw(g, 'rock', x, L.y0 + k.lane * L.laneH + L.laneH / 2 + 1, 16)) continue; g.fillStyle = '#9aa8c8'; g.beginPath(); g.ellipse(x, L.y0 + k.lane * L.laneH + L.laneH / 2 + 2, 7, 5.5, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(x - 2, L.y0 + k.lane * L.laneH + L.laneH / 2, 3, 2, 0, 0, Math.PI * 2); g.fill(); }
     for (const k of this.gems) if (!k.got) { const x = sx(k.x); if (x > -6 && x < LW + 6 && !this.art?.draw(g, 'pearl', x, L.y0 + k.lane * L.laneH + L.laneH / 2, 8)) pearl(g, x, L.y0 + k.lane * L.laneH + L.laneH / 2, 3.6, PAL.pearl); }
     for (const q of this.cpus) this.turtle(g, sx(q.x), q.lane, [PAL.lilac, PAL.lamp, PAL.foam][this.cpus.indexOf(q)], false, this.cpus.indexOf(q) + 1);
     const blink = this.grace > 0 && Math.floor(this.time * 12) % 2 === 0; if (!blink) this.turtle(g, sx(this.x), this.lane, PAL.pink, true, 0);
     if (this.dashT > 0) { g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const y = L.y0 + this.lane * L.laneH + 6 + i * 5; g.beginPath(); g.moveTo(sx(this.x) - 12, y); g.lineTo(sx(this.x) - 24 - i * 3, y); g.stroke(); } }
-    this.fx.draw(g); for (let i = 0; i < 3; i++) pearl(g, 24 + i * 11, LH - 10, 3.6, i < this.energy ? PAL.pearl : 'rgba(255,255,255,0.3)');
+    this.fx.draw(g); for (let i = 0; i < 3; i++) { g.globalAlpha = i < this.energy ? 1 : 0.35; if (!this.art?.draw(g, 'star', 26 + i * 13, LH - 10, 11)) pearl(g, 26 + i * 13, LH - 10, 3.6, PAL.pearl); g.globalAlpha = 1; }
     g.fillStyle = 'rgba(255,255,255,0.45)'; roundRect(g, 66, LH - 12, LW - 96, 4, 2); g.fill(); const mark = (x: number, col: string): void => { g.fillStyle = col; g.beginPath(); g.arc(68 + clamp(x / L.length, 0, 1) * (LW - 100), LH - 10, 2.6, 0, Math.PI * 2); g.fill(); };
     for (const q of this.cpus) mark(q.x, PAL.deep); mark(this.x, PAL.pink);
   }

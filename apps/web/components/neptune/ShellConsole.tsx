@@ -2,7 +2,7 @@
 // The SEASHELL CONSOLE overlay (NEPTUNE-DESIGN-V2 section 8b), ¥0 stand-in: opens like a clamshell over the sea; the upper shell is the SCREEN (a placeholder canvas game here; the real one is the game maker's sandboxed iframe), the lower shell the KEYS
 // (starfish D-pad, pearl A / B, sea-glass keys; touch + keyboard feed one input state, lib/neptune/shellInput.ts). The shell is its own small WebGL view (top-down orthographic); the DOM canvas and the touch areas are laid over it by projecting the
 // screen corners and key centres, so any aspect works: portrait phone = screen above keys, landscape / iPad = the shell turns a quarter (screen left, keys right). ?manual=1 hands the clock to window.__neptuneShell.step.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createShell, SHELL, type KeyPos } from './shell';
 import { createShellGlb } from './shellGlb';
@@ -13,9 +13,12 @@ import { realGameOf } from '@/lib/neptune/games';
 import { Art, loadAtlas } from '@/lib/neptune/games/art';
 import { avatarThumb } from '@/lib/avatar/thumb';
 import { avatarSpecOf } from '@/lib/avatar/spec';
+import { gameDocument, gameFromTemplate } from '@obolo/shared';
+import { demoDocument } from '@/lib/player/gameDemo';
+import { nextInputMessage, withInputBridge } from '@/lib/neptune/gameBridge';
 import { Runner, localBest } from '@/lib/neptune/games/runner';
 import { botCtl } from '@/lib/neptune/games/bots';
-import { emptyCtl, type Ctl, type GameSound, type Pointer } from '@/lib/neptune/games/types';
+import { emptyCtl, setBackdrop, type Ctl, type GameSound, type Pointer } from '@/lib/neptune/games/types';
 
 export type ShellApi = { auto(v: boolean): void; fast(sec: number): void; step(sec: number, hz?: number): void; state(): Record<string, unknown>; press(k: KeyId, down: boolean): void; close(): void };
 type Rect = { x: number; y: number; w: number; h: number };
@@ -25,10 +28,13 @@ const T = { close: 'とじる', keep: 'ブルーナ' };
 /** the app's own effects, loaded the first time a game asks (silent before the first tap, when muted, or without Web Audio) */
 const playGameSound = (k: GameSound): void => { void import('@/lib/planetTemplate/sfx').then((m) => m.playSfx(k)).catch(() => undefined); };
 
-export function ShellConsole(p: { avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
+export function ShellConsole(p: { tint?: string; avatar?: { animal: string; colour: string; look?: string | null }; game: NeptuneGame; manual?: boolean; reduced?: boolean; onClose: () => void; onKeep?: (id: string) => void }) {
   const host = useRef<HTMLDivElement>(null); const gameCv = useRef<HTMLCanvasElement>(null);
   const [layout, setLayout] = useState<{ screen: Rect; keys: { id: string; x: number; y: number; s: number }[]; turn: 0 | 1 } | null>(null);
   const [phase, setPhase] = useState<'opening' | 'open' | 'closing'>('opening');
+  // a MEMBER-MADE game (made from a game-maker template; the lab's stand-ins for posted games) plays as the maker's own page in the sandboxed iframe, in the same strict sandbox as everywhere else; the built-in sample games play on the canvas
+  const docs = useMemo(() => { if (!p.game.template) return null; const g = gameFromTemplate(p.game.template, null); const base = { code: g.code, title: p.game.title.slice(0, 24), howTo: g.howTo, tags: [] }; const play = withInputBridge(gameDocument(base)), demo = demoDocument(base); return play && demo ? { play, demo } : null; }, [p.game.template, p.game.title]);
+  const [docPlay, setDocPlay] = useState(false); const docPlayRef = useRef(false); docPlayRef.current = docPlay; const frameRef = useRef<HTMLIFrameElement>(null); const docsRef = useRef(!!docs); docsRef.current = !!docs;
   const inputRef = useRef<ShellInput>(emptyInput()); const pointerRef = useRef<Pointer>({ x: 0, y: 0, down: false, pressed: false, released: false }); const runnerRef = useRef<Runner | null>(null); const closeRef = useRef<() => void>(() => undefined);
   useEffect(() => {
     const el = host.current!; let raf = 0; let disposed = false;
@@ -37,13 +43,13 @@ export function ShellConsole(p: { avatar?: { animal: string; colour: string; loo
     const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight('#f4fdff', '#9fb4dc', 1.1)); const sun = new THREE.DirectionalLight('#fffbe8', 1.1); sun.position.set(-2, 6, 3); scene.add(sun);
     let cleanup: () => void = () => undefined;
     const boot = async () => {
-    const shell = (await createShellGlb()) ?? createShell(); if (disposed) { shell.dispose(); return; } scene.add(shell.root); const front = shell.view === 'front';
+    const shell = (await createShellGlb()) ?? createShell(); if (disposed) { shell.dispose(); return; } scene.add(shell.root); const front = shell.view === 'front'; if (p.tint) shell.root.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshBasicMaterial | undefined; if (m && m.color) m.color.set(p.tint!); });
     const cam: THREE.PerspectiveCamera | THREE.OrthographicCamera = front ? new THREE.PerspectiveCamera(30, 1, 0.1, 100) : new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50); if (!front) { cam.position.set(0, 20, 0); cam.up.set(0, 0, -1); }
-    const realGame = realGameOf(p.game.genre); let auto = new URLSearchParams(window.location.search).get('auto') === '1'; /* QA: an autopilot plays (?auto=1, or __neptuneShell.auto(true)) */ runnerRef.current = realGame ? new Runner(realGame, localBest(), p.manual ? 7 : (Date.now() & 0xffff) + 1) : null;
-    if (runnerRef.current) { // the painted sprites (atlases cut from the sheets, when they exist) and the member's own animal as the hero
-      const art = new Art(); runnerRef.current.setArt(art); void loadAtlas(art, '/neptune/games/a'); void loadAtlas(art, '/neptune/games/b'); const spec = p.avatar ? avatarSpecOf(p.avatar) : null; if (spec) void avatarThumb(spec, 128, { framing: 'bust' }).then((bm) => { art.hero = bm; }).catch(() => undefined);
+    const realGame = docsRef.current ? null : realGameOf(p.game.genre); let auto = new URLSearchParams(window.location.search).get('auto') === '1'; /* QA: an autopilot plays (?auto=1, or __neptuneShell.auto(true)) */ runnerRef.current = realGame ? new Runner(realGame, localBest(), p.manual ? 7 : (Date.now() & 0xffff) + 1) : null;
+    if (runnerRef.current) { runnerRef.current.title = p.game.title; runnerRef.current.maker = p.game.author.displayName; runnerRef.current.demoCtl = botCtl; // the painted sprites (atlases cut from the sheets, when they exist) and the member's own animal as the hero
+      const art = new Art(); runnerRef.current.setArt(art); void new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/neptune/games/bg.webp'; }).then((i) => { if (i) setBackdrop(i); }); void loadAtlas(art, '/neptune/games/a'); void loadAtlas(art, '/neptune/games/b'); const spec = p.avatar ? avatarSpecOf(p.avatar) : null; if (spec) void avatarThumb(spec, 128, { framing: 'bust' }).then((bm) => { art.hero = bm; }).catch(() => undefined);
     }
-    const S = { t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
+    const S = { sent: '00000', t: 0, opening: true, time: 0, turn: 0 as 0 | 1, laid: 0, score: 0, px: 0.5, py: 0.5, pearls: [] as { x: number; y: number; v: number }[], seed: 3 };
     /** PLAY BIG: the camera zooms (about the middle of screen + keys) so the upper shell fills the width with the keys still in thumb reach; in while a game is open, out on close */
     const Z = { cur: 1, want: 1, max: 1, px: 0, py: 0, ready: false, baseOff: 0 };
     const fit = () => {
@@ -77,6 +83,7 @@ export function ShellConsole(p: { avatar?: { animal: string; colour: string; loo
     const rnd = () => { S.seed = (S.seed * 16807) % 2147483647; return S.seed / 2147483647; };
     // the placeholder game: a little pink jelly whale collects pearls that rise; arrows / D-pad move it (the harness contract: left right up down action)
     const drawGame = (dt: number) => {
+      if (docsRef.current) { if (docPlayRef.current && frameRef.current?.contentWindow) { const m = nextInputMessage(S.sent, inputRef.current); if (m) { S.sent = m.key; frameRef.current.contentWindow.postMessage(m.msg, '*'); } } return; }
       const cvs = gameCv.current; if (!cvs || S.t < 1) return; const ctx = cvs.getContext('2d'); if (!ctx) return; const W = cvs.width, H = cvs.height; const I = inputRef.current; const rn = runnerRef.current;
       if (rn) { // a real game: the console is open (S.t >= 1), so it runs; a closed console simply stops calling this = pause
         const P = pointerRef.current, q = rn.toLogical(P.x, P.y, W, H); const ctl: Ctl = auto && rn.phase === 'play' ? botCtl(rn.game) : { ...emptyCtl(), left: I.left, right: I.right, up: I.up, down: I.down, a: I.action, b: I.b, pointer: { x: q.x, y: q.y, down: P.down, pressed: P.pressed, released: P.released } };
@@ -93,7 +100,7 @@ export function ShellConsole(p: { avatar?: { animal: string; colour: string; loo
     };
     const tick = (dt: number) => {
       S.time += dt; const before = S.t; S.t = stepOpen(S.t, S.opening, dt, !!p.reduced); shell.setOpen(S.t);
-      if (front && Z.ready) { Z.want = S.opening && S.t >= 1 && runnerRef.current ? Z.max : 1; const z0 = Z.cur; Z.cur += (Z.want - Z.cur) * (p.reduced ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(Z.want - Z.cur) < 0.004) Z.cur = Z.want; if (Z.cur !== z0) { const pc = cam as THREE.PerspectiveCamera; pc.zoom = Z.cur; pc.setViewOffset(size.w, size.h, Z.cur * (Z.px - size.w / 2), Z.baseOff + Z.cur * (Z.py - size.h / 2), size.w, size.h); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); S.laid = 0; } }
+      if (front && Z.ready) { Z.want = S.opening && S.t >= 1 && (runnerRef.current || docsRef.current) ? Z.max : 1; const z0 = Z.cur; Z.cur += (Z.want - Z.cur) * (p.reduced ? 1 : 1 - Math.exp(-dt * 7)); if (Math.abs(Z.want - Z.cur) < 0.004) Z.cur = Z.want; if (Z.cur !== z0) { const pc = cam as THREE.PerspectiveCamera; pc.zoom = Z.cur; pc.setViewOffset(size.w, size.h, Z.cur * (Z.px - size.w / 2), Z.baseOff + Z.cur * (Z.py - size.h / 2), size.w, size.h); pc.updateProjectionMatrix(); pc.updateMatrixWorld(true); S.laid = 0; } }
       if (S.t !== before || !S.laid) { layoutNow(); S.laid = 1; }
       if (S.t >= 1 && phaseRef.current === 'opening') { phaseRef.current = 'open'; setPhase('open'); }
       if (S.t <= 0 && !S.opening) { disposed = true; p.onClose(); return; }
@@ -118,7 +125,19 @@ export function ShellConsole(p: { avatar?: { animal: string; colour: string; loo
   const hold = (id: string, down: boolean) => { const k = id.startsWith('pad') ? 'a' : (id as KeyId); press(inputRef.current, k, down); };
   return (
     <div ref={host} data-testid="shell" data-phase={phase} style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'linear-gradient(rgba(190,225,240,0.18), rgba(190,225,240,0.18)), url(/neptune/water.webp) center 55% / cover #8fc3dc', touchAction: 'none', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif' }}>
-      {layout && phase !== 'closing' && layout.screen.w > 0 && (
+      {docs && layout && phase !== 'closing' && layout.screen.w > 0 && (
+        <div data-testid="shell-doc" style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: '13% / 26%', overflow: 'hidden', opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', background: '#9fdcd6' }}>
+          <iframe key={docPlay ? 'play' : 'demo'} ref={frameRef} title={p.game.title} srcDoc={docPlay ? docs.play : docs.demo} sandbox="allow-scripts" referrerPolicy="no-referrer" allow="" tabIndex={-1} style={{ border: 0, width: '100%', height: '100%', display: 'block', pointerEvents: docPlay ? 'auto' : 'none' }} />
+          {!docPlay && (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, background: 'rgba(244,252,253,0.55)', color: '#3f6f86', textAlign: 'center', padding: '0 8%' }}>
+              <div style={{ fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.06) }}>{p.game.title}</div>
+              <div style={{ fontWeight: 700, fontSize: Math.max(12, layout.screen.w * 0.036) }}>{p.game.author.displayName}さんの ゲーム</div>
+              <button data-ui data-testid="shell-play" onClick={() => setDocPlay(true)} style={{ marginTop: 4, minHeight: 44, minWidth: 120, border: 'none', borderRadius: 999, background: '#f4a3bd', color: '#fff', fontWeight: 800, fontSize: Math.max(14, layout.screen.w * 0.05) }}>あそぶ</button>
+            </div>
+          )}
+        </div>
+      )}
+      {!docs && layout && phase !== 'closing' && layout.screen.w > 0 && (
         <canvas ref={gameCv} data-testid="shell-screen" width={Math.max(2, Math.round(layout.screen.w))} height={Math.max(2, Math.round(layout.screen.h))} style={{ position: 'absolute', left: layout.screen.x, top: layout.screen.y, width: layout.screen.w, height: layout.screen.h, borderRadius: '13% / 26%', opacity: phase === 'open' ? 1 : 0, transition: p.manual ? 'none' : 'opacity .25s', outline: dbg ? '2px solid #ff3ea5' : 'none' }}
           onPointerDown={(e) => { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* no capture for this pointer */ } const r = e.currentTarget.getBoundingClientRect(), P = pointerRef.current; P.x = (e.clientX - r.left) * (e.currentTarget.width / r.width); P.y = (e.clientY - r.top) * (e.currentTarget.height / r.height); P.down = true; P.pressed = true; if (!runnerRef.current) press(inputRef.current, 'a', true); }}
           onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(), P = pointerRef.current; if (P.down) { P.x = (e.clientX - r.left) * (e.currentTarget.width / r.width); P.y = (e.clientY - r.top) * (e.currentTarget.height / r.height); } }}

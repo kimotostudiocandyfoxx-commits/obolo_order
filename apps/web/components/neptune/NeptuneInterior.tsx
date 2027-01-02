@@ -4,13 +4,13 @@
 // ¥0 stand-in: procedural geometry (1 draw for the shelves + cartridges, a few for the room); the painted room (neptI1) replaces it when it exists. ?manual=1 hands the clock to window.__neptuneIn.
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { SHELF, genreOf, NEPTUNE_GENRES } from '@/lib/neptune/config';
-import { coverCell } from '@/lib/neptune/around';
+import { SHELF, genreOf, siteById, NEPTUNE_GENRES } from '@/lib/neptune/config';
+import { closedShellThumb, tintOfGame } from './closedShellThumb';
 import type { NeptuneGame, NeptuneSource } from '@/lib/neptune/types';
 import { ShellConsole } from './ShellConsole';
 
 export type InteriorApi = { state(): Record<string, unknown>; turn(cols: number): void; climb(rows: number): void; tap(n: number): boolean; tapCabinet(): boolean; step(sec: number): void };
-const T = { exit: 'でる', empty: 'まだ ゲームがないよ', cabinet: '' };
+const T = { listBtn: 'いちらん', exit: 'でる', empty: 'まだ ゲームがないよ', cabinet: '' };
 const mat = (hex: string): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ color: hex });
 
 function Interior3d({ source, manual, onExit }: { source: NeptuneSource; manual?: boolean; onExit: () => void }) {
@@ -72,44 +72,41 @@ function mergeGeos(gs: THREE.BufferGeometry[]): THREE.BufferGeometry { let pos: 
  * The PAINTED inside (default): the painting neptI1 (public/neptune/inside.webp) as a scrollable room (drag sideways), with tap hotspots: the arcade cabinet opens the seashell console on the newest game, the bookshelf opens the list of past games
  * (painted capsules by genre, newest first, at most the 88 cap), the door goes out. The 3D stand-in above (`?inside3d=1`) stays for tuning. A real 3D room needs the shelf-wall texture neptI3 and the cabinet model (neptI4 -> Tripo).
  */
-export default function NeptuneInterior(p: { source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
+export default function NeptuneInterior(p: { /** 'my' = My Bubble; otherwise the id of the oshi building entered */ site?: string; source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
   if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('inside3d') === '1') return <Interior3d {...p} />;
-  return <PaintedInside {...p} />;
+  return <PaintedInside {...p} site={p.site ?? 'my'} />;
 }
 /** where the 8 x 4 shelf cells of the painted room sit, in percent of the picture (tuned on the repaint neptI1b); newest work lowest-left, filling upwards */
 const PSHELF = { x: 39.8, y: 24, w: 46.2, h: 37.6, cols: 8, rows: 4 } as const;
 /** the cells the painted arcade cabinet stands in front of (last column, the two lowest rows) stay empty */
 const PSHELF_SLOTS: readonly { col: number; row: number }[] = Array.from({ length: PSHELF.cols * PSHELF.rows }, (_, i) => ({ col: i % PSHELF.cols, row: PSHELF.rows - 1 - Math.floor(i / PSHELF.cols) })).filter((c) => !(c.col === PSHELF.cols - 1 && c.row >= 2));
-function PaintedInside({ source, manual, onExit, avatar }: { source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
-  const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [list, setList] = useState(false); const sc = useRef<HTMLDivElement>(null);
-  useEffect(() => { let off = false; void source.ownPast().then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
+/** an oshi building's room is a smaller cousin of My Bubble's: 6 x 3 cells (the three lower rows, columns 1 to 6), the same painted shelf; until the room's own painting (neptR1) is in, the same picture tinted by genre */
+const OSHI_SLOTS = PSHELF_SLOTS.filter((c) => c.col >= 1 && c.col <= 6 && c.row >= 1);
+const OSHI_ROOM = '/neptune/inside-oshi.webp';
+function PaintedInside({ source, manual, onExit, avatar, site }: { site: string; source: NeptuneSource; manual?: boolean; onExit: () => void; avatar?: { animal: string; colour: string; look?: string | null } }) {
+  const [games, setGames] = useState<NeptuneGame[] | null>(null); const [play, setPlay] = useState<NeptuneGame | null>(null); const [page, setPage] = useState(0); const [loved, setLoved] = useState(false); const swipe = useRef<number | null>(null); const oshiSite = site === 'my' ? null : siteById(site); const slots = oshiSite ? OSHI_SLOTS : PSHELF_SLOTS; const genreIdx = Math.max(0, NEPTUNE_GENRES.findIndex((g) => g.id === oshiSite?.genre)); const [roomOk, setRoomOk] = useState(false);
+  useEffect(() => { if (!oshiSite) return; const i = new Image(); i.onload = () => setRoomOk(true); i.onerror = () => setRoomOk(false); i.src = OSHI_ROOM; }, [oshiSite]); const sc = useRef<HTMLDivElement>(null); const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  useEffect(() => { let off = false; for (const g of games ?? []) { const t = tintOfGame(g, (x) => genreOf(x)?.hex); void closedShellThumb(t, 128).then((u) => { if (u && !off) setThumbs((m) => (m[t] ? m : { ...m, [t]: u })); }); } return () => { off = true; }; }, [games]);
+  useEffect(() => { let off = false; void (site === 'my' ? source.ownPast() : source.oshiPast(siteById(site)?.genre ?? 'action', 30)).then((g) => { if (!off) setGames(g); }).catch(() => { if (!off) setGames([]); }); return () => { off = true; }; }, [source]);
   useEffect(() => { const el = sc.current; if (el) el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.66; }, [games]);
-  useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, list, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showList: () => setList(true) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, list]);
+  useEffect(() => { const w = window as unknown as { __neptuneIn?: InteriorApi }; w.__neptuneIn = { state: () => ({ games: games?.length ?? 0, page, painted: true }), turn: () => undefined, climb: () => undefined, tap: (k) => { if (!games?.[k]) return false; setPlay(games[k]); return true; }, tapCabinet: () => { if (!games?.[0]) return false; setPlay(games[0]); return true; }, step: () => undefined, ...{ showPage: (n: number) => setPage(n) } } as InteriorApi; return () => { delete w.__neptuneIn; }; }, [games, page]);
   const btn: React.CSSProperties = { border: '2px solid #bfe3ea', background: 'rgba(244,252,253,0.95)', color: '#3f6f86', borderRadius: 999, fontWeight: 700, fontSize: 16, padding: '8px 22px', boxShadow: '0 6px 18px rgba(50,110,140,0.18)' };
   const hot = (l: number, t: number, w: number, h: number, id: string, onClick: () => void) => <button key={id} data-ui data-testid={id} aria-label={id} onClick={onClick} style={{ position: 'absolute', left: `${l}%`, top: `${t}%`, width: `${w}%`, height: `${h}%`, border: 'none', background: 'transparent', borderRadius: 24 }} />;
   return (
     <div data-testid="neptune-inside" style={{ position: 'absolute', inset: 0, zIndex: 4, background: '#cfe9ee', fontFamily: '"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif', userSelect: 'none' }}>
       <div ref={sc} style={{ position: 'absolute', inset: 0, overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}>
-        <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: 'url(/neptune/inside.webp)', backgroundSize: '100% 100%' }}>
+        <div style={{ position: 'relative', height: '100%', aspectRatio: '1.5', minWidth: '100%', backgroundImage: `url(${oshiSite && roomOk ? OSHI_ROOM : '/neptune/inside.webp'})`, backgroundSize: '100% 100%', filter: oshiSite && !roomOk ? `hue-rotate(${genreIdx * 45 - 30}deg) saturate(1.1)` : undefined }}>
           {hot(9, 38, 11, 42, 'inside-door', onExit)}
           {hot(77, 44, 15, 44, 'inside-cabinet', () => { if (games?.[0]) setPlay(games[0]); })}
-          {hot(PSHELF.x, PSHELF.y, PSHELF.w, PSHELF.h, 'inside-shelf', () => setList(true))}
-          {(games ?? []).slice(0, PSHELF_SLOTS.length).map((g, i) => { const { col, row } = PSHELF_SLOTS[i], cw = PSHELF.w / PSHELF.cols, chh = PSHELF.h / PSHELF.rows; const cell = coverCell(g);
-            const hex = NEPTUNE_GENRES.find((x) => x.id === g.genre)?.hex ?? '#c9b6ea';
-            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${PSHELF.x + col * cw + cw / 2}%`, top: `${PSHELF.y + row * chh + chh / 2}%`, transform: 'translate(-50%,-50%)', height: `${chh * 0.8}%`, aspectRatio: '1', padding: 0, borderRadius: '22%', border: '2px solid rgba(255,255,255,0.92)', background: `linear-gradient(160deg, #fffaf0, ${hex}66)`, boxShadow: '0 3px 6px rgba(90,80,70,0.35), inset 0 -4px 0 rgba(0,0,0,0.05)' }}><span style={{ position: 'absolute', inset: '14% 10% 12%', borderRadius: '16%', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%` }} /></button>; })}
-          
-        </div>
+          <div data-ui data-testid="inside-shelf" onPointerDown={(e) => { swipe.current = e.clientX; }} onPointerUp={(e) => { const x0 = swipe.current; swipe.current = null; if (x0 === null) return; const d = e.clientX - x0, pages = Math.ceil((games?.length ?? 0) / slots.length); if (d < -40) setPage((q) => Math.min(pages - 1, q + 1)); else if (d > 40) setPage((q) => Math.max(0, q - 1)); }} style={{ position: 'absolute', left: `${PSHELF.x}%`, top: `${PSHELF.y}%`, width: `${PSHELF.w}%`, height: `${PSHELF.h}%`, touchAction: 'pan-y' }} />
+          {(games ?? []).slice(page * slots.length, (page + 1) * slots.length).map((g, i) => { const { col, row } = slots[i], cw = PSHELF.w / PSHELF.cols, chh = PSHELF.h / PSHELF.rows, t = tintOfGame(g, (x) => genreOf(x)?.hex), url = thumbs[t];
+            return <button key={g.id} data-ui data-testid={`shelf-${i}`} aria-label={g.title} onClick={() => setPlay(g)} style={{ position: 'absolute', left: `${PSHELF.x + col * cw + cw / 2}%`, top: `${PSHELF.y + row * chh + chh / 2 + 1}%`, transform: 'translate(-50%,-50%)', height: `${chh * 0.92}%`, aspectRatio: '1', padding: 0, border: 'none', background: url ? `url(${url}) center / contain no-repeat` : 'rgba(255,255,255,0.4)', borderRadius: '30%', filter: 'drop-shadow(0 3px 3px rgba(90,80,70,0.35))' }} />; })}
+          </div>
       </div>
       {!play && <button data-ui data-testid="inside-exit" style={{ ...btn, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))' }} onClick={onExit}>{T.exit}</button>}
-      {list && !play && (
-        <div data-testid="inside-list" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '14px 10px max(18px, env(safe-area-inset-bottom))', background: 'rgba(244,252,253,0.96)', borderRadius: '22px 22px 0 0', boxShadow: '0 -8px 24px rgba(50,110,140,0.25)' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', color: '#3f6f86', fontWeight: 800, padding: '0 6px 8px' }}><span>{games?.length ? `${games.length}` : T.empty}</span><button data-ui style={{ ...btn, padding: '2px 14px', fontSize: 14 }} onClick={() => setList(false)}>×</button></div>
-          <div style={{ display: 'flex', gap: 10, overflowX: 'auto', paddingBottom: 6 }}>
-            {(games ?? []).map((g, i) => { const cell = coverCell(g); return <button key={g.id} data-ui data-testid={`past-${i}`} onClick={() => setPlay(g)} style={{ flex: '0 0 auto', width: 72, border: 'none', background: 'transparent', color: '#3f6f86', fontSize: 11, fontWeight: 700, textAlign: 'center' }}><div style={{ width: 64, height: 64, margin: '0 auto 4px', borderRadius: '50%', border: '2px solid #fff', backgroundImage: 'url(/neptune/posts.webp)', backgroundSize: '400% 200%', backgroundPosition: `${(cell % 4) * 33.333}% ${Math.floor(cell / 4) * 100}%`, boxShadow: '0 4px 10px rgba(50,110,140,0.3)' }} />{g.title}</button>; })}
-          </div>
-        </div>
-      )}
-      {play && <ShellConsole avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
+      {oshiSite && !play && <button data-ui data-testid="oshi-heart" aria-pressed={loved} aria-label="おす" onClick={() => { setLoved((v) => !v); void source.push?.(oshiSite.genre!); }} style={{ position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', minWidth: 44, minHeight: 44, borderRadius: 999, border: '2px solid #bfe3ea', background: loved ? '#f4a3bd' : 'rgba(244,252,253,0.95)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 14px', fontWeight: 700, fontSize: 15, color: loved ? '#fff' : '#3f6f86' }}><svg width="20" height="18" viewBox="0 0 24 22" aria-hidden><path d="M12 21 C4 14 1 10 1 6.5 A5.5 5.5 0 0 1 12 4.5 A5.5 5.5 0 0 1 23 6.5 C23 10 20 14 12 21 Z" fill={loved ? '#fff' : '#f4a3bd'} /></svg>おす</button>}
+      {!play && (games?.length ?? 0) > slots.length && <div style={{ position: 'absolute', left: 0, right: 0, bottom: 'max(14px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center', gap: 8, pointerEvents: 'none' }}>{Array.from({ length: Math.ceil((games?.length ?? 0) / slots.length) }, (_, k) => <span key={k} style={{ width: 9, height: 9, borderRadius: '50%', background: k === page ? '#f4a3bd' : 'rgba(255,255,255,0.8)' }} />)}</div>}
+      {play && <ShellConsole tint={play ? tintOfGame(play, (g) => genreOf(g)?.hex) : undefined} avatar={avatar} game={play} manual={manual} onClose={() => setPlay(null)} />}
     </div>
   );
 }
