@@ -45,7 +45,6 @@ export function HousePainted(p: { source: SaturnSource; manual?: boolean; onExit
             </button>; })}
         </div>
       </div>
-      {!list && <button data-ui data-testid="room-list-open" style={{ ...pill, position: 'absolute', right: 12, top: 'max(12px, env(safe-area-inset-top))', minHeight: 44 }} onClick={() => setList(true)}>いちらん</button>}
       {!list && <button data-ui data-testid="room-exit" style={{ ...pill, position: 'absolute', left: 12, top: 'max(12px, env(safe-area-inset-top))', minHeight: 44 }} onClick={p.onExit}>{T.out}</button>}
       {voices && voices.length === 0 && <div style={{ position: 'absolute', left: 0, right: 0, top: '45%', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}><div style={pill}>{T.empty}</div></div>}
       {playing && <div data-testid="room-now" style={{ position: 'absolute', left: 12, right: 12, bottom: 'max(18px, env(safe-area-inset-bottom))', display: 'flex', justifyContent: 'center' }}><div style={{ ...pill, fontSize: 14, maxWidth: 420, textAlign: 'center' }}>{dateLabel(playing.postedAt)}{playing.text ? ` ・ ${playing.text}` : ''}<button data-ui data-testid="room-stop" onClick={stop} style={{ marginLeft: 10, border: 'none', background: 'transparent', fontWeight: 800, color: '#6a5384' }}>■</button></div></div>}
