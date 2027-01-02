@@ -21,3 +21,8 @@ describe('animal3d-v3 assets', () => {
     const f = FACE_TABLE[a]; expect(f.art.hw).toBeGreaterThan(400); expect(f.art.eyeY).toBeLessThan(f.art.feetY - f.art.pxPerUnit * 0.6); expect(f.frame).toBeTruthy();
   });
 });
+
+describe('v3 flag', () => {
+  const at = async (search: string) => { (globalThis as { location?: unknown }).location = { search }; const { animalV3On } = await import('@/lib/avatar/v3flag'); const { snapKey } = await import('@/lib/chat3d/snapshotCache'); const r = [animalV3On(), snapKey({ kind: 'wolf', color: 'ruri', expr: 'none', preset: 'full', px: 96 })] as const; delete (globalThis as { location?: unknown }).location; return r; };
+  it('is off unless asked for, and a stored thumbnail of one body never stands in for the other', async () => { const off = await at(''), on = await at('?x=1&animalv3=1'), zero = await at('?animalv3=0'); expect(off[0]).toBe(false); expect(on[0]).toBe(true); expect(zero[0]).toBe(false); expect(on[1]).not.toBe(off[1]); });
+});

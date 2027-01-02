@@ -3,6 +3,7 @@
 // (own colour / look / mouth weights) that shares the textures. Callers: fitting room, chat stage, thumbnails (avatarThumb), and Moon / Jupiter / Mercury (later lanes).
 // Model convention (scripts/profileart/a3d-process.mjs): feet on y = 0, 1.0 unit tall, centred on x/z, facing +z.
 // Kazari (hair / caps): RESERVED, not loaded yet (owner D2). `attach(obj, 'head')` is the hook a later kazari lane uses.
+import { animalV3On } from './v3flag';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
@@ -41,8 +42,8 @@ const protos = new Map<string, Promise<AnimalProto>>();
 export const ANIMAL3D_NEXT = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'fox']);
 export const ANIMAL3D_NEXT_DEFAULT = true;
 export const animalNextOn = (): boolean => { if (typeof location === 'undefined') return false; if (/[?&]animalnext=1(&|$)/.test(location.search)) return true; if (/[?&]animalnext=0(&|$)/.test(location.search)) return false; return ANIMAL3D_NEXT_DEFAULT; };
-/** REBUILD v3 (ANIMAL-RIG.md): public/animal3d-v3/<animal>.* behind `?animalv3=1`, all nine animals; off until the owner approves, the files above stay untouched */
-export const animalV3On = (): boolean => typeof location !== 'undefined' && /[?&]animalv3=1(&|$)/.test(location.search);
+export { animalV3On } from './v3flag';
+/** the animals of public/animal3d-v3 (flag: v3flag.ts); the files above stay untouched */
 export const ANIMAL3D_V3 = new Set<string>(['wolf', 'dog', 'cat', 'rabbit', 'hamster', 'koala', 'deer', 'sheep', 'fox']);
 const nextBase = (animal: string, base: string) => animalV3On() && ANIMAL3D_V3.has(animal) && base.endsWith('/animal3d') ? `${base}-v3` : (animalNextOn() && ANIMAL3D_NEXT.has(animal) && base.endsWith('/animal3d') ? `${base}-next` : base);
 
