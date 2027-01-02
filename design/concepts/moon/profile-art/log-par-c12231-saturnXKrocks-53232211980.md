@@ -1,0 +1,3 @@
+- 2027-01-02T01:56 saturn: 1 job(s) to make: saturnXKrocks; estimate ¥12.0; run cap ¥175; ledger ¥1731.34 (incl. in-flight); total cap ¥2000
+- 2027-01-02T01:56 saturn: saturnXKrocks: image ok ¥11.40 (cost field 0.073543) 1536x1024, 283690 bytes (ledger ¥11.4)
+- 2027-01-02T01:56 saturn: run done: ¥11.4; ledger ¥11.4 of ¥2000

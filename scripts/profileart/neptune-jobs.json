@@ -1,0 +1,482 @@
+{
+ "approved": true,
+ "totalCapYen": 600,
+ "perRunCapYen": 150,
+ "note": "NEPTUNE art (owner budget 600 yen, same as Pluto). Ledger design/concepts/moon/profile-art/spent-neptune.json. Images est 8.6 yen (MAX_YEN >= 12 per image), Tripo 46.5 (hold: true, only after the owner picks and the 4-views are split and committed). Run lists and order in design/spec/moon-core/NEPTUNE-DESIGN-V2.md section 15. The coordinator dispatches; this file only prepares.",
+ "runs": [
+  [
+   "neptW1",
+   "neptW2",
+   "neptW3",
+   "neptW4",
+   "neptW5"
+  ],
+  [
+   "neptV1",
+   "neptV2",
+   "neptV3",
+   "neptV4"
+  ],
+  [
+   "neptB1",
+   "neptB2",
+   "neptO1",
+   "neptO2"
+  ],
+  [
+   "neptG1",
+   "neptG2",
+   "neptS1",
+   "neptP1"
+  ],
+  [
+   "neptI1",
+   "neptI2",
+   "neptX1",
+   "neptL1"
+  ]
+ ],
+ "jobs": [
+  {
+   "id": "neptW1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide landscape concept painting of MY NEPTUNE, the deep-sea planet of games, seen from a high three-quarter angle looking down into a round sandy sea-floor hollow under soft turquoise water with pale light shafts drawn as flat translucent bands (no glow). THE COMPOSITION: in the exact MIDDLE stands MY BUBBLE: a big enterable SOAP-BUBBLE HOUSE, a huge shimmering pearly bubble (thin rainbow-pearl film in pastel aqua, lilac and pink, NOT glowing) resting on the sea floor, with a small round wooden door and a few stone steps at its foot, a few uneven round and arched windows, and inside it a cosy round room hinted by shelves of colourful game cartridges and a little retro arcade cabinet seen through the film; AROUND it in a neat RING stand EIGHT smaller OSHI BUBBLES, each floating just above or resting on its own soft sand clearing, each a different pastel colour and with a different small hint inside (a tiny race track, jigsaw pieces, music notes, a star, a pixel block, a little bell, a bouncing ball, two small pads), joined by soft sandy paths with little lamp posts; Between them, drifting in slow loops, many small glassy PEARL BUBBLE CAPSULES each holding a tiny game cartridge (the new games that friends and favourites posted), with small round bubbles rising; a few small cute animals ride little pink jelly sea creatures between them; soft kelp, big soft pastel sea flowers, round sea-glass pebbles and coral mounds frame the scene; the far edge fades into a soft periwinkle-teal depth. The player is an ANIMAL, never a person. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R1. THE composition the owner described, landscape, composition A: seabed plaza seen from a high 3/4 angle."
+  },
+  {
+   "id": "neptW2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide landscape concept painting of MY NEPTUNE, the deep-sea planet of games, composition B: the DREAMY OPEN SEA seen from slightly below the middle of the water. The sea floor is far below as a soft lilac-teal haze; everything floats in the open water and is tied to the floor by long soft ribbon-like kelp stems. THE COMPOSITION: in the exact MIDDLE stands MY BUBBLE: a big enterable SOAP-BUBBLE HOUSE, a huge shimmering pearly bubble (thin rainbow-pearl film in pastel aqua, lilac and pink, NOT glowing) floating in the middle of the water on ribbon kelp, with a small round wooden door and a few stone steps at its foot, a few uneven round and arched windows, and inside it a cosy round room hinted by shelves of colourful game cartridges and a little retro arcade cabinet seen through the film; AROUND it in a neat RING stand EIGHT smaller OSHI BUBBLES, each floating at the same height on its own kelp tether, each a different pastel colour and with a different small hint inside (a tiny race track, jigsaw pieces, music notes, a star, a pixel block, a little bell, a bouncing ball, two small pads), joined by soft sandy paths with little lamp posts; Between them, drifting in slow loops, many small glassy PEARL BUBBLE CAPSULES each holding a tiny game cartridge (the new games that friends and favourites posted), with small round bubbles rising; a few small cute animals ride little pink jelly sea creatures between them; pale pearly light falls from the surface far above in soft flat bands, a very large soft whale silhouette far away in pastel lilac (no face), and schools of tiny pastel fish. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R1. Landscape composition B: open water, the bubbles float on tethers above a deep blue-lilac trench; swimming feel."
+  },
+  {
+   "id": "neptW3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE portrait concept painting for a phone screen of MY NEPTUNE seen from the start of the ride, composition A: in the middle distance the big enterable SOAP-BUBBLE HOUSE (pearly film, small round door with stone steps, uneven round windows, cosy shelves of game cartridges and a little arcade cabinet hinted inside) resting on a soft sandy hollow; pearly game-capsule bubbles drift in the water around it; far behind it a ring of smaller pastel oshi bubbles on sand clearings; little lamp posts along a sandy path in the foreground, soft kelp and sea flowers at both edges, aqua-seafoam light from above fading to soft teal-lilac depth. The bottom third stays calm and empty. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R1. Phone portrait of composition A: view from the Bati start, My Bubble in the middle distance, oshi ring behind."
+  },
+  {
+   "id": "neptW4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE portrait concept painting for a phone screen of MY NEPTUNE, composition B: a LOW angle looking slightly UP through dreamy water. In the middle the big SOAP-BUBBLE HOUSE floats on ribbon kelp with a small round door on a little floating stair; around and above it the eight smaller oshi bubbles float in a loose ring at different heights, each a different pastel colour; many pearly game-capsule bubbles and rising round bubbles fill the water; far above, soft flat light bands from the surface; below, the soft sandy floor with kelp. The bottom third stays calm and empty. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R1. Phone portrait of composition B: low angle looking up the water column, bubbles floating on tethers."
+  },
+  {
+   "id": "neptW5",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing FOUR separate small paintings in a neat grid, each framed by a soft rounded border, no labels, no numbers (2 columns by 2 rows): four different COMPOSITIONS of MY NEPTUNE, a deep-sea world of games. Each shows one big enterable SOAP-BUBBLE HOUSE in the centre and EIGHT smaller oshi bubbles around it: (1) seabed plaza seen from high above, eight bubbles in a perfect ring; (2) a coral atoll ring: the eight bubbles sit on a circular coral reef wall round a sandy lagoon, My Bubble in the lagoon; (3) a vertical spiral: bubbles rising in a spiral column of water, My Bubble at the bottom centre; (4) a round sea-glass snow-globe basin with a soft dome of pearly water and the bubbles around inside it. Pearl capsules with tiny game cartridges drift around in each. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R1. Sheet of 4 composition thumbnails (2x2) of My Neptune to compare layouts."
+  },
+  {
+   "id": "neptV1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft sandy sea-floor base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a SEA-CREATURE-SHAPED BATI vehicle seen in RIDING VIEW, alternating three-quarter front and side views. The four shapes: (1) a round chubby WHALE Bati (big soft rounded body, small tail flukes, little side fins, a soft water-spout bubble), (2) a SEA TURTLE Bati (a pink jelly shell-dome on its back as the saddle, four flippers), (3) a MANTA RAY Bati (wide soft wing-fins spread like a kite, a gentle tail), (4) a SEAHORSE Bati (curled tail, a little dorsal fin, upright round body). THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The sea-animal shape shows ONLY as a soft body cue in the same pink jelly (fins, flippers, tentacles, shell); NO second face and no faces on any cue. Each stays glossy rose-pink jelly with the tuft and the Bati face with sunglasses; only small pearl-white or mint details on the fins. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2. Bati forms 1: whale, sea turtle, manta ray, seahorse (recommended candidates)."
+  },
+  {
+   "id": "neptV2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft sandy sea-floor base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a SEA-CREATURE-SHAPED BATI vehicle seen in RIDING VIEW, alternating three-quarter front and side views. The four shapes: (1) a JELLYFISH Bati (a translucent pink jelly bell-dome body with the Bati face, short frilled tentacles), (2) an OCTOPUS Bati (round pink jelly head with the Bati face, eight short curled tentacles the fox rests on), (3) a PUFFERFISH / BUBBLE-FISH Bati (a round inflated jelly ball with tiny fins and a bubble-glass saddle), (4) a NAUTILUS SHELL-SUBMARINE Bati (a spiral pearl shell on its back with a round porthole seat, the pink jelly body peeking out front). THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The sea-animal shape shows ONLY as a soft body cue in the same pink jelly (fins, flippers, tentacles, shell); NO second face and no faces on any cue. Each keeps the pink jelly, tuft and Bati face with sunglasses. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2. Bati forms 2: jellyfish, octopus, pufferfish (bubble-fish), nautilus submarine-shell."
+  },
+  {
+   "id": "neptV3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft sandy sea-floor base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a SEA-CREATURE-SHAPED BATI vehicle seen in RIDING VIEW, alternating three-quarter front and side views. All four are WHALE-family Batis with different proportions: (1) a very round baby-whale Bati, (2) a long smooth beluga Bati with a soft round forehead, (3) a dolphin-like Bati with a gentle curved back and small fins, (4) a narwhal Bati with a short soft spiral horn (a rounded, harmless pearl horn). The fox sits on a little rounded saddle-bump behind the head. THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The sea-animal shape shows ONLY as a soft body cue in the same pink jelly (fins, flippers, tentacles, shell); NO second face and no faces on any cue. Each keeps the rose-pink glossy jelly, the curled tuft and the Bati face with the sunglasses; the belly is a soft cream patch. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2. Bati forms 3: four whale-family variants (the owner listed whale)."
+  },
+  {
+   "id": "neptV4",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing four separate designs in a neat grid, each on its own small soft sandy sea-floor base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (2 columns by 2 rows): four variants of a SEA-CREATURE-SHAPED BATI vehicle seen in RIDING VIEW, alternating three-quarter front and side views. The four shapes: (1) a SCHOOL OF FISH Bati: five tiny rose-pink jelly fish, each with a little Bati face, swim in a tight formation carrying a round bubble seat with the fox inside, (2) a SHELL-SUBMARINE Bati: a round pink jelly body in an open clam-shell pod with a porthole, (3) an AXOLOTL Bati: a round pink jelly body with feathery pastel gill fronds, (4) a BUBBLE-HEADED GOLDFISH Bati: a fat pink jelly goldfish with sheer fins and a big clear bubble on its head holding the fox. THE BATI IDENTITY (copy the first reference picture in material and feel; the second is the Jupiter Bati; the third and fourth show the Bati WEARING the sunglasses, copy those glasses exactly: round thin gold rims, big round dark lenses low over the eyes; the fifth is the Saturn Bati as a vehicle): a soft ROSE-PINK glossy JELLY blob, round and squishy, slightly translucent with soft highlights, a small curled tuft on top of the head, big dark round eyes with white highlights, rosy cheeks, a tiny cat-mouth smile (a small w). The Bati is the VEHICLE and a small cute FOX with a cream scarf (the sixth reference is the fox) sits on its back in a seated riding pose holding on; the fox is the only other animal. The sea-animal shape shows ONLY as a soft body cue in the same pink jelly (fins, flippers, tentacles, shell); NO second face and no faces on any cue. Each keeps the pink jelly, tuft and Bati face with sunglasses. Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/batiOriginal.webp",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterFront.jpg",
+    "scripts/profileart/neptune-refs/batiGlassesJupiterQ34.jpg",
+    "scripts/profileart/neptune-refs/batiSaturnTrike.jpg",
+    "scripts/profileart/neptune-refs/foxRider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R2. Bati forms 4: fish school carrying a bubble seat, shell-submarine, axolotl, bubble-headed goldfish."
+  },
+  {
+   "id": "neptB1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft sandy base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (3 columns by 2 rows): six variants of MY BUBBLE, the enterable centre house of a deep-sea world of GAMES: (1) a SOAP-BUBBLE HOUSE: a big pearly bubble with a round wooden door and stone steps, (2) a SHELL BUBBLE: a giant pearly scallop shell with a bubble dome rising from it, (3) a GLASS DOME: a clear sea-glass dome on a coral base with a spiral stair, (4) a JELLYFISH-BELL HOUSE: a soft translucent bell-shaped house with ribbon tentacle stairs, (5) a CORAL COTTAGE inside a big bubble: a small pastel coral cottage with a chimney inside a soap bubble, (6) a SUBMARINE BUBBLE: a round bubble submarine with a round hatch door and a small ladder. Every one is enterable by a visible door or stair, has a few small round or arched windows spaced unevenly (never a mirrored pair, never like a face), and shows through its skin hints of the inside: shelves of colourful game cartridges, a little retro arcade cabinet, a round porthole. Little lamp posts, a ribbon flag and sea flowers at the base. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R3. My Bubble x6: soap bubble house, shell bubble, glass dome, jellyfish-bell house, coral cottage in a bubble, submarine bubble. Doors, stairs, face-free windows, games inside."
+  },
+  {
+   "id": "neptB2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing six separate designs in a neat grid, each on its own small soft sandy base with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (3 columns by 2 rows): six MORE ideas for MY BUBBLE, the enterable centre house of a deep-sea world of GAMES: (1) a PEARL-OYSTER house: an open pastel oyster with a giant pearl bubble inside and a door in the pearl, (2) a BUBBLE-CLUSTER TOWER: three to five joined bubbles of different sizes stacked like a tower with a round stair, (3) a GLASS LIGHTHOUSE bubble: a slim lighthouse whose top is a big bubble, (4) a KELP TREE-HOUSE: a tall soft kelp trunk with a bubble house in the crown and a rope stair, (5) an ARCADE MUSIC-BOX bubble: a bubble on a round candy-coloured base like a carousel with a small marquee over the door, (6) an AQUARIUM SNOW-GLOBE house: a round glass globe on a pedestal with a tiny sea inside. Every one is enterable by a visible door or stair, has a few small round or arched windows spaced unevenly (never a mirrored pair, never like a face), and shows hints of game shelves and a little arcade cabinet inside. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R3. My Bubble x6 more ideas for comparison: oyster pearl, bubble cluster tower, glass lighthouse, kelp treehouse, music-box/arcade bubble, aquarium snow-globe."
+  },
+  {
+   "id": "neptO1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing EIGHT separate small designs in a neat grid, each on its own small soft sand clearing with a few rising bubbles, no labels, no numbers, same scale and same viewing angle for all (4 columns by 2 rows): eight themed OSHI BUBBLES, each a medium pearly bubble (a little smaller than a house) in a different pastel colour, with a small round door and a tiny lamp, and a clear hint of its game genre inside or on its base WITHOUT any text: (1) ACTION: a jumping star and a springy coral platform, coral-pink, (2) PUZZLE: big soft jigsaw pieces and blocks, lilac, (3) RACE: a tiny looping race track with little pink jelly fish racers, aqua, (4) RHYTHM: floating round notes, a shell drum and a bell, mint, (5) SHOOTING: soft star bubbles and a little bubble-cannon, periwinkle, (6) QUIZ: a big round brass bell and a lamp over a small stage (no letters, no question marks), pale gold-cream, (7) RETRO: chunky pastel pixel blocks and a tiny old arcade cabinet, peach, (8) TOGETHER: two small game pads side by side and a round table, seafoam. Windows are round or arched and unevenly placed, never like a face. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R3. The 8 OSHI bubble themes (genres of games): action, puzzle, race, rhythm, shooting, quiz, retro, together. One sheet, 4x2."
+  },
+  {
+   "id": "neptO2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing a neat grid, no labels, no numbers: the top row shows FOUR variants of one small OSHI BUBBLE BASE (a pearly bubble on a small shell pedestal with a round door, a lamp and a little bench beside it) in four different base shapes: a tall bubble, a wide squat bubble, a double bubble (one small bubble on a bigger one) and a bubble in a clam shell; the bottom row shows ONE oshi bubble up close with the player seated at its bench: a little fox in a cream scarf sits on a coral bench and in front of it a FAN of eight round pearl game capsules (each holding a different tiny game cartridge in a different pastel colour) opens like a hand of cards in the water, rising bubbles around. Windows are round or arched and unevenly placed, never like a face. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R3. One oshi bubble BASE shape in 8 tints and toppings (for instancing), plus a fan of game capsules at a bench."
+  },
+  {
+   "id": "neptG1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE seamless tileable square texture of SEA-FLOOR SAND seen from above at a slight angle: soft cream and pale aqua sand with gentle lilac-teal shadows in rounded ripples, a few tiny pale shells and pebbles, faint soft flat caustic light bands in pale seafoam (no glow), painterly gouache texture with paper grain, even lighting, no large objects, no horizon, edges that wrap seamlessly, low contrast. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R4. Sea-floor ground tile (seamless), then scripts/profileart/saturn-tile.mjs tile."
+  },
+  {
+   "id": "neptG2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE seamless tileable square texture of a SANDY PATH seen from above: cream sand with soft round flat stepping stones in pale seafoam, lilac and coral pink, small round sea-glass pebbles, tiny shells, gentle aqua shadows, painterly gouache texture with paper grain, even lighting, no horizon, edges that wrap seamlessly, low contrast. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R4. Path / clearing tile: a round-stone sandy path with sea-glass pebbles, seamless."
+  },
+  {
+   "id": "neptS1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE portrait backdrop panel for a phone screen of the open water of a dreamy deep sea: a soft vertical gradient from light aqua-seafoam with a faint wavy surface line and pale flat translucent light bands at the top, through soft turquoise, to a deeper soft periwinkle-teal-lilac at the bottom, a few very soft far-away pastel kelp silhouettes and coral mounds along the very bottom edge, a very large soft lilac whale silhouette far away (no face, no eyes), many small soft flat pale sea-snow dots of varied size and a few round bubbles, low contrast and quiet, nothing in the middle, no buildings. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R4. Water-column backdrop panel (portrait): surface light far above, deep soft teal-lilac below."
+  },
+  {
+   "id": "neptP1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing EIGHT separate small floating objects in a neat grid, each with a few rising bubbles, no labels, no numbers, same scale (4 columns by 2 rows): eight ways a newly posted GAME floats in the deep sea: (1) a round pearl bubble capsule holding a tiny game cartridge, (2) a small jelly-bell with a tiny game screen inside, (3) a clam shell opening to show a tiny game console, (4) a little arcade cabinet inside a bubble, (5) a paper-boat-sized submarine with a cartridge in its porthole, (6) a starfish holding a small game pad, (7) a bottle with a rolled cover card inside, (8) a soft sea-anemone flower with a glass bead game screen in its middle. Each is small, round, friendly and readable as \"a game someone just made\". Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R4. The 88 h POSTS: 8 floating game objects (pearl capsule with a cartridge, ticket jellyfish, shell console, bubble cabinet, etc.)."
+  },
+  {
+   "id": "neptI1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide interior concept painting of the INSIDE of MY BUBBLE, a cosy round room inside a giant soap bubble on the sea floor: the curved wall is a round wall of cubby shelves holding many colourful game cartridges and small pastel game boxes standing with their spines out (8 columns by 11 rows suggested, newest lowest near the round door), a little retro arcade cabinet and a bean-bag seat, a round rug in seafoam and lilac, a round porthole window looking out to kelp and drifting bubbles, soft shimmering pearly film as the ceiling, small lamps in warm yellow. No people, a little fox in a cream scarf may sit on the bean bag. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R5. Interior of My Bubble: round room inside the bubble, curved shelf wall of game cartridges, arcade cabinet, porthole to the sea."
+  },
+  {
+   "id": "neptI2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE portrait interior concept painting for a phone screen of the INSIDE of MY BUBBLE as a tiny arcade hall: a round bubble room, a row of four small pastel retro arcade cabinets along the curved wall, a round shelf of game cartridges above them, a round door at the bottom with stone steps, pearl light, soft seafoam and lilac colours, a round window to the sea. No people. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "estYen": 8.6,
+   "note": "R5. Interior B: arcade-hall bubble with a row of small cabinets and a prize shelf, portrait."
+  },
+  {
+   "id": "neptX1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw one clean sheet on cream paper showing NINE small steps of the SAME MY BUBBLE growing, left to right and top to bottom in a 3 by 3 grid, no labels, no numbers, each on a small sandy base: step 0 a tiny seed bubble on a sand mound, 1 a small pearly bubble, 2 a bigger bubble with a round door and two steps, 3 round windows with warm lamp panes, 4 a much bigger bubble with a tall shape and a shell base, 5 a little balcony and outside stair, 6 a second small bubble annex joined to it, 7 lamp posts, ribbon banners and more windows, 8 the grand bubble with a star-shaped lantern crown and flag, surrounded by small bubbles. Windows are round or arched and unevenly placed, never like a face. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R5. Growth strip 0-8 of My Bubble (additive): seed bubble to grand bubble palace."
+  },
+  {
+   "id": "neptL1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE wide mood painting of a small cute pastel ROCKET arriving into the deep sea: it has sunk through the bright surface trailing a string of round bubbles and is settling on the soft sand in front of a big soap-bubble house with a round door, a little fox in a cream scarf steps out, aqua-seafoam water with flat pale light bands, kelp and sea flowers. Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg",
+    "scripts/profileart/neptune-refs/styleStorybook2.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "R5. Rocket landing mood: a pastel rocket splashing down through the surface to the sandy hollow."
+  },
+  {
+   "id": "neptZ1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME enterable MY BUBBLE soap-bubble house (EDIT to the picked design: a big pearly bubble on a small shell-and-coral base with a round wooden door and a short stone stair, a few small round windows spaced unevenly, a ribbon flag) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z1: My Bubble 4-view (edit the prompt to the picked design first). Split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/neptune-neptZ1.webp scripts/profileart/neptune-refs/views/bubble grid2 front,side,back,top ; commit, then neptT1.",
+   "hold": true
+  },
+  {
+   "id": "neptZ2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SAME small OSHI BUBBLE (EDIT to the picked base: a pearly bubble on a small shell pedestal with a round door, a lamp, and a little bench beside it) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles.  Use the style reference pictures only for painting style and softness (ignore their snow, colours, text and little people). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "scripts/profileart/neptune-refs/styleStorybook.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z2: ONE oshi bubble base 4-view (edit to the picked base), instanced x8 with tints.",
+   "hold": true
+  },
+  {
+   "id": "neptZ3",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle hand-painted gouache and watercolour on cream paper with visible paper grain, calm matte dreamy UNDERWATER light, soft rounded forms, thin warm plum-brown pencil lines (NO black outlines, no true black). Palette: aqua, seafoam mint, pale periwinkle, soft lilac, coral pink, pearl white and cream, a touch of pale gold and warm lamp-yellow for very small lamps and window panes only. The water is a deep but SOFT dreamy pastel, lighter aqua near the top and a deeper soft teal-lilac-periwinkle lower down (never navy, never black, never murky); a few small flat pale dots drift like sea-snow and small round bubbles rise. Draw ONE clean reference sheet for a 3D modeller on a plain cream background: the SEA BATI BODY ALONE (EDIT to the picked form, for example the round whale Bati): exactly as in the first reference picture but with NO rider, NO fox, NO saddle, NO scarf and NO SUNGLASSES: a soft ROSE-PINK glossy JELLY blob in the picked sea-creature shape, a small curled tuft on top of the head, a cream belly patch, soft fins, the Bati face with big dark round eyes with white highlights, rosy cheek blushes and a tiny cat-mouth smile; material and colour match the Bati of the other references (the second picture is the Jupiter Bati) shown four times in a 2 by 2 grid: front view, right side view, back view, and top-down view, all at the same scale, flat even lighting, orthographic-style, centred, not touching each other, no ground, no water, no shadows, no bubbles. No other parts.  Use the reference pictures only for the Bati and fox identity described above (ignore their backgrounds and any text). NO glow, NO bloom, NO lens flare, NO neon, no emoji, no readable text, no letters, no numbers, no logos, no watermark, no user-interface elements, NO people, NO humans, NO faces or eyes on any building or object (windows are plain round or arched panes spaced far apart, never like a face), nothing moon-like, no dark navy or black water, never a photograph.",
+   "refs": [
+    "@neptV1",
+    "scripts/profileart/neptune-refs/batiJupiter.webp",
+    "scripts/profileart/neptune-refs/batiOriginal.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 8.6,
+   "note": "GATED Z3: the chosen sea Bati BODY alone, 4-view. Edit \"CREATURE\" to the picked form (V1..V4). Split to views/bati, then neptT3.",
+   "hold": true
+  },
+  {
+   "id": "neptT1",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 3000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/bubble-front.jpg",
+    "scripts/profileart/neptune-refs/views/bubble-side.jpg",
+    "scripts/profileart/neptune-refs/views/bubble-back.jpg"
+   ],
+   "note": "GATED Tripo: My Bubble (after Z1 views are split and committed in views/bubble)."
+  },
+  {
+   "id": "neptT2",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 2500,
+   "images": [
+    "scripts/profileart/neptune-refs/views/oshi-front.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-side.jpg",
+    "scripts/profileart/neptune-refs/views/oshi-back.jpg"
+   ],
+   "note": "GATED Tripo: ONE oshi bubble base (views/oshi), 8 instances with tint."
+  },
+  {
+   "id": "neptT3",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "estYen": 46.5,
+   "hold": true,
+   "faceLimit": 4000,
+   "images": [
+    "scripts/profileart/neptune-refs/views/bati-front.jpg",
+    "scripts/profileart/neptune-refs/views/bati-side.jpg",
+    "scripts/profileart/neptune-refs/views/bati-back.jpg"
+   ],
+   "note": "GATED Tripo: the sea Bati body (views/bati); glasses are mounted by the engine."
+  }
+ ]
+}

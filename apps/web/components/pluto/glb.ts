@@ -1,0 +1,70 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { OshiBase } from '@/lib/pluto/config';
+
+/**
+ * The Tripo models of the chosen Pluto design (public/pluto/*.glb, made from plutoZ1 / Z2-Z5 by plutoT1 / T2-T5): each is ONE textured mesh (about 3k tris).
+ * `loadPlutoGlb` returns the geometry + texture normalised for the world: origin at the ground centre of the footprint, +z = the front (the door), size in world units.
+ * Materials are unlit (the painted look, like the painted ground). The 4 oshi bases are drawn as tinted InstancedMeshes (2 hosts each).
+ */
+export type GlbKind = 'library' | OshiBase;
+/** target heights (world units) and the yaw that turns the model's front to +z; first guesses, measure on the stills (`?glbyaw=library:1.57,base1:3.14` overrides for QA) */
+export const GLB_SPEC: Record<GlbKind, { url: string; height: number; yaw: number }> = {
+  library: { url: '/pluto/library.glb', height: 9, yaw: -Math.PI / 2 },
+  base1: { url: '/pluto/base1.glb', height: 5.2, yaw: -Math.PI / 2 },
+  base2: { url: '/pluto/base2.glb', height: 5.2, yaw: -Math.PI / 2 },
+  base3: { url: '/pluto/base3.glb', height: 5.2, yaw: -Math.PI / 2 },
+  base4: { url: '/pluto/base4.glb', height: 5.2, yaw: -Math.PI / 2 },
+};
+/** My Library shows the GLB from this growth stage up (below it the procedural seed / stem kit grows; the GLB already carries the stair, annex and flag) */
+export const GLB_FROM = { library: 4 } as const;
+export const glbOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('glb') !== '0';
+export type PlutoGlb = { geometry: THREE.BufferGeometry; map: THREE.Texture; size: THREE.Vector3; tris: number };
+const cache = new Map<GlbKind, Promise<PlutoGlb | null>>();
+/** resolves null when the file is missing or broken (the procedural stand-in stays) */
+export function loadPlutoGlb(kind: GlbKind): Promise<PlutoGlb | null> {
+  const hit = cache.get(kind); if (hit) return hit;
+  const spec = { ...GLB_SPEC[kind] };
+  if (typeof window !== 'undefined') { for (const part of (new URLSearchParams(window.location.search).get('glbyaw') ?? '').split(',')) { const [k, v] = part.split(':'); if (k === kind && Number.isFinite(Number(v))) spec.yaw = Number(v); } }
+  const p = new Promise<PlutoGlb | null>((resolve) => {
+    new GLTFLoader().load(spec.url, (gltf) => {
+      let mesh: THREE.Mesh | null = null; gltf.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !mesh) mesh = m; });
+      if (!mesh) { resolve(null); return; }
+      const m = mesh as THREE.Mesh; const g = m.geometry.clone();
+      g.applyMatrix4(new THREE.Matrix4().makeRotationY(spec.yaw));
+      g.computeBoundingBox(); const b = g.boundingBox!; const s = spec.height / (b.max.y - b.min.y);
+      g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2); g.scale(s, s, s); g.computeBoundingBox();
+      const mat = m.material as THREE.MeshStandardMaterial; const map = mat.map ?? new THREE.Texture(); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; map.needsUpdate = true;
+      const size = new THREE.Vector3(); g.boundingBox!.getSize(size);
+      resolve({ geometry: g, map, size, tris: (g.index ? g.index.count : g.attributes.position.count) / 3 });
+    }, undefined, () => resolve(null));
+  });
+  cache.set(kind, p); return p;
+}
+export const glbMaterial = (map: THREE.Texture): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ map });
+
+/** an InstancedMesh of one GLB whose pale pixels (low saturation, high luma: the cap's snow-free cream, plaster) take a per-instance tint */
+export type TintedSet = { mesh: THREE.InstancedMesh; fill(items: readonly { x: number; y: number; z: number; yaw: number; tint: string | null; scale?: number }[]): void; dispose(): void };
+export function tintedSet(glb: PlutoGlb, capacity: number, name: string): TintedSet {
+  const mat = new THREE.MeshBasicMaterial({ map: glb.map });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTint = instanceColor;');
+    // the Tripo texture is muted and one atlas (no cap mask): a SOFT pastel cast of the genre colour over everything except snow (bright) and brown wood (warm, very red); the more saturated a pixel, the more tint (roofs, leaves)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTint;').replace('#include <map_fragment>', `#include <map_fragment>
+      { float lu = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float mx = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)); float mn = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+        float sat = (mx - mn) / max(mx, 0.001); float warm = smoothstep(0.7, 0.8, (diffuseColor.r - diffuseColor.b) / max(diffuseColor.r, 0.001)); float cap = (0.25 + 0.55 * smoothstep(0.18, 0.42, sat)) * (1.0 - warm) * (1.0 - smoothstep(0.72, 0.92, lu));
+        vec3 tn = vTint / max(dot(vTint, vec3(0.299, 0.587, 0.114)), 0.05); vec3 tinted = min(tn * lu * 1.05, vec3(1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, tinted, cap * 0.85); }`);
+  };
+  const im = new THREE.InstancedMesh(glb.geometry, mat, capacity); im.name = name; im.frustumCulled = false; im.count = 0;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), p = new THREE.Vector3(), sc = new THREE.Vector3(); const white = new THREE.Color('#ffffff');
+  for (let i = 0; i < capacity; i++) im.setColorAt(i, white);
+  return {
+    mesh: im,
+    fill(items) {
+      const n = Math.min(capacity, items.length);
+      for (let i = 0; i < n; i++) { const a = items[i]; q.setFromEuler(e.set(0, a.yaw, 0)); const k = a.scale ?? 1; m.compose(p.set(a.x, a.y, a.z), q, sc.set(k, k, k)); im.setMatrixAt(i, m); im.setColorAt(i, a.tint ? c.set(a.tint).lerp(white, 0.55) : white); }
+      im.count = n; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    },
+    dispose() { mat.dispose(); },
+  };
+}

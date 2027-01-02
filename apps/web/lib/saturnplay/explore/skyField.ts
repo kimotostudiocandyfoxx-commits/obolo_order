@@ -4,7 +4,7 @@
 import { hash32 } from '../course/generate';
 import type { GenreId } from '../config';
 
-export const SKY = { chunk: 80, scale: 0.32, courseP: 0.85, range: 150, cap: 9, jitter: 14, flyY: 14, seaY: -24, courseY: 0 } as const;
+export const SKY = { chunk: 80, scale: 0.32, courseP: 0.85, range: 150, cap: 9, jitter: 14, flyY: 14, seaY: -10, courseY: 0 } as const;
 /** the 7 public genre courses, in the fixed genre order (never sorted by anything else) */
 export const PUBLIC_GENRES: readonly GenreId[] = ['food', 'pet', 'retire', 'fan', 'game', 'murmur', 'voiceplay'];
 export type SkyCourse = { /** stable key `cx,cz` */ key: string; cx: number; cz: number; x: number; z: number; yaw: number; tilt: number; genre: GenreId; variant: 0 | 1 | 2; id: string };

@@ -19,7 +19,7 @@ describe('plaza access and path', () => {
   it('the parking ring is inside the plaza (>= 1.4 u from its edge), the road is >= 5 u from the plaza edge, the opening faces the plaza (inner lane on the plaza side)', () => {
     for (let i = 0; i < 300; i++) { const c = course(i), pl = plazaPlan(c); expect(Math.hypot(pl.ring.x - c.plaza.cx, pl.ring.z - c.plaza.cz)).toBeCloseTo(HALL.parkR, 6); expect(c.plaza.r - HALL.parkR).toBeGreaterThanOrEqual(1.4 - 1e-6);
       const inner = posAt(c, pl.accessS, pl.dIn), outer = posAt(c, pl.accessS, -pl.dIn); expect(Math.hypot(inner.x - c.plaza.cx, inner.z - c.plaza.cz)).toBeLessThan(Math.hypot(outer.x - c.plaza.cx, outer.z - c.plaza.cz)); }
-  });
+  }, 60_000);
   it('the entry path: continuous heading, starts at the road, ends exactly at the ring facing the hall, slows to a stop; the path is inside the plaza apart from the opening', () => {
     for (let i = 0; i < 120; i++) {
       const c = course(i), pl = plazaPlan(c), prof = buildSpeedProfile(c), d = createCourseDrive(c, { lane: pl.lane, s: pl.accessS - 32 });

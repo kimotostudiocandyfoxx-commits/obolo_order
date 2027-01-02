@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { ALL_SITES, LIBRARY, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SNOW, type GrowthPiece } from '@/lib/pluto/config';
+import { ALL_SITES, LIBRARY, MY_SITE, NOOK, OSHI_SITES, PIECES_AT, PLUTO_GENRES, SNOW, type GrowthPiece, type Site } from '@/lib/pluto/config';
 import { dipOf, groundHeight, siteAt } from '@/lib/pluto/terrain';
 import type { Floating } from '@/lib/pluto/around';
 import { flakeAt } from '@/lib/pluto/snow';
 import { plutoSettings, plutoTier } from '@/lib/pluto/tier';
+import { GLB_FROM, glbMaterial, glbOn, loadPlutoGlb, tintedSet, type GlbKind, type TintedSet } from './glb';
+import { OSHI_LOOK } from '@/lib/pluto/config';
 import type { QualityTier } from '@/lib/perf/qualityTier';
 
 /**
@@ -16,7 +18,7 @@ const mul = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Ma
 const C = { snow: new THREE.Color('#f7f2f8'), shade: new THREE.Color('#dccdef'), pinkSnow: new THREE.Color('#f6e3ee'), cap: new THREE.Color('#fbf8fb'), wood: new THREE.Color('#8b6a66'), lamp: new THREE.Color('#f7d98a'), flag: new THREE.Color('#f09ab4'), cream: new THREE.Color('#f3e6d0'), pine: new THREE.Color('#9fb7d0') };
 const BOOKS = ['#b9a6dd', '#f0a8bd', '#8fb4e3', '#f3cf7a', '#9fd4b8', '#e9b7a0', '#a8a0d8'].map((c) => new THREE.Color(c));
 
-export type PlutoWorld = { setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean): void; tris(): number; dispose(): void };
+export type PlutoWorld = { glb(): { library: boolean; bases: number }; setFloating(items: readonly Floating[]): void; scene: THREE.Scene; fog: THREE.Fog; stage: number; tier: QualityTier; setStage(n: number): void; update(t: number, camera: THREE.Camera, reduced: boolean): void; tris(): number; dispose(): void };
 
 function paint(g: THREE.BufferGeometry, c: THREE.Color): THREE.BufferGeometry { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 /** a painted box at a place (x, y of its bottom, z), with a yaw */
@@ -48,9 +50,10 @@ export function buildLibrary(stage: number): THREE.BufferGeometry {
   return merge(P);
 }
 /** the 8 oshi libraries (ONE merged geometry): small mushroom libraries in the genre colour, each with a door, a lamp, a ribbon bookmark and a bench */
-export function buildCottages(): THREE.BufferGeometry {
+export function buildCottages(sites: readonly Site[] = OSHI_SITES): THREE.BufferGeometry {
   const P: THREE.BufferGeometry[] = [];
-  for (const s of OSHI_SITES) {
+  if (!sites.length) P.push(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)).setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3)));
+  for (const s of sites) {
     const col = new THREE.Color(PLUTO_GENRES.find((g) => g.id === s.genre)!.hex); const y0 = groundHeight(s.cx, s.cz); const at = (g: THREE.BufferGeometry) => { g.translate(s.cx, y0, s.cz); P.push(g); };
     at(stem(1.3, 1.0, 2.0, 0, 0, 0, STEMC)); at(dome(2.3, 1, 0.62, 0, 1.8, 0, col, 12)); at(dome(2.15, 1, 0.62, 0, 2.0, 0, C.cap, 12));
     at(box(0.9, 1.4, 0.2, 0, 0, 1.15, C.wood)); at(box(0.22, 1.6, 0.06, 1.0, 0.2, 1.1, C.cap.clone().lerp(col, 0.6))); at(cyl(0.3, 0.16, -0.7, 1.2, 1.0, C.lamp, Math.PI / 2));
@@ -94,6 +97,19 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
   const cott = new THREE.Mesh(buildCottages(), new THREE.MeshLambertMaterial({ vertexColors: true })); cott.name = 'cottages'; scene.add(cott);
   const pn = pines(S.pines); if (pn) scene.add(pn);
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }); const lib = new THREE.Mesh(buildLibrary(o.stage), mat); lib.name = 'library'; lib.position.set(MY_SITE.cx, groundHeight(MY_SITE.cx, MY_SITE.cz), MY_SITE.cz); scene.add(lib);
+  // ---- the Tripo GLBs (public/pluto/*.glb) when they exist: the library from stage GLB_FROM.library, the 4 oshi bases as tinted instances (2 hosts each); the procedural stand-ins stay for whatever did not load
+  const disposers: (() => void)[] = []; let libGlb: THREE.Mesh | null = null; const baseDone = new Set<string>(); const glbInfo = { library: false, bases: 0 };
+  const syncLib = () => { const on = !!libGlb && w.stage >= GLB_FROM.library; if (libGlb) { libGlb.visible = on; libGlb.scale.setScalar(Math.min(1, 0.8 + 0.05 * (w.stage - GLB_FROM.library))); } lib.visible = !on; };
+  if (glbOn() && typeof window !== 'undefined') {
+    void loadPlutoGlb('library').then((g) => { if (!g) return; libGlb = new THREE.Mesh(g.geometry, glbMaterial(g.map)); libGlb.name = 'libraryGlb'; libGlb.position.copy(lib.position); scene.add(libGlb); glbInfo.library = true; syncLib(); });
+    for (const base of ['base1', 'base2', 'base3', 'base4'] as const) {
+      void loadPlutoGlb(base as GlbKind).then((g) => {
+        if (!g) return; const hosts = OSHI_SITES.filter((x) => x.genre && OSHI_LOOK[x.genre].base === base); const set: TintedSet = tintedSet(g, hosts.length, base + 'Glb');
+        set.fill(hosts.map((h) => ({ x: h.cx, y: groundHeight(h.cx, h.cz), z: h.cz, yaw: Math.atan2(-h.cx, -h.cz), tint: PLUTO_GENRES.find((q) => q.id === h.genre)!.hex }))); scene.add(set.mesh); disposers.push(() => set.dispose());
+        baseDone.add(base); glbInfo.bases = baseDone.size; cott.geometry.dispose(); cott.geometry = buildCottages(OSHI_SITES.filter((x) => !(x.genre && baseDone.has(OSHI_LOOK[x.genre].base))));
+      });
+    }
+  }
   const bookG = new THREE.BoxGeometry(1.1, 0.16, 1.5).toNonIndexed(); const fl = new THREE.InstancedMesh(bookG, new THREE.MeshLambertMaterial(), Math.max(1, S.books)); fl.count = 0; fl.name = 'flyingBooks'; fl.frustumCulled = false; scene.add(fl);
   const fm = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler(), fc = new THREE.Color();
   const snowG = new THREE.BufferGeometry(); const sp = new Float32Array(S.flakes * 3); snowG.setAttribute('position', new THREE.BufferAttribute(sp, 3)); const tex = flakeTexture();
@@ -105,14 +121,15 @@ export function createWorld(o: { stage: number; tier?: QualityTier }): PlutoWorl
       for (let i = 0; i < n; i++) { const f = items[i]; fe.set(0.25, f.yaw, 0.2 * Math.sin(i)); fq.setFromEuler(fe); fm.compose(new THREE.Vector3(f.x, f.y, f.z), fq, new THREE.Vector3(1, 1, 1)); fl.setMatrixAt(i, fm); fc.set(PLUTO_GENRES.find((g) => g.id === f.book.genre)?.hex ?? '#cccccc'); fl.setColorAt(i, fc); }
       fl.instanceMatrix.needsUpdate = true; if (fl.instanceColor) fl.instanceColor.needsUpdate = true;
     },
-    setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); },
+    setStage(n) { w.stage = Math.max(0, Math.min(8, Math.round(n))); lib.geometry.dispose(); lib.geometry = buildLibrary(w.stage); syncLib(); },
+    glb: () => ({ ...glbInfo }),
     update(t, camera, reduced) {
       sky.position.copy(camera.position); const cx = camera.position.x, cz = camera.position.z, p: [number, number, number] = [0, 0, 0];
       for (let i = 0; i < S.flakes; i++) { flakeAt(i, t, cx, cz, reduced, p); sp[i * 3] = p[0]; sp[i * 3 + 1] = p[1] + groundHeight(p[0], p[2]) * 0; sp[i * 3 + 2] = p[2]; }
       snowG.attributes.position.needsUpdate = true;
     },
     tris() { let n = 0; scene.traverse((m) => { const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g && (m as THREE.Mesh).isMesh) { const c = (g.index ? g.index.count : g.attributes.position.count) / 3; n += m instanceof THREE.InstancedMesh ? c * m.count : c; } }); return Math.round(n); },
-    dispose() { scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); tex.dispose(); },
+    dispose() { disposers.forEach((d) => d()); scene.traverse((m) => { const x = m as THREE.Mesh; x.geometry?.dispose?.(); const mt = x.material as THREE.Material | undefined; mt?.dispose?.(); }); tex.dispose(); },
   };
   return w;
 }

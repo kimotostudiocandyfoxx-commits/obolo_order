@@ -1,6 +1,6 @@
 {
  "approved": true,
- "totalCapYen": 1650,
+ "totalCapYen": 2000,
  "perRunCapYen": 150,
  "note": "SATURN concept pass, HYBRID. Owner budget 400 yen total. Batch 1 (saturnH1,H2,H3,I,N): Bati-trike sheet+heroes, orb icons, gameplay. Batch 2 (saturnJ,K,L,M): house, mini plaza, course kit, sky. Earlier saturnA-G are made. approved stays false in the committed file; the coordinator flips it per run. | Tripo jobs saturnT1 (needs saturnH4 image + split first), saturnT2, saturnT3; one job per run. | Interior concept: saturnIN1..IN3 (spiral orb lane inside My Record). | Explore saturnEX1..3 and Tier A saturnVQ* (11). Cap 550 owner-approved. | TIER B (owner approved 2026-12-30, cap 1150): ledger spent 517.86 (design/concepts/moon/profile-art/spent-saturn.json), remaining 632.14. Jobs carry tier:'B', phase 2..6 and are ordered by phase then value. estYen: images 11.0 (actual so far 7.4 to 10.95, mean 9.0: the old 8.6 made chained runs skip), Tripo 46.5 (4 of 4 so far exactly 46.5). The run cap is the env MAX_YEN: use the per-run numbers in the Tier B plan (>= 12 per image, 50 per Tripo). Tripo jobs need the 3 view jpgs (needsSplit) committed BEFORE the paid run; one Tripo job per run. approved stays false: the coordinator flips it per run.",
  "jobs": [
@@ -1664,6 +1664,333 @@
    ],
    "estYen": 8.6,
    "note": "explore sky course design: what the player sees (iPhone portrait sky flight camera)"
+  },
+  {
+   "id": "saturnXKarch",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of one straight BAY of a stone viaduct carrying a road: a flat thick pale sandstone deck slab on top with a cream rounded rim lip along both long edges, and underneath two wide round-arched openings separated by a chunky rounded pier, the bay ends are flat and identical so many bays can be placed end to end; cream-sandstone colour with soft apricot banding, no road markings, no railing, about 6 units long, 7 wide, 4 tall Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: viaduct straight bay (tiles end to end along the course) | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKarch.webp scripts/profileart/saturn-refs/views/xk-arch row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTarch",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-arch-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-arch-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-arch-back.jpg"
+   ],
+   "faceLimit": 1200,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: viaduct straight bay (tiles end to end along the course), <= 1200 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKarch"
+  },
+  {
+   "id": "saturnXKarchcurve",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of one CURVED bay of a stone viaduct carrying a road, bending about 20 degrees to the left over its length: a flat thick pale sandstone deck slab on top with a cream rounded rim lip along both long edges, underneath two wide round-arched openings separated by a chunky rounded pier, both ends flat and matching the straight bay (same width and height), cream-sandstone colour with soft apricot banding, no road markings, no railing Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: viaduct bay bending 20 deg (left; mirror for right) | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKarchcurve.webp scripts/profileart/saturn-refs/views/xk-archcurve row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTarchcurve",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-archcurve-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-archcurve-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-archcurve-back.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: viaduct bay bending 20 deg (left; mirror for right), <= 1500 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKarchcurve"
+  },
+  {
+   "id": "saturnXKpier",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of one tall round PIER of a stone viaduct, a fat rounded sandstone column widening gently at the top into a flat square capital and at the bottom into a soft round foot, with two faint horizontal cream bands, cream-sandstone colour with soft apricot banding, about 2 units wide and 8 tall, used to hold the road high above the cloud sea Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: tall pier (column) that holds the road over the cloud sea | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKpier.webp scripts/profileart/saturn-refs/views/xk-pier row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTpier",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-pier-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-pier-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-pier-back.jpg"
+   ],
+   "faceLimit": 500,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: tall pier (column) that holds the road over the cloud sea, <= 500 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKpier"
+  },
+  {
+   "id": "saturnXKpost",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of one RIM POST with a pennant garland: a slim honey-wood post with a matte brass ball cap, and a short length of thin cord with six small pastel triangular pennants (blush pink, powder mint, butter gold, soft lilac) hanging in a gentle curve and ending on a second, half-height post, the two posts are 4 units apart, cord curves softly Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: rim post pair with pennant garland | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKpost.webp scripts/profileart/saturn-refs/views/xk-post row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTpost",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-post-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-post-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-post-back.jpg"
+   ],
+   "faceLimit": 800,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: rim post pair with pennant garland, <= 800 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKpost"
+  },
+  {
+   "id": "saturnXKhgate",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of a START GATE of a record race course in the style of a gramophone: two plump cream-and-honey pillars with matte brass caps holding a wide gently arched cream cross beam, and on top of the beam a big matte honey-brass scalloped gramophone HORN (flower-shaped bell) pointing forward and up, a cream-and-lilac checkered start strip lying on the ground between the pillars, wide enough to drive a small round bike through, rounded sturdy shapes Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: start gate with gramophone horn + checkered strip | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKhgate.webp scripts/profileart/saturn-refs/views/xk-hgate row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKThgate",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-hgate-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-hgate-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-hgate-back.jpg"
+   ],
+   "faceLimit": 2000,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: start gate with gramophone horn + checkered strip, <= 2000 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKhgate"
+  },
+  {
+   "id": "saturnXKrocks",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of a small CLUSTER of three sandstone mesas of different heights, flat-topped with softly rounded edges and gentle horizontal stratified bands in apricot, cream, blush pink and a little lilac, standing on one shared low rounded base, the tallest about 5 units, the others 3 and 2 Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: mesa cluster (props in the cloud sea, instanced) | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKrocks.webp scripts/profileart/saturn-refs/views/xk-rocks row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTrocks",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-rocks-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-rocks-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-rocks-back.jpg"
+   ],
+   "faceLimit": 1500,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: mesa cluster (props in the cloud sea, instanced), <= 1500 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKrocks"
+  },
+  {
+   "id": "saturnXKpuff",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg",
+    "design/concepts/moon/profile-art/saturn-saturnVQmesa3vD.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything in this world is plump, rounded and soft like pastel candy, pudding and mochi: generous rounded bevels, smooth friendly silhouettes, gentle pastel banding or soft stripes, tiny cute details, nothing sharp or spiky, in the same soft candy-pastel look as the striped candy-sand hill at the bottom-left of the last reference picture. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown; every form is rounded and friendly with no sharp edges. Draw ONE character-style TURNAROUND SHEET for a 3D modeller, three views side by side in one row: pure FRONT view, pure SIDE view (facing left), pure BACK view, of a CLOUD BASE ISLAND: a fat soft cloud mound of nine to twelve overlapping round puffs in cream, blush pink and pale lilac, flat underneath and plump on top, about 8 units wide and 3 tall, with a gently swirled top, like a soft meringue or whipped cream Plain flat warm cream background, no scenery, no ground texture, only a faint soft contact shadow under the object, flat even soft light, all three views at the SAME scale and eye level, clean orthographic-style turnaround (no perspective distortion), each view complete and fully inside the picture with wide empty margins. One solid watertight shape, no thin loose parts, no floating pieces. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: cloud base puff island (course bases and cloud-sea props) | then split: node scripts/profileart/saturn-split.mjs design/concepts/moon/profile-art/saturn-saturnXKpuff.webp scripts/profileart/saturn-refs/views/xk-puff row3 front,side,back (commit the 3 jpg before the Tripo run)"
+  },
+  {
+   "id": "saturnXKTpuff",
+   "kind": "tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "scripts/profileart/saturn-refs/views/xk-puff-front.jpg",
+    "scripts/profileart/saturn-refs/views/xk-puff-side.jpg",
+    "scripts/profileart/saturn-refs/views/xk-puff-back.jpg"
+   ],
+   "faceLimit": 1000,
+   "estYen": 46.5,
+   "note": "Saturn XC2 kit piece: cloud base puff island (course bases and cloud-sea props), <= 1000 tris, 1 material, vertex/pastel colours",
+   "tier": "C",
+   "phase": 7,
+   "needsSplit": "saturnXKpuff"
+  },
+  {
+   "id": "saturnXKtexRoad",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE top-down flat TEXTURE for a 3D game, seen exactly from above, perfectly even soft light, no shadows: a vinyl-record road surface, a straight strip running top to bottom filling the whole width, made of a very pale warm-white cream base with fine concentric-groove brush lines running along the length and a few soft wider lighter and darker bands, two thin cream lane dashes along the lengthwise thirds, edges plain; the colours are almost grey-cream and low contrast so the game can tint it pink, mint, yellow or lilac; it must repeat seamlessly along its length. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit texture: road strip, tintable, repeats along the length"
+  },
+  {
+   "id": "saturnXKtexStone",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE top-down flat TEXTURE for a 3D game, seen exactly from above, perfectly even soft light: the surface of soft sandstone blocks, large rounded-rectangle pale cream-sandstone stones with thin apricot mortar lines, gentle watercolour variation and paper grain, low contrast, no focal object, repeats seamlessly in all directions (used on viaduct walls and the deck). NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit texture: stone wall/deck tile (then saturn-tile.mjs tile)"
+  },
+  {
+   "id": "saturnXKtexPetal",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE top-down flat round PLAZA floor, seen exactly from above, centred circle filling the picture on a plain flat cream background: cream paving stones laid in concentric rings, with a ring of eight rounded flower petals in blush pink, butter gold and powder mint around a small round brass-coloured medallion in the centre, perfectly even soft light, no shadows, no objects, symmetrical. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit texture: round plaza disc with petal pattern (decal on the infield)"
+  },
+  {
+   "id": "saturnXKtexRim",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refA.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE flat horizontal STRIP texture, seen straight on, filling the whole picture width, repeats seamlessly left to right: a cream rounded rim wall face with a thin honey-gold line along the top, and under it a garland of small triangular pennants in blush pink, powder mint, butter gold and soft lilac on a thin cord hanging in shallow loops, the rest plain cream; soft painted look. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit texture: rim wall face with pennant garland strip"
+  },
+  {
+   "id": "saturnXKcard1",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE picture of four TOP-DOWN course cards on a plain flat warm cream background, a 2 by 2 grid with wide margins, each card a different race course seen exactly from above as a single closed looping ribbon road with a different gently curving shape (one bean, one figure-of-eight-free wavy oval, one kidney, one rounded triangle), the road tinted blush pink and powder mint and butter yellow and soft lilac (one colour per card, pastel), with a cream rim and tiny pennant dots on the edge, a checkered start line, a small round plaza of cream petal paving with a tiny candy-dome hall in the middle of each loop, a few round trees (colours matching the road tint) inside and outside the loop, and a soft shadow on a flat cream shape behind each; flat painted illustration, no perspective, all four at the same scale, cleanly separated. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: far-sky course cards 1/2 (pink, mint, yellow, lilac) (cut the 4 cards with saturn-split; used as a decal on far sky courses, 1 draw)"
+  },
+  {
+   "id": "saturnXKcard2",
+   "kind": "image",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/concepts/moon/profile-art/saturn-saturnXC2.webp",
+    "scripts/profileart/saturn-refs/refG.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "estYen": 12,
+   "prompt": "Painted in the soft, kind, cute storybook look of the reference pictures: gentle gouache and watercolour washes with a slightly 3D-looking rounded toy-like feel, delicate thin warm brown pencil outlines (NO black outlines), visible paper grain, calm gentle matte light. Everything is plump, rounded and soft like pastel candy. Palette: butter gold, sand cream, apricot, soft lilac, powder mint, blush pink, honey wood, warm cocoa brown. Draw ONE picture of four TOP-DOWN course cards on a plain flat warm cream background, a 2 by 2 grid with wide margins, each card a different race course seen exactly from above as a single closed looping ribbon road with a different gently curving shape (one bean, one figure-of-eight-free wavy oval, one kidney, one rounded triangle), the road tinted apricot orange and sky blue and sand beige and deep violet-lilac (one colour per card, pastel), with a cream rim and tiny pennant dots on the edge, a checkered start line, a small round plaza of cream petal paving with a tiny candy-dome hall in the middle of each loop, a few round trees (colours matching the road tint) inside and outside the loop, and a soft shadow on a flat cream shape behind each; flat painted illustration, no perspective, all four at the same scale, cleanly separated. NO glow, NO bloom, NO lens flare, NO neon, NO harsh black outlines, NO dark scary mood, no text, no letters, no numbers, no logos, no watermark, no user-interface elements, no emoji, never a photograph.",
+   "note": "Saturn XC2 kit: far-sky course cards 2/2 (orange, blue, sand, violet) (cut the 4 cards with saturn-split; used as a decal on far sky courses, 1 draw)"
   }
  ]
 }

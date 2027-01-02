@@ -22,7 +22,8 @@ describe('animal3d assets', () => {
       for (const f of ['maskA.png', 'maskB.png', 'maskC.png', ...LOOK_IDS.map((l) => `look-${l}.A.png`)]) expect(readFileSync(`${DIR}/${a}.${f}`)[25], `${a}.${f} colour type`).toBe(2);
       const st = json(`${a}.stats.json`).stats as Record<string, { L: number; C: number; h: number; texels: number }>;
       for (const r of ['robe', 'trim', 'boot']) expect(st[r], `${a} region ${r}`).toBeTruthy();
-      for (const [name, s] of Object.entries(st)) { expect(REGION_NAMES as readonly string[]).toContain(name); expect(s.L).toBeGreaterThan(0); expect(s.L).toBeLessThan(1); expect(s.C).toBeGreaterThanOrEqual(0); expect(s.texels).toBeGreaterThan(100); }
+      // a small mark is a real region (deer cheek 42, sheep forehead 91 texels since the weak-spot re-bake f0b44847d): 20 only guards "the region exists and was measured"
+      for (const [name, s] of Object.entries(st)) { expect(REGION_NAMES as readonly string[]).toContain(name); expect(s.L).toBeGreaterThan(0); expect(s.L).toBeLessThan(1); expect(s.C).toBeGreaterThanOrEqual(0); expect(s.texels).toBeGreaterThan(20); }
       const lk = json(`${a}.looks.json`).looks as Record<string, { tint: string | null }>;
       for (const l of LOOK_IDS) {
         expect(lk[l], `${a} look ${l}`).toBeTruthy();
